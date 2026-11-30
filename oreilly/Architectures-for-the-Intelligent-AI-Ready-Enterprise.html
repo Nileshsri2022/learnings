@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Architectures for the Intelligent AI-Ready Enterprise — Poori Kitab, Hinglish me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#121316; --surface:#1b1b1f; --surface-low:#16171a; --surface-high:#292a2d; --surface-highest:#343538;
+  --text:#e3e2e6; --text-var:#c9c8cc; --muted:#9a978f; --lime:#9ee939; --lime-dim:#84cc16;
+  --blue:#7bd0ff; --blue-soft:#a1dbff; --border:#2e2f33; --danger:#ff7a7a; --ok:#9ee939;
+  --font-head:'Plus Jakarta Sans',Inter,system-ui,sans-serif; --font-body:Inter,system-ui,sans-serif; --font-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15.5px;line-height:1.65}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+h1{font-family:var(--font-head);font-size:30px;line-height:1.2;margin:14px 0 10px}
+h2{font-family:var(--font-head);font-size:22px;margin:26px 0 8px}
+h3{font-family:var(--font-head);font-size:17.5px;margin:24px 0 6px;color:var(--text)}
+h3 .hnum{color:var(--lime)}
+p{margin:8px 0}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:4px 0}
+code{font-family:var(--font-mono);font-size:13px;background:var(--surface-high);padding:1px 5px;border-radius:5px;color:var(--blue-soft)}
+pre{font-family:var(--font-mono);font-size:13px;background:#0a0b0d;border:1px solid var(--border);border-radius:10px;padding:14px;overflow-x:auto;line-height:1.5;white-space:pre}
+.lead{font-size:16.5px;color:var(--text-var)}
+#topbar{position:fixed;top:0;left:0;right:0;height:56px;background:#17181b;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 14px;z-index:50}
+#menu-btn{background:var(--surface-high);color:var(--text);border:1px solid var(--border);border-radius:8px;width:38px;height:38px;font-size:18px;cursor:pointer}
+.tb-title{font-family:var(--font-head);font-weight:700;font-size:15px}
+.tb-sub{font-size:12px;color:var(--muted)}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:none}
+#scrim.on{display:block}
+#sidebar{position:fixed;top:56px;left:0;bottom:0;width:300px;background:#17181b;border-right:1px solid var(--border);z-index:70;display:flex;flex-direction:column;overflow:hidden}
+.sb-top{padding:12px 12px 8px;border-bottom:1px solid var(--border)}
+.sb-brand{display:flex;gap:10px;align-items:center}
+.sb-logo{width:40px;height:40px;border-radius:10px;background:var(--lime);color:#101210;font-family:var(--font-head);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
+.sb-brand h2{font-size:14px;margin:0;line-height:1.25}
+.sb-brand small{color:var(--muted);font-size:11.5px}
+.sb-search{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;margin-top:10px}
+.sb-search input{flex:1;background:transparent;border:0;outline:0;color:var(--text);font-size:13.5px}
+.sb-nav{flex:1;overflow-y:auto;padding:8px}
+.sb-group{margin-bottom:10px}
+.sb-group-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 8px}
+.sb-count{background:var(--surface-high);border-radius:20px;padding:1px 8px;font-size:11px;color:var(--text-var)}
+.sb-link{display:flex;gap:9px;align-items:flex-start;padding:7px 8px;border-radius:7px;color:var(--text-var);font-size:13.5px;line-height:1.35;border-left:2px solid transparent;min-height:36px}
+.sb-link:hover{background:var(--surface);color:var(--text);text-decoration:none}
+.sb-link.active{background:var(--surface-high);color:var(--text);border-left-color:var(--lime)}
+.sb-link.hidden{display:none}
+.sb-num{font-family:var(--font-mono);font-size:11.5px;color:var(--lime);min-width:34px;padding-top:1px}
+.sb-foot{display:flex;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted)}
+.sb-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lime);margin-right:6px}
+#main{margin-left:300px;padding-top:56px;min-height:100vh}
+#progress{position:fixed;top:56px;left:300px;right:0;height:3px;background:transparent;z-index:40}
+#progress-bar{height:100%;width:0;background:var(--lime)}
+.wrap{max-width:860px;margin:0 auto;padding:24px 22px 80px}
+.section[hidden]{display:none}
+.sec-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.num-chip{font-family:var(--font-mono);font-size:11.5px;background:var(--lime);color:#101210;border-radius:6px;padding:3px 8px;font-weight:700}
+.sec-group{font-size:12.5px;color:var(--muted)}
+.home-hero{margin-bottom:8px}
+.home-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.home-stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.home-stat b{display:block;font-size:26px;font-family:var(--font-head);color:var(--lime)}
+.home-stat span{font-size:12.5px;color:var(--muted)}
+.home-groups{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.home-group{display:block;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;color:var(--text)}
+.home-group:hover{border-color:var(--lime);text-decoration:none}
+.home-group .cnt{font-family:var(--font-mono);font-size:11.5px;color:var(--lime)}
+.home-group h3{margin:6px 0 4px;font-size:15.5px}
+.home-group p{font-size:13.5px;color:var(--text-var);margin:0}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:480px}
+th{background:var(--surface-high);text-align:left;padding:9px 12px;font-family:var(--font-head);font-size:13px}
+td{padding:8px 12px;border-top:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:var(--surface-low)}
+.fig{margin:18px 0;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px}
+.fig-box{background:#0a0b0d;border:1px solid var(--surface-high);border-radius:10px;padding:16px;overflow-x:auto}
+.fig-box svg{max-width:100%;height:auto;display:block}
+.fig figcaption{margin-top:12px;font-size:13.5px;color:var(--text-var)}
+.fig figcaption strong{color:var(--text)}
+.fig-note{font-size:12.5px;color:var(--muted);margin-top:6px}
+.cover-box{margin:18px 0;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:22px}
+.cover-kicker{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;color:var(--lime)}
+.cover-title{font-family:var(--font-head);font-size:34px;font-weight:800;line-height:1.1;margin:10px 0}
+.cover-sub{color:var(--text-var);font-size:15px}
+.cover-meta{margin-top:12px;color:var(--muted);font-size:13px}
+.lab{border:1px solid var(--border);border-radius:12px;padding:16px;margin:16px 0;background:var(--surface)}
+.lab h3{margin-top:0}
+.lab-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.lab-row label{display:flex;gap:6px;align-items:center}
+.lab-row input,.lab-row select{background:#0a0b0d;color:var(--text);border:1px solid var(--border);border-radius:7px;padding:7px 9px;font-size:14px}
+button{font-family:var(--font-body);font-size:14.5px;font-weight:600;background:var(--lime);color:#101210;border:0;border-radius:9px;padding:10px 16px;cursor:pointer}
+button:hover{background:#b8f55a}
+.lab-out{margin-top:10px;background:#0a0b0d;border:1px solid var(--border);border-radius:9px;padding:12px;font-size:14px;min-height:20px}
+.lab-out:empty{display:none}
+.note{border-left:3px solid var(--lime);background:var(--surface-low);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:14.5px}
+.source-box{display:flex;gap:10px;align-items:flex-start;background:var(--surface-low);border:1px solid var(--border);border-radius:10px;padding:11px 13px;margin:20px 0 4px;font-size:13px;color:var(--text-var);word-break:break-all}
+.source-tag{font-family:var(--font-mono);font-size:11px;background:var(--surface-high);border-radius:5px;padding:2px 7px;color:var(--lime);flex:none}
+.faq-list details{border:1px solid var(--border);border-radius:10px;margin:9px 0;background:var(--surface)}
+.faq-list summary{cursor:pointer;padding:13px 15px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-num{font-family:var(--font-mono);font-size:11.5px;color:var(--lime);padding-top:2px}
+.faq-a{padding:0 15px 14px 15px;color:var(--text-var);font-size:14.5px}
+.tc-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.tc-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.tc-num{font-size:26px;font-family:var(--font-head);font-weight:800;color:var(--lime)}
+.tc-lbl{font-size:12px;color:var(--muted)}
+.run-check{margin:8px 0 14px}
+.check-result{border-radius:12px;padding:16px;margin:12px 0;font-size:14.5px}
+.check-result.pass{background:#16210f;border:1px solid var(--lime)}
+.check-result.fail{background:#2a1414;border:1px solid var(--danger)}
+.check-result ul{margin:8px 0 0}
+.oos li{margin:7px 0}
+.pn-nav{display:flex;gap:12px;margin-top:34px}
+.pn-btn{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 15px;color:var(--text);display:block}
+.pn-btn:hover{border-color:var(--lime);text-decoration:none}
+.pn-label{display:block;font-size:11.5px;color:var(--muted)}
+.pn-title{font-weight:600;font-size:14px}
+@media (max-width:900px){
+  #sidebar{transform:translateX(-102%);transition:transform .25s ease;top:0;padding-top:56px}
+  #sidebar.open{transform:translateX(0)}
+  #main{margin-left:0}
+  #progress{left:0}
+  .home-stats{grid-template-columns:repeat(2,1fr)}
+  .home-groups{grid-template-columns:1fr}
+  .tc-cards{grid-template-columns:repeat(2,1fr)}
+  h1{font-size:25px}
+  .wrap{padding:20px 16px 70px}
+}
+
+</style>
+</head>
+<body>
+<header id="topbar"><button id="menu-btn" type="button" aria-label="Sidebar kholo">☰</button><div><div class="tb-title">Architectures for the Intelligent AI-Ready Enterprise</div><div class="tb-sub" id="tb-current">Home</div></div></header>
+<div id="scrim"></div>
+<aside id="sidebar" aria-label="Saare sections">
+<div class="sb-top">
+<div class="sb-brand"><div class="sb-logo">AR</div><div><h2>Architectures for the Intelligent AI-Ready Enterprise</h2><small>Poori kitab · Hinglish · #184</small></div></div>
+<div class="sb-search"><span>⌕</span><input id="sb-search-input" type="text" placeholder="Search karo… (Ctrl+K)" aria-label="Sections search karo"></div>
+</div>
+<nav class="sb-nav">
+<div class="sb-group"><a class="sb-link" href="#/home" data-nav="home" data-search="home shuruaat start"><span class="sb-num">⌂</span><span class="sb-title">Home</span></a></div>
+<div class="sb-group"><div class="sb-group-head"><span>Kitab ki shuruaat</span><span class="sb-count">9</span></div>
+<a class="sb-link" href="#/front-matter" data-nav="front-matter" data-search="front matter kitab ki shuruaat"><span class="sb-num">01</span><span class="sb-title">Front Matter</span></a>
+<a class="sb-link" href="#/front-matter/fm-1" data-nav="front-matter" data-anchor="fm-1" data-search="title page copyright isbn 9781806117154 packt"><span class="sb-num">01.1</span><span class="sb-title">Title page aur copyright</span></a>
+<a class="sb-link" href="#/front-matter/fm-2" data-nav="front-matter" data-anchor="fm-2" data-search="foreword data foundation fraud real time document"><span class="sb-num">01.2</span><span class="sb-title">Foreword — data foundation pehle</span></a>
+<a class="sb-link" href="#/front-matter/fm-3" data-nav="front-matter" data-anchor="fm-3" data-search="note author llm 2018 rag pdf reference architecture"><span class="sb-num">01.3</span><span class="sb-title">Note from the author</span></a>
+<a class="sb-link" href="#/front-matter/fm-4" data-nav="front-matter" data-anchor="fm-4" data-search="contributors reviewers 14 5 mongodb teams"><span class="sb-num">01.4</span><span class="sb-title">Contributors aur reviewers</span></a>
+<a class="sb-link" href="#/preface" data-nav="preface" data-search="preface kitab ki shuruaat"><span class="sb-num">02</span><span class="sb-title">Preface</span></a>
+<a class="sb-link" href="#/preface/pf-1" data-nav="preface" data-anchor="pf-1" data-search="preface audience architects strategists builders"><span class="sb-num">02.1</span><span class="sb-title">Kis ke liye hai kitab</span></a>
+<a class="sb-link" href="#/preface/pf-2" data-nav="preface" data-anchor="pf-2" data-search="chapter tour part 1 2 3 manufacturing retail finance"><span class="sb-num">02.2</span><span class="sb-title">Chapter-by-chapter tour</span></a>
+<a class="sb-link" href="#/preface/pf-3" data-nav="preface" data-anchor="pf-3" data-search="conventions colour images free ebook errata piracy agent json"><span class="sb-num">02.3</span><span class="sb-title">Conventions aur links</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Part 1 · AI and Key Concepts</span><span class="sb-count">37</span></div>
+<a class="sb-link" href="#/ch1-modernization" data-nav="ch1-modernization" data-search="ch 1 · ai modernization part 1 · ai and key concepts"><span class="sb-num">03</span><span class="sb-title">Ch 1 · AI Modernization</span></a>
+<a class="sb-link" href="#/ch1-modernization/c1-1" data-nav="ch1-modernization" data-anchor="c1-1" data-search="innovation product process business model social gps netflix picpay"><span class="sb-num">03.1</span><span class="sb-title">Innovation ke 4 types</span></a>
+<a class="sb-link" href="#/ch1-modernization/c1-2" data-nav="ch1-modernization" data-anchor="c1-2" data-search="strategic inflection point intel memory microprocessor paranoid"><span class="sb-num">03.2</span><span class="sb-title">Strategic inflection point</span></a>
+<a class="sb-link" href="#/ch1-modernization/c1-3" data-nav="ch1-modernization" data-anchor="c1-3" data-search="five capabilities data infrastructure embeddings cdc guardrails"><span class="sb-num">03.3</span><span class="sb-title">5 capabilities</span></a>
+<a class="sb-link" href="#/ch1-modernization/c1-4" data-nav="ch1-modernization" data-anchor="c1-4" data-search="modernization digitalization legacy 3 5 years decades"><span class="sb-num">03.4</span><span class="sb-title">Modernization kya hai</span></a>
+<a class="sb-link" href="#/ch1-modernization/c1-5" data-nav="ch1-modernization" data-anchor="c1-5" data-search="six strategies refactoring replatforming rehosting rearchitecting rebuilding replacing"><span class="sb-num">03.5</span><span class="sb-title">6 modernization strategies</span></a>
+<a class="sb-link" href="#/ch1-modernization/c1-6" data-nav="ch1-modernization" data-anchor="c1-6" data-search="ai pitfall 500 projects none production sample data"><span class="sb-num">03.6</span><span class="sb-title">AI pitfall — 500 projects</span></a>
+<a class="sb-link" href="#/ch1-modernization/c1-7" data-nav="ch1-modernization" data-anchor="c1-7" data-search="modern data platforms schema flexibility vector search hybrid migration"><span class="sb-num">03.7</span><span class="sb-title">Modern data platforms</span></a>
+<a class="sb-link" href="#/ch2-genai-rag-agentic" data-nav="ch2-genai-rag-agentic" data-search="ch 2 · genai, rag, agentic ai part 1 · ai and key concepts"><span class="sb-num">04</span><span class="sb-title">Ch 2 · GenAI, RAG, Agentic AI</span></a>
+<a class="sb-link" href="#/ch2-genai-rag-agentic/c2-1" data-nav="ch2-genai-rag-agentic" data-anchor="c2-1" data-search="evolution timeline 1955 dartmouth cuda spark watson alphago transformer gpt3"><span class="sb-num">04.1</span><span class="sb-title">AI ki evolution — timeline</span></a>
+<a class="sb-link" href="#/ch2-genai-rag-agentic/c2-2" data-nav="ch2-genai-rag-agentic" data-anchor="c2-2" data-search="genai process five stages training generated output"><span class="sb-num">04.2</span><span class="sb-title">GenAI kaise kaam karta hai</span></a>
+<a class="sb-link" href="#/ch2-genai-rag-agentic/c2-3" data-nav="ch2-genai-rag-agentic" data-anchor="c2-3" data-search="embeddings vector dimensions voyage chunking 20 percent overlap hnsw"><span class="sb-num">04.3</span><span class="sb-title">Embeddings aur vector search</span></a>
+<a class="sb-link" href="#/ch2-genai-rag-agentic/c2-4" data-nav="ch2-genai-rag-agentic" data-anchor="c2-4" data-search="semantic search lemon banana cat dog renewable energy"><span class="sb-num">04.4</span><span class="sb-title">Semantic search</span></a>
+<a class="sb-link" href="#/ch2-genai-rag-agentic/c2-5" data-nav="ch2-genai-rag-agentic" data-anchor="c2-5" data-search="rag eight steps query embedding grounded answer gpt4 palm2 mistral hybrid reranking"><span class="sb-num">04.5</span><span class="sb-title">RAG — 8 steps</span></a>
+<a class="sb-link" href="#/ch2-genai-rag-agentic/c2-6" data-nav="ch2-genai-rag-agentic" data-anchor="c2-6" data-search="agentic ai instructions memory orchestration tools planning perception"><span class="sb-num">04.6</span><span class="sb-title">Agentic AI</span></a>
+<a class="sb-link" href="#/ch2-genai-rag-agentic/c2-7" data-nav="ch2-genai-rag-agentic" data-anchor="c2-7" data-search="figure timeline ai evolution diagram"><span class="sb-num">04.7</span><span class="sb-title">Fig 2.1–2.11 — timeline diagram</span></a>
+<a class="sb-link" href="#/ch3-system-of-action" data-nav="ch3-system-of-action" data-search="ch 3 · the system of action part 1 · ai and key concepts"><span class="sb-num">05</span><span class="sb-title">Ch 3 · The System of Action</span></a>
+<a class="sb-link" href="#/ch3-system-of-action/c3-1" data-nav="ch3-system-of-action" data-anchor="c3-1" data-search="systems record passive insight analyse action decide automate"><span class="sb-num">05.1</span><span class="sb-title">Record, insight, action</span></a>
+<a class="sb-link" href="#/ch3-system-of-action/c3-2" data-nav="ch3-system-of-action" data-anchor="c3-2" data-search="six pillars unified access quality real time scalability governance training"><span class="sb-num">05.2</span><span class="sb-title">Six-pillar foundation</span></a>
+<a class="sb-link" href="#/ch3-system-of-action/c3-3" data-nav="ch3-system-of-action" data-anchor="c3-3" data-search="figure flight rebooking mongodb vector search llm feedback"><span class="sb-num">05.3</span><span class="sb-title">Fig 3.2 — flight rebooking flow</span></a>
+<a class="sb-link" href="#/ch3-system-of-action/c3-4" data-nav="ch3-system-of-action" data-anchor="c3-4" data-search="identity deduplication joe miller lineage enrichment"><span class="sb-num">05.4</span><span class="sb-title">Identity aur data quality</span></a>
+<a class="sb-link" href="#/ch3-system-of-action/c3-5" data-nav="ch3-system-of-action" data-anchor="c3-5" data-search="rules burger fries ai reasoning cat food healthier sample"><span class="sb-num">05.5</span><span class="sb-title">Rules vs AI reasoning</span></a>
+<a class="sb-link" href="#/ch3-system-of-action/c3-6" data-nav="ch3-system-of-action" data-anchor="c3-6" data-search="warehouse yogurt etl star schema frankfurt delays live seat"><span class="sb-num">05.6</span><span class="sb-title">Warehouse kyun kaafi nahi</span></a>
+<a class="sb-link" href="#/ch3-system-of-action/c3-7" data-nav="ch3-system-of-action" data-anchor="c3-7" data-search="governance queryable encryption lineage aggregation spark databricks"><span class="sb-num">05.7</span><span class="sb-title">Governance aur training</span></a>
+<a class="sb-link" href="#/ch4-trustworthy-ai" data-nav="ch4-trustworthy-ai" data-search="ch 4 · trustworthy ai part 1 · ai and key concepts"><span class="sb-num">06</span><span class="sb-title">Ch 4 · Trustworthy AI</span></a>
+<a class="sb-link" href="#/ch4-trustworthy-ai/c4-1" data-nav="ch4-trustworthy-ai" data-anchor="c4-1" data-search="breach 200 days identify contain ibm cost data breach"><span class="sb-num">06.1</span><span class="sb-title">Breach ka 200 din ka sach</span></a>
+<a class="sb-link" href="#/ch4-trustworthy-ai/c4-2" data-nav="ch4-trustworthy-ai" data-anchor="c4-2" data-search="eu seven trust requirements trustworthy ai"><span class="sb-num">06.2</span><span class="sb-title">EU ke 7 trust requirements</span></a>
+<a class="sb-link" href="#/ch4-trustworthy-ai/c4-3" data-nav="ch4-trustworthy-ai" data-anchor="c4-3" data-search="sovereign wealth fund 1t purple fabric ekg vector search soc2 iso"><span class="sb-num">06.3</span><span class="sb-title">Sovereign wealth fund case</span></a>
+<a class="sb-link" href="#/ch4-trustworthy-ai/c4-4" data-nav="ch4-trustworthy-ai" data-anchor="c4-4" data-search="bias hiring audit 801 job postings stanford"><span class="sb-num">06.4</span><span class="sb-title">Bias — 801 job postings</span></a>
+<a class="sb-link" href="#/ch4-trustworthy-ai/c4-5" data-nav="ch4-trustworthy-ai" data-anchor="c4-5" data-search="regimes gdpr ccpa hipaa pipl eu ai act executive order fca mas feat"><span class="sb-num">06.5</span><span class="sb-title">Regimes — GDPR se EU AI Act tak</span></a>
+<a class="sb-link" href="#/ch4-trustworthy-ai/c4-6" data-nav="ch4-trustworthy-ai" data-anchor="c4-6" data-search="table explainability lime shap loan 70 percent attention decision tree credit 700"><span class="sb-num">06.6</span><span class="sb-title">Table 4.1 — explainability</span></a>
+<a class="sb-link" href="#/ch4-trustworthy-ai/c4-7" data-nav="ch4-trustworthy-ai" data-anchor="c4-7" data-search="governance centralised decentralised hybrid model cards datasheets ai auditing"><span class="sb-num">06.7</span><span class="sb-title">Governance models aur trends</span></a>
+<a class="sb-link" href="#/ch5-modernization-ai" data-nav="ch5-modernization-ai" data-search="ch 5 · modernization using ai part 1 · ai and key concepts"><span class="sb-num">07</span><span class="sb-title">Ch 5 · Modernization Using AI</span></a>
+<a class="sb-link" href="#/ch5-modernization-ai/c5-1" data-nav="ch5-modernization-ai" data-anchor="c5-1" data-search="modernization fail 80 90 percent rewrite 84 percent digital transformation"><span class="sb-num">07.1</span><span class="sb-title">80–90% projects kyun fail</span></a>
+<a class="sb-link" href="#/ch5-modernization-ai/c5-2" data-nav="ch5-modernization-ai" data-anchor="c5-2" data-search="ai factory analyze test generation code transform deploy migrate repeat langflow"><span class="sb-num">07.2</span><span class="sb-title">AI-powered factory</span></a>
+<a class="sb-link" href="#/ch5-modernization-ai/c5-3" data-nav="ch5-modernization-ai" data-anchor="c5-3" data-search="figure langflow relational migrator rag testing first_name firstname"><span class="sb-num">07.3</span><span class="sb-title">Fig 5.5–5.8 — factory diagrams</span></a>
+<a class="sb-link" href="#/ch5-modernization-ai/c5-4" data-nav="ch5-modernization-ai" data-anchor="c5-4" data-search="private bank hundreds legacy apps 60x code migration 20x app days hours"><span class="sb-num">07.4</span><span class="sb-title">Private bank case — 60x faster</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Part 2 · Real-World Case Studies</span><span class="sb-count">66</span></div>
+<a class="sb-link" href="#/ch6-manufacturing-1" data-nav="ch6-manufacturing-1" data-search="ch 6 · manufacturing part 1 part 2 · real-world case studies"><span class="sb-num">08</span><span class="sb-title">Ch 6 · Manufacturing Part 1</span></a>
+<a class="sb-link" href="#/ch6-manufacturing-1/c6-1" data-nav="ch6-manufacturing-1" data-anchor="c6-1" data-search="abc classification a 20 80 b 30 15 c 50 5"><span class="sb-num">08.1</span><span class="sb-title">ABC classification — 20/80</span></a>
+<a class="sb-link" href="#/ch6-manufacturing-1/c6-2" data-nav="ch6-manufacturing-1" data-anchor="c6-2" data-search="mcic quantitative lead time holding cost order size stockout qualitative durability"><span class="sb-num">08.2</span><span class="sb-title">Multi-criteria classification</span></a>
+<a class="sb-link" href="#/ch6-manufacturing-1/c6-3" data-nav="ch6-manufacturing-1" data-anchor="c6-3" data-search="four step embeddings criteria agentic transform rerun classification"><span class="sb-num">08.3</span><span class="sb-title">4-step flow</span></a>
+<a class="sb-link" href="#/ch6-manufacturing-1/c6-4" data-nav="ch6-manufacturing-1" data-anchor="c6-4" data-search="code json review objectid durability sku1 49.92 5840 lead time 2"><span class="sb-num">08.4</span><span class="sb-title">Code — review aur product docs</span></a>
+<a class="sb-link" href="#/ch6-manufacturing-1/c6-5" data-nav="ch6-manufacturing-1" data-anchor="c6-5" data-search="weights annual dollar usage lead time customer satisfaction criteria generator"><span class="sb-num">08.5</span><span class="sb-title">Demo weights — 0.5/0.3/0.2</span></a>
+<a class="sb-link" href="#/ch7-manufacturing-2" data-nav="ch7-manufacturing-2" data-search="ch 7 · manufacturing part 2 part 2 · real-world case studies"><span class="sb-num">09</span><span class="sb-title">Ch 7 · Manufacturing Part 2</span></a>
+<a class="sb-link" href="#/ch7-manufacturing-2/c7-1" data-nav="ch7-manufacturing-2" data-anchor="c7-1" data-search="predictive maintenance deloitte 3 5 percent 15 20 downtime 10 30 inventory"><span class="sb-num">09.1</span><span class="sb-title">Predictive maintenance ke fayde</span></a>
+<a class="sb-link" href="#/ch7-manufacturing-2/c7-2" data-nav="ch7-manufacturing-2" data-anchor="c7-2" data-search="four stage prioritisation failure prediction repair plan guidance gearbox"><span class="sb-num">09.2</span><span class="sb-title">Four-stage strategy</span></a>
+<a class="sb-link" href="#/ch7-manufacturing-2/c7-3" data-nav="ch7-manufacturing-2" data-anchor="c7-3" data-search="energy case ceto 3 billion data points 30000 employees 69 countries italy"><span class="sb-num">09.3</span><span class="sb-title">Energy case — 3 billion points</span></a>
+<a class="sb-link" href="#/ch7-manufacturing-2/c7-4" data-nav="ch7-manufacturing-2" data-anchor="c7-4" data-search="soundhound fleet 40 shipments 18 trucks react thought action observe routeplan"><span class="sb-num">09.4</span><span class="sb-title">SoundHound aur fleet example</span></a>
+<a class="sb-link" href="#/ch7-manufacturing-2/c7-5" data-nav="ch7-manufacturing-2" data-anchor="c7-5" data-search="incident advisor nextjs fastapi langgraph openai voyage vin engine knocking"><span class="sb-num">09.5</span><span class="sb-title">Incident advisor — VIN case</span></a>
+<a class="sb-link" href="#/ch7-manufacturing-2/c7-6" data-nav="ch7-manufacturing-2" data-anchor="c7-6" data-search="table maintenance data types"><span class="sb-num">09.6</span><span class="sb-title">Table 7.1 — maintenance data</span></a>
+<a class="sb-link" href="#/ch8-media-telecom" data-nav="ch8-media-telecom" data-search="ch 8 · media and telecom part 2 · real-world case studies"><span class="sb-num">10</span><span class="sb-title">Ch 8 · Media and Telecom</span></a>
+<a class="sb-link" href="#/ch8-media-telecom/c8-1" data-nav="ch8-media-telecom" data-anchor="c8-1" data-search="media 74 percent referral decline 4 in 10 publishers new products"><span class="sb-num">10.1</span><span class="sb-title">Media landscape</span></a>
+<a class="sb-link" href="#/ch8-media-telecom/c8-2" data-nav="ch8-media-telecom" data-anchor="c8-2" data-search="netflix 1 billion recommendations personalisation"><span class="sb-num">10.2</span><span class="sb-title">Personalisation — Netflix $1B</span></a>
+<a class="sb-link" href="#/ch8-media-telecom/c8-3" data-nav="ch8-media-telecom" data-anchor="c8-3" data-search="telco 2.18 trillion telco as a service serverless"><span class="sb-num">10.3</span><span class="sb-title">Telco as a service</span></a>
+<a class="sb-link" href="#/ch8-media-telecom/c8-4" data-nav="ch8-media-telecom" data-anchor="c8-4" data-search="fraud us telco 80 percent down anonymised"><span class="sb-num">10.4</span><span class="sb-title">Fraud — 80% kam</span></a>
+<a class="sb-link" href="#/ch8-media-telecom/c8-5" data-nav="ch8-media-telecom" data-anchor="c8-5" data-search="worked examples world cup goal video toronto streaming issue"><span class="sb-num">10.5</span><span class="sb-title">Worked examples — video search</span></a>
+<a class="sb-link" href="#/ch9-cognigy" data-nav="ch9-cognigy" data-search="ch 9 · cognigy voice & chatbots part 2 · real-world case studies"><span class="sb-num">11</span><span class="sb-title">Ch 9 · Cognigy Voice & Chatbots</span></a>
+<a class="sb-link" href="#/ch9-cognigy/c9-1" data-nav="ch9-cognigy" data-anchor="c9-1" data-search="frankfurt airport strike 7 march 2024 lufthansa tier 1 airline continuity"><span class="sb-num">11.1</span><span class="sb-title">Frankfurt airport test</span></a>
+<a class="sb-link" href="#/ch9-cognigy/c9-2" data-nav="ch9-cognigy" data-anchor="c9-2" data-search="hubspot 90 percent immediate response customers"><span class="sb-num">11.2</span><span class="sb-title">90% immediate response</span></a>
+<a class="sb-link" href="#/ch9-cognigy/c9-3" data-nav="ch9-cognigy" data-anchor="c9-3" data-search="table deflection 25 95 percent average handle time"><span class="sb-num">11.3</span><span class="sb-title">Table 9.1 — deflection rates</span></a>
+<a class="sb-link" href="#/ch9-cognigy/c9-4" data-nav="ch9-cognigy" data-anchor="c9-4" data-search="table traditional chatbot agentic scripted dynamic context multi step learning"><span class="sb-num">11.4</span><span class="sb-title">Table 9.2 — chatbot vs agentic</span></a>
+<a class="sb-link" href="#/ch9-cognigy/c9-5" data-nav="ch9-cognigy" data-anchor="c9-5" data-search="car dealer chatbot truck dollar blunder"><span class="sb-num">11.5</span><span class="sb-title">Car-dealer blunder</span></a>
+<a class="sb-link" href="#/ch10-retail" data-nav="ch10-retail" data-search="ch 10 · retail part 2 · real-world case studies"><span class="sb-num">12</span><span class="sb-title">Ch 10 · Retail</span></a>
+<a class="sb-link" href="#/ch10-retail/c10-1" data-nav="ch10-retail" data-anchor="c10-1" data-search="personalised search 2 3x convert shoppers"><span class="sb-num">12.1</span><span class="sb-title">Personalised search — 2–3x convert</span></a>
+<a class="sb-link" href="#/ch10-retail/c10-2" data-nav="ch10-retail" data-anchor="c10-2" data-search="mckinsey 92 percent increase ai investment three years bain digital intent"><span class="sb-num">12.2</span><span class="sb-title">92% companies AI investment badhayengi</span></a>
+<a class="sb-link" href="#/ch10-retail/c10-3" data-nav="ch10-retail" data-anchor="c10-3" data-search="dynamic pricing figure 10.4 seven steps fuel costs"><span class="sb-num">12.3</span><span class="sb-title">Dynamic pricing — 7 steps</span></a>
+<a class="sb-link" href="#/ch10-retail/c10-4" data-nav="ch10-retail" data-anchor="c10-4" data-search="conversational commerce 50 60 percent shoppers prefer"><span class="sb-num">12.4</span><span class="sb-title">Conversational commerce</span></a>
+<a class="sb-link" href="#/ch10-retail/c10-5" data-nav="ch10-retail" data-anchor="c10-5" data-search="digital receipt figure 10.5 five steps"><span class="sb-num">12.5</span><span class="sb-title">Digital receipt — 5 steps</span></a>
+<a class="sb-link" href="#/ch11-financial-services" data-nav="ch11-financial-services" data-search="ch 11 · financial services part 2 · real-world case studies"><span class="sb-num">13</span><span class="sb-title">Ch 11 · Financial Services</span></a>
+<a class="sb-link" href="#/ch11-financial-services/c11-1" data-nav="ch11-financial-services" data-anchor="c11-1" data-search="voyage finance 2 embeddings financial text"><span class="sb-num">13.1</span><span class="sb-title">Voyage finance-2 embeddings</span></a>
+<a class="sb-link" href="#/ch11-financial-services/c11-2" data-nav="ch11-financial-services" data-anchor="c11-2" data-search="base39 sao paulo fintech ceo approach"><span class="sb-num">13.2</span><span class="sb-title">Base39 Sao Paulo</span></a>
+<a class="sb-link" href="#/ch11-financial-services/c11-3" data-nav="ch11-financial-services" data-anchor="c11-3" data-search="asian bank genai chatbot figure 11.4 rag workflow atlas feature store"><span class="sb-num">13.3</span><span class="sb-title">Asian bank chatbot aur RAG</span></a>
+<a class="sb-link" href="#/ch11-financial-services/c11-4" data-nav="ch11-financial-services" data-anchor="c11-4" data-search="ambee india climate data 1 km radius precision"><span class="sb-num">13.4</span><span class="sb-title">Ambee — 1 km climate data</span></a>
+<a class="sb-link" href="#/ch11-financial-services/c11-5" data-nav="ch11-financial-services" data-anchor="c11-5" data-search="celent 73 percent corporate banking truncated reader"><span class="sb-num">13.5</span><span class="sb-title">Celent 73% — truncated</span></a>
+<a class="sb-link" href="#/ch12-regdata" data-nav="ch12-regdata" data-search="ch 12 · regdata semantic protection part 2 · real-world case studies"><span class="sb-num">14</span><span class="sb-title">Ch 12 · RegData Semantic Protection</span></a>
+<a class="sb-link" href="#/ch12-regdata/c12-1" data-nav="ch12-regdata" data-anchor="c12-1" data-search="problem sensitive data llm reasoning without seeing real data"><span class="sb-num">14.1</span><span class="sb-title">Problem — sensitive data aur LLM</span></a>
+<a class="sb-link" href="#/ch12-regdata/c12-2" data-nav="ch12-regdata" data-anchor="c12-2" data-search="tokenisation pii_001 cid_017 fin_042 deterministic semantic"><span class="sb-num">14.2</span><span class="sb-title">Deterministic semantic tokenisation</span></a>
+<a class="sb-link" href="#/ch12-regdata/c12-3" data-nav="ch12-regdata" data-anchor="c12-3" data-search="worked examples iban bank_token 300k chf lawyer 200k chf"><span class="sb-num">14.3</span><span class="sb-title">Worked examples — IBAN aur transfers</span></a>
+<a class="sb-link" href="#/ch12-regdata/c12-4" data-nav="ch12-regdata" data-anchor="c12-4" data-search="reverse mapping authorised users originals restore"><span class="sb-num">14.4</span><span class="sb-title">Reverse mapping</span></a>
+<a class="sb-link" href="#/ch12-regdata/c12-5" data-nav="ch12-regdata" data-anchor="c12-5" data-search="use cases regulatory reporting cross border data sharing ai training protected"><span class="sb-num">14.5</span><span class="sb-title">Use cases</span></a>
+<a class="sb-link" href="#/ch13-banking-copilots" data-nav="ch13-banking-copilots" data-search="ch 13 · banking genai copilots part 2 · real-world case studies"><span class="sb-num">15</span><span class="sb-title">Ch 13 · Banking GenAI Copilots</span></a>
+<a class="sb-link" href="#/ch13-banking-copilots/c13-1" data-nav="ch13-banking-copilots" data-anchor="c13-1" data-search="relationship manager 20 30 percent client interaction"><span class="sb-num">15.1</span><span class="sb-title">Relationship manager ka time</span></a>
+<a class="sb-link" href="#/ch13-banking-copilots/c13-2" data-nav="ch13-banking-copilots" data-anchor="c13-2" data-search="business impact 10 25 percent revenue uplift second metric truncated"><span class="sb-num">15.2</span><span class="sb-title">Business impact — 10–25% uplift</span></a>
+<a class="sb-link" href="#/ch13-banking-copilots/c13-3" data-nav="ch13-banking-copilots" data-anchor="c13-3" data-search="european bank call centre 2x runtime 60x diarisation 3x gpu"><span class="sb-num">15.3</span><span class="sb-title">European bank call centre</span></a>
+<a class="sb-link" href="#/ch13-banking-copilots/c13-4" data-nav="ch13-banking-copilots" data-anchor="c13-4" data-search="figure vad whisper sentiment nlp rag clustering research"><span class="sb-num">15.4</span><span class="sb-title">Fig 13.1 — VAD se RAG tak</span></a>
+<a class="sb-link" href="#/ch13-banking-copilots/c13-5" data-nav="ch13-banking-copilots" data-anchor="c13-5" data-search="four pipelines data application development cicd governance monitoring"><span class="sb-num">15.5</span><span class="sb-title">Four pipelines</span></a>
+<a class="sb-link" href="#/ch14-insurance-value" data-nav="ch14-insurance-value" data-search="ch 14 · ai in insurance part 2 · real-world case studies"><span class="sb-num">16</span><span class="sb-title">Ch 14 · AI in Insurance</span></a>
+<a class="sb-link" href="#/ch14-insurance-value/c14-1" data-nav="ch14-insurance-value" data-anchor="c14-1" data-search="fraud 308 billion coalition against insurance fraud us"><span class="sb-num">16.1</span><span class="sb-title">Fraud — $308B se zyada</span></a>
+<a class="sb-link" href="#/ch14-insurance-value/c14-2" data-nav="ch14-insurance-value" data-anchor="c14-2" data-search="claims q4 15000 damage photos vector search similar claim"><span class="sb-num">16.2</span><span class="sb-title">Claims — Q4 vector search query</span></a>
+<a class="sb-link" href="#/ch14-insurance-value/c14-3" data-nav="ch14-insurance-value" data-anchor="c14-3" data-search="four value areas claims underwriting fraud customer experience"><span class="sb-num">16.3</span><span class="sb-title">4 value areas</span></a>
+<a class="sb-link" href="#/ch14-insurance-value/c14-4" data-nav="ch14-insurance-value" data-anchor="c14-4" data-search="code query example vector search stages"><span class="sb-num">16.4</span><span class="sb-title">Code — 1 query example</span></a>
+<a class="sb-link" href="#/ch15-underwriting" data-nav="ch15-underwriting" data-search="ch 15 · automating underwriting part 2 · real-world case studies"><span class="sb-num">17</span><span class="sb-title">Ch 15 · Automating Underwriting</span></a>
+<a class="sb-link" href="#/ch15-underwriting/c15-1" data-nav="ch15-underwriting" data-anchor="c15-1" data-search="abc construction 15m revenue 2m 4m limits 25 vehicles bic 44 base rate 8.50"><span class="sb-num">17.1</span><span class="sb-title">ABC Construction — worked example</span></a>
+<a class="sb-link" href="#/ch15-underwriting/c15-2" data-nav="ch15-underwriting" data-anchor="c15-2" data-search="per quote 8 vector searches 10 fireworks calls 15847 tokens 9234 6613 94 percent 23 citations"><span class="sb-num">17.2</span><span class="sb-title">Per-quote metrics — 15,847 tokens</span></a>
+<a class="sb-link" href="#/ch15-underwriting/c15-3" data-nav="ch15-underwriting" data-anchor="c15-3" data-search="table cost 125 12 90 percent down high risk 60 89 compliance 100"><span class="sb-num">17.3</span><span class="sb-title">Table 15.1 — cost $125 se $12</span></a>
+<a class="sb-link" href="#/ch15-underwriting/c15-4" data-nav="ch15-underwriting" data-anchor="c15-4" data-search="daily routine 15 quotes reviewed 25 overnight batch 15 standard 2 minutes"><span class="sb-num">17.4</span><span class="sb-title">Daily routine</span></a>
+<a class="sb-link" href="#/ch15-underwriting/c15-5" data-nav="ch15-underwriting" data-anchor="c15-5" data-search="code vectorsearch extract_email_info embeddings fireworks json five step rag"><span class="sb-num">17.5</span><span class="sb-title">Code steps — 5-step RAG flow</span></a>
+<a class="sb-link" href="#/ch16-healthcare" data-nav="ch16-healthcare" data-search="ch 16 · healthcare & life sciences part 2 · real-world case studies"><span class="sb-num">18</span><span class="sb-title">Ch 16 · Healthcare & Life Sciences</span></a>
+<a class="sb-link" href="#/ch16-healthcare/c16-1" data-nav="ch16-healthcare" data-anchor="c16-1" data-search="47 minute problem doctor finding information"><span class="sb-num">18.1</span><span class="sb-title">47-minute problem</span></a>
+<a class="sb-link" href="#/ch16-healthcare/c16-2" data-nav="ch16-healthcare" data-anchor="c16-2" data-search="ct case 8mm spiculated nodule right upper lobe 30 pack year 6mm may july"><span class="sb-num">18.2</span><span class="sb-title">CT case — 8mm nodule</span></a>
+<a class="sb-link" href="#/ch16-healthcare/c16-3" data-nav="ch16-healthcare" data-anchor="c16-3" data-search="autism 1 in 36 children 2 million less than half services centralreach"><span class="sb-num">18.3</span><span class="sb-title">Autism — 1 in 36 children</span></a>
+<a class="sb-link" href="#/ch16-healthcare/c16-4" data-nav="ch16-healthcare" data-anchor="c16-4" data-search="novoscribe amazon bedrock langchain mongodb atlas"><span class="sb-num">18.4</span><span class="sb-title">NovoScribe — Bedrock + LangChain</span></a>
+<a class="sb-link" href="#/ch16-healthcare/c16-5" data-nav="ch16-healthcare" data-anchor="c16-5" data-search="code fhir diagnosticreport documentversion 4.0.1"><span class="sb-num">18.5</span><span class="sb-title">Code — FHIR DiagnosticReport</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Part 3 · The Future of Intelligent Enterprise</span><span class="sb-count">16</span></div>
+<a class="sb-link" href="#/ch17-document-management" data-nav="ch17-document-management" data-search="ch 17 · document management part 3 · the future of intelligent enterprise"><span class="sb-num">19</span><span class="sb-title">Ch 17 · Document Management</span></a>
+<a class="sb-link" href="#/ch17-document-management/c17-1" data-nav="ch17-document-management" data-anchor="c17-1" data-search="document problem 90 percent unstructured 3.6 hours searching venturebeat"><span class="sb-num">19.1</span><span class="sb-title">Document problem — 90% unstructured</span></a>
+<a class="sb-link" href="#/ch17-document-management/c17-2" data-nav="ch17-document-management" data-anchor="c17-2" data-search="encore mongodb aws bedrock instant content intelligence faceted search vector"><span class="sb-num">19.2</span><span class="sb-title">Encore solution</span></a>
+<a class="sb-link" href="#/ch17-document-management/c17-3" data-nav="ch17-document-management" data-anchor="c17-3" data-search="document types contracts reports correspondence"><span class="sb-num">19.3</span><span class="sb-title">Document types</span></a>
+<a class="sb-link" href="#/ch18-dataworkz" data-nav="ch18-dataworkz" data-search="ch 18 · democratizing agentic ai part 3 · the future of intelligent enterprise"><span class="sb-num">20</span><span class="sb-title">Ch 18 · Democratizing Agentic AI</span></a>
+<a class="sb-link" href="#/ch18-dataworkz/c18-1" data-nav="ch18-dataworkz" data-anchor="c18-1" data-search="case 1 client insight engine pdfs salesforce dynamic scenarios feedback"><span class="sb-num">20.1</span><span class="sb-title">Case 1 — Client Insight Engine</span></a>
+<a class="sb-link" href="#/ch18-dataworkz/c18-2" data-nav="ch18-dataworkz" data-anchor="c18-2" data-search="case 2 devops efficiency agent confluence jira slack sev2 analytics ticket"><span class="sb-num">20.2</span><span class="sb-title">Case 2 — DevOps Efficiency Agent</span></a>
+<a class="sb-link" href="#/ch18-dataworkz/c18-3" data-nav="ch18-dataworkz" data-anchor="c18-3" data-search="case 3 brand messaging agent persona rag orchestration"><span class="sb-num">20.3</span><span class="sb-title">Case 3 — Brand Messaging Agent</span></a>
+<a class="sb-link" href="#/ch18-dataworkz/c18-4" data-nav="ch18-dataworkz" data-anchor="c18-4" data-search="maturity nascent evolving mature principles high impact agile no code"><span class="sb-num">20.4</span><span class="sb-title">Maturity model — Nascent se Mature</span></a>
+<a class="sb-link" href="#/ch18-dataworkz/c18-5" data-nav="ch18-dataworkz" data-anchor="c18-5" data-search="future virtual employees ethics"><span class="sb-num">20.5</span><span class="sb-title">Future — virtual employees</span></a>
+<a class="sb-link" href="#/ch19-outlook" data-nav="ch19-outlook" data-search="ch 19 · outlook part 3 · the future of intelligent enterprise"><span class="sb-num">21</span><span class="sb-title">Ch 19 · Outlook</span></a>
+<a class="sb-link" href="#/ch19-outlook/c19-1" data-nav="ch19-outlook" data-anchor="c19-1" data-search="mcp anthropic 2024 standardise data tools mongodb server clusters collections"><span class="sb-num">21.1</span><span class="sb-title">Model Context Protocol</span></a>
+<a class="sb-link" href="#/ch19-outlook/c19-2" data-nav="ch19-outlook" data-anchor="c19-2" data-search="causal ai correlation cause"><span class="sb-num">21.2</span><span class="sb-title">Causal AI — correlation se cause</span></a>
+<a class="sb-link" href="#/ch19-outlook/c19-3" data-nav="ch19-outlook" data-anchor="c19-3" data-search="memory ralf remember adapt learn forget"><span class="sb-num">21.3</span><span class="sb-title">Memory — RALF</span></a>
+<a class="sb-link" href="#/ch19-outlook/c19-4" data-nav="ch19-outlook" data-anchor="c19-4" data-search="seven universal patterns context memory retrieval architecture governance composability unified data"><span class="sb-num">21.4</span><span class="sb-title">Seven universal patterns</span></a>
+<a class="sb-link" href="#/ch19-outlook/c19-5" data-nav="ch19-outlook" data-anchor="c19-5" data-search="constitutional ai alignment anthropic"><span class="sb-num">21.5</span><span class="sb-title">Constitutional AI</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Back matter</span><span class="sb-count">4</span></div>
+<a class="sb-link" href="#/afterword-index" data-nav="afterword-index" data-search="afterword, index & other books back matter"><span class="sb-num">22</span><span class="sb-title">Afterword, Index & Other Books</span></a>
+<a class="sb-link" href="#/afterword-index/ax-1" data-nav="afterword-index" data-anchor="ax-1" data-search="afterword three insights data architecture genai rag agentic context systems action"><span class="sb-num">22.1</span><span class="sb-title">Afterword — 3 insights</span></a>
+<a class="sb-link" href="#/afterword-index/ax-2" data-nav="afterword-index" data-anchor="ax-2" data-search="index alphabetical agent 169 agentic ai 37 252 381 typos"><span class="sb-num">22.2</span><span class="sb-title">Index sample</span></a>
+<a class="sb-link" href="#/afterword-index/ax-3" data-nav="afterword-index" data-anchor="ax-3" data-search="other books vector search rag salesforce databricks vector databases rag revolution"><span class="sb-num">22.3</span><span class="sb-title">Other Books You May Enjoy</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Labs</span><span class="sb-count">8</span></div>
+<a class="sb-link" href="#/labs/abc" data-nav="labs" data-anchor="abc" data-search="abc classifier annual dollar usage lead time satisfaction"><span class="sb-num">L1</span><span class="sb-title">ABC Classifier</span></a>
+<a class="sb-link" href="#/labs/ragagent" data-nav="labs" data-anchor="ragagent" data-search="rag agent chooser task type retrieval autonomous"><span class="sb-num">L2</span><span class="sb-title">RAG vs Agent Chooser</span></a>
+<a class="sb-link" href="#/labs/soa" data-nav="labs" data-anchor="soa" data-search="system action record insight action classifier"><span class="sb-num">L3</span><span class="sb-title">System of Action — Record, Insight ya Action?</span></a>
+<a class="sb-link" href="#/labs/token" data-nav="labs" data-anchor="token" data-search="tokenisation pii cid fin reverse mapping"><span class="sb-num">L4</span><span class="sb-title">Semantic Tokenisation Lab</span></a>
+<a class="sb-link" href="#/labs/uw" data-nav="labs" data-anchor="uw" data-search="underwriting time cost 125 12 98 percent faster"><span class="sb-num">L5</span><span class="sb-title">Underwriting Time & Cost Calculator</span></a>
+<a class="sb-link" href="#/labs/sixr" data-nav="labs" data-anchor="sixr" data-search="six r refactor replatform rehost rearchitect rebuild replace"><span class="sb-num">L6</span><span class="sb-title">Modernization Strategy Picker — 6 Rs</span></a>
+<a class="sb-link" href="#/labs/trust7" data-nav="labs" data-anchor="trust7" data-search="trustworthy ai checklist eu seven requirements"><span class="sb-num">L7</span><span class="sb-title">Trustworthy AI Checklist — 7 Requirements</span></a>
+<a class="sb-link" href="#/labs/quiz" data-nav="labs" data-anchor="quiz" data-search="quiz ai ready enterprise chapters"><span class="sb-num">L8</span><span class="sb-title">AI-Ready Enterprise Quiz</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>End Matter</span><span class="sb-count">3</span></div>
+<a class="sb-link" href="#/faqs" data-nav="faqs" data-search="faqs sawaal jawab"><span class="sb-num">23</span><span class="sb-title">FAQs</span></a>
+<a class="sb-link" href="#/discrepancies" data-nav="discrepancies" data-search="discrepancies alag values galti"><span class="sb-num">24</span><span class="sb-title">Discrepancies</span></a>
+<a class="sb-link" href="#/trust-check" data-nav="trust-check" data-search="trust check verify counts self check"><span class="sb-num">25</span><span class="sb-title">Trust Check</span></a>
+</div>
+</nav>
+<div class="sb-foot"><span><span class="sb-dot"></span>O'Reilly · Packt · Sep 2025</span><span>510 pages</span></div>
+</aside>
+<main id="main"><div id="progress"><div id="progress-bar"></div></div><div class="wrap">
+<section class="section" id="sec-home" data-title="Architectures for the Intelligent AI-Ready Enterprise" hidden>
+<div class="home-hero">
+<div class="sec-meta"><span class="num-chip">O'REILLY · #184</span><span class="sec-group">Packt · September 2025 · 510 pages</span></div>
+<h1>Architectures for the Intelligent AI-Ready Enterprise</h1>
+<p class="lead">Building real-world solutions with MongoDB — poori kitab Hinglish me, ek hi page par. Part 1 me AI ke key concepts, Part 2 me manufacturing se healthcare tak 11 industry case studies, Part 3 me future outlook — har chapter, har table, har figure, aur 8 labs me khud aazma bhi sakte ho.</p>
+<div class="home-stats">
+<div class="home-stat"><b>22</b><span>Sections</span></div>
+<div class="home-stat"><b>144</b><span>Sidebar entries</span></div>
+<div class="home-stat"><b>19</b><span>Figures</span></div>
+<div class="home-stat"><b>11</b><span>Tables</span></div>
+<div class="home-stat"><b>8</b><span>Labs</span></div>
+<div class="home-stat"><b>36</b><span>FAQs</span></div>
+</div>
+</div>
+
+<div class="cover-box"><div class="cover-inner">
+<div class="cover-kicker">O'REILLY · PACKT · SEP 2025</div>
+<div class="cover-title">Architectures for the<br>Intelligent AI-Ready<br>Enterprise</div>
+<div class="cover-sub">Building real-world solutions with MongoDB</div>
+<div class="cover-meta">510 pages · Intermediate to advanced · Skill: AI</div>
+</div></div>
+
+<h3>Kitab ke facts — ek nazar me</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody><tr><td>Poora title</td><td>Architectures for the Intelligent AI-Ready Enterprise — Building real-world solutions with MongoDB</td></tr><tr><td>Publisher</td><td>Packt Publishing</td></tr><tr><td>Published</td><td>September 2025 (book page) / © 2025 (inside) — first-published month par farq hai, Discrepancies dekho</td></tr><tr><td>Print length</td><td>510 pages</td></tr><tr><td>Reading time</td><td>Book page 13h 29m vs reader "Approx. 12 hours left" (Discrepancies dekho)</td></tr><tr><td>Level</td><td>Intermediate to advanced</td></tr><tr><td>Skill</td><td>AI</td></tr><tr><td>Rating</td><td>Koi nahi — book page par "Write first review"</td></tr><tr><td>ISBN</td><td>978-1-80611-715-4 (printed, URL number se match karta hai)</td></tr><tr><td>Structure</td><td>Front matter + Preface + Part 1 (Ch 1–5) + Part 2 (Ch 6–16) + Part 3 (Ch 17–19) + Afterword + Index + Other Books</td></tr><tr><td>Figures / Tables / Code</td><td>129 figures, 5 tables, lagbhag 19 code blocks (mostly JSON / query snippets)</td></tr></tbody></table></div>
+<h3>Is page par kya-kya hai</h3>
+<div class="home-groups">
+<a class="home-group" href="#/ch2-genai-rag-agentic"><span class="cnt">04</span><h3>GenAI, RAG, Agentic AI</h3><p>AI evolution timeline, embeddings, RAG ke 8 steps, agent workflow — teeno alag tools hain.</p></a>
+<a class="home-group" href="#/ch3-system-of-action"><span class="cnt">05</span><h3>The System of Action</h3><p>Six pillars, flight rebooking flow — record, insight aur action ka farq.</p></a>
+<a class="home-group" href="#/ch4-trustworthy-ai"><span class="cnt">06</span><h3>Trustworthy AI</h3><p>Breach ka 200 din ka sach, Table 4.1 explainability, governance models.</p></a>
+<a class="home-group" href="#/ch6-manufacturing-1"><span class="cnt">08</span><h3>Manufacturing — ABC Classification</h3><p>20/80 split, multi-criteria classification, demo weights 0.5/0.3/0.2.</p></a>
+<a class="home-group" href="#/ch12-regdata"><span class="cnt">14</span><h3>RegData — Semantic Tokenisation</h3><p>[PII_001] tokens se LLM bina real data dekhe reason karta hai.</p></a>
+<a class="home-group" href="#/ch15-underwriting"><span class="cnt">17</span><h3>Underwriting Automation</h3><p>ABC Construction case — cost $125 se $12, 15,847 tokens per quote.</p></a>
+<a class="home-group" href="#/ch19-outlook"><span class="cnt">21</span><h3>Outlook — 7 Universal Patterns</h3><p>MCP, causal AI, RALF memory, aur saat patterns jo har architecture par lagu hote hain.</p></a>
+<a class="home-group" href="#/labs"><span class="cnt">L1–L8</span><h3>Labs</h3><p>8 interactive labs — ABC classifier, tokenisation, underwriting calculator, 6 Rs picker, quiz aur aur.</p></a>
+<a class="home-group" href="#/trust-check"><span class="cnt">25</span><h3>Trust Check</h3><p>Live counts, self-check button, cross-check table aur out-of-scope list — khud verify karo.</p></a>
+</div>
+<p style="margin-top:18px">Is page ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></p>
+</section>
+<section class="section" id="sec-front-matter" data-doc="1" data-title="Front Matter — Kitaab se pehchan" hidden><div class="sec-meta"><span class="num-chip">01</span><span class="sec-group">Kitab ki shuruaat</span></div><h1>Front Matter — Kitaab se pehchan</h1>
+<p class="lead">Ye kitab MongoDB ke saath real-world AI-ready enterprise solutions banane ki architectures batati hai — Part 1 me key concepts, Part 2 me 11 industry case studies, Part 3 me future outlook. Poori kitab Hinglish me, ek hi page par.</p>
+<h3 id="fm-1">Title page aur copyright</h3>
+<p>Title: <strong>Architectures for the Intelligent AI-Ready Enterprise</strong>. Subtitle (title page): <strong>Building real-world solutions with MongoDB</strong>. Publisher: Packt Publishing. Book page: September 2025, 510 print pages, 13h 29m reading time. Level: Intermediate to advanced. Skill (book page): AI. Rating: koi nahi — book page par "Write first review" dikhta hai.</p>
+<p>Printed ISBN: <strong>978-1-80611-715-4</strong> (copyright page) — URL number 9781806117154 ke digits same hain, isliye ISBN ke roop me diya ja sakta hai. Book-page URL: https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</p>
+<p>Copyright: © 2025 Packt Publishing. Front matter me ek hi file (FM.xhtml) ke do alag renderings mile — pehle me "First published: June 2025, Production reference: 1270625", baad me "First published: September 2025, Production reference: 1290825". Book page September 2025 kehta hai. Dono values Discrepancies me hain.</p>
+<h3 id="fm-2">Foreword — data foundation pehle</h3>
+<p>Foreword MongoDB ke CTO ka hai. Mukhya baat: is baar farq pace of change ka hai — sawaal ye nahi ki AI reshape karega ya nahi, sawaal ye hai ki kitni tezi se karega. Data foundation pehle aana chahiye. Ek badi financial institution ka example diya gaya hai jo batch fraud detection se real-time par gayi (figures nahi diye gaye). Document data models AI ke liye central hote ja rahe hain. Trust, governance aur security par bhi dhyaan hai. Audience: technology leaders, architects, engineers, data scientists.</p>
+<h3 id="fm-3">Note from the author</h3>
+<p>Pehle lekhak ka note (MongoDB me Field CTO): LLMs transformer architectures par 2018 se shuru hue; NLP rule-based aur narrow systems se aage badha; early vector/semantic-search kaam se ek RAG solution bana jo PDFs padhkar unse answer deta tha; 2023–2024 me reference architectures bane; summer 2025 me industry solution designs ko compile karne ka directive aaya; partner collaboration se content aur rich hua.</p>
+<h3 id="fm-4">Contributors aur reviewers</h3>
+<p>Contributors: <strong>14</strong> (teen lekhakon ke alawa) — har ek ki bio me 20–30+ saal ka experience hai. Reviewers: <strong>5</strong> — MongoDB ke search, solutions architecture aur product management se. Acknowledgements me bataya gaya hai ki kitab ki shuruaat MongoDB ke industry-solutions kaam ko kitab me badalne ki challenge se hui; education aur documentation lead ne iska proposal diya tha. Ye kitab builders, architects aur strategists ke liye hai.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/home"><span class="pn-label">← Pichhla</span><span class="pn-title">Home</span></a><a class="pn-btn" href="#/preface"><span class="pn-label">Agla →</span><span class="pn-title">Preface</span></a></div></section>
+<section class="section" id="sec-preface" data-doc="1" data-title="Preface" hidden><div class="sec-meta"><span class="num-chip">02</span><span class="sec-group">Kitab ki shuruaat</span></div><h1>Preface</h1>
+<p class="lead">Preface batata hai: ye kitab kiske liye hai, har chapter me kya hai, aur conventions kya hain. Koi deep AI knowledge nahi chahiye — data systems se comfort kaafi hai.</p>
+<h3 id="pf-1">Kis ke liye hai kitab</h3>
+<p>Audience: IT decision-makers, enterprise/solution architects, technical builders aur business strategists. Level: Intermediate to advanced. Deep AI knowledge ki zaroorat nahi — data systems se aaram se kaam chal jayega.</p>
+<h3 id="pf-2">Chapter-by-chapter tour</h3>
+<ul>
+<li><strong>Part 1 (Ch 1–5)</strong> — modernization, GenAI/RAG/agentic, systems of action, trust/governance, AI-driven modernization.</li>
+<li><strong>Part 2 (Ch 6–16)</strong> — manufacturing (2 chapters), media/telecom, Cognigy voice/chatbots, retail, finance, RegData semantic protection, banking copilots, insurance value, underwriting automation, healthcare.</li>
+<li><strong>Part 3 (Ch 17–19)</strong> — document management, Dataworkz se agentic AI ka democratization, outlook.</li>
+<li><strong>Back matter</strong> — Afterword, Index, Other Books You May Enjoy.</li>
+</ul>
+<h3 id="pf-3">Conventions aur links</h3>
+<p>Conventions: code words text me, bold = naye terms / commands. Colour images Packt ki site par link se milti hain; free DRM-free PDF bhi link se milta hai. Feedback, errata submit karne aur piracy report karne ke emails kitab me diye gaye hain.</p>
+<p>Preface me ek code example bhi hai: ek JSON agent definition — fields hain email, name, description, persona, tasks, tools (vector search, retrieval, web search), planning aur guardrails. Poora JSON notes me nahi tha, isliye yahan structure hi dikhaya gaya hai:</p>
+<pre>{
+  "name": "agent ka naam",
+  "description": "agent kya karta hai",
+  "persona": "agent ka role",
+  "tasks": ["task 1", "task 2"],
+  "tools": ["vector search", "retrieval", "web search"],
+  "planning": "plan kaise banega",
+  "guardrails": "limits kya hain"
+}</pre>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/front-matter"><span class="pn-label">← Pichhla</span><span class="pn-title">Front Matter — Kitaab se pehchan</span></a><a class="pn-btn" href="#/ch1-modernization"><span class="pn-label">Agla →</span><span class="pn-title">Ch 1 — AI Modernization to Innovation</span></a></div></section>
+<section class="section" id="sec-ch1-modernization" data-doc="1" data-title="Ch 1 — AI Modernization to Innovation" hidden><div class="sec-meta"><span class="num-chip">03</span><span class="sec-group">Part 1 · AI and Key Concepts</span></div><h1>Ch 1 — AI Modernization to Innovation</h1>
+<p class="lead">Modernization ka matlab sirf purana code naya karna nahi hai — innovation, inflection points aur AI ka intersection samajhna hai.</p>
+<h3 id="c1-1">Innovation ke 4 types</h3>
+<ul>
+<li><strong>Product innovation</strong> — paper maps se GPS tak.</li>
+<li><strong>Process innovation</strong> — RPA se autonomous underwriting aur real-time claims tak.</li>
+<li><strong>Business model innovation</strong> — DVD rental se streaming tak.</li>
+<li><strong>Social innovation</strong> — ESG, Brazil me PicPay jaisi examples.</li>
+</ul>
+<h3 id="c1-2">Strategic inflection point</h3>
+<p>Strategic inflection point ka concept: jab industry ki buniyaad hi badal jaaye. Example: Intel ka 1980s shift — Japanese competition ke saamne memory se microprocessors ki taraf. Jo companies inflection point ko pehchan leti hain, wahi aage badhti hain.</p>
+<h3 id="c1-3">5 capabilities</h3>
+<p>AI inflection point ko navigate karne ke liye 5 capabilities chahiye:</p>
+<ol>
+<li>Flexible data infrastructure</li>
+<li>Vector embeddings / semantic search me fluency</li>
+<li>AI aur operations ko jodne wali architectures</li>
+<li>Data-consistency strategies — jaise change data capture</li>
+<li>Responsible-AI guardrails</li>
+</ol>
+<h3 id="c1-4">Modernization kya hai</h3>
+<p>Modernization me ye sab aata hai: digitalization, digitization, upgrades/refactoring, integration aur cybersecurity. Legacy hardware ke cycles 3–5 saal ke hote hain, jabki software decades se lekar aadhi sadi tak purana ho sakta hai. Isiliye modernization ek baar ka kaam nahi — continuous process hai.</p>
+<h3 id="c1-5">6 modernization strategies</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Strategy</th><th>Matlab</th><th>Example</th></tr></thead><tbody><tr><td>Refactoring</td><td>Code sudharo, scope same</td><td>Ruby → Rust; purana Java/Spring → modern Java/Quarkus</td></tr><tr><td>Replatforming</td><td>Platform badlo, code mostly same</td><td>—</td></tr><tr><td>Rehosting</td><td>Lift-and-shift</td><td>Jaise ka taisa naye infra par</td></tr><tr><td>Rearchitecting</td><td>Architecture badlo</td><td>Containers / microservices</td></tr><tr><td>Rebuilding</td><td>Same scope, naya code</td><td>—</td></tr><tr><td>Replacing</td><td>Nayi requirements ke liye naya system</td><td>—</td></tr></tbody></table></div>
+<p>Kaunsi strategy kab chunein — ye Lab 6 me practice karo.</p>
+<h3 id="c1-6">AI pitfall — 500 projects</h3>
+<p>Warning wala case: ek multinational ne 12 mahine me <strong>500 AI projects</strong> chalaye aur <strong>ek bhi production tak nahi pahuncha</strong>. Wajah: koi clear business problem nahi thi, production/CI ka koi plan nahi tha, aur sample data use hua tha real-time data ki jagah. Saath me ek aur warning: dataset me calibration change se manufacturing me unsellable ya dangerous goods ban sakte hain.</p>
+<h3 id="c1-7">Modern data platforms</h3>
+<p>Modern platforms kya dete hain: schema flexibility, real-time access, horizontal scaling, operational data ke saath vector search, incremental hybrid migration aur sync. Is chapter me koi figure, table ya code nahi hai — References 2 hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/preface"><span class="pn-label">← Pichhla</span><span class="pn-title">Preface</span></a><a class="pn-btn" href="#/ch2-genai-rag-agentic"><span class="pn-label">Agla →</span><span class="pn-title">Ch 2 — What Sets GenAI, RAG, and Agentic AI Apart</span></a></div></section>
+<section class="section" id="sec-ch2-genai-rag-agentic" data-doc="1" data-title="Ch 2 — What Sets GenAI, RAG, and Agentic AI Apart" hidden><div class="sec-meta"><span class="num-chip">04</span><span class="sec-group">Part 1 · AI and Key Concepts</span></div><h1>Ch 2 — What Sets GenAI, RAG, and Agentic AI Apart</h1>
+<p class="lead">GenAI, RAG aur agentic AI — teeno alag tools hain. Inhe alag samajhna hi is chapter ka core hai.</p>
+<h3 id="c2-1">AI ki evolution — timeline</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI evolution timeline"><rect x="2" y="2" width="716" height="166" rx="10" fill="#0a0b0d"/><line x1="30" y1="85" x2="690" y2="85" stroke="#9ee939" stroke-width="2"/><g font-family="Inter,sans-serif" font-size="12" fill="#e3e2e6" text-anchor="middle"><circle cx="60" cy="85" r="6" fill="#9ee939"/><text x="60" y="60">1955</text><text x="60" y="115" fill="#8b947d">AI term coined</text><circle cx="150" cy="85" r="6" fill="#9ee939"/><text x="150" y="60">1956</text><text x="150" y="115" fill="#8b947d">Dartmouth</text><circle cx="270" cy="85" r="6" fill="#9ee939"/><text x="270" y="60">2007</text><text x="270" y="115" fill="#8b947d">CUDA</text><circle cx="360" cy="85" r="6" fill="#9ee939"/><text x="360" y="60">2010–11</text><text x="360" y="115" fill="#8b947d">Spark · Watson</text><circle cx="470" cy="85" r="6" fill="#9ee939"/><text x="470" y="60">2016</text><text x="470" y="115" fill="#8b947d">AlphaGo, Seoul</text><circle cx="570" cy="85" r="6" fill="#9ee939"/><text x="570" y="60">2017</text><text x="570" y="115" fill="#8b947d">Transformer paper</text><circle cx="665" cy="85" r="6" fill="#9ee939"/><text x="665" y="60">GPT-3</text><text x="665" y="115" fill="#8b947d">mainstream</text></g></svg></div><figcaption><strong>Figure 2.1–2.11 — AI evolution timeline</strong><br>1955 me AI term coin hua, 1956 me Dartmouth, 2007 me CUDA, 2010 me Spark, 2011 me Watson ne Jeopardy jeeta, March 2016 me AlphaGo ne Seoul me Go champion ko haraya, 2017 me "Attention Is All You Need" paper aaya, phir GPT-3 mainstream hua. Ye Fig 2.1–2.11 ka timeline hai; is chapter me 11 figures hain.</figcaption></figure>
+<h3 id="c2-2">GenAI kaise kaam karta hai</h3>
+<p>GenAI process ke 5 stages hain — bade training dataset se lekar generated output tak. GenAI vs traditional AI: traditional AI analyse/predict karta hai, GenAI naya content banata hai. Risks bhi hain — hallucination, bias, misuse — isliye guardrails chahiye.</p>
+<h3 id="c2-3">Embeddings aur vector search</h3>
+<p>Embeddings vectors hote hain — <strong>hundreds se thousands of dimensions</strong> tak. Voyage AI ka naam liya gaya hai. Chunking me lagbhag <strong>20% overlap</strong> rakhna chahiye — fixed, recursive aur semantic variants hain. Retrieval me HNSW, quantization, TTL aur ANN/K-means use hote hain.</p>
+<h3 id="c2-4">Semantic search</h3>
+<p>Semantic search meaning se match karta hai, keywords se nahi. Examples: lemon/banana paas hain, cat/dog paas hain, monkey alag hai; renewable energy ka matlab wind/solar/hydro hai. Yehi principle vector search ki buniyaad hai.</p>
+<h3 id="c2-5">RAG — 8 steps</h3>
+<p>RAG ke 8 steps hain — query embedding se lekar grounded answer tak. Models: GPT-4, PaLM2, Mistral 7B. Hybrid search aur 4-step reranking bhi use hota hai. Worked query: 80s rock song jo skateboarding ke liye ho — answer ek famous film ke gaane ki taraf point karta hai.</p>
+<p>Common pitfalls: galat chunking, stale data, retrieval bina grounding ke. Best practices: hybrid search, reranking, grounded answers.</p>
+<h3 id="c2-6">Agentic AI</h3>
+<p>Agents ye combine karte hain: instructions/goals, short- aur long-term memory, orchestration, tools, models aur data. Unme autonomy, chain-of-thought, context awareness aur learning hoti hai. Agent workflow: <strong>Planning / Perception / Tools / Memory</strong>. Multi-agent diagram maturity aur complexity ko contrast karta hai. RAG vs agentic: RAG answer deta hai, agent kaam karta hai. Is chapter me koi table ya code nahi hai — References 5 hain.</p>
+<h3 id="c2-7">Fig 2.1–2.11 — timeline diagram</h3>
+<p>Is chapter ki 11 figures me timeline, GenAI process, embeddings, semantic search, RAG steps aur agent workflow diagrams hain. Upar wala timeline Fig 2.1–2.11 ka summary hai — baaki figures ke descriptions section ke text me hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch1-modernization"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 1 — AI Modernization to Innovation</span></a><a class="pn-btn" href="#/ch3-system-of-action"><span class="pn-label">Agla →</span><span class="pn-title">Ch 3 — The System of Action</span></a></div></section>
+<section class="section" id="sec-ch3-system-of-action" data-doc="1" data-title="Ch 3 — The System of Action" hidden><div class="sec-meta"><span class="num-chip">05</span><span class="sec-group">Part 1 · AI and Key Concepts</span></div><h1>Ch 3 — The System of Action</h1>
+<p class="lead">Record systems data rakhte hain, insight systems analyse karte hain — action systems real time me decide karte hain aur automate karte hain.</p>
+<h3 id="c3-1">Record, insight, action</h3>
+<ul>
+<li><strong>Systems of record</strong> — passive hain: data store karte hain, kuch decide nahi karte.</li>
+<li><strong>Systems of insight</strong> — analyse karte hain: reports, dashboards, predictions.</li>
+<li><strong>Systems of action</strong> — real time me decide aur automate karte hain — humans, AI aur agents ke saath.</li>
+</ul>
+<h3 id="c3-2">Six-pillar foundation</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six pillars"><rect x="2" y="2" width="716" height="246" rx="10" fill="#0a0b0d"/><g font-family="Inter,sans-serif" font-size="13" fill="#e3e2e6"><rect x="20" y="18" width="330" height="56" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="36" y="42">1 · Unified access</text><text x="36" y="62" fill="#8b947d" font-size="12">Sab data ek jagah se</text><rect x="370" y="18" width="330" height="56" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="386" y="42">2 · Quality / consistency</text><text x="386" y="62" fill="#8b947d" font-size="12">Sahi aur consistent data</text><rect x="20" y="92" width="330" height="56" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="36" y="116">3 · Real-time context</text><text x="36" y="136" fill="#8b947d" font-size="12">Live context, abhi ka data</text><rect x="370" y="92" width="330" height="56" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="386" y="116">4 · Scalability / performance</text><text x="386" y="136" fill="#8b947d" font-size="12">Bade scale par tez</text><rect x="20" y="166" width="330" height="56" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="36" y="190">5 · Governance / security</text><text x="36" y="210" fill="#8b947d" font-size="12">Control aur suraksha</text><rect x="370" y="166" width="330" height="56" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="386" y="190">6 · Efficient training workflows</text><text x="386" y="210" fill="#8b947d" font-size="12">Training ke liye efficient flow</text></g></svg></div><figcaption><strong>Figure 3.1 — Systems of action — six pillars</strong><br>Systems of action ki buniyaad 6 pillars par hai — unified access, quality/consistency, real-time context, scalability/performance, governance/security aur efficient training workflows.</figcaption></figure>
+<h3 id="c3-3">Fig 3.2 — flight rebooking flow</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flight rebooking flow"><rect x="2" y="2" width="716" height="296" rx="10" fill="#0a0b0d"/><g font-family="Inter,sans-serif" font-size="12.5" fill="#e3e2e6" text-anchor="middle"><rect x="20" y="20" width="200" height="52" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="120" y="42">Inputs</text><text x="120" y="60" fill="#8b947d" font-size="11">Check-in · Booking · Weather</text><rect x="260" y="20" width="200" height="52" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="360" y="42">Signal processing</text><text x="360" y="60" fill="#8b947d" font-size="11">Format conversion · capture</text><rect x="500" y="20" width="200" height="52" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="600" y="42">Document store</text><text x="600" y="60" fill="#8b947d" font-size="11">Flight docs · vectors</text><rect x="140" y="120" width="200" height="52" rx="8" fill="#1f1f23" stroke="#7bd0ff"/><text x="240" y="142">Atlas Vector Search</text><text x="240" y="160" fill="#8b947d" font-size="11">+ LLM augmentation</text><rect x="380" y="120" width="200" height="52" rx="8" fill="#1f1f23" stroke="#7bd0ff"/><text x="480" y="142">Outputs</text><text x="480" y="160" fill="#8b947d" font-size="11">Rebooking · options · replies</text><rect x="260" y="220" width="200" height="40" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="360" y="245">Feedback loop ↺</text></g><g fill="#9ee939" font-size="15"><text x="222" y="50">→</text><text x="462" y="50">→</text></g><g fill="#7bd0ff" font-size="15"><text x="342" y="150">→</text></g></svg></div><figcaption><strong>Figure 3.2 — Flight rebooking — system of action flow</strong><br>Passenger Check-In, Booking, Weather aur Flight Status → signal processing / format conversion / real-time capture → MongoDB document store (flight docs, passenger vectors, booking metadata, historical patterns, direct vector access) → Atlas Vector Search + LLM augmentation → re-booking confirmations, personalised options, automated responses — aur ek feedback loop wapas.</figcaption></figure>
+<h3 id="c3-4">Identity aur data quality</h3>
+<p>Identity example: ek hi naam-patte wale <strong>teen alag log</strong> — deduplication fail ho jaati hai. Documents me originals ke saath enrichments aur lineage bhi rakhni chahiye, taaki pata chale data kahan se aaya aur kya badla.</p>
+<h3 id="c3-5">Rules vs AI reasoning</h3>
+<p>Rules example: burger khareeda → fries suggest karo. AI reasoning example: har do hafte me same brand ka cat food khareeda → healthier formula suggest karo, free sample ke saath. Rules fixed hain, AI reasoning context samajhta hai.</p>
+<h3 id="c3-6">Warehouse kyun kaafi nahi</h3>
+<p>Warehouse example: yogurt sales by region — ETL, star schema, sab theek hai analytics ke liye. Par chatbot ka sawaal — "pichhle saal Frankfurt me din bhar ki delays aur missed-connection rebooking" — iske liye live seat data chahiye, warehouse nahi de sakta. Isiliye unified operational data layer chahiye.</p>
+<h3 id="c3-7">Governance aur training</h3>
+<p>Governance: Queryable Encryption aur lineage se. Training: aggregation pipeline (min/max/moving averages) aur Spark/Databricks lakehouse bulk ke liye, GenAI ke liye OLTP-like access. Proactive case: missed flight par maafi maango aur 3 options do. Resolved case: accepted rebooking — ek ghante me depart hone wali flight — aur expressed satisfaction se enrich karo. Is chapter me koi table ya code nahi hai — References 4 hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch2-genai-rag-agentic"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 2 — What Sets GenAI, RAG, and Agentic AI Apart</span></a><a class="pn-btn" href="#/ch4-trustworthy-ai"><span class="pn-label">Agla →</span><span class="pn-title">Ch 4 — Trustworthy AI, Compliance, and Data Governance</span></a></div></section>
+<section class="section" id="sec-ch4-trustworthy-ai" data-doc="1" data-title="Ch 4 — Trustworthy AI, Compliance, and Data Governance" hidden><div class="sec-meta"><span class="num-chip">06</span><span class="sec-group">Part 1 · AI and Key Concepts</span></div><h1>Ch 4 — Trustworthy AI, Compliance, and Data Governance</h1>
+<p class="lead">Trustworthy AI ek feature nahi hai — poora governance system hai. Breach ka 200 din ka number iski keemat batata hai.</p>
+<h3 id="c4-1">Breach ka 200 din ka sach</h3>
+<p>IBM Cost of a Data Breach ke hisaab se breach ko identify aur contain karne me lagbhag <strong>200 din</strong> lagte hain. Isiliye trust pehle se banana padta hai, breach ke baad nahi.</p>
+<h3 id="c4-2">EU ke 7 trust requirements</h3>
+<p>EU ne trustworthy AI ke liye <strong>7 requirements</strong> list kiye hain. Inke naam notes me list nahi the — isliye yahan invent nahi kiye gaye. Lab 7 me in 7 requirements ki checklist practice karo.</p>
+<h3 id="c4-3">Sovereign wealth fund case</h3>
+<p>IntellectAI Purple Fabric case: ek sovereign wealth fund — <strong>$1T se zyada assets under management</strong> — EKG MongoDB Atlas Vector Search par, multi-agent EDE, SOC2 aur ISO 27001/27017/27018 compliance. Ye dikhata hai ki regulated, bade-scale finance me bhi AI chal sakta hai — governance ke saath.</p>
+<h3 id="c4-4">Bias — 801 job postings</h3>
+<p>Stanford hiring-bias audit me <strong>801 real job postings</strong> use hui thin. Bias sirf theory nahi — hiring jaise real decisions me dikhta hai. IBM AI Ethics Board ke 4 focus areas hain. Ek bade tech company ke Copilot stakeholder example ko failure case ke roop me diya gaya hai. WHO ke 4 considerations bhi hain.</p>
+<h3 id="c4-5">Regimes — GDPR se EU AI Act tak</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Regime / Law</th><th>Kahan ka</th></tr></thead><tbody><tr><td>GDPR</td><td>Europe — data protection</td></tr><tr><td>CCPA</td><td>California — consumer privacy</td></tr><tr><td>HIPAA</td><td>US — health data</td></tr><tr><td>PIPL</td><td>China — personal information</td></tr><tr><td>EU AI Act</td><td>Europe — AI regulation</td></tr><tr><td>US executive order</td><td>US — AI policy</td></tr><tr><td>UK FCA / PRA</td><td>UK — financial regulation</td></tr><tr><td>Singapore MAS FEAT</td><td>Singapore — fairness, ethics, accountability, transparency</td></tr></tbody></table></div>
+<h3 id="c4-6">Table 4.1 — explainability</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Method</th><th>Kaise explain karta hai</th><th>Example</th></tr></thead><tbody><tr><td>LIME</td><td>Local approximations</td><td>—</td></tr><tr><td>SHAP</td><td>Feature contributions</td><td>Loan example — 70% approval</td></tr><tr><td>Attention</td><td>Kis par dhyaan diya</td><td>—</td></tr><tr><td>Decision-tree rules</td><td>Simple if-then rules</td><td>Credit score 700 se upar, income $50k se upar, debt-to-income 30% se kam → approve</td></tr></tbody></table></div>
+<h3 id="c4-7">Governance models aur trends</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Governance models"><rect x="2" y="2" width="716" height="146" rx="10" fill="#0a0b0d"/><g font-family="Inter,sans-serif" font-size="13" fill="#e3e2e6" text-anchor="middle"><rect x="30" y="40" width="200" height="60" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="130" y="66">Centralised</text><text x="130" y="86" fill="#8b947d" font-size="11">Ek jagah se control</text><rect x="260" y="40" width="200" height="60" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="360" y="66">Decentralised</text><text x="360" y="86" fill="#8b947d" font-size="11">Har team apna control</text><rect x="490" y="40" width="200" height="60" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="590" y="66">Hybrid</text><text x="590" y="86" fill="#8b947d" font-size="11">Dono ka mix</text></g><text x="360" y="130" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" fill="#8b947d">Fig 4.1 foundation aur Fig 4.2 components — governance ke 6 components hain</text></svg></div><figcaption><strong>Figure 4.1–4.2 — Governance models — centralised, decentralised, hybrid</strong><br>Governance models: centralised, decentralised aur hybrid. Trends: AI auditing, harmonisation aur automated compliance — saath me Model Cards aur Datasheets. Is chapter me 2 figures aur 1 table hain — References 20 hain.</figcaption></figure>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch3-system-of-action"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 3 — The System of Action</span></a><a class="pn-btn" href="#/ch5-modernization-ai"><span class="pn-label">Agla →</span><span class="pn-title">Ch 5 — Modernization Using AI</span></a></div></section>
+<section class="section" id="sec-ch5-modernization-ai" data-doc="1" data-title="Ch 5 — Modernization Using AI" hidden><div class="sec-meta"><span class="num-chip">07</span><span class="sec-group">Part 1 · AI and Key Concepts</span></div><h1>Ch 5 — Modernization Using AI</h1>
+<p class="lead">80–90% modernization projects fail hote hain. AI-powered factory is rate ko badalne ka tareeka hai.</p>
+<h3 id="c5-1">80–90% projects kyun fail</h3>
+<ul>
+<li><strong>80–90%</strong> app modernisation projects fail hote hain.</li>
+<li><strong>9 me se 10</strong> rewrite projects pehli baar me succeed nahi karte.</li>
+<li><strong>84%</strong> companies digital transformation me fail hoti hain (Forbes).</li>
+</ul>
+<h3 id="c5-2">AI-powered factory</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI factory loop"><rect x="2" y="2" width="716" height="166" rx="10" fill="#0a0b0d"/><g font-family="Inter,sans-serif" font-size="12.5" fill="#e3e2e6" text-anchor="middle"><rect x="14" y="40" width="120" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="74" y="67">1 · Analyze</text><rect x="152" y="40" width="120" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="212" y="67">2 · Test gen</text><rect x="290" y="40" width="130" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="355" y="67">3 · Code transform</text><rect x="438" y="40" width="120" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="498" y="67">4 · Deploy</text><rect x="576" y="40" width="120" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="636" y="67">5 · Repeat ↺</text></g><g fill="#9ee939" font-size="15"><text x="136" y="66">→</text><text x="274" y="66">→</text><text x="422" y="66">→</text><text x="560" y="66">→</text></g><text x="360" y="120" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" fill="#8b947d">LangFlow orchestration · Relational Migrator AI · RAG knowledge augmentation</text><text x="360" y="142" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" fill="#8b947d">Behaviour-capture E2E testing · Recommend → Convert / compile / repair / test loop</text></svg></div><figcaption><strong>Figure 5.5–5.7 — AI-powered modernization factory</strong><br>Factory ke steps: Analyze → Test generation → Code transform and test → Deploy and migrate → Repeat. Tools: LangFlow orchestration (Fig 5.5), Relational Migrator AI for schema, RAG knowledge augmentation, behaviour-capture end-to-end testing (Fig 5.6), paper-based LLM testing, Recommend to Convert/compile/repair/test closed loop (Fig 5.7).</figcaption></figure>
+<h3 id="c5-3">Fig 5.5–5.8 — factory diagrams</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparative testing"><rect x="2" y="2" width="716" height="116" rx="10" fill="#0a0b0d"/><g font-family="JetBrains Mono,monospace" font-size="15" fill="#e3e2e6" text-anchor="middle"><rect x="60" y="35" width="220" height="46" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="170" y="64">FIRST_NAME</text><rect x="440" y="35" width="220" height="46" rx="8" fill="#1f1f23" stroke="#7bd0ff"/><text x="550" y="64">firstName</text></g><g fill="#9ee939" font-size="18"><text x="330" y="68">→</text></g><text x="360" y="105" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" fill="#8b947d">Comparative testing: purana output vs naya output — match hona chahiye</text></svg></div><figcaption><strong>Figure 5.8 — Comparative testing — FIRST_NAME se firstName</strong><br>Comparative testing (Fig 5.8): purane aur naye code ka output compare karo — jaise FIRST_NAME se firstName. Cleanup bhi hoti hai: comments, readability, names, refactoring, formatting, duplication — plus memory/speed/concurrency optimisation.</figcaption></figure>
+<h3 id="c5-4">Private bank case — 60x faster</h3>
+<p>Ek private bank — hundreds of legacy apps:</p>
+<ul>
+<li>Code migration <strong>60x faster</strong> tak.</li>
+<li>App migration <strong>20x</strong>.</li>
+<li>Regression testing <strong>dinon se ghanton</strong> me aa gaya.</li>
+</ul>
+<p>Is chapter me 8 figures hain, koi table ya code nahi — References 5 hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch4-trustworthy-ai"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 4 — Trustworthy AI, Compliance, and Data Governance</span></a><a class="pn-btn" href="#/ch6-manufacturing-1"><span class="pn-label">Agla →</span><span class="pn-title">Ch 6 — Manufacturing, Part 1: Agentic AI in Manufacturing</span></a></div></section>
+<section class="section" id="sec-ch6-manufacturing-1" data-doc="1" data-title="Ch 6 — Manufacturing, Part 1: Agentic AI in Manufacturing" hidden><div class="sec-meta"><span class="num-chip">08</span><span class="sec-group">Part 2 · Real-World Case Studies</span></div><h1>Ch 6 — Manufacturing, Part 1: Agentic AI in Manufacturing</h1>
+<p class="lead">Manufacturing me agentic AI ka pehla kaam: inventory classification ko smart banao — ABC se multi-criteria tak.</p>
+<h3 id="c6-1">ABC classification — 20/80</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ABC split"><rect x="2" y="2" width="716" height="216" rx="10" fill="#0a0b0d"/><g font-family="Inter,sans-serif" font-size="13" fill="#e3e2e6"><text x="30" y="40">A — 20% items / 80% sales</text><rect x="30" y="48" width="560" height="26" rx="5" fill="#9ee939"/><text x="30" y="105">B — 30% items / 15% sales</text><rect x="30" y="113" width="300" height="26" rx="5" fill="#7bd0ff"/><text x="30" y="170">C — 50% items / 5% sales</text><rect x="30" y="178" width="120" height="26" rx="5" fill="#343538"/></g></svg></div><figcaption><strong>Figure 6.1–6.16 — ABC classification split</strong><br>ABC splits: A = 20% items / 80% sales, B = 30% / 15%, C = 50% / 5%. Is chapter me 16 figures hain — Fig 6.1 se 6.16 tak.</figcaption></figure>
+<h3 id="c6-2">Multi-criteria classification</h3>
+<p>MCIC — quantitative factors: lead time (days me), holding cost (value ka %), order size aur stockout frequency (per year). Qualitative factors: commonality, obsolescence, durability, supplier reliability aur strategic importance.</p>
+<h3 id="c6-3">4-step flow</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four step flow"><rect x="2" y="2" width="716" height="116" rx="10" fill="#0a0b0d"/><g font-family="Inter,sans-serif" font-size="13" fill="#e3e2e6" text-anchor="middle"><rect x="20" y="38" width="150" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="95" y="65">1 · Embeddings</text><rect x="190" y="38" width="150" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="265" y="65">2 · Criteria gen</text><rect x="360" y="38" width="150" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="435" y="65">3 · Agentic transform</text><rect x="530" y="38" width="170" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="615" y="65">4 · Rerun classification</text></g><g fill="#9ee939" font-size="15"><text x="172" y="64">→</text><text x="342" y="64">→</text><text x="512" y="64">→</text></g></svg></div><figcaption><strong>Figure 6.4 — Four-step agentic classification flow</strong><br>Chaaro steps: embeddings → criteria generation → agentic transformation → rerun classification.</figcaption></figure>
+<h3 id="c6-4">Code — review aur product docs</h3>
+<p>Code documents (JSON) — 3 documents:</p>
+<pre>{
+  "_id": "ObjectId 64d39175e65",
+  "review": "excellent product ke baare me review text",
+  "score": 5
+}</pre>
+<pre>{
+  "sku": "sku1",
+  "average_unit_cost": 49.92,
+  "annual_dollar_usage": 5840,
+  "lead_time": 2,
+  "durability": 1,
+  "class": "A"
+}</pre>
+<p>Product durability 1 se enhance hokar class A me reclassify hua. Criteria document "Product durability" ke liye banta hai.</p>
+<h3 id="c6-5">Demo weights — 0.5/0.3/0.2</h3>
+<p>Demo weights: <strong>0.5</strong> annual dollar usage, <strong>0.3</strong> lead time, <strong>0.2</strong> customer satisfaction. Criteria-generator prompt customer satisfaction ko consider karta hai — REVIEWS aur PRODUCTS collections se sourcing karke. Lab 1 me inhi weights se ABC classifier practice karo. Is chapter me koi table nahi hai — References 2 hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch5-modernization-ai"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 5 — Modernization Using AI</span></a><a class="pn-btn" href="#/ch7-manufacturing-2"><span class="pn-label">Agla →</span><span class="pn-title">Ch 7 — Manufacturing, Part 2: Predictive Maintenance</span></a></div></section>
+<section class="section" id="sec-ch7-manufacturing-2" data-doc="1" data-title="Ch 7 — Manufacturing, Part 2: Predictive Maintenance" hidden><div class="sec-meta"><span class="num-chip">09</span><span class="sec-group">Part 2 · Real-World Case Studies</span></div><h1>Ch 7 — Manufacturing, Part 2: Predictive Maintenance</h1>
+<p class="lead">Predictive maintenance: machine kharab hone se pehle batao — downtime, inventory aur cost, teeno kam hote hain.</p>
+<h3 id="c7-1">Predictive maintenance ke fayde</h3>
+<p>Deloitte ke benefits:</p>
+<ul>
+<li>New-equipment costs me <strong>3–5%</strong> kami.</li>
+<li>Labour productivity <strong>5–20%</strong> up.</li>
+<li>Downtime <strong>15–20%</strong> down.</li>
+<li>Inventory <strong>10–30%</strong> down.</li>
+<li>Carrying costs <strong>5–20%</strong> down.</li>
+</ul>
+<h3 id="c7-2">Four-stage strategy</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four stages"><rect x="2" y="2" width="716" height="116" rx="10" fill="#0a0b0d"/><g font-family="Inter,sans-serif" font-size="13" fill="#e3e2e6" text-anchor="middle"><rect x="20" y="38" width="150" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="95" y="65">1 · Prioritisation</text><rect x="190" y="38" width="150" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="265" y="65">2 · Failure prediction</text><rect x="360" y="38" width="150" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="435" y="65">3 · Repair plan</text><rect x="530" y="38" width="170" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="615" y="65">4 · Guidance</text></g><g fill="#9ee939" font-size="15"><text x="172" y="64">→</text><text x="342" y="64">→</text><text x="512" y="64">→</text></g></svg></div><figcaption><strong>Figure 7.1 — Predictive maintenance — four-stage strategy</strong><br>Chaaro stages: prioritisation → failure prediction → repair plan → guidance. Example: ek gearbox factory. Note: chapter introduction four-stage strategy promise karta hai, jabki Figure 7.1 ko three-step approach ke roop me describe kiya gaya hai — ye farq Discrepancies me hai.</figcaption></figure>
+<h3 id="c7-3">Energy case — 3 billion points</h3>
+<p>Maritime data company: saal me <strong>3 billion se zyada data points</strong> collect karti hai. European energy company: <strong>30,000 se zyada employees, 69 countries</strong>, HQ Italy me, terabytes ka subsurface unstructured data. Breadcrumb chunking example: Engine &gt; Oil Change &gt; Procedure.</p>
+<p>Driver statistic: text me 83% drivers kehte hain ki agle 12 mahine me car kharidenge, jabki usi chapter ki reference title 79% Europeans kehti hai — dono Discrepancies me hain.</p>
+<h3 id="c7-4">SoundHound aur fleet example</h3>
+<p>Fleet case: <strong>40 shipments Monday–Friday, 18 trucks</strong>. ReAct pattern: Thought → Action → Observe. Agent profile: fleet_agent_1. Short-term memory dated 2025-02-03, long-term memory ROUTEPLAN-1-2025.</p>
+<h3 id="c7-5">Incident advisor — VIN case</h3>
+<p>Incident advisor stack: Next.js frontend, FastAPI + LangGraph backend, OpenAI + Voyage AI. Telemetry: VIN 5TFUW5F13CX228552, issue "engine knocking when turning", date 2025-02-19. Is chapter me 26 figures hain — Fig 7.1 se 7.26 tak — aur 1 table hai.</p>
+<h3 id="c7-6">Table 7.1 — maintenance data</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Table 7.1 — Maintenance data types</th></tr></thead><tbody><tr><td>Notes me sirf itna tha ki Table 7.1 maintenance data types cover karti hai — row-by-row values notes me nahi the, isliye yahan invent nahi kiye gaye. Table ki poori detail Trust Check ke out-of-scope list me hai.</td></tr></tbody></table></div>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch6-manufacturing-1"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 6 — Manufacturing, Part 1: Agentic AI in Manufacturing</span></a><a class="pn-btn" href="#/ch8-media-telecom"><span class="pn-label">Agla →</span><span class="pn-title">Ch 8 — AI-Driven Strategies for Media and Telecommunication</span></a></div></section>
+<section class="section" id="sec-ch8-media-telecom" data-doc="1" data-title="Ch 8 — AI-Driven Strategies for Media and Telecommunication" hidden><div class="sec-meta"><span class="num-chip">10</span><span class="sec-group">Part 2 · Real-World Case Studies</span></div><h1>Ch 8 — AI-Driven Strategies for Media and Telecommunication</h1>
+<p class="lead">Media me personalisation, telecom me fraud detection aur network optimisation — dono industries me AI ka use case alag hai, par data foundation ek jaisa hai.</p>
+<h3 id="c8-1">Media landscape</h3>
+<p><strong>74%</strong> publishers referral decline se concerned hain. Lagbhag <strong>4 me se 10</strong> publishers naye products bana rahe hain.</p>
+<h3 id="c8-2">Personalisation — Netflix $1B</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Key numbers"><rect x="2" y="2" width="716" height="206" rx="10" fill="#0a0b0d"/><g font-family="Inter,sans-serif" font-size="13" fill="#e3e2e6"><text x="30" y="40">Netflix — AI recommendations se $1B/year</text><rect x="30" y="48" width="500" height="24" rx="5" fill="#9ee939"/><text x="30" y="100">Telecom industry — $2.18T</text><rect x="30" y="108" width="620" height="24" rx="5" fill="#7bd0ff"/><text x="30" y="160">US telco fraud — 80% se zyada kam</text><rect x="30" y="168" width="420" height="24" rx="5" fill="#343538"/></g></svg></div><figcaption><strong>Figure 8.1–8.7 — Media aur telecom — key numbers</strong><br>Netflix ko AI recommendations se saal me $1B ka fayda hota hai. Telecom $2.18T ki industry hai. Ek anonymised leading US telco ne apna fraud problem 80% se zyada kam kar liya.</figcaption></figure>
+<h3 id="c8-3">Telco as a service</h3>
+<p>Telco-as-a-service aur serverless ko delivery model ke roop me present kiya gaya hai — telecom ko service ki tarah consume karo, infrastructure ki tarah nahi.</p>
+<h3 id="c8-4">Fraud — 80% kam</h3>
+<p>Ek anonymised leading US telco ne apna fraud problem <strong>80% se zyada</strong> kam kar liya. Fraud detection me real-time data aur AI models ka combination kaam aata hai.</p>
+<h3 id="c8-5">Worked examples — video search</h3>
+<p>Do worked examples: 2014 World Cup final ke winning goal ka video dhoondhna, aur ek client ke Toronto me video streaming issue ki wajah poochhna. Note: Ch 8 ka summary kehta hai agla chapter retail explore karta hai — asal me agla chapter Ch 9 (Cognigy) hai, retail Ch 10 hai. Ye farq Discrepancies me hai. Is chapter me 7 figures hain — References 8 hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch7-manufacturing-2"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 7 — Manufacturing, Part 2: Predictive Maintenance</span></a><a class="pn-btn" href="#/ch9-cognigy"><span class="pn-label">Agla →</span><span class="pn-title">Ch 9 — Cognigy's Voice and Chatbots in the Time of Agentic AI</span></a></div></section>
+<section class="section" id="sec-ch9-cognigy" data-doc="1" data-title="Ch 9 — Cognigy's Voice and Chatbots in the Time of Agentic AI" hidden><div class="sec-meta"><span class="num-chip">11</span><span class="sec-group">Part 2 · Real-World Case Studies</span></div><h1>Ch 9 — Cognigy's Voice and Chatbots in the Time of Agentic AI</h1>
+<p class="lead">Voice aur chatbots scripted se agentic ho gaye hain — Frankfurt airport strike wale test ne ye prove kar diya.</p>
+<h3 id="c9-1">Frankfurt airport test</h3>
+<p>7 March 2024: Frankfurt airport security strike, aur 7–9 March Lufthansa ground-staff strike. Is dauraan ek Tier-1 airline ke AI agents ne continuity banaye rakhi. Ye test dikhata hai ki agentic systems crisis me bhi kaam karte hain.</p>
+<h3 id="c9-2">90% immediate response</h3>
+<p>HubSpot ka figure: <strong>90%</strong> customers immediate response expect karte hain. Isiliye voice/chat systems ko turant jawab dena hi padta hai.</p>
+<h3 id="c9-3">Table 9.1 — deflection rates</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Metric</th><th>Range (use case ke hisaab se)</th></tr></thead><tbody><tr><td>Deflection rates</td><td>25–95%</td></tr><tr><td>Average-handle-time reduction</td><td>Use case ke hisaab se alag — exact per-use-case values notes me nahi the</td></tr></tbody></table></div>
+<h3 id="c9-4">Table 9.2 — chatbot vs agentic</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Dimension</th><th>Traditional chatbot</th><th>Agentic AI</th></tr></thead><tbody><tr><td>Interaction style</td><td>Scripted</td><td>Dynamic</td></tr><tr><td>Context</td><td>Limited</td><td>Full conversation history</td></tr><tr><td>Task handling</td><td>Single-step</td><td>Multi-step</td></tr><tr><td>Learning</td><td>Static</td><td>Continuous</td></tr><tr><td>Integration</td><td>Basic</td><td>Deep systems</td></tr></tbody></table></div>
+<h3 id="c9-5">Car-dealer blunder</h3>
+<p>Ek car-dealer chatbot blunder: usne ek truck ek dollar me offer kar diya. Ye dikhata hai ki guardrails ke bina agentic systems mehenga blunder kar sakte hain. Modern AI agent ki anatomy: instructions/goals, memory, orchestration, tools, models aur data. Is chapter me 2 figures aur 2 tables hain — References 2 hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch8-media-telecom"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 8 — AI-Driven Strategies for Media and Telecommunication</span></a><a class="pn-btn" href="#/ch10-retail"><span class="pn-label">Agla →</span><span class="pn-title">Ch 10 — Harnessing AI to Transform the Retail Industry</span></a></div></section>
+<section class="section" id="sec-ch10-retail" data-doc="1" data-title="Ch 10 — Harnessing AI to Transform the Retail Industry" hidden><div class="sec-meta"><span class="num-chip">12</span><span class="sec-group">Part 2 · Real-World Case Studies</span></div><h1>Ch 10 — Harnessing AI to Transform the Retail Industry</h1>
+<p class="lead">Retail me AI ka matlab hai: sahi search, sahi price, sahi conversation — aur digital receipt tak ka flow.</p>
+<h3 id="c10-1">Personalised search — 2–3x convert</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Conversion lift"><rect x="2" y="2" width="716" height="146" rx="10" fill="#0a0b0d"/><g font-family="Inter,sans-serif" font-size="13" fill="#e3e2e6"><text x="30" y="42">Generic search — baseline</text><rect x="30" y="50" width="180" height="24" rx="5" fill="#343538"/><text x="30" y="102">Personalised search — 2–3x zyada convert</text><rect x="30" y="110" width="450" height="24" rx="5" fill="#9ee939"/></g></svg></div><figcaption><strong>Figure 10.1–10.6 — Personalised search — conversion lift</strong><br>Personalised search se shoppers 2–3x zyada likely convert karte hain. Cases anonymised hain: food delivery, beauty retailer, Netherlands ki sabse badi supermarket chain.</figcaption></figure>
+<h3 id="c10-2">92% companies AI investment badhayengi</h3>
+<p>McKinsey ka figure: <strong>92%</strong> companies agle 3 saal me AI investment badhane ki plan kar rahi hain. Bain ki finding: digital-intent leaders outperform karte hain.</p>
+<h3 id="c10-3">Dynamic pricing — 7 steps</h3>
+<p>Figure 10.4 — price-change flow ke <strong>7 steps</strong> hain, inme fuel costs bhi shamil hain. Steps ke naam notes me list nahi the, isliye yahan invent nahi kiye gaye — poori detail Trust Check ke out-of-scope list me hai.</p>
+<h3 id="c10-4">Conversational commerce</h3>
+<p><strong>50–60%</strong> shoppers conversational experiences prefer karte hain. Chat se kharidna ab niche nahi raha — mainstream ho gaya hai.</p>
+<h3 id="c10-5">Digital receipt — 5 steps</h3>
+<p>Figure 10.5 — digital-receipt flow ke <strong>5 steps</strong> hain. Steps ke naam notes me nahi the, isliye yahan invent nahi kiye gaye. Is chapter me 6 figures hain, koi table nahi — sirf prompt examples hain, code nahi. References 5 hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch9-cognigy"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 9 — Cognigy's Voice and Chatbots in the Time of Agentic AI</span></a><a class="pn-btn" href="#/ch11-financial-services"><span class="pn-label">Agla →</span><span class="pn-title">Ch 11 — Financial Services and the Next Wave of AI</span></a></div></section>
+<section class="section" id="sec-ch11-financial-services" data-doc="1" data-title="Ch 11 — Financial Services and the Next Wave of AI" hidden><div class="sec-meta"><span class="num-chip">13</span><span class="sec-group">Part 2 · Real-World Case Studies</span></div><h1>Ch 11 — Financial Services and the Next Wave of AI</h1>
+<p class="lead">Finance me AI ka matlab hai: customer support, fraud detection, risk mitigation, personalised banking — sab ek saath.</p>
+<h3 id="c11-1">Voyage finance-2 embeddings</h3>
+<p>Financial text ke liye <strong>Voyage finance-2 embeddings</strong> use hote hain. General embeddings se alag — ye finance ki bhasha samajhte hain.</p>
+<h3 id="c11-2">Base39 Sao Paulo</h3>
+<p>Base39 — São Paulo ki ek fintech — ke CEO ne apna approach bataya. Atlas feature store aur chain-of-thought ka naam liya gaya hai.</p>
+<h3 id="c11-3">Asian bank chatbot aur RAG</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RAG workflow"><rect x="2" y="2" width="716" height="126" rx="10" fill="#0a0b0d"/><g font-family="Inter,sans-serif" font-size="13" fill="#e3e2e6" text-anchor="middle"><rect x="20" y="42" width="130" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="85" y="69">Query</text><rect x="170" y="42" width="130" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="235" y="69">Embed</text><rect x="320" y="42" width="130" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="385" y="69">Retrieve</text><rect x="470" y="42" width="130" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="535" y="69">Generate</text><rect x="620" y="42" width="80" height="44" rx="8" fill="#1f1f23" stroke="#7bd0ff"/><text x="660" y="69">Answer</text></g><g fill="#9ee939" font-size="15"><text x="152" y="68">→</text><text x="302" y="68">→</text><text x="452" y="68">→</text></g><g fill="#7bd0ff" font-size="15"><text x="602" y="68">→</text></g></svg></div><figcaption><strong>Figure 11.4 — RAG workflow — Asian bank chatbot</strong><br>Ek Asian bank ka GenAI chatbot aur Figure 11.4 ka RAG workflow: query → embed → retrieve → generate → grounded answer.</figcaption></figure>
+<h3 id="c11-4">Ambee — 1 km climate data</h3>
+<p>Ambee (India) <strong>1 km² se kam radius</strong> me precision ke saath climate data deta hai. Finance me climate risk ke liye aisa granular data kaam aata hai.</p>
+<h3 id="c11-5">Celent 73% — truncated</h3>
+<p>Celent ka figure: <strong>73%</strong> corporate banking — par statement reader view me truncated thi, isliye poora context yahan nahi diya gaya. Is chapter me 13 figures hain — Fig 11.1 se 11.13 tak — koi table ya code nahi. References 3 hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch10-retail"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 10 — Harnessing AI to Transform the Retail Industry</span></a><a class="pn-btn" href="#/ch12-regdata"><span class="pn-label">Agla →</span><span class="pn-title">Ch 12 — RegData, MongoDB, and Voyage AI: Semantic Data Protection</span></a></div></section>
+<section class="section" id="sec-ch12-regdata" data-doc="1" data-title="Ch 12 — RegData, MongoDB, and Voyage AI: Semantic Data Protection" hidden><div class="sec-meta"><span class="num-chip">14</span><span class="sec-group">Part 2 · Real-World Case Studies</span></div><h1>Ch 12 — RegData, MongoDB, and Voyage AI: Semantic Data Protection</h1>
+<p class="lead">Sensitive data ko LLM ko dikhaye bina us par reason karwana — deterministic semantic tokenisation ka yehi kamaal hai.</p>
+<h3 id="c12-1">Problem — sensitive data aur LLM</h3>
+<p>Problem: LLM se kaam karwana hai, par sensitive data use dikhana nahi hai. Regulatory reporting, cross-border data sharing aur AI training — teeno jagah ye problem aati hai.</p>
+<h3 id="c12-2">Deterministic semantic tokenisation</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tokenisation flow"><rect x="2" y="2" width="716" height="186" rx="10" fill="#0a0b0d"/><g font-family="JetBrains Mono,monospace" font-size="13" fill="#e3e2e6" text-anchor="middle"><rect x="30" y="30" width="190" height="46" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="125" y="58">Real value</text><rect x="290" y="30" width="190" height="46" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="385" y="58">[PII_001] · [CID_017]</text><rect x="550" y="30" width="140" height="46" rx="8" fill="#1f1f23" stroke="#7bd0ff"/><text x="620" y="58">LLM reasoning</text></g><g font-family="Inter,sans-serif" font-size="12" fill="#8b947d" text-anchor="middle"><text x="360" y="110">Token meaning preserve karta hai — isliye LLM bina asli data dekhe reason kar sakta hai</text><text x="360" y="134">Reverse mapping: authorised users ke liye originals wapas milte hain</text><text x="360" y="158">[FIN_042] — financial values ke liye token</text></g><g fill="#9ee939" font-size="15"><text x="240" y="58">→</text><text x="500" y="58">→</text></g></svg></div><figcaption><strong>Figure 12.1–12.5 — Deterministic semantic tokenisation</strong><br>Deterministic semantic tokenisation sensitive values ko tokens se replace karti hai — jaise [PII_001], [CID_017], [FIN_042] — meaning preserve rehti hai, isliye LLM bina real data dekhe reason kar sakta hai.</figcaption></figure>
+<h3 id="c12-3">Worked examples — IBAN aur transfers</h3>
+<p>Worked examples: ek IBAN, ek 300K CHF transfer ek lawyer ko, aur ek 200K CHF transfer. Note: same source IBAN ek example me [BANK_TOKEN_001] dikhaya gaya hai aur deterministic-mapping example me ek alag token value — aur naam bhi badal jaate hain. Ye farq Discrepancies me hai (wahan naam sirf discrepancy dikhane ke liye hain).</p>
+<p>Learning objectives me ek ungrammatical phrase bhi hai — "while without exposing sensitive data" — jaise chhapa waise Discrepancies me hai.</p>
+<h3 id="c12-4">Reverse mapping</h3>
+<p>Reverse mapping se authorised users ke liye originals wapas milte hain. Tokenisation one-way nahi hai — jise haq hai, use asli data dikhta hai.</p>
+<h3 id="c12-5">Use cases</h3>
+<ul>
+<li>Regulatory reporting</li>
+<li>Cross-border data sharing</li>
+<li>AI training on protected data</li>
+</ul>
+<p>Is chapter me 5 figures hain — Fig 12.1 se 12.5 tak — koi table nahi, code nahi (sirf token examples text me). References 5 hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch11-financial-services"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 11 — Financial Services and the Next Wave of AI</span></a><a class="pn-btn" href="#/ch13-banking-copilots"><span class="pn-label">Agla →</span><span class="pn-title">Ch 13 — Driving Client Success in Banking with GenAI Copilots</span></a></div></section>
+<section class="section" id="sec-ch13-banking-copilots" data-doc="1" data-title="Ch 13 — Driving Client Success in Banking with GenAI Copilots" hidden><div class="sec-meta"><span class="num-chip">15</span><span class="sec-group">Part 2 · Real-World Case Studies</span></div><h1>Ch 13 — Driving Client Success in Banking with GenAI Copilots</h1>
+<p class="lead">Relationship managers ka time client interaction me jaata hai — GenAI copilot use time ko value me badal deta hai.</p>
+<h3 id="c13-1">Relationship manager ka time</h3>
+<p>Relationship managers apna <strong>20–30%</strong> time client interaction par spend karte hain. Baaki time research, documentation aur coordination me jaata hai — wahi copilot bachata hai.</p>
+<h3 id="c13-2">Business impact — 10–25% uplift</h3>
+<p>Business impact: har relationship manager par <strong>10–25% revenue uplift</strong>. Ek doosra 5–15% metric bhi hai — par uska label reader view me truncated tha, isliye yahan label invent nahi kiya gaya.</p>
+<h3 id="c13-3">European bank call centre</h3>
+<p>Ek European bank ka call-centre case: <strong>2x runtime improvement, 60x faster diarisation, 3x GPU utilisation</strong>.</p>
+<h3 id="c13-4">Fig 13.1 — VAD se RAG tak</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VAD to RAG"><rect x="2" y="2" width="716" height="126" rx="10" fill="#0a0b0d"/><g font-family="Inter,sans-serif" font-size="12.5" fill="#e3e2e6" text-anchor="middle"><rect x="16" y="42" width="100" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="66" y="69">VAD</text><rect x="132" y="42" width="110" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="187" y="69">Whisper</text><rect x="258" y="42" width="140" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="328" y="69">Sentiment / NLP</text><rect x="414" y="42" width="110" height="44" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="469" y="69">RAG</text><rect x="540" y="42" width="164" height="44" rx="8" fill="#1f1f23" stroke="#7bd0ff"/><text x="622" y="69">Clustering + research</text></g><g fill="#9ee939" font-size="15"><text x="118" y="68">→</text><text x="244" y="68">→</text><text x="400" y="68">→</text></g><g fill="#7bd0ff" font-size="15"><text x="526" y="68">→</text></g></svg></div><figcaption><strong>Figure 13.1 — Call-centre pipeline — VAD se RAG tak</strong><br>Figure 13.1 ka flow: VAD → Whisper → sentiment/NLP → RAG, clustering aur research. Figure 13.3 me Iguazio + MongoDB AI factory dikhaya gaya hai.</figcaption></figure>
+<h3 id="c13-5">Four pipelines</h3>
+<p>Chaaro pipelines: data, application, development/CI-CD aur governance/monitoring. Is chapter me 3 figures hain — Fig 13.1 se 13.3 tak — koi table ya code nahi. Reader view me koi References list nahi dikhi.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch12-regdata"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 12 — RegData, MongoDB, and Voyage AI: Semantic Data Protection</span></a><a class="pn-btn" href="#/ch14-insurance-value"><span class="pn-label">Agla →</span><span class="pn-title">Ch 14 — Delivering Business Value with AI in Insurance</span></a></div></section>
+<section class="section" id="sec-ch14-insurance-value" data-doc="1" data-title="Ch 14 — Delivering Business Value with AI in Insurance" hidden><div class="sec-meta"><span class="num-chip">16</span><span class="sec-group">Part 2 · Real-World Case Studies</span></div><h1>Ch 14 — Delivering Business Value with AI in Insurance</h1>
+<p class="lead">Insurance me AI ki chaar value areas: claims, underwriting, fraud aur customer experience.</p>
+<h3 id="c14-1">Fraud — $308B se zyada</h3>
+<p>US insurance fraud losses <strong>$308B se zyada</strong> hain (Coalition Against Insurance Fraud). Fraud detection isiliye sabse badi value area hai.</p>
+<h3 id="c14-2">Claims — Q4 vector search query</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Claims query"><rect x="2" y="2" width="716" height="156" rx="10" fill="#0a0b0d"/><g font-family="Inter,sans-serif" font-size="13" fill="#e3e2e6" text-anchor="middle"><rect x="30" y="30" width="280" height="52" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="170" y="52">Query: Q4 claims &gt; $15,000</text><text x="170" y="70" fill="#8b947d" font-size="11">damage photos similar to new claim</text><rect x="410" y="30" width="280" height="52" rx="8" fill="#1f1f23" stroke="#7bd0ff"/><text x="550" y="52">Vector search + search stages</text><text x="550" y="70" fill="#8b947d" font-size="11">Similar claims milte hain</text></g><text x="360" y="120" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" fill="#8b947d">Worked query: Q4 ke saare claims $15,000 se upar, jinme damage photos naye claim jaisi hon</text></svg></div><figcaption><strong>Figure 14.1–14.15 — Claims query — vector search se similar claims</strong><br>Worked query: Q4 ke saare claims $15,000 se upar dikhao, jinme damage photos naye claim jaisi hon — vector search aur search stages se.</figcaption></figure>
+<h3 id="c14-3">4 value areas</h3>
+<ul>
+<li><strong>Claims processing</strong></li>
+<li><strong>Underwriting</strong></li>
+<li><strong>Fraud detection</strong></li>
+<li><strong>Customer experience</strong></li>
+</ul>
+<h3 id="c14-4">Code — 1 query example</h3>
+<p>Is chapter me 1 code/query example hai — vector search wala query. Note: Ch 14 ke introduction me ek editorial leftover sentence bhi hai jo kehti hai ki is version me specific role targeting hataya gaya hai aur strategic framing add ki gayi hai — Discrepancies me hai. Is chapter me 15 figures hain — Fig 14.1 se 14.15 tak. References 1 hai.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch13-banking-copilots"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 13 — Driving Client Success in Banking with GenAI Copilots</span></a><a class="pn-btn" href="#/ch15-underwriting"><span class="pn-label">Agla →</span><span class="pn-title">Ch 15 — Automating Insurance Underwriting with Fireworks AI and MongoDB</span></a></div></section>
+<section class="section" id="sec-ch15-underwriting" data-doc="1" data-title="Ch 15 — Automating Insurance Underwriting with Fireworks AI and MongoDB" hidden><div class="sec-meta"><span class="num-chip">17</span><span class="sec-group">Part 2 · Real-World Case Studies</span></div><h1>Ch 15 — Automating Insurance Underwriting with Fireworks AI and MongoDB</h1>
+<p class="lead">Underwriting automation ka sabse detailed case: ABC Construction — numbers, tokens, cost aur time, sab kuch.</p>
+<h3 id="c15-1">ABC Construction — worked example</h3>
+<ul>
+<li>Revenue: <strong>$15M</strong></li>
+<li>General-liability limits: <strong>$2M / $4M</strong></li>
+<li>Vehicles: <strong>25</strong></li>
+<li>BIC code: <strong>44</strong></li>
+<li>Base rate: <strong>$8.50 per $1,000 revenue</strong></li>
+<li>3 saal me 2 chhote workers-comp claims</li>
+<li>12-year history, March 1 start date, end-of-week deadline</li>
+</ul>
+<h3 id="c15-2">Per-quote metrics — 15,847 tokens</h3>
+<ul>
+<li><strong>8</strong> vector searches per quote</li>
+<li><strong>10</strong> Fireworks calls</li>
+<li><strong>15,847 tokens</strong> per query (9,234 in, 6,613 out)</li>
+<li><strong>94%</strong> relevance aur <strong>23</strong> citations</li>
+<li>Token efficiency <strong>40%</strong> improve hui</li>
+<li>1,000 quotes a day ka cost lagbhag 100 quotes jitna hi</li>
+</ul>
+<h3 id="c15-3">Table 15.1 — cost $125 se $12</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Metric</th><th>Manual</th><th>AI system</th><th>Change</th></tr></thead><tbody><tr><td>Cost per quote</td><td>$125</td><td>$12</td><td>90% down</td></tr><tr><td>High-risk detection</td><td>60%</td><td>89%</td><td>+29 points</td></tr><tr><td>Compliance</td><td>Variable</td><td>100%</td><td>—</td></tr></tbody></table></div>
+<p>Note: underwriting time aur capacity par kitab me 3 alag sets hain — introduction kehta hai 3–5 din 12.4 minutes ho gaye; Table 15.1 kehta hai 20–30 din 15–30 minutes ho gaye, 98% faster; worked scenario 2:47 se 2:53 tak chalta hai (6 minutes) aur baad me "under 6 minutes" kaha gaya hai. Capacity: text kehta hai manual 2–3 quotes/day, Table 15.1 kehta hai 5–10 quotes/underwriter vs 1,000s/system, 100–1000x. Teeno Discrepancies me hain — yahan reconcile nahi kiye gaye.</p>
+<h3 id="c15-4">Daily routine</h3>
+<p>Daily routine: <strong>15+ quotes reviewed, 25 overnight batch, 15 standard quotes at 2 minutes each</strong>. Lab 5 me Table 15.1 ke numbers se time aur cost calculator practice karo.</p>
+<h3 id="c15-5">Code steps — 5-step RAG flow</h3>
+<p>Code steps: vector-search pipeline ($vectorSearch), extract_email_info, vector_search by BIC, generate_embeddings, Fireworks JSON-mode call — aur ek 5-step RAG flow. Poore code listings notes me nahi the, isliye steps describe kiye gaye hain, verbatim claim nahi kiya gaya. Is chapter me 3 figures aur 1 table hain, lagbhag 8 code snippets. References 1 hai.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch14-insurance-value"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 14 — Delivering Business Value with AI in Insurance</span></a><a class="pn-btn" href="#/ch16-healthcare"><span class="pn-label">Agla →</span><span class="pn-title">Ch 16 — AI-Powered Transformation of Healthcare and Life Sciences</span></a></div></section>
+<section class="section" id="sec-ch16-healthcare" data-doc="1" data-title="Ch 16 — AI-Powered Transformation of Healthcare and Life Sciences" hidden><div class="sec-meta"><span class="num-chip">18</span><span class="sec-group">Part 2 · Real-World Case Studies</span></div><h1>Ch 16 — AI-Powered Transformation of Healthcare and Life Sciences</h1>
+<p class="lead">Healthcare me AI ka matlab hai: doctor ka time bachana, drug discovery tez karna, aur patient engagement badhana.</p>
+<h3 id="c16-1">47-minute problem</h3>
+<p>Ek doctor ki 47-minute problem: information dhoondhne me lagne wala time. Clinical decision support isiliye pehla use case hai — sahi information sahi time par.</p>
+<h3 id="c16-2">CT case — 8mm nodule</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Nodule timeline"><rect x="2" y="2" width="716" height="146" rx="10" fill="#0a0b0d"/><g font-family="Inter,sans-serif" font-size="13" fill="#e3e2e6" text-anchor="middle"><rect x="60" y="40" width="200" height="52" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="160" y="62">May — 6mm nodule</text><text x="160" y="80" fill="#8b947d" font-size="11">Follow-up scheduled</text><rect x="460" y="40" width="200" height="52" rx="8" fill="#1f1f23" stroke="#7bd0ff"/><text x="560" y="62">July — 8mm, growth</text><text x="560" y="80" fill="#8b947d" font-size="11">Spiculated, right upper lobe</text></g><g fill="#9ee939" font-size="18"><text x="330" y="72">→</text></g><text x="360" y="125" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" fill="#8b947d">30 pack-year history · Fleischner follow-up</text></svg></div><figcaption><strong>Figure 16.1–16.3 — CT case — nodule growth timeline</strong><br>CT case: right upper lobe me 8mm spiculated nodule, 30 pack-year history. May me 6mm tha, July me growth dikhi — follow-up guideline ke hisaab se.</figcaption></figure>
+<h3 id="c16-3">Autism — 1 in 36 children</h3>
+<p>CentralReach: <strong>1 in 36</strong> children with autism, <strong>2 million se zyada</strong> children, aur aadhe se kam ko services mil rahi hain (statement reader me truncated thi).</p>
+<h3 id="c16-4">NovoScribe — Bedrock + LangChain</h3>
+<p>Novo Nordisk ka NovoScribe: Amazon Bedrock + LangChain + MongoDB Atlas ka combination use karta hai.</p>
+<h3 id="c16-5">Code — FHIR DiagnosticReport</h3>
+<p>Code: ek FHIR DiagnosticReport document (_id 65ea3df8, documentVersion 1.0, fhirVersion 4.0.1). Is chapter me 3 figures hain — Fig 16.1 se 16.3 tak — koi table nahi. References 3 hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch15-underwriting"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 15 — Automating Insurance Underwriting with Fireworks AI and MongoDB</span></a><a class="pn-btn" href="#/ch17-document-management"><span class="pn-label">Agla →</span><span class="pn-title">Ch 17 — Enterprise Document Management with MongoDB and AI</span></a></div></section>
+<section class="section" id="sec-ch17-document-management" data-doc="1" data-title="Ch 17 — Enterprise Document Management with MongoDB and AI" hidden><div class="sec-meta"><span class="num-chip">19</span><span class="sec-group">Part 3 · The Future of Intelligent Enterprise</span></div><h1>Ch 17 — Enterprise Document Management with MongoDB and AI</h1>
+<p class="lead">Enterprise ka 90% data unstructured hai — aur employees roz 3.6 ghante sirf information dhoondhne me bitate hain.</p>
+<h3 id="c17-1">Document problem — 90% unstructured</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Unstructured data"><rect x="2" y="2" width="716" height="146" rx="10" fill="#0a0b0d"/><g font-family="Inter,sans-serif" font-size="13" fill="#e3e2e6"><text x="30" y="42">Unstructured data — 90% tak</text><rect x="30" y="50" width="630" height="26" rx="5" fill="#9ee939"/><text x="30" y="102">Structured data — ~10%</text><rect x="30" y="110" width="70" height="26" rx="5" fill="#7bd0ff"/></g></svg></div><figcaption><strong>Figure 17.1–17.3 — Unstructured data — 90% of enterprise information</strong><br>Unstructured data enterprise information ka 90% tak hai, aur employees roz 3.6 ghante information dhoondhne me bitate hain (VentureBeat). Note: Part 3 divider is chapter ka title "Enterprise Document Management with Encore and MongoDB" likhta hai, jabki contents aur chapter title kehte hain "Enterprise Document Management with MongoDB and AI" — Discrepancies me hai.</figcaption></figure>
+<h3 id="c17-2">Encore solution</h3>
+<p>Encore — MongoDB par, AWS Bedrock ke saath — instant content intelligence, faceted search aur vector embeddings deta hai. Documents ko dhoondhna ab search nahi, samajhna ho gaya hai.</p>
+<h3 id="c17-3">Document types</h3>
+<p>Cover kiye gaye document types: contracts, reports aur correspondence. Is chapter me 3 figures hain — Fig 17.1 se 17.3 tak — koi table ya code nahi. References 4 hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch16-healthcare"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 16 — AI-Powered Transformation of Healthcare and Life Sciences</span></a><a class="pn-btn" href="#/ch18-dataworkz"><span class="pn-label">Agla →</span><span class="pn-title">Ch 18 — Democratizing Agentic AI for Enterprise with Dataworkz and MongoDB</span></a></div></section>
+<section class="section" id="sec-ch18-dataworkz" data-doc="1" data-title="Ch 18 — Democratizing Agentic AI for Enterprise with Dataworkz and MongoDB" hidden><div class="sec-meta"><span class="num-chip">20</span><span class="sec-group">Part 3 · The Future of Intelligent Enterprise</span></div><h1>Ch 18 — Democratizing Agentic AI for Enterprise with Dataworkz and MongoDB</h1>
+<p class="lead">Agentic AI sirf engineers ke liye nahi — Dataworkz se ye har team tak pahunchta hai. Teen case studies ye prove karti hain.</p>
+<h3 id="c18-1">Case 1 — Client Insight Engine</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three cases"><rect x="2" y="2" width="716" height="206" rx="10" fill="#0a0b0d"/><g font-family="Inter,sans-serif" font-size="12.5" fill="#e3e2e6"><rect x="20" y="20" width="210" height="110" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="125" y="48" text-anchor="middle">Case 1 · Client Insight</text><text x="125" y="70" text-anchor="middle" fill="#8b947d" font-size="11">PDFs + Salesforce</text><text x="125" y="88" text-anchor="middle" fill="#8b947d" font-size="11">Dynamic scenarios</text><text x="125" y="106" text-anchor="middle" fill="#8b947d" font-size="11">Real-time analysis</text><rect x="255" y="20" width="210" height="110" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="360" y="48" text-anchor="middle">Case 2 · DevOps Agent</text><text x="360" y="70" text-anchor="middle" fill="#8b947d" font-size="11">Confluence / Jira / Slack</text><text x="360" y="88" text-anchor="middle" fill="#8b947d" font-size="11">Sev2 analytics-reporting</text><text x="360" y="106" text-anchor="middle" fill="#8b947d" font-size="11">Draft ticket</text><rect x="490" y="20" width="210" height="110" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="595" y="48" text-anchor="middle">Case 3 · Brand Messaging</text><text x="595" y="70" text-anchor="middle" fill="#8b947d" font-size="11">Brand persona</text><text x="595" y="88" text-anchor="middle" fill="#8b947d" font-size="11">RAG + orchestration</text><text x="595" y="106" text-anchor="middle" fill="#8b947d" font-size="11">Personalised feedback</text></g><text x="360" y="165" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" fill="#8b947d">Case 1 me personalised feedback, Case 2 me Sev2 draft ticket, Case 3 me brand persona</text></svg></div><figcaption><strong>Figure 18.1–18.3 — Three Dataworkz case studies</strong><br>Case 1 Client Insight Engine (PDFs + Salesforce, dynamic scenarios, real-time analysis, personalised feedback); Case 2 DevOps Efficiency Agent (Confluence/Jira/Slack, Sev2 analytics-reporting draft ticket); Case 3 Brand Messaging Agent (ek brand persona, RAG + orchestration).</figcaption></figure>
+<h3 id="c18-2">Case 2 — DevOps Efficiency Agent</h3>
+<p>DevOps Efficiency Agent Confluence, Jira aur Slack se data lekar Sev2 analytics-reporting ka draft ticket banata hai. Manual triage ka time bachta hai.</p>
+<h3 id="c18-3">Case 3 — Brand Messaging Agent</h3>
+<p>Brand Messaging Agent ek brand persona ke saath RAG + orchestration use karta hai — messaging consistent rehti hai, har channel par.</p>
+<h3 id="c18-4">Maturity model — Nascent se Mature</h3>
+<p>Maturity stages: <strong>Nascent → Evolving → Mature</strong>. Principles: high-impact use cases chuno, existing data leverage karo, agile prototyping karo, no-code se user adoption badhao, aur architecture sahi rakho.</p>
+<h3 id="c18-5">Future — virtual employees</h3>
+<p>Future: virtual employees — ethics ke saath. Is chapter me 3 figures hain — Fig 18.1 se 18.3 tak — koi table ya code nahi. Reader view me koi References list nahi dikhi.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch17-document-management"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 17 — Enterprise Document Management with MongoDB and AI</span></a><a class="pn-btn" href="#/ch19-outlook"><span class="pn-label">Agla →</span><span class="pn-title">Ch 19 — Outlook: Beyond Today's AI</span></a></div></section>
+<section class="section" id="sec-ch19-outlook" data-doc="1" data-title="Ch 19 — Outlook: Beyond Today's AI" hidden><div class="sec-meta"><span class="num-chip">21</span><span class="sec-group">Part 3 · The Future of Intelligent Enterprise</span></div><h1>Ch 19 — Outlook: Beyond Today's AI</h1>
+<p class="lead">Aage kya hai: MCP, causal AI, memory — aur 7 universal patterns jo har AI architecture par lagu hote hain.</p>
+<h3 id="c19-1">Model Context Protocol</h3>
+<p>MCP (Anthropic, 2024) standardise karta hai ki AI data aur tools se kaise connect hoti hai. MongoDB MCP Server: clusters aur collections list kar sakta hai, users create/manage kar sakta hai, data read/write aur index kar sakta hai, schemas describe karke optimisations suggest kar sakta hai.</p>
+<h3 id="c19-2">Causal AI — correlation se cause</h3>
+<p>Causal AI correlation se cause ki taraf badhta hai — sirf "kya hua" nahi, "kyun hua" bhi. Ye agentic systems ke liye zaroori hai, kyunki action lene se pehle cause samajhna padta hai.</p>
+<h3 id="c19-3">Memory — RALF</h3>
+<p>Memory ko RALF ke roop me describe kiya gaya hai: <strong>Remember, Adapt, Learn, Forget</strong>. Bhoolna bhi utna hi zaroori hai jitna yaad rakhna — stale memory galat decisions deti hai.</p>
+<h3 id="c19-4">Seven universal patterns</h3>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Seven patterns"><rect x="2" y="2" width="716" height="316" rx="10" fill="#0a0b0d"/><g font-family="Inter,sans-serif" font-size="13.5" fill="#e3e2e6"><rect x="30" y="20" width="660" height="34" rx="7" fill="#1f1f23" stroke="#9ee939"/><text x="46" y="42">1 · Context as first-class</text><rect x="30" y="62" width="660" height="34" rx="7" fill="#1f1f23" stroke="#9ee939"/><text x="46" y="84">2 · Memory as infrastructure</text><rect x="30" y="104" width="660" height="34" rx="7" fill="#1f1f23" stroke="#9ee939"/><text x="46" y="126">3 · Retrieval as control surface</text><rect x="30" y="146" width="660" height="34" rx="7" fill="#1f1f23" stroke="#9ee939"/><text x="46" y="168">4 · Architecture as destiny</text><rect x="30" y="188" width="660" height="34" rx="7" fill="#1f1f23" stroke="#9ee939"/><text x="46" y="210">5 · Governance no longer optional</text><rect x="30" y="230" width="660" height="34" rx="7" fill="#1f1f23" stroke="#9ee939"/><text x="46" y="252">6 · Composability wins</text><rect x="30" y="272" width="660" height="34" rx="7" fill="#1f1f23" stroke="#9ee939"/><text x="46" y="294">7 · Unified data foundations</text></g></svg></div><figcaption><strong>Figure 19.1 — Seven universal patterns</strong><br>Saat universal patterns: context as first-class, memory as infrastructure, retrieval as control surface, architecture as destiny, governance no longer optional, composability wins, aur unified data foundations.</figcaption></figure>
+<h3 id="c19-5">Constitutional AI</h3>
+<p>Constitutional AI (Anthropic) alignment ke liye naam liya gaya hai — AI ko principles ke hisaab se behave karwana. Is chapter me 1 figure hai — Fig 19.1. References 2 hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch18-dataworkz"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 18 — Democratizing Agentic AI for Enterprise with Dataworkz and MongoDB</span></a><a class="pn-btn" href="#/afterword-index"><span class="pn-label">Agla →</span><span class="pn-title">Afterword, Index aur Other Books You May Enjoy</span></a></div></section>
+<section class="section" id="sec-afterword-index" data-doc="1" data-title="Afterword, Index aur Other Books You May Enjoy" hidden><div class="sec-meta"><span class="num-chip">22</span><span class="sec-group">Back matter</span></div><h1>Afterword, Index aur Other Books You May Enjoy</h1>
+<p class="lead">Afterword 3 insights deta hai, Index A–Z lookup deta hai, aur Other Books me 4 Packt titles hain.</p>
+<h3 id="ax-1">Afterword — 3 insights</h3>
+<ol>
+<li><strong>Data architecture first</strong> — AI se pehle data ki architecture sahi karo.</li>
+<li><strong>GenAI/RAG/agentic alag tools hain</strong> — har kaam ke liye sahi tool chuno.</li>
+<li><strong>Agents ko comprehensive context chahiye</strong> — sabse khatarnak agents wahi the jinhe partial context mila tha (statement reader me truncated thi).</li>
+</ol>
+<p>Document databases operational aur AI data ko unify karte hain. Systems of action hi destination hain. Partners: Cognigy, RegData, Iguazio aur Fireworks. Contact: industry.solutions@mongodb.com aur mongodb.com/resources/use-cases/artificial-intelligence.</p>
+<h3 id="ax-2">Index sample</h3>
+<p>Index A–Z hai, print page numbers ke saath — jaise agent p. 169, Agentic AI pp. 37, 252, 381. Yahan sirf sample entries hain; poora index lookup ke liye hai. Index me typos bhi hain — jaise "AI expantion", "casual AI maps" (chapter me "causal AI" hai), "trailoring", "retaile", "digitilizing" — Discrepancies me hain.</p>
+<h3 id="ax-3">Other Books You May Enjoy</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Book</th><th>Year</th><th>Pages</th><th>ISBN</th></tr></thead><tbody><tr><td>Vector Search and Retrieval-Augmented Generation</td><td>2025</td><td>296</td><td>978-1-83588-760-5</td></tr><tr><td>Data Intelligence with Salesforce and Databricks</td><td>2025</td><td>360</td><td>978-1-83588-750-6</td></tr><tr><td>Vector Databases with RAG</td><td>2025</td><td>352</td><td>978-1-83588-726-1</td></tr><tr><td>RAG Revolution</td><td>2025</td><td>464</td><td>978-1-83620-452-4</td></tr></tbody></table></div>
+<p>Author names is table me nahi diye gaye hain — SPA me personal names nahi aate.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch19-outlook"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 19 — Outlook: Beyond Today's AI</span></a><a class="pn-btn" href="#/labs"><span class="pn-label">Agla →</span><span class="pn-title">Labs</span></a></div></section>
+<section class="section" id="sec-labs" data-title="Labs" hidden><div class="sec-meta"><span class="num-chip">LABS</span><span class="sec-group">Interactive</span></div><h1>Labs — Khud Aazmao</h1><p class="lead">8 interactive labs — kitab ke concepts yahan practice karo. Har lab ek concept par based hai.</p>
+<div class="lab" id="abc">
+<h3>L1 — ABC Classifier</h3>
+<p>Annual dollar usage, lead time aur customer satisfaction daalo — Ch 6 ke demo weights (0.5 / 0.3 / 0.2) se weighted score aur ABC class milegi.</p>
+<div class="lab-row"><label>Annual $ usage <input id="abc-usage" type="number" min="0" value="5840"></label><label>Lead time (days) <input id="abc-lead" type="number" min="0" value="2"></label><label>Satisfaction (0–100) <input id="abc-sat" type="number" min="0" max="100" value="80"></label></div>
+<button type="button" onclick="abcScore()">Class nikalo</button>
+<div class="lab-out" id="out-abc"></div>
+</div>
+
+<div class="lab" id="ragagent">
+<h3>L2 — RAG vs Agent Chooser</h3>
+<p>Apna kaam chuno — Ch 2 ke hisaab se sahi technique milegi: RAG, agentic AI, traditional, ya system of action.</p>
+<div class="lab-row"><select id="ragagent-sel">
+<option value="docs">Documents se sawaal-jawaab chahiye</option>
+<option value="multi">Multi-step kaam, tools aur memory chahiye</option>
+<option value="simple">Simple calculation / report chahiye</option>
+<option value="realtime">Real-time decide + automate karna hai</option>
+<option value="gen">Naya content banana hai</option>
+</select></div>
+<button type="button" onclick="ragAgent()">Technique batao</button>
+<div class="lab-out" id="out-ragagent"></div>
+</div>
+
+<div class="lab" id="soa">
+<h3>L3 — System of Action: Record, Insight ya Action?</h3>
+<p>Ek scenario chuno — dekho wo system of record hai, insight hai, ya action hai (Ch 3).</p>
+<div class="lab-row"><select id="soa-sel">
+<option value="rec">Booking record store karna</option>
+<option value="ins">Yogurt sales by region analyse karna</option>
+<option value="act">Missed flight par rebooking options offer karna</option>
+<option value="wh">Warehouse me ETL karke star schema banana</option>
+</select></div>
+<button type="button" onclick="soaCheck()">Batao</button>
+<div class="lab-out" id="out-soa"></div>
+</div>
+
+<div class="lab" id="token">
+<h3>L4 — Semantic Tokenisation Lab</h3>
+<p>Koi sensitive value daalo — dekho wo token me kaise badalta hai aur meaning kaise preserve rehti hai (Ch 12).</p>
+<div class="lab-row"><label>Value <input id="token-in" type="text" value="CH93 0076 2011 6238 5295 7"></label><label>Type <select id="token-kind"><option value="iban">IBAN / bank</option><option value="person">Person (PII)</option><option value="company">Company (CID)</option><option value="fin">Financial (FIN)</option></select></label></div>
+<button type="button" onclick="tokenLab()">Tokenise karo</button>
+<div class="lab-out" id="out-token"></div>
+</div>
+
+<div class="lab" id="uw">
+<h3>L5 — Underwriting Time &amp; Cost Calculator</h3>
+<p>Manual din aur quotes daalo — Table 15.1 ke hisaab se AI time aur cost nikal jayega (98% faster, $125 se $12).</p>
+<div class="lab-row"><label>Manual time (days) <input id="uw-days" type="number" min="0" step="0.5" value="25"></label><label>Quotes per day <input id="uw-quotes" type="number" min="0" value="100"></label></div>
+<button type="button" onclick="uwCalc()">Calculate karo</button>
+<div class="lab-out" id="out-uw"></div>
+</div>
+
+<div class="lab" id="sixr">
+<h3>L6 — Modernization Strategy Picker (6 Rs)</h3>
+<p>Apna scenario chuno — Ch 1 ki 6 strategies me se sahi ek milegi.</p>
+<div class="lab-row"><select id="sixr-sel">
+<option value="refactor">Code purana hai, scope same rakhna hai</option>
+<option value="replatform">Platform badalna hai, code mostly same</option>
+<option value="rehost">Jaise ka taisa naye infra par le jana hai</option>
+<option value="rearch">Architecture badalni hai — containers / microservices</option>
+<option value="rebuild">Same scope, naya code likhna hai</option>
+<option value="replace">Nayi requirements — naya system lena hai</option>
+</select></div>
+<button type="button" onclick="sixR()">Strategy batao</button>
+<div class="lab-out" id="out-sixr"></div>
+</div>
+
+<div class="lab" id="trust7">
+<h3>L7 — Trustworthy AI Checklist (7 Requirements)</h3>
+<p>EU ke 7 trust requirements — jo poore hue hain unhe tick karo (Ch 4). Inke naam notes me list nahi the, isliye yahan generic checklist hai — Trust Check ke out-of-scope me ye baat likhi hai.</p>
+<div class="lab-row" id="trust7-boxes" style="flex-direction:column;align-items:flex-start">
+<label><input type="checkbox"> Requirement 1 poora hai</label>
+<label><input type="checkbox"> Requirement 2 poora hai</label>
+<label><input type="checkbox"> Requirement 3 poora hai</label>
+<label><input type="checkbox"> Requirement 4 poora hai</label>
+<label><input type="checkbox"> Requirement 5 poora hai</label>
+<label><input type="checkbox"> Requirement 6 poora hai</label>
+<label><input type="checkbox"> Requirement 7 poora hai</label>
+</div>
+<button type="button" onclick="trust7()">Score dekho</button>
+<div class="lab-out" id="out-trust7"></div>
+</div>
+
+<div class="lab" id="quiz">
+<h3>L8 — AI-Ready Enterprise Quiz</h3>
+<p>8 sawaal — poori kitab ke content par based. Har sawaal ka ek jawab chuno, phir score dekho.</p>
+<p>Q1. ABC me class A kitne % items / kitne % sales hoti hai?</p>
+<div class="lab-row"><label><input type="radio" name="aq-q1" value="a"> 30% / 15%</label><label><input type="radio" name="aq-q1" value="b"> 20% / 80%</label><label><input type="radio" name="aq-q1" value="c"> 50% / 5%</label></div>
+<p>Q2. RAG ke kitne steps hain?</p>
+<div class="lab-row"><label><input type="radio" name="aq-q2" value="a"> 5</label><label><input type="radio" name="aq-q2" value="b"> 6</label><label><input type="radio" name="aq-q2" value="c"> 8</label></div>
+<p>Q3. Chunking me overlap kitna rakhna chahiye?</p>
+<div class="lab-row"><label><input type="radio" name="aq-q3" value="a"> 5%</label><label><input type="radio" name="aq-q3" value="b"> 20%</label><label><input type="radio" name="aq-q3" value="c"> 50%</label></div>
+<p>Q4. Breach ko identify aur contain karne me kitne din lagte hain?</p>
+<div class="lab-row"><label><input type="radio" name="aq-q4" value="a"> 200 din</label><label><input type="radio" name="aq-q4" value="b"> 100 din</label><label><input type="radio" name="aq-q4" value="c"> 30 din</label></div>
+<p>Q5. Table 15.1 me cost per quote kitna kam hua?</p>
+<div class="lab-row"><label><input type="radio" name="aq-q5" value="a"> $125 se $50</label><label><input type="radio" name="aq-q5" value="b"> $125 se $25</label><label><input type="radio" name="aq-q5" value="c"> $125 se $12</label></div>
+<p>Q6. Predictive maintenance se downtime kitna kam hota hai?</p>
+<div class="lab-row"><label><input type="radio" name="aq-q6" value="a"> 5–10%</label><label><input type="radio" name="aq-q6" value="b"> 15–20%</label><label><input type="radio" name="aq-q6" value="c"> 40–50%</label></div>
+<p>Q7. MCP (Model Context Protocol) kisne standardise kiya?</p>
+<div class="lab-row"><label><input type="radio" name="aq-q7" value="a"> Anthropic</label><label><input type="radio" name="aq-q7" value="b"> Google</label><label><input type="radio" name="aq-q7" value="c"> OpenAI</label></div>
+<p>Q8. Memory RALF ka matlab kya hai?</p>
+<div class="lab-row"><label><input type="radio" name="aq-q8" value="a"> Read, Analyse, Learn, Forget</label><label><input type="radio" name="aq-q8" value="b"> Retrieve, Augment, Learn, Forget</label><label><input type="radio" name="aq-q8" value="c"> Remember, Adapt, Learn, Forget</label></div>
+<button type="button" onclick="aiQuiz()">Score dekho</button>
+<div class="lab-out" id="out-quiz"></div>
+</div>
+<div class="pn-nav"><a class="pn-btn" href="#/afterword-index"><span class="pn-label">← Pichhla</span><span class="pn-title">Afterword, Index aur Other Books</span></a><a class="pn-btn" href="#/faqs"><span class="pn-label">Agla →</span><span class="pn-title">FAQs</span></a></div></section>
+<section class="section" id="sec-faqs" data-title="FAQs" hidden><div class="sec-meta"><span class="num-chip">23</span><span class="sec-group">End Matter</span></div><h1>FAQs</h1><p class="lead">36 sawaal — kitab ke content par based, Hinglish me.</p><div class="faq-list">
+<details class="faq"><summary><span class="faq-num">Q01</span><span class="faq-q">AI-ready enterprise ka matlab kya hai?</span></summary><div class="faq-a">Enterprise jiski data foundation, architectures aur governance AI ke liye taiyaar hon — data pehle, AI baad me. Foreword kehta hai: sawaal ye nahi ki AI reshape karega ya nahi, kitni tezi se karega.</div></details>
+<details class="faq"><summary><span class="faq-num">Q02</span><span class="faq-q">Systems of action kya hain?</span></summary><div class="faq-a">Jo real time me decide aur automate karte hain — humans, AI aur agents ke saath. Record systems passive hote hain, insight systems analyse karte hain, action systems kaam karte hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q03</span><span class="faq-q">GenAI, RAG aur agentic AI me farq kya hai?</span></summary><div class="faq-a">GenAI naya content banata hai; RAG documents se grounded answer deta hai (8 steps); agentic AI multi-step kaam karta hai — instructions, memory, orchestration, tools, models aur data ke saath.</div></details>
+<details class="faq"><summary><span class="faq-num">Q04</span><span class="faq-q">RAG ke 8 steps kaunse hain?</span></summary><div class="faq-a">Query embedding se lekar grounded answer tak — 8 steps. Models: GPT-4, PaLM2, Mistral 7B. Hybrid search aur 4-step reranking bhi use hota hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q05</span><span class="faq-q">Embeddings kitne dimensions ke hote hain?</span></summary><div class="faq-a">Hundreds se thousands of dimensions tak. Chunking me lagbhag 20% overlap rakhna chahiye — fixed, recursive aur semantic variants hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q06</span><span class="faq-q">6 modernization strategies kaunsi hain?</span></summary><div class="faq-a">Refactoring, Replatforming, Rehosting (lift-and-shift), Rearchitecting (containers/microservices), Rebuilding (same scope), Replacing (nayi requirements).</div></details>
+<details class="faq"><summary><span class="faq-num">Q07</span><span class="faq-q">500 AI projects wala case kya sikhata hai?</span></summary><div class="faq-a">Ek multinational ne 12 mahine me 500 AI projects chalaye, ek bhi production tak nahi pahuncha — wajah: koi clear business problem nahi, production/CI ka plan nahi, sample data real-time data ki jagah.</div></details>
+<details class="faq"><summary><span class="faq-num">Q08</span><span class="faq-q">Modernization projects kitne % fail hote hain?</span></summary><div class="faq-a">80–90% app modernisation projects fail hote hain; 9 me se 10 rewrite pehli baar me succeed nahi karte; 84% companies digital transformation me fail hoti hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q09</span><span class="faq-q">Private bank case ke numbers kya the?</span></summary><div class="faq-a">Code migration 60x faster tak, app migration 20x, regression testing dinon se ghanton me aa gaya — hundreds of legacy apps ke saath.</div></details>
+<details class="faq"><summary><span class="faq-num">Q10</span><span class="faq-q">ABC classification ke splits kya hain?</span></summary><div class="faq-a">A = 20% items / 80% sales, B = 30% / 15%, C = 50% / 5%. MCIC me quantitative factors: lead time, holding cost, order size, stockout frequency; qualitative: commonality, obsolescence, durability, supplier reliability, strategic importance.</div></details>
+<details class="faq"><summary><span class="faq-num">Q11</span><span class="faq-q">Demo weights kya the?</span></summary><div class="faq-a">0.5 annual dollar usage, 0.3 lead time, 0.2 customer satisfaction. Product sku1 (cost 49.92, usage 5840, lead time 2) durability 1 se enhance hokar class A me gaya.</div></details>
+<details class="faq"><summary><span class="faq-num">Q12</span><span class="faq-q">Predictive maintenance ke fayde kitne hain?</span></summary><div class="faq-a">Deloitte: new-equipment costs 3–5% kam, labour productivity 5–20% up, downtime 15–20% down, inventory 10–30% down, carrying costs 5–20% down.</div></details>
+<details class="faq"><summary><span class="faq-num">Q13</span><span class="faq-q">Four-stage strategy ke stages kaunse hain?</span></summary><div class="faq-a">Prioritisation → failure prediction → repair plan → guidance. Example: gearbox factory. Note: Fig 7.1 ko three-step approach ke roop me describe kiya gaya hai — Discrepancies dekho.</div></details>
+<details class="faq"><summary><span class="faq-num">Q14</span><span class="faq-q">Energy case me kitna data tha?</span></summary><div class="faq-a">Maritime company saal me 3 billion se zyada data points collect karti hai. European energy company: 30,000+ employees, 69 countries, terabytes ka subsurface unstructured data.</div></details>
+<details class="faq"><summary><span class="faq-num">Q15</span><span class="faq-q">Netflix ko recommendations se kitna fayda?</span></summary><div class="faq-a">Saal me $1B. Telecom $2.18T ki industry hai. Ek US telco ne fraud 80% se zyada kam kar liya.</div></details>
+<details class="faq"><summary><span class="faq-num">Q16</span><span class="faq-q">Frankfurt airport test kya tha?</span></summary><div class="faq-a">7 March 2024 security strike aur 7–9 March ground-staff strike ke dauraan ek Tier-1 airline ke AI agents ne continuity banaye rakhi.</div></details>
+<details class="faq"><summary><span class="faq-num">Q17</span><span class="faq-q">Table 9.2 — chatbot vs agentic AI?</span></summary><div class="faq-a">Interaction: scripted vs dynamic; context: limited vs full history; tasks: single-step vs multi-step; learning: static vs continuous; integration: basic vs deep systems.</div></details>
+<details class="faq"><summary><span class="faq-num">Q18</span><span class="faq-q">Retail me personalised search ka lift kitna hai?</span></summary><div class="faq-a">Shoppers 2–3x zyada likely convert karte hain. McKinsey: 92% companies agle 3 saal me AI investment badhayengi. 50–60% shoppers conversational experiences prefer karte hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q19</span><span class="faq-q">Voyage finance-2 embeddings kya hain?</span></summary><div class="faq-a">Financial text ke liye embeddings — general embeddings se alag, finance ki bhasha samajhte hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q20</span><span class="faq-q">Semantic tokenisation kaise kaam karti hai?</span></summary><div class="faq-a">Sensitive values tokens se replace hote hain — [PII_001], [CID_017], [FIN_042] — meaning preserve rehti hai, isliye LLM bina real data dekhe reason kar sakta hai. Reverse mapping se authorised users ko originals milte hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q21</span><span class="faq-q">Ch 12 ke worked examples kya the?</span></summary><div class="faq-a">Ek IBAN, 300K CHF transfer ek lawyer ko, 200K CHF transfer. Note: same IBAN do examples me alag tokens se dikhaya gaya hai — Discrepancies dekho.</div></details>
+<details class="faq"><summary><span class="faq-num">Q22</span><span class="faq-q">Banking copilot ka business impact kya tha?</span></summary><div class="faq-a">Har relationship manager par 10–25% revenue uplift. European bank call centre: 2x runtime, 60x faster diarisation, 3x GPU utilisation.</div></details>
+<details class="faq"><summary><span class="faq-num">Q23</span><span class="faq-q">Fig 13.1 ka flow kya hai?</span></summary><div class="faq-a">VAD → Whisper → sentiment/NLP → RAG, clustering aur research. Chaaro pipelines: data, application, development/CI-CD, governance/monitoring.</div></details>
+<details class="faq"><summary><span class="faq-num">Q24</span><span class="faq-q">Insurance fraud losses kitne hain?</span></summary><div class="faq-a">US me $308B se zyada (Coalition Against Insurance Fraud). Claims query: Q4 claims $15,000 se upar, damage photos naye claim jaisi — vector search se.</div></details>
+<details class="faq"><summary><span class="faq-num">Q25</span><span class="faq-q">ABC Construction case ke numbers kya the?</span></summary><div class="faq-a">Revenue $15M, limits $2M/$4M, 25 vehicles, BIC 44, base rate $8.50 per $1,000 revenue, 2 chhote claims 3 saal me, 12-year history.</div></details>
+<details class="faq"><summary><span class="faq-num">Q26</span><span class="faq-q">Table 15.1 ke numbers kya the?</span></summary><div class="faq-a">Cost $125 se $12 (90% down), high-risk detection 60% se 89% (+29 points), compliance variable se 100%. Per quote: 8 vector searches, 10 Fireworks calls, 15,847 tokens (9,234 in, 6,613 out), 94% relevance, 23 citations.</div></details>
+<details class="faq"><summary><span class="faq-num">Q27</span><span class="faq-q">Underwriting time par 3 alag sets kyun hain?</span></summary><div class="faq-a">Introduction: 3–5 din → 12.4 minutes; Table 15.1: 20–30 din → 15–30 minutes, 98% faster; worked scenario: 2:47 se 2:53 (6 minutes). Teeno Discrepancies me hain — reconcile nahi kiye gaye.</div></details>
+<details class="faq"><summary><span class="faq-num">Q28</span><span class="faq-q">47-minute problem kya hai?</span></summary><div class="faq-a">Ek doctor ko information dhoondhne me 47 minute lagte hain — clinical decision support isiliye pehla healthcare use case hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q29</span><span class="faq-q">CT case ke numbers kya the?</span></summary><div class="faq-a">Right upper lobe me 8mm spiculated nodule, 30 pack-year history. May me 6mm tha, July me growth dikhi — follow-up guideline ke hisaab se.</div></details>
+<details class="faq"><summary><span class="faq-num">Q30</span><span class="faq-q">Autism wale figures kya the?</span></summary><div class="faq-a">1 in 36 children with autism, 2 million se zyada children, aadhe se kam ko services mil rahi hain (statement reader me truncated thi).</div></details>
+<details class="faq"><summary><span class="faq-num">Q31</span><span class="faq-q">Unstructured data kitna % hai?</span></summary><div class="faq-a">Enterprise information ka 90% tak. Employees roz 3.6 ghante information dhoondhne me bitate hain (VentureBeat). Encore (MongoDB + AWS Bedrock) instant content intelligence, faceted search aur vector embeddings deta hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q32</span><span class="faq-q">Dataworkz ke 3 case studies kaunse hain?</span></summary><div class="faq-a">Client Insight Engine (PDFs + Salesforce), DevOps Efficiency Agent (Confluence/Jira/Slack, Sev2 draft ticket), Brand Messaging Agent (brand persona, RAG + orchestration). Maturity: Nascent → Evolving → Mature.</div></details>
+<details class="faq"><summary><span class="faq-num">Q33</span><span class="faq-q">MCP kya hai?</span></summary><div class="faq-a">Model Context Protocol (Anthropic, 2024) — AI ko data aur tools se connect karne ka standard. MongoDB MCP Server clusters/collections list, users manage, data read/write/index aur schema optimisations suggest kar sakta hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q34</span><span class="faq-q">Seven universal patterns kaunse hain?</span></summary><div class="faq-a">Context as first-class, memory as infrastructure, retrieval as control surface, architecture as destiny, governance no longer optional, composability wins, unified data foundations.</div></details>
+<details class="faq"><summary><span class="faq-num">Q35</span><span class="faq-q">RALF ka matlab kya hai?</span></summary><div class="faq-a">Remember, Adapt, Learn, Forget — memory ka model. Bhoolna bhi utna hi zaroori hai jitna yaad rakhna.</div></details>
+<details class="faq"><summary><span class="faq-num">Q36</span><span class="faq-q">Afterword ke 3 insights kya hain?</span></summary><div class="faq-a">Data architecture first; GenAI/RAG/agentic alag tools hain; agents ko comprehensive context chahiye — sabse khatarnak agents wahi the jinhe partial context mila tha.</div></details>
+</div>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/labs"><span class="pn-label">← Pichhla</span><span class="pn-title">Labs</span></a><a class="pn-btn" href="#/discrepancies"><span class="pn-label">Agla →</span><span class="pn-title">Discrepancies</span></a></div></section>
+<section class="section" id="sec-discrepancies" data-title="Discrepancies" hidden><div class="sec-meta"><span class="num-chip">24</span><span class="sec-group">End Matter</span></div><h1>Discrepancies</h1>
+<p class="lead">Kitab ke andar hi alag-alag jagah alag values milin — yahan dono taraf dikhayi gayi hain, kabhi reconcile nahi ki gayin.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Item</th><th>Value A</th><th>Value B</th><th>Value C / Note</th></tr></thead><tbody><tr><td><strong>First published</strong></td><td>Ek rendering: "First published: June 2025, Production reference: 1270625"</td><td>Baad ki rendering (same FM.xhtml): "First published: September 2025, Production reference: 1290825"</td><td>Book page: September 2025</td></tr><tr><td><strong>Reading time</strong></td><td>Book page: 13h 29m</td><td>Reader: "Approx. 12 hours left" (5–6% progress par)</td><td>Reader overall progress 0%, phir 5%, phir 6% — poori kitab kholne ke baad bhi; Part 2 aur Part 3 100% complete dikhe, chapters 2–17%</td></tr><tr><td><strong>Ch 17 ka title</strong></td><td>Part 3 divider: "Enterprise Document Management with Encore and MongoDB"</td><td>Contents aur chapter title: "Enterprise Document Management with MongoDB and AI" (Encore nahi)</td><td>—</td></tr><tr><td><strong>Heading me missing spaces</strong></td><td>"MongoDBAnd AI" (Ch 17, contents aur chapter)</td><td>Aur bhi: andreasoning, unstructureddata, enhancedfeatures, inretail, withagentic, cutcosts, customersupport, with AIagents, AItransformation, GenAIcopilot, withGenAI, Aphysician, contentassets, criticalfactor, storageupgrade, "competitive pressure andinnovation", legacyarchitecture, humanerror, intelligentagents</td><td>Contents aur chapter headings dono me</td></tr><tr><td><strong>Ch 8 summary</strong></td><td>Summary kehta hai agla chapter retail explore karta hai</td><td>Asal me agla chapter Ch 9 (Cognigy) hai; retail Ch 10 hai</td><td>—</td></tr><tr><td><strong>Ch 11 summary</strong></td><td>Summary kehta hai agla chapter insurance par hai</td><td>Asal me agle chapters Ch 12 (RegData) aur Ch 13 (Copilots) hain; insurance Ch 14 hai</td><td>—</td></tr><tr><td><strong>Ch 15 underwriting time</strong></td><td>Introduction: 3–5 din 12.4 minutes ho gaye</td><td>Table 15.1: 20–30 din 15–30 minutes ho gaye, 98% faster</td><td>Worked scenario 2:47 se 2:53 tak chalta hai (6 minutes), baad me "under 6 minutes" kaha gaya</td></tr><tr><td><strong>Ch 15 capacity</strong></td><td>Text: manual 2–3 quotes/day</td><td>Table 15.1: 5–10 quotes/underwriter vs 1,000s/system, 100–1000x</td><td>—</td></tr><tr><td><strong>Ch 12 IBAN token</strong></td><td>Ek example: source IBAN CH93 0076 2011 6238 5295 7 → [BANK_TOKEN_001]</td><td>Deterministic-mapping example: wahi IBAN → CH2008770435380216999</td><td>Naam bhi badalte hain: ek example me John Smith, doosre me Marcus Reed; Pierre → Jacques; Zurich → Elsau (naam sirf is row me hain)</td></tr><tr><td><strong>Ch 7 driver statistic</strong></td><td>Text: 83% drivers agle 12 mahine me car kharidenge</td><td>Usi chapter ki reference title: 79% Europeans car kharidenge</td><td>—</td></tr><tr><td><strong>Ch 7 stages</strong></td><td>Introduction: four-stage strategy promise karta hai</td><td>Figure 7.1: three-step approach ke roop me describe ki gayi hai</td><td>—</td></tr><tr><td><strong>Ch 4 references 7 aur 18</strong></td><td>Dono same EY responsible-AI title hain</td><td>Alag regional URLs: en_gl vs en_pk</td><td>—</td></tr><tr><td><strong>Reference spellings</strong></td><td>Ch 7 reference 1: "Deloite"</td><td>Ch 14 reference 1: "Coalation"</td><td>Jaise chhapa waise</td></tr><tr><td><strong>Ch 14 intro — editorial leftover</strong></td><td>Introduction me ek sentence kehti hai ki is version me specific role targeting hataya gaya hai aur strategic framing add ki gayi hai</td><td>—</td><td>Editorial leftover lagta hai</td></tr><tr><td><strong>Index typos</strong></td><td>Index: "AI expantion", "casual AI maps", "trailoring", "retaile", "digitilizing"</td><td>Chapter text: "causal AI" (aur sahi spellings)</td><td>—</td></tr><tr><td><strong>Ch 12 learning objectives</strong></td><td>Ungrammatical phrase: "while without exposing sensitive data"</td><td>—</td><td>Jaise chhapa waise</td></tr><tr><td><strong>Tagline vs subtitle</strong></td><td>Book-page tagline: AI-ready enterprise solutions banane aur data ko innovation/efficiency/value me badalne ke baare me ek sentence</td><td>Printed subtitle (title page): "Building real-world solutions with MongoDB"</td><td>Tagline ko subtitle mat samjho</td></tr><tr><td><strong>Contents vs front-matter files</strong></td><td>Contents page (toc.xhtml): Preface, parts aur chapters ki list</td><td>FM.xhtml ke andar: title page, copyright, foreword, Note from the author, Acknowledgements, Contributors, About the authors, About the reviewers — Preface alag file hai</td><td>Reader contents sidebar pehla item "Note From The Author" likhta hai, page heading "Note from the author" hai</td></tr></tbody></table></div>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/faqs"><span class="pn-label">← Pichhla</span><span class="pn-title">FAQs</span></a><a class="pn-btn" href="#/trust-check"><span class="pn-label">Agla →</span><span class="pn-title">Trust Check</span></a></div></section>
+<section class="section" id="sec-trust-check" data-title="Trust Check" hidden><div class="sec-meta"><span class="num-chip">25</span><span class="sec-group">End Matter</span></div><h1>Trust Check</h1>
+<p class="lead">Trust Check — is page ne kitab ko kitna cover kiya, ye khud check karo. Neeche ke numbers live page se gine gaye hain, aur self-check button page ko scan karke PASS/FAIL batata hai.</p>
+<div class="tc-cards">
+<div class="tc-card"><div class="tc-num" id="tc-sections">22</div><div class="tc-lbl">Sections</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sidebar">144</div><div class="tc-lbl">Sidebar entries</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sources">25</div><div class="tc-lbl">Source boxes</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-pages">25</div><div class="tc-lbl">Book pages (reader files)</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-faqs">36</div><div class="tc-lbl">FAQs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-labs">8</div><div class="tc-lbl">Labs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-figs">19</div><div class="tc-lbl">Figures</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-tables">11</div><div class="tc-lbl">Tables</div></div>
+</div>
+<button class="run-check" type="button" id="run-check-btn">Run self-check — abhi check karo</button>
+<div class="check-result" id="check-result" style="display:none"></div>
+<h3>Cross-check — Contents vs is page ke sections</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Book — Contents entry</th><th>SPA section</th><th>SPA title</th><th>Status</th></tr></thead><tbody><tr><td>Front matter (FM.xhtml)</td><td>01</td><td>Front Matter — Kitaab se pehchan</td><td>MATCH</td></tr><tr><td>Preface</td><td>02</td><td>Preface</td><td>MATCH</td></tr><tr><td>Part 1: AI And Key Concepts</td><td>03</td><td>Ch 1 — AI Modernization to Innovation</td><td>MATCH</td></tr><tr><td>Ch 1 — AI Modernization to Innovation</td><td>03</td><td>Ch 1 — AI Modernization to Innovation</td><td>MATCH</td></tr><tr><td>Ch 2 — What Sets GenAI, RAG, and Agentic AI Apart</td><td>04</td><td>Ch 2 — What Sets GenAI, RAG, and Agentic AI Apart</td><td>MATCH</td></tr><tr><td>Ch 3 — The System of Action</td><td>05</td><td>Ch 3 — The System of Action</td><td>MATCH</td></tr><tr><td>Ch 4 — Trustworthy AI, Compliance, and Data Governance</td><td>06</td><td>Ch 4 — Trustworthy AI, Compliance, and Data Governance</td><td>MATCH</td></tr><tr><td>Ch 5 — Modernization Using AI</td><td>07</td><td>Ch 5 — Modernization Using AI</td><td>MATCH</td></tr><tr><td>Part 2: Real-World Case Studies and Implementations</td><td>08</td><td>Ch 6 — Manufacturing, Part 1</td><td>MATCH</td></tr><tr><td>Ch 6 — Practical Applications of Agentic and GenAI in Manufacturing – Part 1</td><td>08</td><td>Ch 6 — Manufacturing, Part 1: Agentic AI in Manufacturing</td><td>MATCH</td></tr><tr><td>Ch 7 — Practical Applications of Agentic and GenAI in Manufacturing – Part 2</td><td>09</td><td>Ch 7 — Manufacturing, Part 2: Predictive Maintenance</td><td>MATCH</td></tr><tr><td>Ch 8 — AI-Driven Strategies for Media and Telecommunication Industries</td><td>10</td><td>Ch 8 — AI-Driven Strategies for Media and Telecommunication</td><td>MATCH</td></tr><tr><td>Ch 9 — Cognigy's Voice and Chatbots in the Time of Agentic AI</td><td>11</td><td>Ch 9 — Cognigy's Voice and Chatbots in the Time of Agentic AI</td><td>MATCH</td></tr><tr><td>Ch 10 — Harnessing AI to Transform the Retail Industry</td><td>12</td><td>Ch 10 — Harnessing AI to Transform the Retail Industry</td><td>MATCH</td></tr><tr><td>Ch 11 — Financial Services and the Next Wave of AI</td><td>13</td><td>Ch 11 — Financial Services and the Next Wave of AI</td><td>MATCH</td></tr><tr><td>Ch 12 — RegData, MongoDB, and Voyage AI: Semantic Data Protection in FSI</td><td>14</td><td>Ch 12 — RegData, MongoDB, and Voyage AI: Semantic Data Protection</td><td>MATCH</td></tr><tr><td>Ch 13 — Driving Client Success in Banking with GenAI Copilots</td><td>15</td><td>Ch 13 — Driving Client Success in Banking with GenAI Copilots</td><td>MATCH</td></tr><tr><td>Ch 14 — Delivering Business Value with AI in Insurance</td><td>16</td><td>Ch 14 — Delivering Business Value with AI in Insurance</td><td>MATCH</td></tr><tr><td>Ch 15 — Automating Insurance Underwriting with Fireworks AI and MongoDB</td><td>17</td><td>Ch 15 — Automating Insurance Underwriting with Fireworks AI and MongoDB</td><td>MATCH</td></tr><tr><td>Ch 16 — AI-Powered Transformation of Healthcare and Life Sciences</td><td>18</td><td>Ch 16 — AI-Powered Transformation of Healthcare and Life Sciences</td><td>MATCH</td></tr><tr><td>Part 3: The Future of Intelligent Enterprise</td><td>19</td><td>Ch 17 — Enterprise Document Management with MongoDB and AI</td><td>MATCH</td></tr><tr><td>Ch 17 — Enterprise Document Management with MongoDB and AI</td><td>19</td><td>Ch 17 — Enterprise Document Management with MongoDB and AI</td><td>MATCH</td></tr><tr><td>Ch 18 — Democratizing Agentic AI for Enterprise with Dataworkz and MongoDB</td><td>20</td><td>Ch 18 — Democratizing Agentic AI for Enterprise with Dataworkz and MongoDB</td><td>MATCH</td></tr><tr><td>Ch 19 — Outlook: Beyond Today's AI</td><td>21</td><td>Ch 19 — Outlook: Beyond Today's AI</td><td>MATCH</td></tr><tr><td>Afterword</td><td>22</td><td>Afterword, Index aur Other Books You May Enjoy</td><td>MATCH</td></tr><tr><td>Index</td><td>22</td><td>Afterword, Index aur Other Books You May Enjoy</td><td>MATCH</td></tr><tr><td>Other Books You May Enjoy</td><td>22</td><td>Afterword, Index aur Other Books You May Enjoy</td><td>MATCH</td></tr></tbody></table></div>
+<h3>Jo genuinely out-of-scope hai (imaandari se)</h3>
+<ul class="oos">
+<li><strong>129 figures me se sirf 20 recreate kiye gaye:</strong> kitab me 129 figures hain (Ch 6 me 16, Ch 7 me 26, Ch 14 me 15, Ch 11 me 13). Yahan har chapter ki key figures SVG se recreate ki gayi hain; baaki figures ke descriptions section text me hain, unke diagrams invent nahi kiye gaye.</li>
+<li><strong>Fig 10.4 aur Fig 10.5 ke step names:</strong> price-change flow ke 7 steps aur digital-receipt flow ke 5 steps ke naam notes me list nahi the — sirf counts aur fuel costs (10.4) pata the. Steps invent nahi kiye gaye.</li>
+<li><strong>Table 7.1 ke rows:</strong> notes me sirf itna tha ki Table 7.1 maintenance data types cover karti hai — row-by-row values notes me nahi the.</li>
+<li><strong>Table 9.1 ke per-use-case values:</strong> deflection rates 25–95% range notes me tha, par har use case ki exact value nahi thi.</li>
+<li><strong>Truncated statements:</strong> Ch 11 ka Celent 73% figure, Ch 13 ka doosra 5–15% metric (label nahi pata), Ch 16 ka CentralReach statement — teeno reader view me truncated the, isliye poora context nahi diya gaya.</li>
+<li><strong>EU ke 7 trust requirements ke naam:</strong> Ch 4 kehta hai EU ne 7 requirements list kiye hain, par naam notes me nahi the. Lab 7 me generic checklist hai, naam invent nahi kiye gaye.</li>
+<li><strong>Index ka poora lookup:</strong> Index A–Z hai, print page numbers ke saath — yahan sirf sample entries hain (agent p. 169, Agentic AI pp. 37, 252, 381). Poora index lookup ke liye hai, padhne ke liye nahi.</li>
+<li><strong>References/bibliography:</strong> har chapter ke end me References hain (jaise Ch 4 me 20) — inhe text me jahan cite kiya gaya wahan mention kiya gaya hai, poori reference lists alag se reproduce nahi ki gayin.</li>
+<li><strong>Code:</strong> kitab me lagbhag 19 code blocks hain (mostly JSON / query snippets) — JSON documents aur steps notes se liye gaye hain; poore listings notes me nahi the, isliye verbatim claim nahi kiya gaya.</li>
+<li><strong>Ch 2 ke 11 figures:</strong> Fig 2.1–2.11 me se timeline aur key diagrams recreate kiye gaye; baaki figures ke descriptions section text me hain.</li>
+<li><strong>Ch 6–7 ke figure-by-figure details:</strong> Fig 6.1–6.16 aur Fig 7.1–7.26 ke har figure ka alag diagram nahi banaya gaya — key figures (ABC split, 4-step flow, four-stage strategy) recreate kiye gaye, baaki prose me hain.</li>
+<li><strong>Front matter ki poori wording:</strong> foreword, note, acknowledgements, contributors aur reviewers ka existence aur content summary diya gaya hai; poori wording reproduce nahi ki gayi. Dedications ka wording notes me quote nahi kiya gaya tha.</li>
+<li><strong>Reading time / progress / first-published month:</strong> in par kitab ke alag-alag jagah alag values hain — sab Discrepancies me dono taraf dikhayi gayi hain, reconcile nahi ki gayin.</li>
+</ul>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/architectures-for-the/9781806117154/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/discrepancies"><span class="pn-label">← Pichhla</span><span class="pn-title">Discrepancies</span></a><a class="pn-btn" href="#/home"><span class="pn-label">Agla →</span><span class="pn-title">Home</span></a></div></section>
+</div></main>
+<script>
+
+var sections = Array.prototype.slice.call(document.querySelectorAll(".section"));
+var links = Array.prototype.slice.call(document.querySelectorAll(".sb-link"));
+var byId = {};
+sections.forEach(function(s){ byId[s.id.replace("sec-","")] = s; });
+var order = sections.map(function(s){ return s.id.replace("sec-",""); });
+var sidebar = document.getElementById("sidebar");
+var scrim = document.getElementById("scrim");
+function closeDrawer(){ sidebar.classList.remove("open"); scrim.classList.remove("on"); }
+document.getElementById("menu-btn").addEventListener("click", function(){
+  var open = sidebar.classList.toggle("open"); scrim.classList.toggle("on", open);
+});
+scrim.addEventListener("click", closeDrawer);
+function show(slug, anchor){
+  if(!byId[slug]) slug = "home";
+  sections.forEach(function(s){ s.hidden = s.id !== "sec-" + slug; });
+  links.forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === slug); });
+  var act = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+  if(act && window.innerWidth > 900){ act.scrollIntoView({block:"nearest"}); }
+  var idx = order.indexOf(slug);
+  document.getElementById("progress-bar").style.width = (order.length > 1 ? (idx/(order.length-1))*100 : 0) + "%";
+  var tb = document.getElementById("tb-current");
+  if(tb){ var sec = byId[slug]; tb.textContent = sec ? (sec.getAttribute("data-title") || "Architectures for the Intelligent AI-Ready Enterprise") : "Architectures for the Intelligent AI-Ready Enterprise"; }
+  window.scrollTo(0,0);
+  closeDrawer();
+  if(anchor){
+    var t = document.getElementById(anchor);
+    if(t){ setTimeout(function(){ t.scrollIntoView({block:"start"}); }, 80); }
+  }
+}
+function route(){
+  var h = location.hash.replace(/^#\/?/, "");
+  var parts = h.split("/");
+  var slug = parts[0] || "home";
+  var anchor = parts[1] || null;
+  if(!anchor){
+    var link = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+    anchor = link ? link.getAttribute("data-anchor") : null;
+  }
+  show(slug, anchor);
+}
+window.addEventListener("hashchange", route);
+var search = document.getElementById("sb-search-input");
+search.addEventListener("input", function(){
+  var q = search.value.trim().toLowerCase();
+  links.forEach(function(a){
+    var hay = a.getAttribute("data-search") || "";
+    a.classList.toggle("hidden", q !== "" && hay.indexOf(q) === -1);
+  });
+  document.querySelectorAll(".sb-group").forEach(function(g){
+    var any = g.querySelector(".sb-link:not(.hidden)");
+    g.style.display = any ? "" : "none";
+  });
+});
+document.addEventListener("keydown", function(e){
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); search.focus(); if(window.innerWidth<=900){ sidebar.classList.add("open"); scrim.classList.add("on"); } }
+});
+function count(sel){ return document.querySelectorAll(sel).length; }
+function refreshCounts(){
+  var s = count('section[data-doc]');
+  var sb = count('.sb-link[data-nav]');
+  var srcN = count('.source-box');
+  var f = count('.fig');
+  var t = count('table');
+  var l = count('.lab');
+  var q = count('.faq');
+  var set = function(id, v){ var el = document.getElementById(id); if(el) el.textContent = v; };
+  set('tc-sections', s); set('tc-sidebar', sb); set('tc-sources', srcN);
+  set('tc-figs', f); set('tc-tables', t); set('tc-labs', l); set('tc-faqs', q);
+}
+function runTrustCheck(){
+  var checks = [];
+  var exp = {"sections": 22, "sidebar": 144, "sources": 25, "figs": 19, "tables": 11};
+  checks.push(['Doc sections: ' + count('section[data-doc]') + ' / ' + exp.sections, count('section[data-doc]') === exp.sections]);
+  checks.push(['Sidebar entries: ' + count('.sb-link[data-nav]') + ' / ' + exp.sidebar, count('.sb-link[data-nav]') === exp.sidebar]);
+  checks.push(['Source boxes: ' + count('.source-box') + ' / ' + exp.sources, count('.source-box') === exp.sources]);
+  checks.push(['Figures (class fig): ' + count('.fig') + ' / ' + exp.figs, count('.fig') === exp.figs]);
+  checks.push(['Tables: ' + count('table') + ' / ' + exp.tables, count('table') === exp.tables]);
+  checks.push(['Labs: ' + count('.lab') + ' / 8', count('.lab') === 8]);
+  checks.push(['FAQs: ' + count('.faq') + ' / 36', count('.faq') === 36]);
+  checks.push(['Figures par lazy-load attribute nahi (' + count('.fig[loading]') + ' mile)', count('.fig[loading]') === 0]);
+  var ph = false;
+  document.querySelectorAll('.faq-q').forEach(function(el){
+    var t = (el.innerText || '').trim();
+    if (/^(q|a)$/i.test(t) || /^(placeholder|lorem|todo)/i.test(t)) { ph = true; }
+  });
+  checks.push(['Placeholder FAQs nahi hain', !ph]);
+  var badAnchor = false;
+  document.querySelectorAll('.sb-link[data-nav]').forEach(function(a){
+    var slug = a.getAttribute('data-nav');
+    if(!document.getElementById('sec-' + slug)) { badAnchor = true; }
+    var an = a.getAttribute('data-anchor');
+    if(an && !document.getElementById(an)) { badAnchor = true; }
+  });
+  checks.push(['Saare sidebar links resolve hote hain', !badAnchor]);
+  var urls = {};
+  document.querySelectorAll('.source-box a').forEach(function(a){ urls[a.getAttribute('href')] = 1; });
+  checks.push(['Source URLs — ek hi book URL (' + Object.keys(urls).length + ' distinct)', Object.keys(urls).length === 1]);
+  var bt = document.body.innerText || '';
+  checks.push(['Hinglish text maujood hai', bt.indexOf('hai') > -1 && bt.indexOf('karo') > -1 && bt.indexOf('kitab') > -1]);
+  checks.push(['Main element maujood hai', !!document.getElementById('main')]);
+  var pass = 0;
+  var items = '';
+  checks.forEach(function(c){ if(c[1]) { pass++; items += '<li>✓ ' + c[0] + '</li>'; } else { items += '<li>✗ ' + c[0] + '</li>'; } });
+  var box = document.getElementById('check-result');
+  box.style.display = '';
+  var ok = pass === checks.length;
+  box.className = 'check-result ' + (ok ? 'pass' : 'fail');
+  box.innerHTML = '<strong>' + (ok ? '✓ PASS' : '✗ FAIL') + ' — ' + pass + '/' + checks.length + ' checks pass</strong><ul>' + items + '</ul>';
+  return ok;
+}
+var runBtn = document.getElementById('run-check-btn');
+if(runBtn){ runBtn.addEventListener('click', runTrustCheck); }
+refreshCounts();
+route();
+// Labs for #184 — Architectures for the Intelligent AI-Ready Enterprise.
+// Top-level functions on window, no IIFE. All numbers from the notes.
+function abcScore() {
+  var usage = parseFloat(document.getElementById('abc-usage').value) || 0;
+  var lead = parseFloat(document.getElementById('abc-lead').value) || 0;
+  var sat = parseFloat(document.getElementById('abc-sat').value) || 0;
+  var score = 0.5 * usage + 0.3 * lead + 0.2 * sat;
+  var cls = score >= 70 ? 'A' : (score >= 40 ? 'B' : 'C');
+  var note = cls === 'A' ? 'Top 20% jaisi value — class A (kitaab: A = 20% items / 80% sales).'
+    : cls === 'B' ? 'Beech wali value — class B (kitaab: B = 30% items / 15% sales).'
+    : 'Low value — class C (kitaab: C = 50% items / 5% sales).';
+  document.getElementById('out-abc').innerHTML =
+    'Weighted score = 0.5 × ' + usage + ' + 0.3 × ' + lead + ' + 0.2 × ' + sat + ' = <strong>' + score.toFixed(1) + '</strong><br>' +
+    'Class: <strong>' + cls + '</strong> — ' + note + '<br>' +
+    'Weights kitaab ke demo se hain (0.5 annual dollar usage, 0.3 lead time, 0.2 customer satisfaction). Score bands is lab ke demo ke liye hain.';
+}
+function ragAgent() {
+  var t = document.getElementById('ragagent-sel').value;
+  var map = {
+    docs: '<strong>RAG</strong> — sawaal-jawaab, grounding chahiye: documents ko embed karo, retrieve karo, grounded answer do. Kitaab ka worked example: 80s rock song wala sawaal.',
+    multi: '<strong>Agentic AI</strong> — multi-step kaam, tools, memory aur orchestration chahiye. Agent workflow: Planning / Perception / Tools / Memory.',
+    simple: '<strong>Traditional / rule-based</strong> — simple stats ya rules kaafi hain. Har problem ko AI nahi chahiye (kitaab: average sales ke liye simple stats).',
+    realtime: '<strong>System of Action</strong> — real-time decide + automate karo: unified operational data layer, vector search ke saath live context (Ch 3).',
+    gen: '<strong>GenAI</strong> — naya content banana hai: 5-stage process — bade training dataset se generated output tak.'
+  };
+  document.getElementById('out-ragagent').innerHTML = map[t] || '';
+}
+function soaCheck() {
+  var t = document.getElementById('soa-sel').value;
+  var map = {
+    rec: '<strong>System of Record</strong> — passive hai: data store karta hai, decide nahi karta. Example: booking record.',
+    ins: '<strong>System of Insight</strong> — analyse karta hai: yogurt sales by region, ETL, star schema. Par live action nahi le sakta.',
+    act: '<strong>System of Action</strong> — real time me decide aur automate karta hai: humans + AI + agents. Example: missed flight par 3 rebooking options offer karna.',
+    wh: '<strong>Warehouse</strong> — analytics ke liye achha hai, par live seat data jaise real-time sawaal ka jawab nahi de sakta.'
+  };
+  document.getElementById('out-soa').innerHTML = map[t] || '';
+}
+function tokenLab() {
+  var v = (document.getElementById('token-in').value || '').trim();
+  var kind = document.getElementById('token-kind').value;
+  if (!v) { document.getElementById('out-token').textContent = 'Pehle koi value daalo.'; return; }
+  var tok = kind === 'iban' ? '[BANK_TOKEN_001]' : kind === 'person' ? '[PII_001]' : kind === 'company' ? '[CID_017]' : '[FIN_042]';
+  document.getElementById('out-token').innerHTML =
+    'Original: <strong>' + v.replace(/</g, '&lt;') + '</strong><br>' +
+    'Tokenised: <strong>' + tok + '</strong> — meaning preserved, real value chhupa hua.<br>' +
+    'LLM isi token par reason kar sakta hai, bina asli data dekhe. Authorised user ke liye reverse mapping se original wapas milta hai.<br>' +
+    'Kitaab ka example: IBAN CH93 0076 2011 6238 5295 7 → [BANK_TOKEN_001] (ek example me) — dusre example me alag token dikhaya gaya hai, Discrepancies dekho.';
+}
+function uwCalc() {
+  var days = parseFloat(document.getElementById('uw-days').value) || 0;
+  var quotes = parseFloat(document.getElementById('uw-quotes').value) || 0;
+  var manualMin = days * 24 * 60;
+  var aiMin = manualMin * 0.02;
+  var manualCost = quotes * 125;
+  var aiCost = quotes * 12;
+  document.getElementById('out-uw').innerHTML =
+    'Manual time: ' + days + ' din = <strong>' + manualMin.toLocaleString('en-IN') + ' minutes</strong><br>' +
+    'AI time (98% faster, Table 15.1): <strong>' + aiMin.toLocaleString('en-IN') + ' minutes</strong> — kitaab ke worked scenario me 2:47 se 2:53, yaani 6 minutes.<br>' +
+    'Cost: manual $' + manualCost.toLocaleString('en-IN') + ' (' + quotes + ' quotes × $125) → AI $' + aiCost.toLocaleString('en-IN') + ' (' + quotes + ' × $12) — <strong>90% kam</strong>.<br>' +
+    'High-risk detection: 60% → 89% (+29 points). Compliance: variable → 100%.';
+}
+function sixR() {
+  var t = document.getElementById('sixr-sel').value;
+  var map = {
+    refactor: '<strong>Refactoring</strong> — code ko sudharo, scope same rakho. Example: Ruby → Rust, purana Java/Spring → modern Java/Quarkus.',
+    replatform: '<strong>Replatforming</strong> — platform badlo, code mostly same rakho.',
+    rehost: '<strong>Rehosting (lift-and-shift)</strong> — jaise ka taisa naye infra par le jao.',
+    rearch: '<strong>Rearchitecting</strong> — architecture badlo: containers / microservices.',
+    rebuild: '<strong>Rebuilding</strong> — same scope, naya code likho.',
+    replace: '<strong>Replacing</strong> — nayi requirements ke liye naya system lo.'
+  };
+  document.getElementById('out-sixr').innerHTML = map[t] || '';
+}
+function trust7() {
+  var boxes = document.querySelectorAll('#trust7-boxes input[type="checkbox"]');
+  var n = 0;
+  boxes.forEach(function(b) { if (b.checked) n++; });
+  var pct = Math.round(n / 7 * 100);
+  document.getElementById('out-trust7').innerHTML =
+    '<strong>' + n + ' / 7</strong> requirements tick ki gayin (' + pct + '%).<br>' +
+    'EU ke 7 trust requirements: ' + (n === 7 ? 'poore hue — trustworthy AI ki taraf ek kadam.' : 'adhure hain — jo chhoote hain, unhe governance plan me daalo.');
+}
+function aiQuiz() {
+  var ans = {q1: 'b', q2: 'c', q3: 'b', q4: 'a', q5: 'c', q6: 'b', q7: 'a', q8: 'c'};
+  var score = 0, total = 0, detail = '';
+  for (var k in ans) {
+    total++;
+    var sel = document.querySelector('input[name="aq-' + k + '"]:checked');
+    var ok = sel && sel.value === ans[k];
+    if (ok) score++;
+    detail += 'Q' + k.slice(1) + ': ' + (ok ? 'sahi' : 'galat') + '<br>';
+  }
+  document.getElementById('out-quiz').innerHTML =
+    '<strong>Score: ' + score + ' / ' + total + '</strong><br>' + detail +
+    (score === total ? 'Perfect — poori kitab ka core pakad me hai.' : score >= 5 ? 'Achha score — jinhe galat kiya, unke chapters dobara dekho.' : 'Dobara padho — Trust Check aur chapters se revise karo.');
+}
+
+
+</script>
+</body>
+</html>

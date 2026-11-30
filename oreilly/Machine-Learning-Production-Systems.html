@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Machine Learning Production Systems — Engineering Machine Learning Models and Pipelines — Poori Kitab Hinglish Me</title><style>
+
+
+:root{
+  color-scheme: dark;
+  --bg:#121316; --surface-lowest:#0d0e11; --surface-low:#1b1b1f; --surface:#1f1f23;
+  --surface-high:#292a2d; --surface-highest:#343538; --bright:#38393c;
+  --text:#e3e2e6; --text-var:#c1cab0; --muted:#8b947d; --outline-var:#424936;
+  --lime:#9ee939; --lime-strong:#84cc16; --lime-dim:#334f00; --on-lime:#1f3700;
+  --blue:#7bd0ff; --blue-soft:#a1dbff;
+  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-soft)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-high);padding:.1em .38em;border-radius:4px;color:var(--lime);word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+strong{color:#fff}
+::selection{background:rgba(132,204,22,.35)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:36px}
+/* ---------- layout ---------- */
+#topbar{display:none}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:300px;background:var(--surface-low);border-right:1px solid var(--surface-highest);z-index:60;display:flex;flex-direction:column}
+.sb-top{padding:16px 16px 10px;border-bottom:1px solid var(--surface-high)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sb-logo{width:34px;height:34px;border-radius:8px;background:var(--lime-strong);color:var(--on-lime);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;flex:none}
+.sb-brand h2{font-family:var(--font-head);font-size:17px;margin:0;letter-spacing:-.01em}
+.sb-brand small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.sb-search{position:relative}
+.sb-search input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:8px 12px 8px 34px;font-family:var(--font-body);font-size:13.5px;min-height:38px}
+.sb-search input:focus{outline:none;border-color:var(--lime-strong)}
+.sb-search span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px 20px;scrollbar-width:thin;scrollbar-color:var(--surface-highest) transparent}
+.sb-group{margin-bottom:14px}
+.sb-group-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.sb-count{background:var(--surface-high);color:var(--text-var);border-radius:99px;padding:1px 8px;font-size:10.5px}
+.sb-group-intro{display:none}
+.sb-link{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;color:var(--text-var);text-decoration:none;font-size:13.5px;line-height:1.35;border-left:2px solid transparent;min-height:36px}
+.sb-link:hover{background:var(--surface);color:var(--text)}
+.sb-link.active{background:var(--surface-high);color:var(--lime);font-weight:600;border-left-color:var(--lime-strong)}
+.sb-num{font-family:var(--font-mono);font-size:10.5px;background:var(--surface-highest);color:var(--text-var);border-radius:5px;padding:2px 5px;min-width:27px;text-align:center;flex:none}
+.sb-link.active .sb-num{background:var(--lime-strong);color:var(--on-lime)}
+.sb-link.hidden{display:none}
+.sb-foot{padding:10px 16px;background:var(--surface-lowest);border-top:1px solid var(--surface-high);font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.sb-dot{width:8px;height:8px;border-radius:99px;background:var(--lime);display:inline-block;margin-right:7px;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+#scrim{display:none}
+#main{margin-left:300px;min-height:100vh}
+#progress{position:fixed;top:0;left:300px;right:0;height:3px;background:transparent;z-index:70}
+#progress-bar{height:100%;width:0;background:var(--lime-strong);transition:width .25s}
+.wrap{max-width:880px;margin:0 auto;padding:34px 28px 70px}
+/* ---------- sections ---------- */
+.section h1{font-family:var(--font-head);font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 14px;font-weight:700}
+.section h3{font-family:var(--font-head);font-size:20px;margin:30px 0 10px;letter-spacing:-.01em;color:#fff}
+.section h4{font-family:var(--font-head);font-size:16.5px;margin:22px 0 8px;color:var(--text)}
+.section p{margin:10px 0;color:#d6d8ce}
+.section ul,.section ol{margin:10px 0;padding-left:22px;color:#d6d8ce}
+.section li{margin:5px 0}
+.section li>ul,.section li>ol{margin:4px 0}
+.sec-meta{display:flex;align-items:center;gap:10px}
+.num-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--lime-strong);color:var(--on-lime);border-radius:6px;padding:3px 9px}
+.num-chip.lab-chip{background:var(--blue);color:#00354a}
+.sec-group{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:17px;line-height:1.6;color:var(--text);background:var(--surface-low);border:1px solid var(--surface-high);border-radius:10px;padding:14px 16px;margin:14px 0 20px}
+.lead strong{color:var(--lime)}
+.codeblock{background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:10px;margin:14px 0;overflow:hidden}
+.codeblock-head{display:flex;justify-content:space-between;align-items:center;background:var(--surface-high);padding:5px 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.codeblock pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;color:#d9e7c8}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--surface-highest);border-radius:10px;background:var(--surface-low)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:480px}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);background:var(--surface-high);padding:9px 12px}
+td{padding:8px 12px;border-top:1px solid var(--surface-high);vertical-align:top;color:#d6d8ce}
+td code{white-space:nowrap}
+.note{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--text-var)}
+.livecheck{background:#1d2410;border:1px solid var(--lime-dim);border-radius:10px;padding:13px 16px;margin:16px 0}
+.livecheck-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.livecheck p{margin:4px 0;color:#e6efc9}
+.source-box{display:flex;gap:10px;align-items:flex-start;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:13px 16px;margin:28px 0 8px;font-size:13.5px;word-break:break-all}
+.source-tag{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;background:var(--lime-strong);color:var(--on-lime);border-radius:5px;padding:3px 7px;flex:none}
+.source-box a{color:var(--blue-soft);text-decoration:none}
+.source-box a:hover{text-decoration:underline}
+.pn-nav{display:flex;gap:12px;margin-top:22px}
+.pn-btn{flex:1;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center}
+.pn-btn:hover{border-color:var(--lime-strong)}
+.pn-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pn-title{color:var(--text);font-weight:600;font-size:14.5px}
+.pn-btn:last-child{text-align:right}
+.pn-spacer{flex:1}
+/* ---------- labs ---------- */
+.lab{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:18px;margin:18px 0}
+.lab-head{display:flex;gap:10px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+.lab-badge{background:var(--blue);color:#00354a;font-weight:700;border-radius:5px;padding:3px 8px;letter-spacing:.05em}
+.lab-label{display:block;font-size:13px;color:var(--text-var);margin-bottom:6px}
+.lab-input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.lab-input:focus{outline:none;border-color:var(--lime-strong)}
+.mono{font-family:var(--font-mono)}
+.lab-select{background:var(--surface);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;padding:7px 10px;font-size:13.5px;font-family:var(--font-mono);max-width:100%}
+.lab-controls{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.lab-controls label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-var);font-family:var(--font-mono)}
+.lab-controls label.lab-check{flex-direction:row;align-items:center;gap:8px;font-family:var(--font-body);font-size:13.5px;min-height:36px}
+.lab-check input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.lab-range{accent-color:var(--lime-strong);width:170px;min-height:36px}
+.lab-color{width:56px;height:38px;border:1px solid var(--surface-highest);border-radius:8px;background:var(--surface);padding:3px}
+.lab-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip-btn{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.chip-btn:hover{border-color:var(--lime-strong);color:var(--lime)}
+.chip-btn.on{background:var(--lime-strong);color:var(--on-lime);font-weight:600}
+.lab-stage{background:#0a0b0d;border:1px dashed var(--surface-highest);border-radius:10px;padding:18px;margin:12px 0;min-height:110px}
+.lab-out{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:12px 14px;margin-top:12px}
+.lab-out-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.lab-css{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:#d9e7c8;white-space:pre-wrap;word-break:break-word}
+.lab-note{font-size:13.5px;color:var(--text-var);margin-top:10px}
+.demo-box{background:var(--lime-strong);color:var(--on-lime);font-family:var(--font-mono);font-weight:700;border-radius:8px;display:flex;align-items:center;justify-content:center;min-width:52px;min-height:52px;padding:10px}
+.demo-box.tall{min-height:84px}
+.fx-stage{display:flex;min-height:150px;background:var(--surface);border-radius:8px;padding:10px}
+.gr-stage{display:grid;background:var(--surface);border-radius:8px;padding:10px}
+.sp-stage{display:flex;justify-content:center}
+#sp-box{background:rgba(132,204,22,.22);border:1px solid var(--lime-dim);border-radius:6px;transition:padding .15s}
+.sp-inner{background:var(--surface-high);border-radius:6px;padding:16px 20px;text-align:center}
+.rp-box{border-radius:10px;padding:26px;text-align:center;font-family:var(--font-mono);font-weight:700;color:#12100a;transition:background .2s}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.st-cell{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.st-cell code{align-self:flex-start}
+.st-btn-hover{background:#0369a1;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-hover:hover{background:#075985}
+.st-input{width:100%;background:var(--bg);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.st-input:focus{outline:none;border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.55)}
+.st-btn-active{background:#65a30d;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-active:active{background:#3f6212}
+.st-btn-disabled{background:#525252;color:#d4d4d4;border:none;border-radius:8px;padding:10px 16px;opacity:.5;cursor:not-allowed;font-size:14px}
+.st-group{cursor:pointer}
+.st-group-inner{border:1px solid var(--surface-highest);border-radius:8px;padding:12px;width:100%}
+.st-group:hover .st-group-inner{color:var(--lime);border-color:var(--lime-dim)}
+.st-peer-label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.st-peer-label input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.st-peer-msg{visibility:hidden;background:#450a0a;color:#fca5a5;border-radius:6px;padding:8px 10px;font-size:13px}
+.st-peer-msg.show{visibility:visible}
+.dk-card{background:#fff;color:#374151;border-radius:12px;padding:22px;box-shadow:0 1px 6px rgba(0,0,0,.35);transition:background .25s,color .25s}
+.dk-card .dk-title{font-family:var(--font-head);font-weight:700;font-size:18px;color:#111827;margin-bottom:6px}
+.dk-card.dark{background:#1f2937;color:#9ca3af}
+.dk-card.dark .dk-title{color:#f9fafb}
+.mo-stage{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.mo-box{width:92px;height:92px;background:var(--blue);color:#00354a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;cursor:pointer}
+.mo-box:hover{transform:scale(1.18) rotate(8deg)}
+.mo-anim{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mo-dot{width:34px;height:34px;border-radius:99px;background:var(--lime-strong);display:block}
+.mo-anim-label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.mo-spin{animation:mspin 1.4s linear infinite;border-radius:8px}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.mo-pulse{animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mo-bounce{animation:mbounce 1.2s ease-in-out infinite}
+@keyframes mbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.mo-ping{animation:mping 1.2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes mping{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+.gd-box{height:130px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;color:rgba(0,0,0,.55)}
+.th-swatches{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.th-swatch{border-radius:10px;padding:18px 14px;font-family:var(--font-mono);font-size:12.5px;flex:1;min-width:140px;text-align:center;background:var(--surface);border:1px solid var(--surface-high)}
+/* ---------- faq / sources / trust ---------- */
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.faq{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px}
+.faq summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq-q{font-weight:600;font-size:15px}
+.faq-num{font-family:var(--font-mono);font-size:11px;color:var(--lime);background:var(--surface-high);border-radius:5px;padding:2px 6px;margin-right:8px}
+.faq-a{padding:2px 16px 16px;color:#d6d8ce;font-size:14.5px}
+.src-list{list-style:none;padding:0;margin:6px 0 18px}
+.src-list li{padding:6px 0;border-bottom:1px solid var(--surface-high);display:flex;gap:10px;align-items:baseline}
+.src-num{font-family:var(--font-mono);font-size:11px;color:var(--muted);flex:none}
+.src-list a{font-family:var(--font-mono);font-size:12.5px;word-break:break-all;text-decoration:none}
+.src-list a:hover{text-decoration:underline}
+.cnt{font-family:var(--font-mono);font-size:11px;background:var(--surface-high);border-radius:99px;padding:2px 8px;color:var(--text-var)}
+.tc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.tc-card{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:14px;text-align:center}
+.tc-num{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--lime)}
+.tc-lbl{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.tc-n{font-family:var(--font-mono)}
+.tc-ok{color:var(--lime);font-family:var(--font-mono);font-size:12px;font-weight:700}
+.run-check{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:9px;padding:11px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)}
+.run-check:hover{background:var(--lime)}
+.check-result{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.check-result.pass{background:#1d2410;border:1px solid var(--lime-dim);color:#e6efc9}
+.check-result.fail{background:#2a1215;border:1px solid #7f1d1d;color:#fecaca}
+.check-result ul{margin:8px 0 0;padding-left:20px}
+.oos li{margin:8px 0}
+/* ---------- home ---------- */
+.home-hero{padding:12px 0 6px}
+.home-hero h1{font-size:38px;margin-bottom:10px}
+.home-stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.home-stat{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px}
+.home-stat b{font-family:var(--font-head);font-size:21px;color:var(--lime);display:block}
+.home-stat span{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.home-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.home-group{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px;text-decoration:none;color:var(--text);display:block}
+.home-group:hover{border-color:var(--lime-strong)}
+.home-group h3{margin:0 0 6px;font-size:16.5px;color:#fff}
+.home-group p{margin:0;font-size:13.5px;color:var(--text-var)}
+.home-group .cnt{float:right}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  #sidebar{display:none;width:300px;max-width:88vw}
+  #sidebar.open{display:flex;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+  #scrim.on{display:block}
+  #main{margin-left:0}
+  #progress{left:0}
+  #topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;background:rgba(18,19,22,.92);backdrop-filter:blur(8px);padding:10px 16px;border-bottom:1px solid var(--surface-high)}
+  #topbar .tb-title{font-family:var(--font-head);font-weight:700;font-size:16px}
+  #topbar .tb-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #menu-btn{background:var(--surface-high);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+  .wrap{padding:22px 16px 60px}
+  .section h1{font-size:26px}
+  .home-hero h1{font-size:29px}
+  .pn-nav{flex-direction:column}
+  .pn-btn:last-child{text-align:left}
+  td code{white-space:normal}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .mo-spin,.mo-pulse,.mo-bounce,.mo-ping,.sb-dot{animation:none}
+}
+
+.fig{margin:18px 0;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px}
+.fig-box{background:#0a0b0d;border:1px solid var(--surface-high);border-radius:10px;padding:16px;overflow-x:auto}
+.fig-box svg{max-width:100%;height:auto;display:block}
+.fig figcaption{margin-top:12px;font-size:13.5px;color:var(--text-var)}
+.fig figcaption strong{color:var(--text)}
+.fig-note{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+
+</style></head>
+<body><header id="topbar"><button id="menu-btn" type="button" aria-label="Sidebar kholo">☰</button><div><div class="tb-title">Machine Learning Production Systems</div><div class="tb-sub" id="tb-current">Home</div></div></header><div id="scrim"></div><aside id="sidebar" aria-label="Saare sections">
+<div class="sb-top"><div class="sb-brand"><div class="sb-logo">ML</div><div><h2>Machine Learning Production Systems</h2><small>Poori kitab · Hinglish · #206</small></div></div>
+<div class="sb-search"><span>⌕</span><input id="sb-search-input" type="text" placeholder="Search karo… (Ctrl+K)" aria-label="Sections search karo"></div></div>
+<nav class="sb-nav">
+<div class="sb-group"><div class="sb-group-head"><span>Shuruaat</span><span class="sb-count">6</span></div>
+<a class="sb-link" href="#/home" data-nav="home" data-search="home shuruaat start"><span class="sb-num">⌂</span><span class="sb-title">Home</span></a>
+<a class="sb-link" href="#/fm" data-nav="fm" data-search="front matter cover title copyright preface foreword"><span class="sb-num">01</span><span class="sb-title">Front Matter</span></a>
+<a class="sb-link" href="#/fm/fm-1" data-nav="fm" data-anchor="fm-1" data-search="cover aur title page blue bird"><span class="sb-num">01.1</span><span class="sb-title">Cover aur Title Page</span></a>
+<a class="sb-link" href="#/fm/fm-2" data-nav="fm" data-anchor="fm-2" data-search="copyright isbn 978-1-098-15601-5"><span class="sb-num">01.2</span><span class="sb-title">Copyright</span></a>
+<a class="sb-link" href="#/fm/fm-3" data-nav="fm" data-anchor="fm-3" data-search="foreword production ml sabse mushkil"><span class="sb-num">01.3</span><span class="sb-title">Foreword</span></a>
+<a class="sb-link" href="#/fm/fm-4" data-nav="fm" data-anchor="fm-4" data-search="preface audience structure tensorflow tfx"><span class="sb-num">01.4</span><span class="sb-title">Preface</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Data aur Modelling</span><span class="sb-count">40</span></div>
+<a class="sb-link" href="#/c1" data-nav="c1" data-search="ch. 1 — introduction production ml kya hai"><span class="sb-num">02</span><span class="sb-title">Ch. 1 — Introduction to ML Production Systems</span></a>
+<a class="sb-link" href="#/c1/c1-1" data-nav="c1" data-anchor="c1-1" data-search="production ml kya hai benefits"><span class="sb-num">1.1</span><span class="sb-title">Production ML kya hai?</span></a>
+<a class="sb-link" href="#/c1/c1-2" data-nav="c1" data-anchor="c1-2" data-search="six steps cycle ingest validate feature train analyse deploy"><span class="sb-num">1.2</span><span class="sb-title">Chhe steps ka cycle</span></a>
+<a class="sb-link" href="#/c1/c1-3" data-nav="c1" data-anchor="c1-3" data-search="kab use karein one-off notebook nahi"><span class="sb-num">1.3</span><span class="sb-title">Kab use karein?</span></a>
+<a class="sb-link" href="#/c2" data-nav="c2" data-search="ch. 2 — data collect label validate tfdv"><span class="sb-num">03</span><span class="sb-title">Ch. 2 — Collecting, Labeling, and Validating Data</span></a>
+<a class="sb-link" href="#/c2/c2-1" data-nav="c2" data-anchor="c2-1" data-search="ingestion labeling methods cost"><span class="sb-num">2.1</span><span class="sb-title">Data ingestion aur labeling</span></a>
+<a class="sb-link" href="#/c2/c2-2" data-nav="c2" data-anchor="c2-2" data-search="validation schema train-serve skew"><span class="sb-num">2.2</span><span class="sb-title">Data validation aur train-serve skew</span></a>
+<a class="sb-link" href="#/c2/c2-3" data-nav="c2" data-anchor="c2-3" data-search="tfdv sms spam 747 spam 4827 ham"><span class="sb-num">2.3</span><span class="sb-title">TFDV aur SMS Spam example</span></a>
+<a class="sb-link" href="#/c3" data-nav="c3" data-search="ch. 3 — feature engineering tft bert tokenization"><span class="sb-num">04</span><span class="sb-title">Ch. 3 — Feature Engineering and Feature Selection</span></a>
+<a class="sb-link" href="#/c3/c3-1" data-nav="c3" data-anchor="c3-1" data-search="features choose tensorflow transform analyzers"><span class="sb-num">3.1</span><span class="sb-title">Features chunna aur TFT</span></a>
+<a class="sb-link" href="#/c3/c3-2" data-nav="c3" data-anchor="c3-2" data-search="feature selection correlation selectkbest rfe"><span class="sb-num">3.2</span><span class="sb-title">Feature selection</span></a>
+<a class="sb-link" href="#/c3/c3-3" data-nav="c3" data-anchor="c3-3" data-search="bert tokenization 101 102 512 tokens"><span class="sb-num">3.3</span><span class="sb-title">Tokenization aur embedding</span></a>
+<a class="sb-link" href="#/c4" data-nav="c4" data-search="ch. 4 — data journey storage metadata schema"><span class="sb-num">05</span><span class="sb-title">Ch. 4 — Data Journey and Data Storage</span></a>
+<a class="sb-link" href="#/c4/c4-1" data-nav="c4" data-anchor="c4-1" data-search="data journey cost training serving"><span class="sb-num">4.1</span><span class="sb-title">Data ki journey aur cost</span></a>
+<a class="sb-link" href="#/c4/c4-2" data-nav="c4" data-anchor="c4-2" data-search="ml metadata lineage schema documentation"><span class="sb-num">4.2</span><span class="sb-title">ML Metadata aur schema</span></a>
+<a class="sb-link" href="#/c4/c4-3" data-nav="c4" data-anchor="c4-3" data-search="warehouse lake catalog lineage access"><span class="sb-num">4.3</span><span class="sb-title">Enterprise storage</span></a>
+<a class="sb-link" href="#/c5" data-nav="c5" data-search="ch. 5 — snorkel augmentation windowing resuize"><span class="sb-num">06</span><span class="sb-title">Ch. 5 — Advanced Labeling, Augmentation, and Data Preprocessing</span></a>
+<a class="sb-link" href="#/c5/c5-1" data-nav="c5" data-anchor="c5-1" data-search="snorkel weak supervision active learning self-supervised"><span class="sb-num">5.1</span><span class="sb-title">Advanced labeling — Snorkel</span></a>
+<a class="sb-link" href="#/c5/c5-2" data-nav="c5" data-anchor="c5-2" data-search="augmentation text image audio"><span class="sb-num">5.2</span><span class="sb-title">Data augmentation</span></a>
+<a class="sb-link" href="#/c5/c5-3" data-nav="c5" data-anchor="c5-3" data-search="windowing 720 36 756 missing data scaling encoding"><span class="sb-num">5.3</span><span class="sb-title">Windowing aur preprocessing</span></a>
+<a class="sb-link" href="#/c6" data-nav="c6" data-search="ch. 6 — quantization pruning distillation nas"><span class="sb-num">07</span><span class="sb-title">Ch. 6 — Model Resource Management Techniques</span></a>
+<a class="sb-link" href="#/c6/c6-1" data-nav="c6" data-anchor="c6-1" data-search="quantization pruning distillation distilbert 97 percent"><span class="sb-num">6.1</span><span class="sb-title">Quantization, pruning, distillation</span></a>
+<a class="sb-link" href="#/c6/c6-2" data-nav="c6" data-anchor="c6-2" data-search="tables quantization pruning distillation speech numbers"><span class="sb-num">6.2</span><span class="sb-title">Tables 6-1 se 6-5</span></a>
+<a class="sb-link" href="#/c6/c6-3" data-nav="c6" data-anchor="c6-3" data-search="hardware-aware nas pareto frontier edge"><span class="sb-num">6.3</span><span class="sb-title">Architecture optimization aur NAS</span></a>
+<a class="sb-link" href="#/c7" data-nav="c7" data-search="ch. 7 — distributed training parallelism gpu tpu"><span class="sb-num">08</span><span class="sb-title">Ch. 7 — High-Performance Modeling</span></a>
+<a class="sb-link" href="#/c7/c7-1" data-nav="c7" data-anchor="c7-1" data-search="data parallelism model parallelism pipeline tensor"><span class="sb-num">7.1</span><span class="sb-title">Distributed training ke types</span></a>
+<a class="sb-link" href="#/c7/c7-2" data-nav="c7" data-anchor="c7-2" data-search="parameter server ring all-reduce horovod"><span class="sb-num">7.2</span><span class="sb-title">Parameter server, ring all-reduce, Horovod</span></a>
+<a class="sb-link" href="#/c7/c7-3" data-nav="c7" data-anchor="c7-3" data-search="gpu tpu fpga asic accelerator"><span class="sb-num">7.3</span><span class="sb-title">Accelerators — GPU vs TPU</span></a>
+<a class="sb-link" href="#/c8" data-nav="c8" data-search="ch. 8 — model analysis fairness tfma what-if adversarial"><span class="sb-num">09</span><span class="sb-title">Ch. 8 — Model Analysis</span></a>
+<a class="sb-link" href="#/c8/c8-1" data-nav="c8" data-anchor="c8-1" data-search="sliced metrics fairness equal opportunity"><span class="sb-num">8.1</span><span class="sb-title">Aggregate accuracy kyun kaafi nahi</span></a>
+<a class="sb-link" href="#/c8/c8-2" data-nav="c8" data-anchor="c8-2" data-search="tfma fairness indicators what-if tool"><span class="sb-num">8.2</span><span class="sb-title">Tools — TFMA, Fairness Indicators, What-If</span></a>
+<a class="sb-link" href="#/c8/c8-3" data-nav="c8" data-anchor="c8-3" data-search="adversarial testing defensive distillation 95 percent"><span class="sb-num">8.3</span><span class="sb-title">Adversarial testing aur robustness</span></a>
+<a class="sb-link" href="#/c9" data-nav="c9" data-search="ch. 9 — interpretability shap lime counterfactual attention"><span class="sb-num">10</span><span class="sb-title">Ch. 9 — Interpretability</span></a>
+<a class="sb-link" href="#/c9/c9-1" data-nav="c9" data-anchor="c9-1" data-search="intrinsic post-hoc model-specific model-agnostic"><span class="sb-num">9.1</span><span class="sb-title">Intrinsic vs post-hoc</span></a>
+<a class="sb-link" href="#/c9/c9-2" data-nav="c9" data-anchor="c9-2" data-search="shap lime partial dependence counterfactual anchors integrated gradients"><span class="sb-num">9.2</span><span class="sb-title">SHAP, LIME aur doosre methods</span></a>
+<a class="sb-link" href="#/c9/c9-3" data-nav="c9" data-anchor="c9-3" data-search="panda gibbon 99.3 percent adversarial saliency attention"><span class="sb-num">9.3</span><span class="sb-title">Panda-gibbon example aur LLMs</span></a>
+<a class="sb-link" href="#/c10" data-nav="c10" data-search="ch. 10 — nas automl search space estimation"><span class="sb-num">11</span><span class="sb-title">Ch. 10 — Neural Architecture Search</span></a>
+<a class="sb-link" href="#/c10/c10-1" data-nav="c10" data-anchor="c10-1" data-search="nas pipeline search space strategy estimation"><span class="sb-num">10.1</span><span class="sb-title">NAS pipeline — 3 components</span></a>
+<a class="sb-link" href="#/c10/c10-2" data-nav="c10" data-anchor="c10-2" data-search="reinforcement learning evolutionary gradient random bayesian weight sharing one-shot"><span class="sb-num">10.2</span><span class="sb-title">Search strategies aur estimation shortcuts</span></a>
+<a class="sb-link" href="#/c10/c10-3" data-nav="c10" data-anchor="c10-3" data-search="case study publisher automl months days human-level"><span class="sb-num">10.3</span><span class="sb-title">Case study — publisher AutoML</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Serving</span><span class="sb-count">28</span></div>
+<a class="sb-link" href="#/c11" data-nav="c11" data-search="ch. 11 — model serving online offline latency throughput"><span class="sb-num">12</span><span class="sb-title">Ch. 11 — Introduction to Model Serving</span></a>
+<a class="sb-link" href="#/c11/c11-1" data-nav="c11" data-anchor="c11-1" data-search="online offline batch real-time prediction"><span class="sb-num">11.1</span><span class="sb-title">Online vs offline, batch vs real-time</span></a>
+<a class="sb-link" href="#/c11/c11-2" data-nav="c11" data-anchor="c11-2" data-search="latency throughput cost gating metric 200ms"><span class="sb-num">11.2</span><span class="sb-title">Latency, throughput, cost — gating metrics</span></a>
+<a class="sb-link" href="#/c11/c11-3" data-nav="c11" data-anchor="c11-3" data-search="food delivery dynamodb firestore bigtable memorystore tf serving 100000"><span class="sb-num">11.3</span><span class="sb-title">Food-delivery example aur platforms</span></a>
+<a class="sb-link" href="#/c12" data-nav="c12" data-search="ch. 12 — serving patterns edge hardware coral jetson"><span class="sb-num">13</span><span class="sb-title">Ch. 12 — Model Serving Patterns</span></a>
+<a class="sb-link" href="#/c12/c12-1" data-nav="c12" data-anchor="c12-1" data-search="batch real-time stream embedded maas dependency precomputed"><span class="sb-num">12.1</span><span class="sb-title">Saat serving patterns</span></a>
+<a class="sb-link" href="#/c12/c12-2" data-nav="c12" data-anchor="c12-2" data-search="latency throughput cost complexity choose"><span class="sb-num">12.2</span><span class="sb-title">Pattern kaise chunein?</span></a>
+<a class="sb-link" href="#/c12/c12-3" data-nav="c12" data-anchor="c12-3" data-search="edge coral ncs2 raspberry pi jetson tx2 tops"><span class="sb-num">12.3</span><span class="sb-title">Edge devices — Table 12-1</span></a>
+<a class="sb-link" href="#/c13" data-nav="c13" data-search="ch. 13 — tf serving triton kserve bentoml kubernetes docker"><span class="sb-num">14</span><span class="sb-title">Ch. 13 — Model Serving Infrastructure</span></a>
+<a class="sb-link" href="#/c13/c13-1" data-nav="c13" data-anchor="c13-1" data-search="tensorflow serving torchserve triton kserve bentoml"><span class="sb-num">13.1</span><span class="sb-title">Model servers</span></a>
+<a class="sb-link" href="#/c13/c13-2" data-nav="c13" data-anchor="c13-2" data-search="scaling up out load balancer autoscaling caching batching"><span class="sb-num">13.2</span><span class="sb-title">Scaling, load balancing, autoscaling</span></a>
+<a class="sb-link" href="#/c13/c13-3" data-nav="c13" data-anchor="c13-3" data-search="docker kubernetes kubeflow slo sla redundancy failover"><span class="sb-num">13.3</span><span class="sb-title">Containers, Kubernetes, reliability</span></a>
+<a class="sb-link" href="#/c14" data-nav="c14" data-search="ch. 14 — tf serving docker rest grpc torchserve bert"><span class="sb-num">15</span><span class="sb-title">Ch. 14 — Model Serving Examples</span></a>
+<a class="sb-link" href="#/c14/c14-1" data-nav="c14" data-anchor="c14-1" data-search="tf serving 8500 8501 rest grpc tls versioning batching"><span class="sb-num">14.1</span><span class="sb-title">TensorFlow Serving — ports aur APIs</span></a>
+<a class="sb-link" href="#/c14/c14-2" data-nav="c14" data-anchor="c14-2" data-search="bert 12 layers 768 hidden 12 heads tensorflow 2.11 tensorboard 6006"><span class="sb-num">14.2</span><span class="sb-title">BERT profiling example</span></a>
+<a class="sb-link" href="#/c14/c14-3" data-nav="c14" data-anchor="c14-3" data-search="torchserve 8080 8081 8082 handler batch size delay"><span class="sb-num">14.3</span><span class="sb-title">TorchServe — archive, handler, batching</span></a>
+<a class="sb-link" href="#/c15" data-nav="c15" data-search="ch. 15 — mlops tfx ci cd blue-green canary bandit"><span class="sb-num">16</span><span class="sb-title">Ch. 15 — Model Management and Delivery</span></a>
+<a class="sb-link" href="#/c15/c15-1" data-nav="c15" data-anchor="c15-1" data-search="experiment tracking mlflow wandb neptune tensorboard maturity"><span class="sb-num">15.1</span><span class="sb-title">Experiment tracking aur MLOps</span></a>
+<a class="sb-link" href="#/c15/c15-2" data-nav="c15" data-anchor="c15-2" data-search="tfx components python function container fully custom"><span class="sb-num">15.2</span><span class="sb-title">TFX aur custom components</span></a>
+<a class="sb-link" href="#/c15/c15-3" data-nav="c15" data-anchor="c15-3" data-search="blue-green canary ab testing multi-armed bandit contextual bandit regret"><span class="sb-num">15.3</span><span class="sb-title">Progressive delivery</span></a>
+<a class="sb-link" href="#/c16" data-nav="c16" data-search="ch. 16 — monitoring drift observability retraining"><span class="sb-num">17</span><span class="sb-title">Ch. 16 — Model Monitoring and Logging</span></a>
+<a class="sb-link" href="#/c16/c16-1" data-nav="c16" data-anchor="c16-1" data-search="monitoring concept drift data drift performance system data"><span class="sb-num">16.1</span><span class="sb-title">Kya monitor karein? Concept vs data drift</span></a>
+<a class="sb-link" href="#/c16/c16-2" data-nav="c16" data-anchor="c16-2" data-search="observability alerting logging tracing 581ms"><span class="sb-num">16.2</span><span class="sb-title">Observability, alerting, logging, tracing</span></a>
+<a class="sb-link" href="#/c16/c16-3" data-nav="c16" data-anchor="c16-3" data-search="retraining schedule drift new data performance boston fire 1733"><span class="sb-num">16.3</span><span class="sb-title">Retraining — kab aur kaise?</span></a>
+<a class="sb-link" href="#/c17" data-nav="c17" data-search="ch. 17 — privacy gdpr ccpa differential privacy federated learning"><span class="sb-num">18</span><span class="sb-title">Ch. 17 — Privacy and Legal Requirements</span></a>
+<a class="sb-link" href="#/c17/c17-1" data-nav="c17" data-anchor="c17-1" data-search="gdpr ccpa right to be forgotten unlearn"><span class="sb-num">17.1</span><span class="sb-title">GDPR, CCPA aur right to be forgotten</span></a>
+<a class="sb-link" href="#/c17/c17-2" data-nav="c17" data-anchor="c17-2" data-search="k-anonymity l-diversity t-closeness pseudonymization anonymization"><span class="sb-num">17.2</span><span class="sb-title">K-anonymity, l-diversity, t-closeness</span></a>
+<a class="sb-link" href="#/c17/c17-3" data-nav="c17" data-anchor="c17-3" data-search="differential privacy epsilon delta federated learning gboard homomorphic smpc tee"><span class="sb-num">17.3</span><span class="sb-title">Differential privacy, federated learning, encrypted ML</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Pipelines aur Aage</span><span class="sb-count">24</span></div>
+<a class="sb-link" href="#/c18" data-nav="c18" data-search="ch. 18 — orchestration tfx airflow beam kubeflow vertex"><span class="sb-num">19</span><span class="sb-title">Ch. 18 — Orchestrating ML Pipelines</span></a>
+<a class="sb-link" href="#/c18/c18-1" data-nav="c18" data-anchor="c18-1" data-search="orchestration retry schedule artifacts fragile scripts"><span class="sb-num">18.1</span><span class="sb-title">Orchestration kya hai aur kyun?</span></a>
+<a class="sb-link" href="#/c18/c18-2" data-nav="c18" data-anchor="c18-2" data-search="airflow beam direct dataflow kubeflow 8080 vertex pipelines"><span class="sb-num">18.2</span><span class="sb-title">TFX runners — Airflow, Beam, Kubeflow, Vertex</span></a>
+<a class="sb-link" href="#/c18/c18-3" data-nav="c18" data-anchor="c18-3" data-search="cats dogs vertex 20231217000838 dataflow n1-highmem-4 metaflow mlflow zenml ray"><span class="sb-num">18.3</span><span class="sb-title">Cats-and-dogs example aur alternatives</span></a>
+<a class="sb-link" href="#/c19" data-nav="c19" data-search="ch. 19 — advanced tfx custom components importer resolver"><span class="sb-num">20</span><span class="sb-title">Ch. 19 — Advanced TFX</span></a>
+<a class="sb-link" href="#/c19/c19-1" data-nav="c19" data-anchor="c19-1" data-search="with_id platform config 5 cpu 10gb v100 importer resolver blessing"><span class="sb-num">19.1</span><span class="sb-title">Configuration, Importer, Resolver, conditional</span></a>
+<a class="sb-link" href="#/c19/c19-2" data-nav="c19" data-anchor="c19-2" data-search="warm starting exit handlers slack message"><span class="sb-num">19.2</span><span class="sb-title">Warm starting aur exit handlers</span></a>
+<a class="sb-link" href="#/c19/c19-3" data-nav="c19" data-anchor="c19-3" data-search="custom component spec executor driver base component dogs 0 cats 1"><span class="sb-num">19.3</span><span class="sb-title">Custom components from scratch</span></a>
+<a class="sb-link" href="#/c20" data-nav="c20" data-search="ch. 20 — cats dogs mobilenet transfer learning tf serving"><span class="sb-num">21</span><span class="sb-title">Ch. 20 — ML Pipelines for Computer Vision Problems</span></a>
+<a class="sb-link" href="#/c20/c20-1" data-nav="c20" data-anchor="c20-1" data-search="cats dogs 25000 images mobilenet transfer learning"><span class="sb-num">20.1</span><span class="sb-title">Data aur model — MobileNet</span></a>
+<a class="sb-link" href="#/c20/c20-2" data-nav="c20" data-anchor="c20-2" data-search="160x160 0-1 vocabulary 90/10 accuracy 0.6"><span class="sb-num">20.2</span><span class="sb-title">Preprocessing aur training</span></a>
+<a class="sb-link" href="#/c20/c20-3" data-nav="c20" data-anchor="c20-3" data-search="tf serving 8501 curl 0.15466693 0.84533307"><span class="sb-num">20.3</span><span class="sb-title">Serving — 15% cat, 85% dog</span></a>
+<a class="sb-link" href="#/c21" data-nav="c21" data-search="ch. 21 — bert 311 service requests vertex ai endpoint"><span class="sb-num">22</span><span class="sb-title">Ch. 21 — ML Pipelines for NLP</span></a>
+<a class="sb-link" href="#/c21/c21-1" data-nav="c21" data-anchor="c21-1" data-search="311 requests 10000 samples bigquery bert pooled dense"><span class="sb-num">21.1</span><span class="sb-title">Data aur model — BERT</span></a>
+<a class="sb-link" href="#/c21/c21-2" data-nav="c21" data-anchor="c21-2" data-search="bert tokenizer 101 102 0 sequence length label vocabulary 9/1"><span class="sb-num">21.2</span><span class="sb-title">Preprocessing aur pipeline</span></a>
+<a class="sb-link" href="#/c21/c21-3" data-nav="c21" data-anchor="c21-3" data-search="vertex model id endpoint id n1-standard-4 garbage 0.169"><span class="sb-num">21.3</span><span class="sb-title">Vertex AI deployment aur prediction</span></a>
+<a class="sb-link" href="#/c22" data-nav="c22" data-search="ch. 22 — generative ai llm diffusion lora rag react lmops"><span class="sb-num">23</span><span class="sb-title">Ch. 22 — Generative AI</span></a>
+<a class="sb-link" href="#/c22/c22-1" data-nav="c22" data-anchor="c22-1" data-search="llm diffusion pretraining next-token fine-tuning"><span class="sb-num">22.1</span><span class="sb-title">LLMs, diffusion aur pretraining</span></a>
+<a class="sb-link" href="#/c22/c22-2" data-nav="c22" data-anchor="c22-2" data-search="lora qlora adapters prompt tuning rlhf dpo constitutional ai prompting"><span class="sb-num">22.2</span><span class="sb-title">LoRA, RLHF, DPO aur prompting</span></a>
+<a class="sb-link" href="#/c22/c22-3" data-nav="c22" data-anchor="c22-3" data-search="rag react langchain lmops prompt injection jailbreaking poisoning extraction"><span class="sb-num">22.3</span><span class="sb-title">RAG, ReAct, LMOps aur attacks</span></a>
+<a class="sb-link" href="#/c23" data-nav="c23" data-search="ch. 23 — future systems not models domain experts privacy"><span class="sb-num">24</span><span class="sb-title">Ch. 23 — The Future of ML Production Systems</span></a>
+<a class="sb-link" href="#/c23/c23-1" data-nav="c23" data-anchor="c23-1" data-search="systems not models data serving monitoring governance"><span class="sb-num">23.1</span><span class="sb-title">Systems socho, models nahi</span></a>
+<a class="sb-link" href="#/c23/c23-2" data-nav="c23" data-anchor="c23-2" data-search="domain experts low-code automl privacy differential federated encryption"><span class="sb-num">23.2</span><span class="sb-title">Domain experts aur privacy</span></a>
+<a class="sb-link" href="#/c23/c23-3" data-nav="c23" data-anchor="c23-3" data-search="start small ship one measure iterate"><span class="sb-num">23.3</span><span class="sb-title">Shuru chhota karo, iterate karo</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>End Matter</span><span class="sb-count">6</span></div>
+<a class="sb-link" href="#/end" data-nav="end" data-search="end matter index about the authors"><span class="sb-num">25</span><span class="sb-title">End Matter — Index aur About the Authors</span></a>
+<a class="sb-link" href="#/end/end-1" data-nav="end" data-anchor="end-1" data-search="index a-z entries no page numbers"><span class="sb-num">25.1</span><span class="sb-title">Index</span></a>
+<a class="sb-link" href="#/end/end-2" data-nav="end" data-anchor="end-2" data-search="about the authors chaaro authors roles"><span class="sb-num">25.2</span><span class="sb-title">About the Authors</span></a>
+<a class="sb-link" href="#/labs" data-nav="labs" data-search="labs interactive khud aazmao"><span class="sb-num">26</span><span class="sb-title">Labs — Khud Aazmao</span></a>
+<a class="sb-link" href="#/faqs" data-nav="faqs" data-search="faqs sawaal jawaab"><span class="sb-num">27</span><span class="sb-title">FAQs — 36 Sawaal-Jawaab</span></a>
+<a class="sb-link" href="#/trust" data-nav="trust" data-search="trust check discrepancies"><span class="sb-num">28</span><span class="sb-title">Trust Check</span></a>
+</div>
+</nav>
+</aside>
+<main id="main"><div id="progress"><div id="progress-bar"></div></div><div class="wrap">
+
+<section class="section" id="sec-home" data-title="Home">
+
+<div class="home-hero">
+<div class="sec-meta"><span class="num-chip">O'REILLY · #206</span><span class="sec-group">O'Reilly Media · October 2024 · 474 pages</span></div>
+<h1>Machine Learning Production Systems</h1>
+<p class="lead">23 chapters ki kitab — model ko experiment se nikaal kar live, monitored production service tak kaise le jaayein. Data validation se lekar feature engineering, serving, scaling, governance, privacy aur cost tak — poori kitab Hinglish me, ek hi page par. 8 labs me khud aazma bhi sakte ho. Seekho ki production ML kya hai, aur ek model ko bharosemand system kaise banate hain.</p>
+<div class="home-stats">
+<div class="home-stat"><b>25</b><span>Sections</span></div>
+<div class="home-stat"><b>104</b><span>Sidebar entries</span></div>
+<div class="home-stat"><b>20</b><span>Figures</span></div>
+<div class="home-stat"><b>7</b><span>Tables</span></div>
+<div class="home-stat"><b>8</b><span>Labs</span></div>
+<div class="home-stat"><b>36</b><span>FAQs</span></div>
+</div></div>
+<h3>Kitab ke facts — ek nazar me</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Cheez</th><th>Detail</th></tr></thead><tbody>
+<tr><td><strong>Title</strong></td><td>Machine Learning Production Systems</td></tr>
+<tr><td><strong>Subtitle</strong></td><td>Engineering Machine Learning Models and Pipelines</td></tr>
+<tr><td><strong>Authors</strong></td><td>Chaaro authors (naam is page par kahin nahi diye gaye) — ek data scientist aur JAX enthusiast, ek principal ML engineer, ek software engineer aur ek MLOps infrastructure engineer</td></tr>
+<tr><td><strong>Foreword</strong></td><td>Ek bade tech company ke production-ML practitioner ka foreword — production ML hi ML ka sabse mushkil hissa hai</td></tr>
+<tr><td><strong>Publisher</strong></td><td>O'Reilly Media, Inc.</td></tr>
+<tr><td><strong>Published</strong></td><td>Book page: October 2024 / Inside: First Edition October 2024, Revision 2024-10-01, Copyright © 2025 (dono taraf Trust Check me)</td></tr>
+<tr><td><strong>Pages</strong></td><td>474 (book page, print length) — reader me per-chapter print page numbers nahi milte</td></tr>
+<tr><td><strong>Reading time</strong></td><td>13 hours 56 minutes (book page) / Reader: "Approx. 13 hours left" shuru me</td></tr>
+<tr><td><strong>Level</strong></td><td>Beginner to intermediate</td></tr>
+<tr><td><strong>Skill</strong></td><td>Machine Learning</td></tr>
+<tr><td><strong>Rating</strong></td><td>3 out of 5 stars, 1 review ke basis par (review ka text nahi dikhta)</td></tr>
+<tr><td><strong>ISBN (copyright page)</strong></td><td>978-1-098-15601-5 [LSI] — copyright page par chhapa ekmatra ISBN; book URL ka number 9781098156008 printed ISBN nahi hai</td></tr>
+<tr><td><strong>Structure</strong></td><td>Foreword · Preface · 23 chapters · Index · About the Authors</td></tr>
+<tr><td><strong>Figures / Tables / Code</strong></td><td>118 figures · 7 tables · lagbhag 66 distinct code blocks</td></tr>
+<tr><td><strong>Topics</strong></td><td>Machine Learning, MLOps, Artificial Intelligence &amp; Machine Learning, Data Science, Data Engineering, Software Engineering, Data, Technology, Software Engineering &amp; Development</td></tr>
+</tbody></table></div>
+<h3>Ye kitab kiske liye hai?</h3>
+<p>Book page aur Preface ke hisaab se audience hai data scientists, ML engineers, software engineers aur technical managers — jo ML basics jaante hain aur models ko production me ship karna chahte hain. Prerequisites hain Python, basic ML aur thodi TensorFlow familiarity. Focus TensorFlow, TFX aur Google Cloud par hai, lekin concepts doosre stacks par bhi transfer hote hain — ye kitab ka daava hai.</p>
+<h3>Kaise padho?</h3>
+<p>Sidebar se chapter chuno — har chapter ke sub-topics decimal numbers ke saath hain. Har section ke end me Source line hai. Labs section me 8 interactive labs hain, FAQs me 36 sawaal-jawaab, aur Trust Check me live counts + self-check button + saare discrepancies dono taraf se.</p>
+<p class="note">Note: is page par chaaro authors, foreword ke author, copyright page ke staff, Preface me shukriya wale reviewers aur cited researchers — kisi ka bhi naam nahi diya gaya hai. Jahan zaroorat padi, "the authors" ya "ek contributing author" likha gaya hai. Kitab ka companion code repository ka link bhi nahi diya gaya hai — Source line me sirf ek hi O'Reilly URL hai.</p>
+
+</section>
+<section class="section" id="sec-fm" data-doc data-title="Front Matter">
+
+<div class="sec-meta"><span class="num-chip">01</span><span class="sec-group">Shuruaat</span></div>
+<h1>Front Matter</h1>
+<p class="lead">Cover, Title Page, Copyright, Foreword aur Preface — kitab ka shuruwaati hissa. Seekho ki kitab kis ke liye hai aur kaise organise hui hai.</p>
+
+<h3 id="fm-1">01.1 Cover aur Title Page</h3>
+<p>Cover par title, subtitle "Engineering Machine Learning Models and Pipelines", chaaro authors, aur ek neele rang ka pakshi — kaale sar aur crest aur lambi kaali poonchh ke saath, daali par baitha hua, daayein taraf dekh raha hai. Kitab me pakshi ki species ka naam kahin nahi diya gaya hai, isliye yahan bhi koi species nahi likhi gayi hai. Cover par koi blurb ya cover text reader me nahi dikhta.</p>
+<p>Title page par poora title, subtitle, "Foreword by" ke saath foreword ke author ka naam (yahan naam nahi diya gaya), chaaro authors, "Beijing • Boston • Farnham • Sebastopol • Tokyo" aur "O'REILLY®" chhapa hai.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Cover recreation"><rect x="20" y="20" width="520" height="160" rx="10" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><circle cx="280" cy="85" r="42" fill="#7bd0ff"/><circle cx="266" cy="76" r="7" fill="#121316"/><path d="M 250 60 Q 280 30 315 55" fill="none" stroke="#9ee939" stroke-width="4"/><path d="M 300 110 Q 340 150 420 140" fill="none" stroke="#7bd0ff" stroke-width="4"/><text x="280" y="170" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Cover recreation: neela pakshi, kaala sar aur crest, lambi kaali poonchh</text></svg></div><p class="fig-cap">Fig FM.1 — Cover recreation: neela pakshi daali par, daayein taraf dekh raha hai. Species ka naam kitab me nahi diya gaya, isliye yahan bhi nahi hai.</p></div>
+<h3 id="fm-2">01.2 Copyright</h3>
+<p>Copyright page ke hisaab se: "Copyright © 2025" chaaro authors ke naam ke saath; Publisher O'Reilly Media, Inc., 1005 Gravenstein Highway North, Sebastopol, CA 95472; "Printed in the United States of America"; "First Edition, October 2024, Revision: 2024-10-01"; ISBN 978-1-098-15601-5 [LSI] — copyright page par chhapa ekmatra ISBN. Uske baad standard O'Reilly disclaimer hai — kaam jaisa hai waisa becha jaata hai, publisher aur authors liability se inkaar karte hain, jaankari sirf training aur reference ke liye hai — plus trademark aur usage notes, aur ek note ki kuch content generative AI tools se aa sakta hai aur ek human ne review/edit kiya ho sakta hai.</p>
+<p>Contents ka koi alag print page online reader me nahi hai — reader ki table of contents hi contents ka kaam karti hai. Reader me cover01.html aur toc01.html kholne par "Page not found" milta hai. EULA page bhi nahi hai — kitab ke andar "EULA" search karne par 0 results milte hain.</p>
+<h3 id="fm-3">01.3 Foreword</h3>
+<p>Foreword ek bade tech company ke production-ML practitioner ne likha hai (Mountain View, California se sign kiya gaya). Uska kehna hai: production ML hi ML ka sabse mushkil hissa hai; research aur production me buniyadi farq hai; ye kitab research aur production ke beech ka gap bharti hai. Evidence ke taur par technical debt par ek paper aur usi company ka ML Test Score cite kiya gaya hai — production ko modelling se aage discipline chahiye. Kitab ko practitioners ke liye is subject ka pehla full-length treatment bataya gaya hai.</p>
+<h3 id="fm-4">01.4 Preface</h3>
+<p>Preface chaaro authors ne likha hai. Audience: data scientists, ML engineers, software engineers aur technical managers jo ML basics jaante hain aur models ship karna chahte hain. Prerequisites: Python, basic ML aur kuch TensorFlow familiarity. Focus TensorFlow, TFX aur Google Cloud par hai, lekin concepts doosre stacks par transfer hone ka daava hai.</p>
+<p>Structure — Ch 1 intro, Ch 2–5 data, Ch 6–10 specialised modelling topics, Ch 11–16 serving, Ch 17 privacy aur law, Ch 18–21 pipelines, Ch 22 generative AI, Ch 23 future. Code kitab ke companion code repository par aur O'Reilly site par hai (repository ka link is page par nahi diya gaya — Source line me sirf ek O'Reilly URL hai). Shukriya O'Reilly team, foreword ke author, reviewers aur authors ke families ko diya gaya hai — naam yahan nahi likhe gaye hain.</p>
+<p class="note">Dhyaan do: Preface me Chapters 18–21 ko "pipelines" group kaha gaya hai, lekin asal me Ch 18 orchestration hai, 19 advanced TFX, 20 vision pipelines aur 21 NLP pipelines — grouping theme ke hisaab se hai, tool ke hisaab se nahi. Ye discrepancy Trust Check me dono taraf se di gayi hai.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c1" data-doc data-title="Ch. 1 — Introduction to Machine Learning Production Systems">
+
+<div class="sec-meta"><span class="num-chip">02</span><span class="sec-group">Data aur Modelling</span></div>
+<h1>Ch. 1 — Introduction to Machine Learning Production Systems</h1>
+<p class="lead">Production ML kya hai, uske paanch benefits, aur chhe steps ka cycle — poori kitab ki neev. Seekho ki model sirf ek chhota tukda kyun hai.</p>
+
+<h3 id="c1-1">1.1 Production ML kya hai?</h3>
+<p>Production ML ka matlab hai — model ko experiment se nikaal kar ek live, monitored service tak le jaana. Kitab ki sabse badi baat: production system ka zyada hissa model nahi hota — data plumbing, validation, serving aur monitoring dominate karte hain. Model sirf ek chhota sa tukda hai; aas-paas ka system hi use bharosemand banata hai.</p>
+<p>Benefits paanch hain: <strong>(1) Focus on New Models</strong> — engineers firefighting ki jagah naye models par time lagate hain; <strong>(2) Prevention of Bugs</strong> — bugs users tak pahunchne se pehle pakde jaate hain; <strong>(3) Creation of Records</strong> — har run record hota hai, to use reproduce aur audit kiya ja sakta hai; <strong>(4) Standardization</strong> — standard steps se teams interchangeable ho jaati hain; <strong>(5) Business Case</strong> — production ka kaam mehenga hai, isliye business case chahiye.</p>
+<h3 id="c1-2">1.2 Chhe steps ka cycle</h3>
+<p>Production system ke chhe steps ek cycle hain, seedhi line nahi: <strong>data ingest aur version karo → validate karo → features banao → train aur tune karo → model analyse karo → deploy karo</strong> — phir naya data aate hi wapas loop me. Har step agle step ki neev hai, aur deploy ke baad bhi cycle rukta nahi.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Production cycle"><circle cx="280" cy="100" r="72" fill="none" stroke="#84cc16" stroke-width="3"/><text x="280" y="105" text-anchor="middle" fill="#9ee939" font-size="14" font-family="sans-serif">CYCLE</text><text x="280" y="30" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">1 Ingest + version</text><text x="280" y="185" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">4 Train + tune</text><text x="80" y="105" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">2 Validate</text><text x="480" y="105" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">5 Analyse</text><text x="280" y="60" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">3 Features</text><text x="280" y="150" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">6 Deploy → loop back</text></svg></div><p class="fig-cap">Fig 1.1 — Chhe steps ka cycle: ingest + version → validate → features → train + tune → analyse → deploy, phir naya data aate hi dobara.</p></div>
+<h3 id="c1-3">1.3 Kab use karein?</h3>
+<p>Production ML tab use karo jab model ko retrain karna ho, baar-baar serve karna ho, ya users ko us par bharosa karna ho. Ek one-off notebook ko production system ki zaroorat nahi hoti. Jaise hi model users ke saamne aata hai aur baar-baar chalta hai, validation, monitoring aur versioning zaroori ho jaate hain.</p>
+
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c2" data-doc data-title="Ch. 2 — Collecting, Labeling, and Validating Data">
+
+<div class="sec-meta"><span class="num-chip">03</span><span class="sec-group">Data aur Modelling</span></div>
+<h1>Ch. 2 — Collecting, Labeling, and Validating Data</h1>
+<p class="lead">Data kahan se laayein, labels kaise banayein, aur training se pehle data ko validate kyun karein. SMS Spam example ke saath TFDV seekho.</p>
+
+<h3 id="c2-1">2.1 Data ingestion aur labeling</h3>
+<p>Ingestion me record karna hota hai ki data kahan se aaya aur kab aaya. Sources hain files, databases, APIs, streams aur user-generated content. Labeling ke options: in-house experts, crowdsourcing, contractors, active learning aur weak supervision. Labeling aam taur par sabse mehenga hissa hota hai — uski cost budget me daalni hi padti hai.</p>
+<h3 id="c2-2">2.2 Data validation aur train-serve skew</h3>
+<p>Validation training se pehle data ko expectations ke against check karta hai. <strong>Schema validation</strong> — types, ranges, required fields sahi hain ya nahi. <strong>Train-serve skew</strong> — jab serving ka data training ke data se alag ho jaaye. Skew ko aage badhne se rokna hota hai, warna model galat predictions dega aur pata bhi nahi chalega.</p>
+<h3 id="c2-3">2.3 TFDV aur SMS Spam example</h3>
+<p>Running example SMS Spam Collection hai. Statistics step batata hai: <strong>747 spam aur 4,827 ham messages</strong> — histogram dikhata hai ki do classes heavily imbalanced hain (kul 5,574 messages me spam sirf ~13.4% hai).</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Spam ham histogram"><text x="20" y="20" fill="#e3e2e6" font-size="13" font-family="sans-serif">SMS Spam Collection — 5,574 messages</text><rect x="120" y="45" width="60" height="22" fill="#e5484d"/><text x="20" y="61" fill="#e3e2e6" font-size="12" font-family="sans-serif">Spam — 747</text><rect x="120" y="80" width="388" height="22" fill="#84cc16"/><text x="20" y="96" fill="#e3e2e6" font-size="12" font-family="sans-serif">Ham — 4,827</text><text x="20" y="130" fill="#8b947d" font-size="12" font-family="sans-serif">Spam sirf ~13.4% — classes heavily imbalanced hain</text></svg></div><p class="fig-cap">Fig 2.2 — SMS Spam Collection: 747 spam vs 4,827 ham messages. Imbalance hi is example ki pehli seekh hai.</p></div>
+<p>Code steps: pehle <code>pip install tensorflow-data-validation</code> se tool install karo, phir CSV par (aur alag se TFRecord files par) statistics function call karke dataset statistics banao, phir serving statistics ko training schema se compare karo taaki anomalies flag ho jaayein.</p>
+<pre><code>pip install tensorflow-data-validation
+
+# CSV par statistics banao
+stats = tfdv.generate_statistics_from_csv(data_location="sms_spam.csv")
+# TFRecord files par alag se statistics
+# Serving statistics ko training schema se compare karo —
+# mismatch mile to anomaly flag hogi</code></pre>
+<p>TFDV ke aur useful components bhi hain — schema banana, anomalies detect karna aur un par respond karna, aur serving data ko training data se milana.</p>
+
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c3" data-doc data-title="Ch. 3 — Feature Engineering and Feature Selection">
+
+<div class="sec-meta"><span class="num-chip">04</span><span class="sec-group">Data aur Modelling</span></div>
+<h1>Ch. 3 — Feature Engineering and Feature Selection</h1>
+<p class="lead">Sahi features kaise chunein, TFT se training-serving drift kaise rokein, aur BERT tokenization kaise kaam karta hai.</p>
+
+<h3 id="c3-1">3.1 Features chunna aur TFT</h3>
+<p>Features predictive value, serving time par availability aur stability ke hisaab se chunni chahiye. Categorical, numerical, text aur time features — har ek ko alag handling chahiye. TensorFlow Transform (TFT) training aur serving me <strong>wahi</strong> preprocessing lagata hai, taaki dono kabhi drift na kar sakein. Preprocessing function transforms define karta hai, aur <strong>analyzers</strong> dataset-wide statistics (mean, variance, vocabulary) ek baar compute karke reuse karte hain.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Analyzer</th><th>Kya use karta hai</th></tr></thead><tbody><tr><td>z-score</td><td>mean aur variance</td></tr><tr><td>min-max</td><td>minimum aur maximum</td></tr><tr><td>vocabulary</td><td>unique values ka set</td></tr><tr><td>bucketization</td><td>bucket boundaries</td></tr><tr><td>TF-IDF</td><td>term frequency aur inverse document frequency</td></tr><tr><td>hashing</td><td>hash function</td></tr></tbody></table></div>
+<p class="fig-cap">Table 3.1 — TFT analyzers: har analyzer kis dataset-wide statistic par chalta hai.</p>
+<h3 id="c3-2">3.2 Feature selection</h3>
+<p>Teen tareeke: <strong>univariate feature selection</strong> — SelectKBest chi-squared ke saath top 20 features rakhna; <strong>recursive feature elimination</strong> — random forest ke saath, bekaar features ek-ek karke hatana; aur <strong>model-based selection</strong>. Ek correlation filter bhi hai — Pearson correlation 0.8 se zyada ho to pair me se ek feature drop kar do.</p>
+<pre><code># Preprocessing function: z-score scale + vocabulary + bucketize
+def preprocessing_fn(inputs):
+    outputs = {}
+    outputs["age_z"] = tft.scale_to_z_score(inputs["age"])
+    outputs["city_id"] = tft.compute_and_apply_vocabulary(inputs["city"])
+    outputs["income_bucket"] = tft.bucketize(inputs["income"], 5)
+    return outputs
+
+# Correlation filter: 0.8 se zyada correlated pair me se ek drop
+# SelectKBest (chi-squared): top 20 features rakhna
+# RFE: random forest ke saath recursive elimination</code></pre>
+<h3 id="c3-3">3.3 Tokenization aur embedding</h3>
+<p>BERT tokenization ki example: ek chhoti sentence ke tokens hain START (101), "machine", "learning", END (102) aur padding (0). Maximum sequence length 128 hai, aur BERT ki hard limit 512 tokens hai — usse zyada tokens cut jaate hain.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="BERT tokens"><rect x="20" y="60" width="90" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="65" y="90" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">START 101</text><rect x="130" y="60" width="110" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="185" y="90" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">machine</text><rect x="260" y="60" width="110" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="315" y="90" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">learning</text><rect x="390" y="60" width="90" height="50" rx="8" fill="#1b1b1f" stroke="#7bd0ff" stroke-width="2"/><text x="435" y="90" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">END 102</text><rect x="490" y="60" width="50" height="50" rx="8" fill="#1b1b1f" stroke="#343538" stroke-width="2"/><text x="515" y="90" text-anchor="middle" fill="#8b947d" font-size="13" font-family="sans-serif">0</text><text x="280" y="150" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Max length 128 · BERT hard limit 512 tokens</text></svg></div><p class="fig-cap">Fig 3.1 — BERT tokenization: START (101), "machine", "learning", END (102), padding (0).</p></div>
+
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c4" data-doc data-title="Ch. 4 — Data Journey and Data Storage">
+
+<div class="sec-meta"><span class="num-chip">05</span><span class="sec-group">Data aur Modelling</span></div>
+<h1>Ch. 4 — Data Journey and Data Storage</h1>
+<p class="lead">Data source se serving tak kaise jaata hai, ML Metadata kya record karta hai, aur warehouse vs lake me kya farq hai.</p>
+
+<h3 id="c4-1">4.1 Data ki journey aur cost</h3>
+<p>Data ki ek journey hoti hai — source se lekar serving tak. Uski cost sirf storage nahi hai — labeling, cleaning, transfer aur process karne ka compute bhi hai. Jo data store karna sasta hai, us par train karna mehenga ho sakta hai.</p>
+<h3 id="c4-2">4.2 ML Metadata aur schema</h3>
+<p><strong>ML Metadata</strong> artifacts, executions aur events record karta hai, taaki kisi bhi model ko uske data, code aur parameters tak trace kiya ja sake. Ye lineage audit ke liye bhi zaroori hai. <strong>Schema</strong> sirf validation nahi, documentation bhi hai — ye batata hai ki har field ka matlab kya hai, kaunse values allowed hain aur kaunse required hain.</p>
+<h3 id="c4-3">4.3 Enterprise storage</h3>
+<p><strong>Data in flight</strong> (streams, queues) vs <strong>data at rest</strong> (files, databases). <strong>Data warehouse</strong> me structured, curated data hota hai; <strong>data lake</strong> me kai formats ka raw data. Catalog data ko discoverable banata hai, lineage batata hai ki data kahan se aaya, aur access control plus encryption use protect karta hai.</p>
+<p>Chapter ka ekmatra code ek housing-price model ka schema example hai: Training environment me saare features hain, Serving environment target label aur longitude/latitude fields drop kar deta hai, aur Serving_Env_2 sirf price se related fields rakhta hai.</p>
+<pre><code># Housing-price model ka schema (example)
+# Training env: saare features
+# Serving env: target label + longitude/latitude DROP
+# Serving_Env_2: sirf price-related fields</code></pre>
+
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c5" data-doc data-title="Ch. 5 — Advanced Labeling, Augmentation, and Data Preprocessing">
+
+<div class="sec-meta"><span class="num-chip">06</span><span class="sec-group">Data aur Modelling</span></div>
+<h1>Ch. 5 — Advanced Labeling, Augmentation, and Data Preprocessing</h1>
+<p class="lead">Snorkel se weak supervision, text/image/audio augmentation, aur time-series windowing — kam labeled data se zyada kaise banayein.</p>
+
+<h3 id="c5-1">5.1 Advanced labeling — Snorkel</h3>
+<p>Snorkel se domain experts <strong>labeling functions</strong> likhte hain — chhote programs jo labels par vote karte hain — aur ek <strong>label model</strong> unke noisy votes ko combine karta hai. <strong>Active learning</strong> me humans sirf woh examples label karte hain jin par model sabse uncertain hai. <strong>Self-supervised learning</strong> data se hi labels banata hai — jaise masked word predict karna.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Snorkel voting"><rect x="20" y="40" width="150" height="60" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="95" y="65" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Labelling functions</text><text x="95" y="85" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">"free"? lamba? link?</text><rect x="200" y="40" width="150" height="60" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="275" y="65" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Votes</text><text x="275" y="85" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">har function ek vote</text><rect x="380" y="40" width="150" height="60" rx="8" fill="#1b1b1f" stroke="#7bd0ff" stroke-width="2"/><text x="455" y="65" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Label model</text><text x="455" y="85" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">majority vote → label</text><text x="280" y="140" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Fig 5-1/5-2 — Snorkel: functions vote karte hain, label model combine karta hai</text></svg></div><p class="fig-cap">Fig 5.1 — Snorkel labeling: teen functions (free? lamba? link?) vote karte hain, label model majority vote se label deta hai.</p></div>
+<p>Spam detection ki labeling functions: ek message me "free" ho to flag, ek lamba message ho to flag, ek message me link ho to flag — phir majority-vote label model se combine.</p>
+<h3 id="c5-2">5.2 Data augmentation</h3>
+<p><strong>Text</strong> augmentation: synonym replacement, back-translation, random deletion. <strong>Images</strong>: flipping, cropping, rotating, colour changes — CIFAR-10 ke liye pipeline random flip, rotation, zoom aur contrast lagata hai, dataset map ke saath. <strong>Audio</strong>: noise add karna, pitch shift karna, speed badalna.</p>
+<h3 id="c5-3">5.3 Windowing aur preprocessing</h3>
+<p>Time-series model ke liye windowing: 5 din ka history 720 observations ke roop me lo, aur 6 ghante aage 36 observations predict karo — kitab ke hisaab se 756 steps per window (720 + 36 = 756). Lekin text me ek jagah 792 bhi likha hai — dono taraf Trust Check me diya gaya hai. Hourly-sampled variant me 120 history points plus 6 future points — kul 126.</p>
+<p>Preprocessing me missing data, scaling/normalizing aur encoding bhi aate hain. Windowing function series ko input aur label windows me slice karta hai.</p>
+<pre><code># Snorkel labeling functions (spam detection)
+# - "free" ho to flag
+# - lamba message ho to flag
+# - link ho to flag
+# Label model: majority vote se combine
+
+# Image augmentation (CIFAR-10):
+# random flip, rotation, zoom, contrast — dataset map se
+
+# Windowing: series ko input + label windows me slice karo
+# 720 history + 36 future = 756 steps per window</code></pre>
+<p class="note">Dhyaan do: Ch 5 ke augmentation snippet me resize call ki spelling kitab me "resuize" chhapi hai — ye kitab ki galti hai, Trust Check me dono taraf se di gayi hai.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c6" data-doc data-title="Ch. 6 — Model Resource Management Techniques">
+
+<div class="sec-meta"><span class="num-chip">07</span><span class="sec-group">Data aur Modelling</span></div>
+<h1>Ch. 6 — Model Resource Management Techniques</h1>
+<p class="lead">Model ko chhota aur tez kaise banayein — quantization, pruning, distillation, aur hardware-aware architecture search.</p>
+
+<h3 id="c6-1">6.1 Quantization, pruning, distillation</h3>
+<p><strong>Quantization</strong> weight precision ghata deti hai (32-bit float se 8-bit integer) — model lagbhag chaar guna chhota ho jaata hai, chhoti accuracy loss ke saath. <strong>Pruning</strong> bekaar weights ya neurons hata deta hai, phir model ko fine-tune karke accuracy wapas laayi jaati hai. <strong>Distillation</strong> me ek chhota student ek bade teacher ke soft outputs ko imitate karna seekhta hai.</p>
+<p>Results: DistilBERT BERT ki GLUE performance ka lagbhag <strong>97%</strong> rakhta hai, <strong>40% kam parameters</strong> ke saath aur lagbhag <strong>60% tez</strong> chalta hai. Speech model me ensemble se distill karne par accuracy 58.9% (baseline) se 61.1% (ensemble) aur 60.8% (distilled) hui; word error rate 10.9% baseline, 10.7% ensemble aur 10.7% distilled.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Distillation"><rect x="20" y="50" width="220" height="80" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="130" y="80" text-anchor="middle" fill="#e3e2e6" font-size="14" font-family="sans-serif">Teacher (bada)</text><text x="130" y="105" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">soft outputs deta hai</text><rect x="320" y="50" width="220" height="80" rx="8" fill="#1b1b1f" stroke="#7bd0ff" stroke-width="2"/><text x="430" y="80" text-anchor="middle" fill="#e3e2e6" font-size="14" font-family="sans-serif">Student (chhota)</text><text x="430" y="105" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">teacher ko imitate karta hai</text><text x="280" y="170" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">DistilBERT: 97% GLUE, 40% kam params, ~60% tez</text></svg></div><p class="fig-cap">Fig 6.3 — Distillation: bada teacher soft outputs deta hai, chhota student unhe imitate karta hai.</p></div>
+<h3 id="c6-2">6.2 Tables 6-1 se 6-5</h3>
+<p>Chapter me paanch tables hain: 6-1 quantization types aur trade-offs; 6-2 pruning types (unstructured, structured, magnitude-based); 6-3 distillation types; 6-4 teen compression techniques ki comparison; 6-5 speech distillation ke numbers.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Technique</th><th>Kya karta hai</th><th>Trade-off</th></tr></thead><tbody><tr><td>Quantization</td><td>32-bit float → 8-bit integer</td><td>Model ~4x chhota, chhoti accuracy loss</td></tr><tr><td>Pruning</td><td>Bekaar weights/neurons hatana</td><td>Fine-tune se accuracy wapas</td></tr><tr><td>Distillation</td><td>Chhota student, bade teacher ko imitate kare</td><td>97% performance, 40% kam params</td></tr></tbody></table></div>
+<p class="fig-cap">Table 6.4 — Teen compression techniques ki comparison (kitab ki Table 6-4 se).</p>
+<div class="tbl-wrap"><table><thead><tr><th>Model</th><th>Accuracy</th><th>Word error rate</th></tr></thead><tbody><tr><td>Baseline</td><td>58.9%</td><td>10.9%</td></tr><tr><td>Ensemble</td><td>61.1%</td><td>10.7%</td></tr><tr><td>Distilled</td><td>60.8%</td><td>10.7%</td></tr></tbody></table></div>
+<p class="fig-cap">Table 6.5 — Speech distillation ke numbers (kitab ki Table 6-5 se).</p>
+<h3 id="c6-3">6.3 Architecture optimization aur NAS</h3>
+<p>Architecture ko resource management ke liye optimize kiya ja sakta hai — neural architecture search (NAS) aur <strong>hardware-aware NAS</strong> ke saath. Figures me quantization levels, pruning, distillation teacher-student, accuracy vs model size, latency vs size, search space, hardware-aware search, Pareto frontier, mobile aur edge deployment dikhaye gaye hain.</p>
+<p>Code: Keras Reuters newswire classifier — embedding layer (prose me "six dimensions" likha hai, code me output_dim=10 hai — discrepancy Trust Check me), uske baad global average pooling aur dense output; TensorFlow Lite converter post-training quantization ke saath; aur ek pruning wrapper jo kai steps me weights ka ek hissa hatata hai.</p>
+<p class="note">Dhyaan do: Ch 6 me prose kehta hai Reuters model words ko "six dimensions" me embed karta hai, lekin code block me output_dim=10 hai (aur doosra model output_dim=1000 use karta hai). Dono taraf Trust Check me diya gaya hai.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c7" data-doc data-title="Ch. 7 — High-Performance Modeling">
+
+<div class="sec-meta"><span class="num-chip">08</span><span class="sec-group">Data aur Modelling</span></div>
+<h1>Ch. 7 — High-Performance Modeling</h1>
+<p class="lead">Model ko kai devices par kaise train karein — data/model/pipeline/tensor parallelism, all-reduce, aur GPU vs TPU.</p>
+
+<h3 id="c7-1">7.1 Distributed training ke types</h3>
+<p><strong>Data parallelism</strong> — model ki copy har worker par, data split. <strong>Model parallelism</strong> — model hi devices me split. <strong>Hybrid</strong> aur <strong>pipeline parallelism</strong> dono ko combine karte hain — pipeline me layers stages me split hote hain. <strong>Tensor parallelism</strong> individual tensors ko split karta hai.</p>
+<h3 id="c7-2">7.2 Parameter server, ring all-reduce, Horovod</h3>
+<p><strong>Parameter server</strong> shared weights rakhta hai — workers pull aur push karte hain. <strong>Ring all-reduce</strong> gradients ko ring me ghumata hai, taaki koi ek server bottleneck na bane. <strong>Horovod</strong> all-reduce ko common frameworks ke liye package karta hai. Distributed training tabhi faydemand hai jab single device bahut slow ho ya model bahut bada ho — chhote models me communication overhead fayde se zyada ho sakta hai.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Ring all-reduce"><circle cx="140" cy="100" r="34" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="140" y="105" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">W1</text><circle cx="280" cy="100" r="34" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="280" y="105" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">W2</text><circle cx="420" cy="100" r="34" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="420" y="105" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">W3</text><path d="M 174 100 L 246 100 M 314 100 L 386 100 M 420 66 A 160 60 0 0 1 140 66" fill="none" stroke="#7bd0ff" stroke-width="2"/><text x="280" y="30" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Ring all-reduce — gradients ring me ghumte hain</text></svg></div><p class="fig-cap">Fig 7.5 — Ring all-reduce: gradients workers ke beech ring me ghumte hain, koi single bottleneck nahi.</p></div>
+<h3 id="c7-3">7.3 Accelerators — GPU vs TPU</h3>
+<p><strong>GPUs</strong> general-purpose hain aur widely available. <strong>TPUs</strong> tensor operations ke liye specialised hain aur Google Cloud par bade models ke liye per-flop saste padte hain. Doosre accelerators me FPGAs aur custom ASICs aate hain. Chapter me strategy ke naam (jaise MirroredStrategy) sirf prose me diye gaye hain.</p>
+<p class="note">Dhyaan do: Ch 7 ka prose kehta hai distributed training ke liye "sirf kuch lines of code" badalni padti hain, lekin chapter me strategy examples ke liye koi code block hi nahi hai. Ye discrepancy Trust Check me di gayi hai.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c8" data-doc data-title="Ch. 8 — Model Analysis">
+
+<div class="sec-meta"><span class="num-chip">09</span><span class="sec-group">Data aur Modelling</span></div>
+<h1>Ch. 8 — Model Analysis</h1>
+<p class="lead">Model ko analyse kyun karein — sliced metrics, fairness, aur adversarial attacks se robustness kaise check karein.</p>
+
+<h3 id="c8-1">8.1 Aggregate accuracy kyun kaafi nahi</h3>
+<p>Aggregate accuracy failures chhupa deti hai: metrics ko subgroup, feature value aur time ke hisaab se slice karo, aur fairness check karo — equal opportunity, demographic parity, equalised odds (jaise true-positive rate har group me similar hona chahiye).</p>
+<h3 id="c8-2">8.2 Tools — TFMA, Fairness Indicators, What-If</h3>
+<p><strong>TensorFlow Model Analysis (TFMA)</strong> sliced metrics compute karta hai; <strong>Fairness Indicators</strong> unhe visualise karte hain; <strong>What-If Tool</strong> se ek example ke features badal kar dekho ki prediction kaise hilti hai. Code: TFMA evaluation configuration jo BinaryAccuracy 0.9 threshold ke saath compute karta hai aur ek demographic feature se slice karta hai.</p>
+<h3 id="c8-3">8.3 Adversarial testing aur robustness</h3>
+<p>Adversarial testing model ko jaan-boojh kar perturbed inputs se probe karta hai. Quoted result: <strong>defensive distillation</strong> (softened labels par training) white-box attack ki success ko lagbhag <strong>95% se ghata kar 0.5% se kam</strong> kar deta hai — diye gaye example me.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Sliced accuracy"><rect x="20" y="40" width="240" height="40" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="140" y="65" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Overall accuracy — 92%</text><rect x="300" y="40" width="240" height="40" rx="8" fill="#1b1b1f" stroke="#e5484d" stroke-width="2"/><text x="420" y="65" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Subgroup A — 71%</text><rect x="20" y="110" width="240" height="40" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="140" y="135" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Subgroup B — 94%</text><rect x="300" y="110" width="240" height="40" rx="8" fill="#1b1b1f" stroke="#e5484d" stroke-width="2"/><text x="420" y="135" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Subgroup C — 68%</text><text x="280" y="185" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Aggregate 92% — lekin slices me 68% tak gir jaata hai</text></svg></div><p class="fig-cap">Fig 8.1 — Overall vs sliced accuracy: aggregate 92% dikhta hai, lekin subgroup slices me accuracy 68% tak gir jaati hai.</p></div>
+
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c9" data-doc data-title="Ch. 9 — Interpretability">
+
+<div class="sec-meta"><span class="num-chip">10</span><span class="sec-group">Data aur Modelling</span></div>
+<h1>Ch. 9 — Interpretability</h1>
+<p class="lead">Model ke decisions ko kaise samjhein — SHAP, LIME, counterfactuals, aur panda-gibbon wala famous adversarial example.</p>
+
+<h3 id="c9-1">9.1 Intrinsic vs post-hoc</h3>
+<p><strong>Intrinsic interpretability</strong> simple models se aati hai (linear models, trees). <strong>Post-hoc methods</strong> black box ko training ke baad explain karte hain. <strong>Model-specific</strong> methods ek model type ke liye hote hain, <strong>model-agnostic</strong> kisi bhi model par chalte hain.</p>
+<h3 id="c9-2">9.2 SHAP, LIME aur doosre methods</h3>
+<p><strong>SHAP</strong> har feature ko cooperative game theory ke hisaab se contribution deta hai. <strong>LIME</strong> ek prediction ke aas-paas ek simple local model fit karta hai. <strong>Partial dependence plots</strong> ek feature ka average effect dikhate hain. <strong>Counterfactuals</strong> woh sabse chhota change dikhate hain jo prediction flip kar de. <strong>Anchors</strong> ek rule dete hain jo prediction guarantee kare. <strong>Integrated gradients</strong> neural network ke output ko inputs par attribute karte hain — baseline se ek path par integrate karke. Vision ke liye saliency maps woh pixels highlight karte hain jo matter karte hain; transformers me attention weights dikhate hain ki model kis tokens ko dekh raha hai.</p>
+<p>Code: diabetes dataset par SHAP explainer (background ke liye 1,000 points sample) ek prediction ka waterfall plot ke saath; text classifier ke liye LIME explainer; aur ek chhote GPT-2 style model par token-attribution example — sentence "Machine learning is the best!" me "Machine", "best" aur "!" tokens sabse influential hain.</p>
+<h3 id="c9-3">9.3 Panda-gibbon example aur LLMs</h3>
+<p>Running example: ek panda image jo panda classify hoti hai, usme imperceptible perturbation daalo — ab woh <strong>gibbon</strong> classify hoti hai, <strong>99.3% confidence</strong> ke saath. Ye classic adversarial example yahan dikhata hai ki explanations bhi fragile ho sakte hain.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Panda gibbon"><rect x="20" y="50" width="220" height="70" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="130" y="80" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Panda image</text><text x="130" y="105" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">classified: panda</text><text x="280" y="90" text-anchor="middle" fill="#e3e2e6" font-size="16" font-family="sans-serif">+ tiny noise →</text><rect x="320" y="50" width="220" height="70" rx="8" fill="#1b1b1f" stroke="#e5484d" stroke-width="2"/><text x="430" y="80" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Same image</text><text x="430" y="105" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">classified: gibbon — 99.3%</text><text x="280" y="160" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Aankh ko farq nahi dikhta, model ko dikhta hai</text></svg></div><p class="fig-cap">Fig 9.4 — Panda → gibbon: imperceptible perturbation se model 99.3% confidence ke saath galat class deta hai.</p></div>
+<p>LLMs ko interpret karna: attention visualization, token attribution, aur prompt engineering for interpretability. Chapter me 16 figures hain — decision tree, partial dependence plot, SHAP summary aur waterfall plots, LIME explanation, counterfactual, saliency maps, Grad-CAM heatmaps, attention maps aur token-attribution bars.</p>
+
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c10" data-doc data-title="Ch. 10 — Neural Architecture Search">
+
+<div class="sec-meta"><span class="num-chip">11</span><span class="sec-group">Data aur Modelling</span></div>
+<h1>Ch. 10 — Neural Architecture Search</h1>
+<p class="lead">Network ka design khud automate karna — search space, strategies, estimation shortcuts, aur ek publisher ka AutoML case study.</p>
+
+<h3 id="c10-1">10.1 NAS pipeline — 3 components</h3>
+<p>NAS network ka design automate karta hai: <strong>search space</strong> allowed architectures define karta hai, <strong>search strategy</strong> use explore karti hai, aur <strong>performance-estimation strategy</strong> candidates ko saste me score karti hai.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="NAS pipeline"><rect x="20" y="60" width="150" height="70" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="95" y="85" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Search space</text><text x="95" y="105" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">allowed designs</text><rect x="205" y="60" width="150" height="70" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="280" y="85" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Search strategy</text><text x="280" y="105" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">explore karo</text><rect x="390" y="60" width="150" height="70" rx="8" fill="#1b1b1f" stroke="#7bd0ff" stroke-width="2"/><text x="465" y="85" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Estimation</text><text x="465" y="105" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">saste me score karo</text><text x="280" y="170" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Fig 10-1/10-2 — NAS ke teen components</text></svg></div><p class="fig-cap">Fig 10.1 — NAS pipeline: search space → search strategy → performance estimation.</p></div>
+<h3 id="c10-2">10.2 Search strategies aur estimation shortcuts</h3>
+<p>Strategies: <strong>reinforcement learning</strong> (controller architectures propose karta hai, accuracy se reward milta hai), <strong>evolutionary algorithms</strong> (mutate aur best ko select karo), <strong>gradient-based methods</strong> (differentiable search), <strong>random search</strong> (baseline ke taur par surprisingly competitive) aur <strong>Bayesian optimisation</strong>.</p>
+<p>Estimation shortcuts: scratch se train karna (accurate, mehenga), <strong>weight sharing</strong> aur <strong>one-shot models</strong> (supernet ek baar train karo, phir sub-networks sample karo), aur <strong>low-fidelity estimates</strong> (kam data ya kam epochs par train karo).</p>
+<h3 id="c10-3">10.3 Case study — publisher AutoML</h3>
+<p>Case study: ek bada publisher, jisne AutoML se image classifiers banaye. Manual tuning me jo kaam <strong>mahino</strong> lagta tha, woh <strong>kuch dinon</strong> me ho gaya — aur human-level classification accuracy tak pahunch gaya. Figures 10-1 se 10-3 (teenon ek 2019 ke survey paper se reproduce kiye gaye hain) NAS pipeline, teen components aur publisher ka workflow dikhate hain.</p>
+
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c11" data-doc data-title="Ch. 11 — Introduction to Model Serving">
+
+<div class="sec-meta"><span class="num-chip">12</span><span class="sec-group">Serving</span></div>
+<h1>Ch. 11 — Introduction to Model Serving</h1>
+<p class="lead">Model ko serve karna kya hai — online vs offline training, batch vs real-time prediction, aur latency-throughput-cost ka trade-off.</p>
+
+<h3 id="c11-1">11.1 Online vs offline, batch vs real-time</h3>
+<p>Training <strong>online</strong> (continuous, naye data par) ya <strong>offline</strong> (batch, periodic) ho sakti hai. Prediction <strong>batch</strong> (precomputed, jaise nightly recommendations) ya <strong>real-time</strong> (har request par) ho sakti hai.</p>
+<h3 id="c11-2">11.2 Latency, throughput, cost — gating metrics</h3>
+<p>Serving requirements ek doosre se trade off karte hain: <strong>latency</strong> — ek request ka response time; <strong>throughput</strong> — requests per second; <strong>cost</strong> — compute ki keemat. <strong>Gating metric</strong> ek hard limit hai (jaise latency 200 ms se kam honi hi chahiye), jabki <strong>optimising metric</strong> woh hai jise us limit ke andar improve karna hai.</p>
+<h3 id="c11-3">11.3 Food-delivery example aur platforms</h3>
+<p>Running example ek food-delivery service hai ("Feeding the Beast") jo delivery time predict karti hai: features tez fetch karne hote hain, isliye woh unhe NoSQL store me cache karti hai (DynamoDB, Firestore, Bigtable ya Memorystore — aakhri wala sub-millisecond reads deta hai). Mobile devices ki memory limited hoti hai (kitab ek mobile GPU ka example deti hai jisme 4 GB se kam memory hai), isliye models chhote aur quantised hone chahiye; edge devices me power aur connectivity ki limits aur jud jaati hain.</p>
+<p>Serving options: hand-rolled Flask/Django services, dedicated model servers jaise TensorFlow Serving aur Clipper, aur managed services (Vertex AI, Azure ML, AWS SageMaker). Quoted result: TensorFlow Serving chhote models ke liye <strong>100,000 requests per second per core</strong> tak handle kar sakta hai.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Prediction modes"><rect x="20" y="50" width="150" height="70" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="95" y="80" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Batch prediction</text><text x="95" y="102" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">raat ko precompute</text><rect x="205" y="50" width="150" height="70" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="280" y="80" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Real-time</text><text x="280" y="102" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">har request par</text><rect x="390" y="50" width="150" height="70" rx="8" fill="#1b1b1f" stroke="#7bd0ff" stroke-width="2"/><text x="465" y="80" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Stream</text><text x="465" y="102" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">continuous feed</text><text x="280" y="165" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Latency vs throughput vs cost — teeno ek saath best nahi milte</text></svg></div><p class="fig-cap">Fig 11.1 — Prediction ke teen tareeke: batch (precomputed), real-time (per request), stream (continuous feed).</p></div>
+
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c12" data-doc data-title="Ch. 12 — Model Serving Patterns">
+
+<div class="sec-meta"><span class="num-chip">13</span><span class="sec-group">Serving</span></div>
+<h1>Ch. 12 — Model Serving Patterns</h1>
+<p class="lead">Saat serving patterns, unhe chunne ke chaar criteria, aur edge hardware ki comparison — Coral se Jetson tak.</p>
+
+<h3 id="c12-1">12.1 Saat serving patterns</h3>
+<p><strong>Batch prediction</strong> — kai inputs ke results ek saath precompute karo. <strong>Real-time prediction</strong> — ek request ka ek jawab. <strong>Stream prediction</strong> — continuous feed process karo. <strong>Embedded models</strong> — model application ke andar chale. <strong>Model as a Service</strong> — model API ke peeche expose ho. <strong>Model as a Dependency</strong> — model app me bundle ho. <strong>Precomputed predictions</strong> — common inputs ke results cache karo.</p>
+<h3 id="c12-2">12.2 Pattern kaise chunein?</h3>
+<p>Latency (real-time ko milliseconds chahiye, batch ko ghante mil sakte hain), throughput, cost aur complexity — in chaaro ke hisaab se pattern chuno.</p>
+<h3 id="c12-3">12.3 Edge devices — Table 12-1</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Device</th><th>Accelerator</th><th>Performance</th></tr></thead><tbody><tr><td>Google Coral</td><td>Edge TPU</td><td>4 TOPS, low power</td></tr><tr><td>Intel Neural Compute Stick 2</td><td>Myriad X VPU</td><td>4 TOPS</td></tr><tr><td>Raspberry Pi 4</td><td>CPU only</td><td>Koi accelerator nahi</td></tr><tr><td>NVIDIA Jetson TX2</td><td>256-core Pascal GPU</td><td>1.3 TFLOPS</td></tr></tbody></table></div>
+<p class="fig-cap">Table 12.1 — Edge AI hardware ki comparison (kitab ki Table 12-1 se, jaise chhapi hai).</p>
+<p>Figures: 12-1 batch vs real-time flow, 12-2 stream prediction, 12-3 edge device deployment.</p>
+
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c13" data-doc data-title="Ch. 13 — Model Serving Infrastructure">
+
+<div class="sec-meta"><span class="num-chip">14</span><span class="sec-group">Serving</span></div>
+<h1>Ch. 13 — Model Serving Infrastructure</h1>
+<p class="lead">Model servers, scaling ke tareeke, Docker aur Kubernetes, aur reliability — redundancy se lekar SLOs aur SLAs tak.</p>
+
+<h3 id="c13-1">13.1 Model servers</h3>
+<p><strong>TensorFlow Serving</strong> versioned models load karke gRPC/REST par batching ke saath serve karta hai. <strong>TorchServe</strong> PyTorch models serve karta hai. <strong>NVIDIA Triton</strong> kai frameworks ke models GPUs par serve karta hai. <strong>KServe</strong> Kubernetes par chalta hai. <strong>BentoML</strong> models ko services ke roop me package karta hai.</p>
+<h3 id="c13-2">13.2 Scaling, load balancing, autoscaling</h3>
+<p><strong>Scaling up</strong> — badi machine; <strong>scaling out</strong> — load balancer ke peeche zyada machines; <strong>autoscaling</strong> — load badhe to machines add karo; <strong>caching</strong> — recomputation se bacho; <strong>batching</strong> — requests ko group karke GPU efficiently use karo.</p>
+<h3 id="c13-3">13.3 Containers, Kubernetes, reliability</h3>
+<p><strong>Docker</strong> containers me model ko uski dependencies ke saath package karta hai. <strong>Kubernetes</strong> containers orchestrate karta hai; managed services (EKS, GKE, AKS) Kubernetes tumhare liye chalate hain; <strong>Kubeflow</strong> us par ML workflows add karta hai. Reliability: servers ko zones me replicate karo, failover automatic rakho, disaster recovery plan karo; SLOs (targets) aur SLAs (contractual guarantees) define karo aur monitor karo.</p>
+<p>GPUs flexible aur widely available hain; TPUs bade tensor workloads ke liye tez aur per-flop saste hain, lekin Google Cloud se bandh dete hain.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Load balancing"><rect x="20" y="40" width="120" height="60" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="80" y="75" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Load balancer</text><rect x="180" y="40" width="120" height="60" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="240" y="75" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Server 1</text><rect x="340" y="40" width="120" height="60" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="400" y="75" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Server 2</text><rect x="260" y="130" width="120" height="40" rx="8" fill="#1b1b1f" stroke="#7bd0ff" stroke-width="2"/><text x="320" y="155" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Server 3 (autoscale)</text><text x="280" y="195" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Fig 13-3/13-4 — load balancing + autoscaling</text></svg></div><p class="fig-cap">Fig 13.1 — Load balancing aur autoscaling: load balancer requests baantta hai, load badhe to naya server jud jaata hai.</p></div>
+
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c14" data-doc data-title="Ch. 14 — Model Serving Examples">
+
+<div class="sec-meta"><span class="num-chip">15</span><span class="sec-group">Serving</span></div>
+<h1>Ch. 14 — Model Serving Examples</h1>
+<p class="lead">TF Serving aur TorchServe ke haath se examples — ports, REST/gRPC, versioning, batching, aur BERT profiling.</p>
+
+<h3 id="c14-1">14.1 TensorFlow Serving — ports aur APIs</h3>
+<p>TF Serving: SavedModel export karo, phir official Docker image chalao — port <strong>8500</strong> (gRPC) aur <strong>8501</strong> (REST). REST call JSON instance ko predict endpoint par post karti hai; gRPC call generated stub use karti hai, 10-second timeout ke saath. TLS channel secure karta hai. Models directory number se version hote hain. Metadata endpoint model ka naam aur version batata hai (example me version <strong>1556583584</strong>). Batching 32 requests tak group karti hai, 5,000-microsecond window ke saath.</p>
+<h3 id="c14-2">14.2 BERT profiling example</h3>
+<p>Profiler example me BERT hai — <strong>12 layers, 768 hidden units, 12 attention heads</strong> — TensorFlow 2.11 par. TensorBoard port <strong>6006</strong> par profiling visualise karta hai.</p>
+<h3 id="c14-3">14.3 TorchServe — archive, handler, batching</h3>
+<p>TorchServe: install karo, torch-model-archiver se model archive banao, config properties ke saath start karo — inference port <strong>8080</strong>, management <strong>8081</strong>, metrics <strong>8082</strong>. Custom handler me chaar steps hote hain: initialize, preprocess, inference, postprocess. Batching: batch size 4 ya 8, maximum batch delay 50 ya 100 ms, response timeout 120 s, 2 workers.</p>
+<pre><code># TF Serving (Docker)
+# ports: 8500 (gRPC), 8501 (REST)
+# REST: POST JSON instance -> predict endpoint
+# gRPC: generated stub, 10-second timeout
+# Batching: max 32 requests, 5000-microsecond window
+# Metadata endpoint: model name + version (example: 1556583584)
+# TensorBoard profiling: port 6006
+
+# TorchServe
+# ports: 8080 inference, 8081 management, 8082 metrics
+# Handler: initialize -> preprocess -> inference -> postprocess
+# Batching: size 4 ya 8, max delay 50/100 ms, timeout 120 s, 2 workers</code></pre>
+
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c15" data-doc data-title="Ch. 15 — Model Management and Delivery">
+
+<div class="sec-meta"><span class="num-chip">16</span><span class="sec-group">Serving</span></div>
+<h1>Ch. 15 — Model Management and Delivery</h1>
+<p class="lead">Experiments track karna, MLOps aur CI/CD/CT, TFX custom components, aur blue-green se lekar contextual bandits tak.</p>
+
+<h3 id="c15-1">15.1 Experiment tracking aur MLOps</h3>
+<p>Har experiment track karo — parameters, metrics, data version, code version — taaki results reproducible rahein. Tools me MLflow, Weights &amp; Biases, Neptune aur TensorBoard ke naam hain. <strong>MLOps</strong> DevOps ko ML par lagata hai: <strong>continuous integration</strong> (har change par code test karo), <strong>continuous delivery</strong> (automatically deploy karo) aur <strong>continuous training</strong> (naye data par ya schedule par retrain karo). Maturity levels manual se lekar automated pipelines tak, phir fully automated retraining aur deployment tak jaate hain.</p>
+<h3 id="c15-2">15.2 TFX aur custom components</h3>
+<p>TFX components teen types ke hote hain: <strong>Python function-based</strong> (sabse simple — decorated function), <strong>container-based</strong> (Docker image, kisi bhi language ke liye), <strong>fully custom</strong> (spec, executor aur driver — poora control). Model versions MAJOR.MINOR.PATCH semantics follow karte hain; breaking changes major version badhate hain.</p>
+<p>Code: nbconvert se notebook ko script me badalna; argument parser plus Neptune logging; TensorBoard confusion-matrix summary; threshold 10 wala Python function-based validation component; google/cloud-sdk:278.0.0 image wala container-based component; aur ek fully custom "Hello" component (spec, executor, base component) — plus ek conditional jo model tabhi push karta hai jab uska blessing status 1 ho.</p>
+<h3 id="c15-3">15.3 Progressive delivery</h3>
+<p><strong>Blue-green</strong> — naya model purane ke saath chalao, phir traffic ek saath switch karo. <strong>Canary</strong> — pehle traffic ka chhota hissa bhejo. <strong>A/B testing</strong> — users ko do models me baanto. <strong>Multi-armed bandits</strong> — traffic khud-b-khud behtar model ki taraf shift karte hain; <strong>contextual bandits</strong> ye har user context ke hisaab se karte hain, aur <strong>regret</strong> minimise karte hain (chune gaye action aur best action ke beech ka gap).</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Blue-green canary"><rect x="20" y="50" width="240" height="60" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="140" y="80" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Blue (purana model)</text><text x="140" y="100" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">100% traffic</text><rect x="300" y="50" width="240" height="60" rx="8" fill="#1b1b1f" stroke="#7bd0ff" stroke-width="2"/><text x="420" y="80" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Green (naya model)</text><text x="420" y="100" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">taiyaar, 0% traffic</text><text x="280" y="150" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Switch ek saath — ya canary: pehle 5% traffic</text><text x="280" y="175" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Fig 15-7/15-8 — blue-green aur canary deployments</text></svg></div><p class="fig-cap">Fig 15.1 — Blue-green: naya model taiyaar khada hai, traffic ek saath switch hota hai. Canary me pehle sirf chhota hissa jaata hai.</p></div>
+<p class="note">Dhyaan do: Ch 15 ka fully custom component example threshold 10 ("GreaterThanTen") ke liye likha hai, jabki aas-paas ki TFX discussion model-accuracy threshold 0.85 ki hai — example aur discussion alag thresholds use karte hain. Ye discrepancy Trust Check me di gayi hai.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c16" data-doc data-title="Ch. 16 — Model Monitoring and Logging">
+
+<div class="sec-meta"><span class="num-chip">17</span><span class="sec-group">Serving</span></div>
+<h1>Ch. 16 — Model Monitoring and Logging</h1>
+<p class="lead">Model ko live monitor kyun karein — drift ke types, observability ke pillars, aur retraining kab karein.</p>
+
+<h3 id="c16-1">16.1 Kya monitor karein? Concept vs data drift</h3>
+<p>Monitoring problems ko users se pehle pakadta hai: <strong>model performance</strong> (accuracy, latency), <strong>system health</strong> (CPU, memory, errors) aur <strong>data quality</strong> (schema violations, missing values). <strong>Concept drift</strong> — inputs aur outputs ke beech ka relationship badal jaaye. <strong>Data drift</strong> — input distribution badal jaaye.</p>
+<h3 id="c16-2">16.2 Observability, alerting, logging, tracing</h3>
+<p><strong>Observability</strong> ka matlab hai ki system ke logs, metrics aur traces se naye sawaalon ke jawab poochh sako — monitoring batata hai ki kuch galat hai, observability batata hai <strong>kyun</strong> galat hai. Alerting un symptoms par honi chahiye jo users feel karte hain, har internal metric par nahi. Logging structured honi chahiye aur request IDs include karni chahiye taaki traces services ke paar follow ho sakein. Example trace me ek TaskQueue.Stats call <strong>581 ms</strong> leti hai, ek bade request ke andar.</p>
+<p>Drift detection methods: statistical process control, sequential likelihood-ratio tests, adaptive windowing, clustering, aur dedicated detectors (HDDDM, MD3).</p>
+<h3 id="c16-3">16.3 Retraining — kab aur kaise?</h3>
+<p>Retraining policies: schedule par, drift detect hone par, naye data volume par, ya performance degrade hone par. 1733 ka ek purana Boston fire-prevention example use karke kaha gaya hai ki prevention (monitoring) cure (firefighting) se behtar hai. Chapter ka ekmatra code ek exit handler ka pseudocode hai jo pipeline run ko Succeeded, Canceled ya Failed mark karta hai.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Observability pillars"><rect x="20" y="40" width="150" height="60" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="95" y="65" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Logs</text><text x="95" y="85" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">kya hua</text><rect x="205" y="40" width="150" height="60" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="280" y="65" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Metrics</text><text x="280" y="85" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">kitna hua</text><rect x="390" y="40" width="150" height="60" rx="8" fill="#1b1b1f" stroke="#7bd0ff" stroke-width="2"/><text x="465" y="65" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Traces</text><text x="465" y="85" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">kahan se kahan</text><text x="280" y="140" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Teeno milkar = Observability</text><text x="280" y="165" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Monitoring batata hai KYA galat hai, observability batata hai KYUN</text></svg></div><p class="fig-cap">Fig 16.3 — Observability ke teen pillars: logs, metrics aur traces.</p></div>
+
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c17" data-doc data-title="Ch. 17 — Privacy and Legal Requirements">
+
+<div class="sec-meta"><span class="num-chip">18</span><span class="sec-group">Serving</span></div>
+<h1>Ch. 17 — Privacy and Legal Requirements</h1>
+<p class="lead">Privacy kyun important hai — GDPR/CCPA, k-anonymity, differential privacy, federated learning aur encrypted ML.</p>
+
+<p class="note">Ye chapter ek contributing author ne likha hai (naam is page par nahi diya gaya).</p>
+<h3 id="c17-1">17.1 GDPR, CCPA aur right to be forgotten</h3>
+<p>Privacy isliye important hai kyunki ML models training data memorise kar lete hain aur use leak kar sakte hain (membership inference, model inversion). <strong>GDPR</strong> (2018 se in force) aur <strong>CCPA</strong> users ko rights dete hain — access, deletion aur <strong>right to be forgotten</strong> — jo ML ke liye mushkil hai, kyunki trained model ek vyakti ko aasani se "unlearn" nahi kar sakta.</p>
+<h3 id="c17-2">17.2 K-anonymity, l-diversity, t-closeness</h3>
+<p><strong>Pseudonymization</strong> identifiers ko codes se badal deta hai, lekin reversible hota hai; <strong>anonymization</strong> irreversible hona chahiye. <strong>K-anonymity</strong> — har record kam se kam k−1 doosre records se indistinguishable ho. <strong>L-diversity</strong> — har group me sensitive values diverse hon. <strong>T-closeness</strong> — har group me sensitive-value distribution global distribution ke kareeb ho.</p>
+<h3 id="c17-3">17.3 Differential privacy, federated learning, encrypted ML</h3>
+<p><strong>Differential privacy</strong> calibrated noise add karta hai, taaki ek vyakti ki presence ya absence se result barely badle — epsilon (privacy budget) aur delta (failure probability) se quantify hota hai. <strong>Federated learning</strong> users ke devices par train karta hai aur sirf model updates share karta hai — ek bade tech company ka keyboard app iska example hai — aur ise differential privacy aur secure aggregation ke saath combine kiya ja sakta hai.</p>
+<p><strong>Encrypted ML</strong>: homomorphic encryption encrypted data par compute karta hai; secure multi-party computation data ko parties me baant kar bina reveal kiye compute karta hai; trusted execution environments hardware-isolated enclaves me code chalate hain.</p>
+<p>Code: ek TensorFlow Privacy example — DP sequential model, noise multiplier 2, 32 microbatches, learning rate 0.01, L2 norm clip 1.5, batch size 32, 70 epochs aur delta 1e-5.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Anonymity spectrum"><rect x="20" y="60" width="500" height="26" fill="#343538"/><rect x="20" y="60" width="80" height="26" fill="#e5484d"/><rect x="100" y="60" width="120" height="26" fill="#e8a13a"/><rect x="220" y="60" width="140" height="26" fill="#84cc16"/><rect x="360" y="60" width="160" height="26" fill="#7bd0ff"/><text x="60" y="52" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Identified</text><text x="160" y="52" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Pseudonymised</text><text x="290" y="52" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">K-anonymous</text><text x="440" y="52" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Anonymised</text><text x="280" y="120" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Fig 17-1 — Anonymity spectrum: identified se anonymised tak</text></svg></div><p class="fig-cap">Fig 17.1 — Anonymity spectrum: identified → pseudonymised → k-anonymous → anonymised.</p></div>
+<p class="note">Dhyaan do: Ch 17 ka differential-privacy model single sigmoid output (binary) rakhta hai, lekin CategoricalCrossentropy(from_logits=True) se compile kiya gaya hai — binary loss ki jagah. Ye kitab ki galti hai, Trust Check me di gayi hai.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c18" data-doc data-title="Ch. 18 — Orchestrating Machine Learning Pipelines">
+
+<div class="sec-meta"><span class="num-chip">19</span><span class="sec-group">Pipelines aur Aage</span></div>
+<h1>Ch. 18 — Orchestrating Machine Learning Pipelines</h1>
+<p class="lead">Pipelines ko orchestrate kyun karein — TFX runners (Airflow, Beam, Kubeflow, Vertex) aur cats-and-dogs worked example.</p>
+
+<h3 id="c18-1">18.1 Orchestration kya hai aur kyun?</h3>
+<p>Orchestration pipeline steps ko order me chalata hai, failures par retry karta hai, runs schedule karta hai aur artifacts track karta hai. Uske bina pipelines fragile scripts reh jaati hain.</p>
+<h3 id="c18-2">18.2 TFX runners — Airflow, Beam, Kubeflow, Vertex</h3>
+<p>TFX locally interactive notebook context me chal sakta hai, <strong>Airflow</strong> par, <strong>Beam</strong> par (Direct runner locally, Dataflow runner Google Cloud par), <strong>Kubeflow Pipelines</strong> par (UI port-forward karke localhost:8080 par milti hai) ya <strong>Vertex AI Pipelines</strong> par.</p>
+<h3 id="c18-3">18.3 Cats-and-dogs example aur alternatives</h3>
+<p>Worked example cats-and-dogs pipeline hai: dikhayi gayi Vertex run ka naam timestamp <strong>20231217000838</strong> se bana hai, aur Dataflow run <strong>n1-highmem-4</strong> machines use karti hai — up to 10 workers aur 100 GB disk ke saath. TFX ke alternatives: MetaFlow (ek streaming company ka), MLflow, ZenML, Iguazio aur Ray.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="TFX pipeline graph"><rect x="20" y="50" width="100" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="70" y="80" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Ingest</text><rect x="140" y="50" width="100" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="190" y="80" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Transform</text><rect x="260" y="50" width="100" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="310" y="80" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Train</text><rect x="380" y="50" width="100" height="50" rx="8" fill="#1b1b1f" stroke="#7bd0ff" stroke-width="2"/><text x="430" y="80" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Evaluate</text><rect x="490" y="50" width="50" height="50" rx="8" fill="#1b1b1f" stroke="#7bd0ff" stroke-width="2"/><text x="515" y="80" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Push</text><text x="280" y="140" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Fig 18-1 — TFX pipeline graph: ingest → transform → train → evaluate → push</text></svg></div><p class="fig-cap">Fig 18.1 — TFX pipeline graph: ingest → transform → train → evaluate → push.</p></div>
+<p>Code: interactive context banakar pipeline locally chalana; Beam DAG runner; Kubeflow SDK client (version 2.4.0) jo pipeline compile aur submit karta hai; aur Vertex PipelineJob submission. Chapter me 21 figures hain — TFX pipeline graph, interactive-context output, Airflow DAG, Beam DAG, Kubeflow UI, Vertex UI, Dataflow job view aur alternative-tool logos.</p>
+
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c19" data-doc data-title="Ch. 19 — Advanced TFX">
+
+<div class="sec-meta"><span class="num-chip">20</span><span class="sec-group">Pipelines aur Aage</span></div>
+<h1>Ch. 19 — Advanced TFX</h1>
+<p class="lead">TFX ki advanced practices — configuration, Importer/Resolver, warm starting, exit handlers, aur khud ka custom component likhna.</p>
+
+<h3 id="c19-1">19.1 Configuration, Importer, Resolver, conditional</h3>
+<p>Configuration: <code>with_id</code> component instance ka naam badalta hai; platform configuration resources maangta hai (example me <strong>5 CPUs, 10 GB memory aur ek NVIDIA V100 GPU</strong>). <strong>Importer</strong> existing artifact ko pipeline me laata hai; <strong>Resolver</strong> latest blessed model chunta hai; <strong>conditional execution</strong> ek step tabhi chalata hai jab condition true ho (jaise model ka blessing status 1 ho).</p>
+<h3 id="c19-2">19.2 Warm starting aur exit handlers</h3>
+<p><strong>Warm starting</strong> training ko pichhle model se initialise karta hai. <strong>Exit handlers</strong> success, cancellation ya failure par chalte hain aur Slack message bhej sakte hain.</p>
+<h3 id="c19-3">19.3 Custom components from scratch</h3>
+<p>Custom components teen flavours me aate hain (function-based, container-based, fully custom — Ch 15 dekho), aur TFX-Addons community components host karta hai. From-scratch example ek image-ingestion component hai (spec, executor, driver, base component) jo dogs ko 0 aur cats ko 1 label karta hai. Reuse example me hash buckets <strong>4 (train) aur 1 (eval)</strong> hain, aur container component ubuntu:jammy par based hai.</p>
+<pre><code># Platform config: 5 CPUs, 10 GB memory, 1 NVIDIA V100 GPU
+# Importer: existing artifact ko pipeline me lao
+# Resolver: latest blessed model chuno
+# Conditional push: sirf jab blessing status == 1
+# Warm start: base model se initialise karo
+# Exit handler: Succeeded / Canceled / Failed + Slack message
+# From-scratch component: dogs = 0, cats = 1
+# Reuse example: hash buckets 4 (train) aur 1 (eval)</code></pre>
+<p class="note">Dhyaan do: Ch 19 ke from-scratch component ka get_splits() parameter num_eval_samples=1000 declare karta hai, lekin body me num_test_samples use karta hai — jo us function ka parameter hi nahi hai. Aur Ch 2 vs Ch 20 ka data split bhi alag hai — Ch 20 me 90/10 split, Ch 19 ke reuse example me hash buckets 4 aur 1, matlab 80/20 split. Dono discrepancies Trust Check me hain.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c20" data-doc data-title="Ch. 20 — ML Pipelines for Computer Vision Problems">
+
+<div class="sec-meta"><span class="num-chip">21</span><span class="sec-group">Pipelines aur Aage</span></div>
+<h1>Ch. 20 — ML Pipelines for Computer Vision Problems</h1>
+<p class="lead">Cats vs dogs ka poora pipeline — MobileNet transfer learning, 90/10 split, aur TF Serving par 85% dog wala result.</p>
+
+<h3 id="c20-1">20.1 Data aur model — MobileNet</h3>
+<p>Task hai cats vs dogs classify karna — Kaggle cats-and-dogs dataset (<strong>25,000 images</strong>). Model hai <strong>MobileNet</strong> (ek lightweight convolutional network) TensorFlow Hub se, transfer learning ke saath: pretrained weights rakhe jaate hain aur ek naya classification head train kiya jaata hai.</p>
+<h3 id="c20-2">20.2 Preprocessing aur training</h3>
+<p>Preprocessing har image ko decode karta hai (base64/GZIP se, phir JPEG), <strong>160×160 pixels</strong> par resize karta hai aur pixel values ko <strong>0–1</strong> par scale karta hai; labels vocabulary (cat/dog) se convert hote hain. Pipeline data ko <strong>90/10</strong> split karti hai (hash buckets 9 aur 1), phir StatisticsGen, SchemaGen, Transform, Trainer aur Evaluator chalati hai; evaluator ko deploy se pehle sparse categorical accuracy kam se kam <strong>0.6</strong> chahiye, tabhi Pusher deploy karta hai.</p>
+<h3 id="c20-3">20.3 Serving — 15% cat, 85% dog</h3>
+<p>Serving: pipeline containerise ki jaati hai (Dockerfile tensorflow/tfx:1.14.0 par based), TF Serving port <strong>8501</strong> par chalayi jaati hai, aur ek curl request probabilities deti hai — <strong>[0.15466693, 0.84533307]</strong> — matlab test image ke liye lagbhag <strong>15% cat aur 85% dog</strong>, isliye use dog classify kiya gaya.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Serving result"><text x="20" y="25" fill="#e3e2e6" font-size="13" font-family="sans-serif">Test image ki probabilities</text><rect x="120" y="50" width="62" height="22" fill="#e8a13a"/><text x="20" y="66" fill="#e3e2e6" font-size="12" font-family="sans-serif">Cat — 0.155</text><rect x="120" y="85" width="338" height="22" fill="#84cc16"/><text x="20" y="101" fill="#e3e2e6" font-size="12" font-family="sans-serif">Dog — 0.845</text><text x="20" y="140" fill="#8b947d" font-size="12" font-family="sans-serif">85% dog → image ko dog classify kiya gaya</text></svg></div><p class="fig-cap">Fig 20.2 — Serving result: test image 15% cat, 85% dog — isliye dog classify hui.</p></div>
+<p class="note">Dhyaan do: yahi cats-and-dogs pipeline Ch 20 me 90/10 split (hash buckets 9 aur 1) batati hai, lekin Ch 19 ka reuse example hash buckets 4 aur 1 use karta hai — matlab 80/20 split. Dono taraf Trust Check me diya gaya hai.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c21" data-doc data-title="Ch. 21 — ML Pipelines for Natural Language Processing">
+
+<div class="sec-meta"><span class="num-chip">22</span><span class="sec-group">Pipelines aur Aage</span></div>
+<h1>Ch. 21 — ML Pipelines for Natural Language Processing</h1>
+<p class="lead">311 service requests ko BERT se classify karna — 10,000 samples, TFX pipeline, aur Vertex AI par deployment.</p>
+
+<h3 id="c21-1">21.1 Data aur model — BERT</h3>
+<p>Task hai San Francisco 311 service requests ko <strong>11 complaint types</strong> me classify karna — BigQuery se <strong>10,000 samples</strong>. Model hai <strong>BERT</strong> (pretrained transformer): pooled BERT output ek dense layer (64 units, ReLU) me jaata hai, phir dropout layer, phir dense layer (32 units), aur aakhir me softmax layer.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="BERT architecture"><rect x="20" y="60" width="110" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="75" y="90" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">BERT pooled</text><rect x="150" y="60" width="110" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="205" y="90" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Dense 64 ReLU</text><rect x="280" y="60" width="90" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="325" y="90" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Dropout</text><rect x="390" y="60" width="90" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="435" y="90" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Dense 32</text><rect x="500" y="60" width="50" height="50" rx="8" fill="#1b1b1f" stroke="#7bd0ff" stroke-width="2"/><text x="525" y="90" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Softmax</text><text x="280" y="150" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Fig 21-1 se pehle — BERT architecture: pooled output → 64 → dropout → 32 → softmax</text></svg></div><p class="fig-cap">Fig 21.1 — BERT model architecture: pooled output → dense 64 (ReLU) → dropout → dense 32 → softmax (11 classes).</p></div>
+<h3 id="c21-2">21.2 Preprocessing aur pipeline</h3>
+<p>Preprocessing text ko BERT tokenizer se tokenise karta hai (special tokens 101 start, 102 separator, 0 padding) fixed sequence length tak, aur label vocabulary banata hai. Pipeline CsvExampleGen use karti hai <strong>9/1 train/eval split</strong> ke saath, wahi TFX components jaise Ch 20 me, aur containerise hoti hai (tensorflow/tfx:1.14.0 plus tf-text 2.13.0).</p>
+<h3 id="c21-3">21.3 Vertex AI deployment aur prediction</h3>
+<p>Vertex AI par deployment: model register hota hai (example me model ID 4976724978360647680), endpoint banaya jaata hai (ID 7662248044343066624), model <strong>n1-standard-4</strong> machine par deploy hota hai, aur request "Garbage pick up required" ki prediction 11-class probability list deti hai jiska top value <strong>0.169</strong> hai. Chapter ke ant me model undeploy karke endpoint delete kar diya jaata hai.</p>
+<p class="note">Dhyaan do: Ch 21 ka prose kehta hai 311 model me 11 classes hain, lekin final layer Dense(units=num_labels + 1) hai — matlab num_labels 11 ho to ek output zyada. Ye discrepancy Trust Check me di gayi hai.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c22" data-doc data-title="Ch. 22 — Generative AI">
+
+<div class="sec-meta"><span class="num-chip">23</span><span class="sec-group">Pipelines aur Aage</span></div>
+<h1>Ch. 22 — Generative AI</h1>
+<p class="lead">Generative AI ka poora tour — LLMs aur diffusion se lekar LoRA, RLHF, RAG, ReAct, LMOps aur attacks tak.</p>
+
+<h3 id="c22-1">22.1 LLMs, diffusion aur pretraining</h3>
+<p>Generative models naya content banate hain. <strong>Large language models</strong> agla token predict karte hain; <strong>diffusion models</strong> noise ko reverse karke images banate hain. Pretraining ko huge, cleaned datasets aur next-token objective chahiye. Fine-tuning base model ko task ke liye adapt karta hai; instruction tuning use instructions follow karna sikhata hai.</p>
+<h3 id="c22-2">22.2 LoRA, RLHF, DPO aur prompting</h3>
+<p>Parameter-efficient tuning: <strong>LoRA</strong> frozen weights me chhote low-rank adapter matrices add karta hai; <strong>QLoRA</strong> pehle base model ko quantise karta hai; <strong>adapters</strong> chhote trainable layers insert karte hain; <strong>prompt tuning</strong> soft prompts seekhta hai. Alignment: <strong>RLHF</strong> human preferences se reward model train karke reinforcement learning se optimise karta hai; <strong>DPO</strong> (direct preference optimisation) preferences ko directly optimise karta hai, bina alag reward model ke — ek formula se jo chosen aur rejected responses ko reference model ke against compare karta hai; <strong>constitutional AI</strong> likhe hue principles se outputs ko critique aur revise karta hai.</p>
+<p>Prompting: <strong>zero-shot</strong> (koi example nahi), <strong>few-shot</strong> (prompt me examples), <strong>chain-of-thought</strong> (model se step by step reason karne ko kaho).</p>
+<h3 id="c22-3">22.3 RAG, ReAct, LMOps aur attacks</h3>
+<p><strong>Chaining</strong> prompts aur tools ko jodta hai (LangChain ka naam hai). <strong>RAG</strong> relevant documents retrieve karke prompt me daalta hai, taaki model current facts se jawab de. <strong>ReAct</strong> reasoning aur tool actions ko interleave karta hai. Evaluation mushkil hai kyunki ek hi sahi jawab nahi hota — benchmarks, human evaluation aur LLM-as-a-judge teenon use hote hain. <strong>LMOps</strong> language models ke liye MLOps hai, jisme prompts, retrieval aur cost par extra focus hai.</p>
+<p>Attacks: <strong>prompt injection</strong> (model jo data padhta hai usme chhupi malicious instructions), <strong>jailbreaking</strong> (safety rules bypass karne wale prompts), <strong>data poisoning</strong> (training data corrupt karna) aur <strong>model extraction</strong> (API ke through model copy karna). Responsible GenAI me bias, hallucination, privacy aur safety aate hain.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="RAG architecture"><rect x="20" y="50" width="140" height="60" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="90" y="75" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">User question</text><text x="90" y="95" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">sawaal</text><rect x="200" y="50" width="140" height="60" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="270" y="75" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Retrieve docs</text><text x="270" y="95" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">relevant facts</text><rect x="380" y="50" width="160" height="60" rx="8" fill="#1b1b1f" stroke="#7bd0ff" stroke-width="2"/><text x="460" y="75" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">LLM + prompt</text><text x="460" y="95" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">facts se jawab</text><text x="280" y="150" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">RAG — model current facts se jawab deta hai</text></svg></div><p class="fig-cap">Fig 22.1 — RAG architecture: sawaal → relevant documents retrieve karo → LLM ko facts ke saath prompt do → jawab.</p></div>
+<p>Chapter me koi figures, tables ya code nahi hain (DPO objective sirf ek formula ke roop me dikhaya gaya hai).</p>
+
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-c23" data-doc data-title="Ch. 23 — The Future of Machine Learning Production Systems and Next Steps">
+
+<div class="sec-meta"><span class="num-chip">24</span><span class="sec-group">Pipelines aur Aage</span></div>
+<h1>Ch. 23 — The Future of Machine Learning Production Systems and Next Steps</h1>
+<p class="lead">Kitab ka closing argument — systems socho, domain experts ko empower karo, privacy ko standard banao, aur chhota shuru karo.</p>
+
+<h3 id="c23-1">23.1 Systems socho, models nahi</h3>
+<p>Kitab ka closing argument: model production system ka chhota hissa hai — data, serving, monitoring aur governance zyada matter karte hain. Teams ko models nahi, <strong>systems</strong> design karne chahiye.</p>
+<h3 id="c23-2">23.2 Domain experts aur privacy</h3>
+<p>Domain experts ko khud ML systems bana aur badal sakna chahiye — low-code tools, labeling functions aur AutoML ke saath — ML specialists ka wait kiye bina. Privacy aur important hoti jaayegi jaise regulation sakht hoga aur models zyada data memorise karenge; Ch 17 ki techniques (differential privacy, federated learning, encryption) standard ban jaayengi.</p>
+<h3 id="c23-3">23.3 Shuru chhota karo, iterate karo</h3>
+<p>Kitab ke ant me kaha gaya hai: chhota shuru karo, ek production system ship karo, measure karo, aur iterate karo.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Full ML pipeline"><rect x="20" y="40" width="100" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="70" y="70" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Data</text><rect x="140" y="40" width="100" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="190" y="70" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Train</text><rect x="260" y="40" width="100" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="310" y="70" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Serve</text><rect x="380" y="40" width="100" height="50" rx="8" fill="#1b1b1f" stroke="#7bd0ff" stroke-width="2"/><text x="430" y="70" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Monitor</text><path d="M 280 110 C 280 150, 280 150, 280 165" fill="none" stroke="#7bd0ff" stroke-width="2"/><text x="280" y="185" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Feedback loop — monitor se wapas data tak</text></svg></div><p class="fig-cap">Fig 23.1 — Poora ML pipeline architecture: data ingestion se serving aur monitoring tak, feedback loop ke saath.</p></div>
+
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-end" data-doc data-title="End Matter — Index aur About the Authors">
+
+<div class="sec-meta"><span class="num-chip">25</span><span class="sec-group">End Matter</span></div>
+<h1>End Matter — Index aur About the Authors</h1>
+<p class="lead">Index aur About the Authors — kitab ka aakhri hissa. Index sections se link karta hai, pages se nahi.</p>
+
+<h3 id="end-1">25.1 Index</h3>
+<p>A–Z index entries hain (jaise A/B testing, active learning, Airflow, BERT, canary deployments, differential privacy, drift, fairness, federated learning, LoRA, ML Metadata, NAS, RAG, TFMA, TFX, Vertex AI) jo relevant sections se link karte hain. Online index me koi print page numbers nahi dikhte — index sections se link karta hai, pages se nahi.</p>
+<h3 id="end-2">25.2 About the Authors</h3>
+<p>"About the Authors" page reader me <strong>colophon01.html</strong> file par hai — file ka naam colophon kehta hai, page ka title About the Authors; reader ki table of contents me koi alag colophon page nahi hai. Chaaro authors ke baare me: ek data scientist aur JAX enthusiast hai, jo ek bade tech company me JAX open source aur GenAI ka product manager hai aur pehle software engineering teams lead karta tha; ek principal machine learning engineer hai, jisne ek doosri O'Reilly kitab co-author ki hai aur TFX-Addons me contribute karta hai; ek software engineer hai jo ML data analysis aur validation par kaam karta hai; aur ek engineer hai jo MLOps infrastructure aur applied ML (vision, ranking, dynamic pricing) par kaam karta hai, aur tennis, Latin dancing aur piano ka shaukeen hai. Kisi ka naam is page par nahi diya gaya hai.</p>
+<p class="note">Dhyaan do: reader me "About the Authors" colophon01.html par filed hai, jabki koi alag colophon page nahi hai. Aur reader ka progress bar unreliable hai — Ch 14 par "40% complete" dikhata tha, lekin Ch 18–23 aur About the Authors par sab padhne ke baad bhi "0% complete" / "0" dikhata tha. Dono discrepancies Trust Check me hain.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/">https://learning.oreilly.com/library/view/machine-learning-production/9781098156008/</a></div>
+
+</section>
+<section class="section" id="sec-labs" data-title="Labs — Khud Aazmao">
+
+<div class="sec-meta"><span class="num-chip">26</span><span class="sec-group">Interactive</span></div>
+<h1>Labs — Khud Aazmao</h1>
+<p class="lead">8 interactive labs — kitab ke concepts par based. Har lab me khud try karo, seekho. Labs concept interactives hain — kitab ke code ko reconstruct karke nahi, concepts ko aazma kar.</p>
+<div class="lab" id="lab-1"><div class="lab-head"><span class="lab-badge">LAB 1</span><span>Production cycle ka step pehchano</span></div>
+<p>Step chuno — dekho us step me kya hota hai.</p>
+<div class="lab-controls">
+<label>Step<select class="lab-select" id="l1-step"><option value="ingest">1. Ingest + version</option><option value="validate">2. Validate</option><option value="feature">3. Feature engineering</option><option value="train">4. Train + tune</option><option value="analyse">5. Analyse</option><option value="deploy">6. Deploy</option></select></label>
+</div><button class="run-check" type="button" onclick="lab1Cycle()">Dikhao</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l1-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 1 — Chhe steps ek cycle hain, seedhi line nahi.</p></div>
+<div class="lab" id="lab-2"><div class="lab-head"><span class="lab-badge">LAB 2</span><span>Spam share calculator</span></div>
+<p>SMS Spam Collection: spam 747 hai. Ham count daalo — spam share nikalo.</p>
+<div class="lab-controls">
+<label>Ham messages <input class="lab-input" type="number" id="l2-ham" value="4827"></label>
+</div><button class="run-check" type="button" onclick="lab2Spam()">Calculate karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l2-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 2 — Kitab me 747 spam aur 4,827 ham — spam sirf ~13.4%.</p></div>
+<div class="lab" id="lab-3"><div class="lab-head"><span class="lab-badge">LAB 3</span><span>Correlation filter</span></div>
+<p>Do features ke beech Pearson correlation daalo — kitab ka 0.8 filter decide karega: drop ya rakhna?</p>
+<div class="lab-controls">
+<label>Correlation <input class="lab-input" type="number" step="0.01" id="l3-corr" value="0.85" min="0" max="1"></label>
+</div><button class="run-check" type="button" onclick="lab3Corr()">Check karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l3-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 3 — Correlation 0.8 se zyada ho to pair me se ek feature drop karo.</p></div>
+<div class="lab" id="lab-4"><div class="lab-head"><span class="lab-badge">LAB 4</span><span>Quantization size calculator</span></div>
+<p>32-bit model ka size daalo — 8-bit quantization ke baad kitna chhota hoga?</p>
+<div class="lab-controls">
+<label>Model size (MB) <input class="lab-input" type="number" id="l4-mb" value="400"></label>
+</div><button class="run-check" type="button" onclick="lab4Quant()">Calculate karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l4-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 6 — Quantization model ko lagbhag 4x chhota karti hai; DistilBERT 97% GLUE rakhta hai.</p></div>
+<div class="lab" id="lab-5"><div class="lab-head"><span class="lab-badge">LAB 5</span><span>Serving pattern chooser</span></div>
+<p>Requirement chuno — kaunsa serving pattern fit baithta hai?</p>
+<div class="lab-controls">
+<label>Requirement<select class="lab-select" id="l5-pat"><option value="rt">Har request ka jawab milliseconds me chahiye</option><option value="batch">Results raat ko precompute kar sakte hain</option><option value="stream">Continuous feed process karni hai</option><option value="edge">Model mobile/edge device ke andar chalega</option></select></label>
+</div><button class="run-check" type="button" onclick="lab5Serve()">Dikhao</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l5-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 11–12 — Latency, throughput, cost aur complexity se pattern chuno.</p></div>
+<div class="lab" id="lab-6"><div class="lab-head"><span class="lab-badge">LAB 6</span><span>Drift — retrain karein ya nahi?</span></div>
+<p>Accuracy me kitne % ki drop hui? Retrain ka decision dekho.</p>
+<div class="lab-controls">
+<label>Accuracy drop (%) <input class="lab-input" type="number" step="0.5" id="l6-drop" value="6"></label>
+</div><button class="run-check" type="button" onclick="lab6Drift()">Check karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l6-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 16 — Retrain: schedule par, drift par, naye data par, ya performance degrade hone par.</p></div>
+<div class="lab" id="lab-7"><div class="lab-head"><span class="lab-badge">LAB 7</span><span>K-anonymity checker</span></div>
+<p>Group size daalo — k-anonymity pass hogi ya fail?</p>
+<div class="lab-controls">
+<label>Group size <input class="lab-input" type="number" id="l7-k" value="5"></label>
+</div><button class="run-check" type="button" onclick="lab7Privacy()">Check karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l7-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 17 — K-anonymity: har record kam se kam k−1 doosron se indistinguishable ho.</p></div>
+<div class="lab" id="lab-8"><div class="lab-head"><span class="lab-badge">LAB 8</span><span>Quiz — poori kitab</span></div>
+<p>8 sawaal — har ek ka jawab chuno, phir score dekho.</p>
+<div class="lab-controls">
+<label>1. Production system ka sabse bada hissa kya hai?<select class="lab-select" id="l8-q1"><option value="">— chuno —</option><option value="a">Model</option><option value="b">Data plumbing, validation, serving, monitoring</option><option value="c">GPU</option></select></label>
+<label>2. SMS Spam example me spam messages kitne the?<select class="lab-select" id="l8-q2"><option value="">— chuno —</option><option value="a">747</option><option value="b">4,827</option><option value="c">5,574</option></select></label>
+<label>3. Correlation filter ka threshold kya hai?<select class="lab-select" id="l8-q3"><option value="">— chuno —</option><option value="a">0.5</option><option value="b">0.6</option><option value="c">0.8</option></select></label>
+<label>4. DistilBERT BERT ki GLUE performance ka kitna rakhta hai?<select class="lab-select" id="l8-q4"><option value="">— chuno —</option><option value="a">80%</option><option value="b">Lagbhag 97%</option><option value="c">60%</option></select></label>
+<label>5. TF Serving ka REST port kaunsa hai?<select class="lab-select" id="l8-q5"><option value="">— chuno —</option><option value="a">8501</option><option value="b">8500</option><option value="c">8080</option></select></label>
+<label>6. Concept drift kya hai?<select class="lab-select" id="l8-q6"><option value="">— chuno —</option><option value="a">Input distribution badalna</option><option value="b">Data volume badhna</option><option value="c">Inputs aur outputs ka relationship badalna</option></select></label>
+<label>7. K-anonymity me har record kitno se indistinguishable hona chahiye?<select class="lab-select" id="l8-q7"><option value="">— chuno —</option><option value="a">k</option><option value="b">k−1</option><option value="c">2k</option></select></label>
+<label>8. RAG kya karta hai?<select class="lab-select" id="l8-q8"><option value="">— chuno —</option><option value="a">Relevant documents retrieve karke prompt me daalta hai</option><option value="b">Model ko retrain karta hai</option><option value="c">Prompts ko encrypt karta hai</option></select></label>
+</div><button class="run-check" type="button" onclick="lab8Quiz()">Score dekho</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l8-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Poori kitab — Ch. 1, 2, 3, 6, 14, 16, 17, 22.</p></div>
+
+</section>
+
+<section class="section" id="sec-faqs" data-title="FAQs — 36 Sawaal-Jawaab">
+
+<div class="sec-meta"><span class="num-chip">27</span><span class="sec-group">End Matter</span></div>
+<h1>FAQs — 36 Sawaal-Jawaab</h1>
+<p class="lead">Poori kitab ke 36 sawaal — har chapter se. Kisi sawaal par click karo, jawaab khulega. Seekho aur revise karo.</p>
+<details class="faq"><summary class="faq-q"><span class="faq-num">1</span> Production ML kya hai?</summary><div class="faq-a"><p>Model ko experiment se nikaal kar ek live, monitored service tak le jaana — data plumbing, validation, serving aur monitoring ke saath.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">2</span> Production system ka sabse bada hissa kya hai?</summary><div class="faq-a"><p>Model nahi — data plumbing, validation, serving aur monitoring dominate karte hain. Model sirf ek chhota tukda hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">3</span> Production ML ke chhe steps kaunse hain?</summary><div class="faq-a"><p>Ingest aur version data → validate → feature engineering → train aur tune → analyse → deploy — phir naye data par loop wapas.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">4</span> Data ingestion me kya record karna chahiye?</summary><div class="faq-a"><p>Data kahan se aaya aur kab aaya. Sources: files, databases, APIs, streams aur user-generated content.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">5</span> Labeling sabse mehenga hissa kyun hota hai?</summary><div class="faq-a"><p>Kyunki labels ke liye experts, crowdsourcing ya contractors chahiye hote hain — cost ko budget me daalna hi padta hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">6</span> Train-serve skew kya hai?</summary><div class="faq-a"><p>Jab serving ka data training ke data se alag ho jaaye. Schema validation aur comparison se ise pakda jaata hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">7</span> SMS Spam example me spam kitna tha?</summary><div class="faq-a"><p>747 spam aur 4,827 ham messages — kul 5,574 me spam sirf ~13.4%, classes heavily imbalanced.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">8</span> TF Transform training-serving drift kaise rokta hai?</summary><div class="faq-a"><p>Training aur serving me wahi preprocessing lagata hai. Preprocessing function transforms define karta hai, analyzers dataset-wide statistics ek baar compute karke reuse karte hain.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">9</span> TFT analyzers kya karte hain?</summary><div class="faq-a"><p>Z-score mean/variance use karta hai, min-max min/max, vocabulary unique values ka set, bucketization boundaries, TF-IDF term frequency aur inverse document frequency, hashing hash function.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">10</span> BERT tokenization me START aur END tokens kya hain?</summary><div class="faq-a"><p>START (101) aur END (102), padding (0). Maximum sequence length 128 hai, BERT ki hard limit 512 tokens hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">11</span> ML Metadata kya record karta hai?</summary><div class="faq-a"><p>Artifacts, executions aur events — taaki kisi bhi model ko uske data, code aur parameters tak trace kiya ja sake. Lineage audit ke liye zaroori hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">12</span> Data warehouse aur data lake me kya farq hai?</summary><div class="faq-a"><p>Warehouse me structured, curated data hota hai; lake me kai formats ka raw data. Catalog data discoverable banata hai, lineage uska origin batata hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">13</span> Snorkel kaise kaam karta hai?</summary><div class="faq-a"><p>Domain experts labeling functions likhte hain — chhote programs jo labels par vote karte hain — aur ek label model unke noisy votes ko combine karta hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">14</span> Windowing me 720 + 36 kitna hota hai?</summary><div class="faq-a"><p>756 steps per window — kitab ke hisaab se. Lekin text me ek jagah 792 bhi likha hai. Dono taraf Trust Check me diya gaya hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">15</span> Quantization model ko kitna chhota karti hai?</summary><div class="faq-a"><p>32-bit float se 8-bit integer — model lagbhag chaar guna chhota ho jaata hai, chhoti accuracy loss ke saath.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">16</span> DistilBERT ke numbers kya hain?</summary><div class="faq-a"><p>BERT ki GLUE performance ka lagbhag 97%, 40% kam parameters ke saath, aur lagbhag 60% tez.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">17</span> Data parallelism aur model parallelism me kya farq hai?</summary><div class="faq-a"><p>Data parallelism me model ki copy har worker par hoti hai aur data split hota hai; model parallelism me model hi devices me split hota hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">18</span> Ring all-reduce kyun use hota hai?</summary><div class="faq-a"><p>Gradients ring me ghumte hain, taaki koi ek parameter server bottleneck na bane.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">19</span> Aggregate accuracy kyun kaafi nahi hai?</summary><div class="faq-a"><p>Kyunki wo failures chhupa deti hai — subgroup slices me accuracy 68% tak gir sakti hai jabki overall 92% dikhe. Sliced metrics aur fairness check zaroori hain.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">20</span> TFMA aur What-If Tool kya karte hain?</summary><div class="faq-a"><p>TFMA sliced metrics compute karta hai, Fairness Indicators unhe visualise karte hain, What-If Tool se ek example ke features badal kar prediction ka hilna dekho.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">21</span> SHAP aur LIME me kya farq hai?</summary><div class="faq-a"><p>SHAP har feature ko game theory ke hisaab se contribution deta hai; LIME ek prediction ke aas-paas ek simple local model fit karta hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">22</span> Panda-gibbon example kya dikhata hai?</summary><div class="faq-a"><p>Ek panda image me imperceptible perturbation daalne par model use 99.3% confidence ke saath gibbon classify karta hai — explanations bhi fragile ho sakte hain.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">23</span> NAS ke teen components kya hain?</summary><div class="faq-a"><p>Search space (allowed architectures), search strategy (explore karna), aur performance-estimation strategy (candidates ko saste me score karna).</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">24</span> Batch vs real-time prediction me kya farq hai?</summary><div class="faq-a"><p>Batch results pehle se precompute karta hai (ghante lag sakte hain); real-time har request ka jawab milliseconds me deta hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">25</span> Gating metric kya hai?</summary><div class="faq-a"><p>Ek hard limit — jaise latency 200 ms se kam honi hi chahiye. Optimising metric woh hai jise us limit ke andar improve karna hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">26</span> Saat serving patterns kaunse hain?</summary><div class="faq-a"><p>Batch prediction, real-time prediction, stream prediction, embedded models, model as a service, model as a dependency, aur precomputed predictions.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">27</span> Edge hardware me Coral aur Jetson me kya farq hai?</summary><div class="faq-a"><p>Google Coral: Edge TPU, 4 TOPS, low power. NVIDIA Jetson TX2: 256-core Pascal GPU, 1.3 TFLOPS. Raspberry Pi 4 me koi accelerator nahi hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">28</span> TF Serving kaunse ports use karta hai?</summary><div class="faq-a"><p>8500 (gRPC) aur 8501 (REST). TorchServe 8080 (inference), 8081 (management), 8082 (metrics) use karta hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">29</span> MLOps ke teen continuous practices kya hain?</summary><div class="faq-a"><p>Continuous integration (har change par test), continuous delivery (automatically deploy), aur continuous training (naye data ya schedule par retrain).</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">30</span> Blue-green aur canary me kya farq hai?</summary><div class="faq-a"><p>Blue-green me naya model purane ke saath chalakar traffic ek saath switch hota hai; canary me pehle traffic ka chhota hissa naye model ko jaata hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">31</span> Concept drift aur data drift me kya farq hai?</summary><div class="faq-a"><p>Concept drift: inputs aur outputs ka relationship badalna. Data drift: input distribution badalna.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">32</span> Observability aur monitoring me kya farq hai?</summary><div class="faq-a"><p>Monitoring batata hai ki kuch galat hai; observability (logs, metrics, traces) batata hai kyun galat hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">33</span> Right to be forgotten ML ke liye mushkil kyun hai?</summary><div class="faq-a"><p>Kyunki trained model ek vyakti ko aasani se 'unlearn' nahi kar sakta — model ne training data memorise kar liya hota hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">34</span> Differential privacy me epsilon kya hai?</summary><div class="faq-a"><p>Privacy budget — kitna noise add hua, ye quantify karta hai. Delta failure probability hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">35</span> RAG aur ReAct kya hain?</summary><div class="faq-a"><p>RAG relevant documents retrieve karke prompt me daalta hai taaki model current facts se jawab de. ReAct reasoning aur tool actions ko interleave karta hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">36</span> Kitab ka closing argument kya hai?</summary><div class="faq-a"><p>Systems socho, models nahi — data, serving, monitoring aur governance zyada matter karte hain. Chhota shuru karo, ek production system ship karo, measure karo, iterate karo.</p></div></details>
+
+</section>
+<section class="section" id="sec-trust" data-title="Trust Check">
+
+<div class="sec-meta"><span class="num-chip">28</span><span class="sec-group">End Matter</span></div>
+<h1>Trust Check</h1>
+<p class="lead">Trust Check — is page ne kitab ko kitna cover kiya, ye khud check karo. Neeche ke numbers live page se gine gaye hain, aur self-check button poora page scan karke PASS/FAIL batata hai. Seekho ki kya cover hua aur kya genuinely bahar hai.</p>
+<div class="tc-cards">
+<div class="tc-card"><div class="tc-num" id="tc-sections">25</div><div class="tc-lbl">Sections</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sidebar">104</div><div class="tc-lbl">Sidebar entries</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sources">25</div><div class="tc-lbl">Source boxes</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-pages">474</div><div class="tc-lbl">Book pages</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-faqs">36</div><div class="tc-lbl">FAQs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-labs">8</div><div class="tc-lbl">Labs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-figs">20</div><div class="tc-lbl">Figures</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-tables">7</div><div class="tc-lbl">Tables</div></div>
+</div>
+<button class="run-check" type="button" id="run-check-btn">Run self-check — abhi check karo</button>
+<div class="check-result" id="check-result" style="display:none"></div>
+<h3>Cross-check — Contents vs is page ke sections</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Book — Contents entry</th><th>SPA section</th><th>SPA title</th><th>Status</th></tr></thead><tbody>
+<tr><td>Front Matter</td><td>01</td><td>Front Matter</td><td>MATCH</td></tr><tr><td>Ch. 1 — Introduction to Machine Learning Production Systems</td><td>02</td><td>Ch. 1 — Introduction to Machine Learning Production Systems</td><td>MATCH</td></tr><tr><td>Ch. 2 — Collecting, Labeling, and Validating Data</td><td>03</td><td>Ch. 2 — Collecting, Labeling, and Validating Data</td><td>MATCH</td></tr><tr><td>Ch. 3 — Feature Engineering and Feature Selection</td><td>04</td><td>Ch. 3 — Feature Engineering and Feature Selection</td><td>MATCH</td></tr><tr><td>Ch. 4 — Data Journey and Data Storage</td><td>05</td><td>Ch. 4 — Data Journey and Data Storage</td><td>MATCH</td></tr><tr><td>Ch. 5 — Advanced Labeling, Augmentation, and Data Preprocessing</td><td>06</td><td>Ch. 5 — Advanced Labeling, Augmentation, and Data Preprocessing</td><td>MATCH</td></tr><tr><td>Ch. 6 — Model Resource Management Techniques</td><td>07</td><td>Ch. 6 — Model Resource Management Techniques</td><td>MATCH</td></tr><tr><td>Ch. 7 — High-Performance Modeling</td><td>08</td><td>Ch. 7 — High-Performance Modeling</td><td>MATCH</td></tr><tr><td>Ch. 8 — Model Analysis</td><td>09</td><td>Ch. 8 — Model Analysis</td><td>MATCH</td></tr><tr><td>Ch. 9 — Interpretability</td><td>10</td><td>Ch. 9 — Interpretability</td><td>MATCH</td></tr><tr><td>Ch. 10 — Neural Architecture Search</td><td>11</td><td>Ch. 10 — Neural Architecture Search</td><td>MATCH</td></tr><tr><td>Ch. 11 — Introduction to Model Serving</td><td>12</td><td>Ch. 11 — Introduction to Model Serving</td><td>MATCH</td></tr><tr><td>Ch. 12 — Model Serving Patterns</td><td>13</td><td>Ch. 12 — Model Serving Patterns</td><td>MATCH</td></tr><tr><td>Ch. 13 — Model Serving Infrastructure</td><td>14</td><td>Ch. 13 — Model Serving Infrastructure</td><td>MATCH</td></tr><tr><td>Ch. 14 — Model Serving Examples</td><td>15</td><td>Ch. 14 — Model Serving Examples</td><td>MATCH</td></tr><tr><td>Ch. 15 — Model Management and Delivery</td><td>16</td><td>Ch. 15 — Model Management and Delivery</td><td>MATCH</td></tr><tr><td>Ch. 16 — Model Monitoring and Logging</td><td>17</td><td>Ch. 16 — Model Monitoring and Logging</td><td>MATCH</td></tr><tr><td>Ch. 17 — Privacy and Legal Requirements</td><td>18</td><td>Ch. 17 — Privacy and Legal Requirements</td><td>MATCH</td></tr><tr><td>Ch. 18 — Orchestrating Machine Learning Pipelines</td><td>19</td><td>Ch. 18 — Orchestrating Machine Learning Pipelines</td><td>MATCH</td></tr><tr><td>Ch. 19 — Advanced TFX</td><td>20</td><td>Ch. 19 — Advanced TFX</td><td>MATCH</td></tr><tr><td>Ch. 20 — ML Pipelines for Computer Vision Problems</td><td>21</td><td>Ch. 20 — ML Pipelines for Computer Vision Problems</td><td>MATCH</td></tr><tr><td>Ch. 21 — ML Pipelines for Natural Language Processing</td><td>22</td><td>Ch. 21 — ML Pipelines for Natural Language Processing</td><td>MATCH</td></tr><tr><td>Ch. 22 — Generative AI</td><td>23</td><td>Ch. 22 — Generative AI</td><td>MATCH</td></tr><tr><td>Ch. 23 — The Future of Machine Learning Production Systems and Next Steps</td><td>24</td><td>Ch. 23 — The Future of Machine Learning Production Systems and Next Steps</td><td>MATCH</td></tr><tr><td>End Matter — Index aur About the Authors</td><td>25</td><td>End Matter — Index aur About the Authors</td><td>MATCH</td></tr>
+</tbody></table></div>
+<h3>Discrepancies — dono taraf se, kabhi reconcile nahi kiye</h3>
+<p>Kitab ke andar jo mismatches mile, wo yahan dono values ke saath diye gaye hain. Koi bhi value "correct" karke nahi dikhayi gayi — jo chhapa hai, wahi hai. Kul 16 discrepancies hain.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Kahan</th><th>Ek taraf</th><th>Doosri taraf</th></tr></thead><tbody>
+<tr><td>Publication year</td><td>Book page: "Published Oct 2024"</td><td>Copyright page: "Copyright © 2025" aur "First Edition, October 2024, Revision: 2024-10-01"</td></tr><tr><td>Reading time</td><td>Book page: "13 hours 56 minutes"</td><td>Reader: "Approx. 13 hours left" shuru me</td></tr><tr><td>Reading progress</td><td>Reader Ch 14 par: "40% complete"</td><td>Reader Ch 18–23 aur About the Authors par sab padhne ke baad bhi: "0% complete" / "0" progress bar par</td></tr><tr><td>ISBN</td><td>Printed ISBN (copyright page): 978-1-098-15601-5 [LSI]</td><td>Book URL ka number 9781098156008 — alag number, printed ISBN nahi hai</td></tr><tr><td>Ch 6 embedding size</td><td>Prose: Reuters model words ko "six dimensions" me embed karta hai</td><td>Code block: output_dim=10 (aur doosra model output_dim=1000 use karta hai)</td></tr><tr><td>Ch 19 code — get_splits()</td><td>Function parameter declare karta hai: num_eval_samples=1000</td><td>Body me use hota hai: num_test_samples — jo us function ka parameter hi nahi hai</td></tr><tr><td>Ch 17 code — loss</td><td>Model: single sigmoid output (binary)</td><td>Compile: CategoricalCrossentropy(from_logits=True) — binary loss ki jagah</td></tr><tr><td>Ch 21 code — classes</td><td>Prose: 311 model me 11 classes hain</td><td>Final layer: Dense(units=num_labels + 1) — num_labels 11 ho to ek output zyada</td></tr><tr><td>Ch 5 code — spelling</td><td>Augmentation snippet me resize call ki spelling: "resuize"</td><td>Sahi spelling "resize" hoti — kitab me galat chhapi hai</td></tr><tr><td>Ch 2 vs Ch 20 data split</td><td>Ch 20: cats-and-dogs pipeline 90/10 train/eval split</td><td>Ch 19 reuse example (wahi data): hash_buckets 4 (train) aur 1 (eval) — matlab 80/20 split</td></tr><tr><td>Ch 15 code — threshold</td><td>Fully custom component example: threshold 10 ("GreaterThanTen")</td><td>Aas-paas ki TFX discussion: model-accuracy threshold 0.85 — example aur discussion alag thresholds</td></tr><tr><td>Preface grouping</td><td>Preface: Chapters 18–21 "pipelines" group</td><td>Asal me Ch 18 orchestration, 19 advanced TFX, 20 vision pipelines, 21 NLP pipelines — grouping theme ki hai, tool ki nahi</td></tr><tr><td>About the Authors file</td><td>Page title: "About the Authors"</td><td>File name: colophon01.html — reader TOC me koi alag colophon page nahi hai</td></tr><tr><td>EULA / contents files</td><td>Reader TOC hi contents ka kaam karta hai</td><td>cover01.html aur toc01.html "Page not found" dete hain; "EULA" search par 0 results — is online edition me koi EULA page ya alag print contents page nahi hai</td></tr><tr><td>Ch 7 code</td><td>Prose: distributed training ke liye "only a few lines of code" badalni padti hain</td><td>Chapter me strategy examples ke liye koi code block hi nahi hai</td></tr><tr><td>Ch 5 windowing arithmetic</td><td>Text: 720 history + 36 future = 756 steps per window</td><td>Text me ek jagah 792 bhi likha hai; hourly-sampled variant: 120 history + 6 future = 126 total</td></tr>
+</tbody></table></div>
+<h3>Kya genuinely bahar hai (out of scope)</h3>
+<ul>
+<li>Kitab ki 118 figures me se is page par 20 SVG recreations hain — baaki figures prose me describe ki gayi hain, poori recreate nahi ki gayi hain.</li>
+<li>Kitab ke lagbhag 66 code blocks me se key snippets reconstruct kiye gaye hain — poore module listings verbatim nahi diye gaye (code descriptions se reconstruct kiya gaya hai, verbatim hone ka daava nahi).</li>
+<li>Index ke saare entries reproduce nahi kiye gaye — sample entries aur unka structure diya gaya hai; Index sections se link karta hai, pages se nahi.</li>
+<li>Reader me print page numbers nahi hain — is page par koi page numbers invent nahi kiye gaye.</li>
+<li>Kitab ke companion code repository ka link nahi diya gaya hai — Source line me sirf ek O'Reilly URL hai.</li>
+<li>Authors, foreword ke author, copyright page ke staff, Preface ke reviewers aur cited researchers ke naam visible text me nahi hain.</li>
+<li>Ch 22 ka DPO objective sirf formula ke roop me mention hai — notes me uska poora derivation nahi diya gaya tha.</li>
+<li>Reader ka progress bar unreliable hai (40% par Ch 14, phir 0% par Ch 18–23) — is page par us progress ka koi claim nahi hai.</li>
+</ul>
+
+</section>
+
+</div></main>
+<script>
+var L1_STEPS = {
+  'ingest': 'Ingest + version — data kahan se aaya, kab aaya, record karo; version bina badle model reproduce nahi hoga.',
+  'validate': 'Validate — schema check karo (types, ranges, required fields) aur train-serve skew pakdo, training se pehle.',
+  'feature': 'Feature engineering — predictive value, serving-time availability aur stability ke hisaab se features banao (TFT se train-serve same rahe).',
+  'train': 'Train + tune — model train karo, hyperparameters tune karo, har run record karo.',
+  'analyse': 'Analyse — sliced metrics aur fairness check karo; aggregate accuracy kaafi nahi hai.',
+  'deploy': 'Deploy — model ko live service me daalo, phir monitor karo aur naye data par loop wapas shuru.'
+};
+function lab1Cycle(){
+  var v = document.getElementById('l1-step').value;
+  document.getElementById('l1-out').textContent = L1_STEPS[v];
+}
+function lab2Spam(){
+  var ham = Number(document.getElementById('l2-ham').value) || 0;
+  var spam = 747;
+  var total = spam + ham;
+  var pct = total ? (spam / total * 100) : 0;
+  var out = 'Spam: 747 · Ham: ' + ham + ' · Kul: ' + total + '\nSpam share: ' + pct.toFixed(1) + '%';
+  if(ham === 4827){ out += '\nKitab ke numbers se match — spam sirf ~13.4%, classes heavily imbalanced hain.'; }
+  else { out += '\nKitab me ham = 4,827 hai (spam 13.4%). Tumhara ham alag hai — share badal gaya.'; }
+  document.getElementById('l2-out').textContent = out;
+}
+function lab3Corr(){
+  var c = Number(document.getElementById('l3-corr').value);
+  var out = 'Pearson correlation: ' + c + '\n';
+  if(c > 0.8){ out += 'DROP karo — 0.8 se zyada hai, pair me se ek feature hatao (kitab ka correlation filter).'; }
+  else if(c > 0.5){ out += 'NAZAR RAKHO — 0.8 se kam hai, abhi rakh sakte ho, lekin dhyaan do.'; }
+  else { out += 'RAKHO — correlation kam hai, dono features useful ho sakte hain.'; }
+  document.getElementById('l3-out').textContent = out;
+}
+function lab4Quant(){
+  var mb = Number(document.getElementById('l4-mb').value) || 0;
+  var q8 = mb / 4;
+  var out = '32-bit model: ' + mb + ' MB\n8-bit quantized: ' + q8.toFixed(1) + ' MB (lagbhag 4x chhota)\n';
+  out += 'DistilBERT yaad rakho: BERT ki GLUE performance ka ~97%, 40% kam parameters, ~60% tez.';
+  document.getElementById('l4-out').textContent = out;
+}
+var L5_PAT = {
+  'rt': 'REAL-TIME prediction — ek request ka ek jawab, milliseconds me. Latency gating metric bano (jaise 200 ms se kam).',
+  'batch': 'BATCH prediction — results raat ko precompute karo, ghante lag sakte hain. Cost sabse kam.',
+  'stream': 'STREAM prediction — continuous feed process karo, jaise live events.',
+  'edge': 'EMBEDDED model — model app ke andar chalao (mobile/edge), chhota aur quantised hona chahiye.'
+};
+function lab5Serve(){
+  var v = document.getElementById('l5-pat').value;
+  document.getElementById('l5-out').textContent = L5_PAT[v];
+}
+function lab6Drift(){
+  var drop = Number(document.getElementById('l6-drop').value);
+  var out = 'Accuracy drop: ' + drop + '%\n';
+  if(drop >= 5){ out += 'RETRAIN KARO — performance degrade hui hai. Drift check karo: concept drift ya data drift?'; }
+  else if(drop >= 2){ out += 'NAZAR RAKHO — alert threshold ke paas. Data quality aur drift detectors (HDDDM, MD3) check karo.'; }
+  else { out += 'THEEK HAI — chhota drop normal hai. Monitoring jaari rakho, schedule par retrain karo.'; }
+  document.getElementById('l6-out').textContent = out;
+}
+function lab7Privacy(){
+  var k = Number(document.getElementById('l7-k').value) || 0;
+  var out = 'Group size: ' + k + '\n';
+  if(k >= 5){ out += 'k-anonymity PASS (k=5 ke liye) — har record kam se kam 4 doosron se indistinguishable hai.'; }
+  else if(k >= 2){ out += 'k=2 ke liye PASS, lekin k=5 ke liye FAIL — group aur bada karo ya generalize karo.'; }
+  else { out += 'FAIL — group bahut chhota hai, vyakti pehchan me aa sakta hai. Pseudonymization reversible hota hai, anonymization nahi.'; }
+  document.getElementById('l7-out').textContent = out;
+}
+var L8_ANS = {'l8-q1': 'b', 'l8-q2': 'a', 'l8-q3': 'c', 'l8-q4': 'b', 'l8-q5': 'a', 'l8-q6': 'c', 'l8-q7': 'b', 'l8-q8': 'a'};
+function lab8Quiz(){
+  var score = 0, done = 0;
+  Object.keys(L8_ANS).forEach(function(id){
+    var el = document.getElementById(id);
+    if(el && el.value){ done++; if(el.value === L8_ANS[id]){ score++; } }
+  });
+  var verdict = score === 8 ? 'PERFECT — poori kitab yaad hai!' : score >= 6 ? 'Badhiya — thoda aur revise karo.' : score >= 4 ? 'Theek hai — chapters dobara padho.' : 'Shuruaat se dobara padho — sidebar se chapter chuno.';
+  document.getElementById('l8-out').textContent = 'Score: ' + score + ' / 8 (jawab diye: ' + done + ')\n' + verdict;
+}
+
+</script>
+<script>
+
+var sections = Array.prototype.slice.call(document.querySelectorAll(".section"));
+var links = Array.prototype.slice.call(document.querySelectorAll(".sb-link"));
+var byId = {};
+sections.forEach(function(s){ byId[s.id.replace("sec-","")] = s; });
+var order = sections.map(function(s){ return s.id.replace("sec-",""); });
+var sidebar = document.getElementById("sidebar");
+var scrim = document.getElementById("scrim");
+function closeDrawer(){ sidebar.classList.remove("open"); scrim.classList.remove("on"); }
+document.getElementById("menu-btn").addEventListener("click", function(){
+  var open = sidebar.classList.toggle("open"); scrim.classList.toggle("on", open);
+});
+scrim.addEventListener("click", closeDrawer);
+function show(slug, anchor){
+  if(!byId[slug]) slug = "home";
+  sections.forEach(function(s){ s.hidden = s.id !== "sec-" + slug; });
+  links.forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === slug); });
+  var act = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+  if(act && window.innerWidth > 900){ act.scrollIntoView({block:"nearest"}); }
+  var idx = order.indexOf(slug);
+  document.getElementById("progress-bar").style.width = (order.length > 1 ? (idx/(order.length-1))*100 : 0) + "%";
+  var tb = document.getElementById("tb-current");
+  if(tb){ var sec = byId[slug]; tb.textContent = sec ? (sec.getAttribute("data-title") || "Machine Learning Production Systems") : "Machine Learning Production Systems"; }
+  window.scrollTo(0,0);
+  closeDrawer();
+  if(anchor){
+    var t = document.getElementById(anchor);
+    if(t){ setTimeout(function(){ t.scrollIntoView({block:"start"}); }, 80); }
+  }
+}
+function route(){
+  var h = location.hash.replace(/^#\/?/, "");
+  var parts = h.split("/");
+  var slug = parts[0] || "home";
+  var anchor = parts[1] || null;
+  if(!anchor){
+    var link = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+    anchor = link ? link.getAttribute("data-anchor") : null;
+  }
+  show(slug, anchor);
+}
+window.addEventListener("hashchange", route);
+var search = document.getElementById("sb-search-input");
+search.addEventListener("input", function(){
+  var q = search.value.trim().toLowerCase();
+  links.forEach(function(a){
+    var hay = a.getAttribute("data-search") || "";
+    a.classList.toggle("hidden", q !== "" && hay.indexOf(q) === -1);
+  });
+  document.querySelectorAll(".sb-group").forEach(function(g){
+    var any = g.querySelector(".sb-link:not(.hidden)");
+    g.style.display = any ? "" : "none";
+  });
+});
+document.addEventListener("keydown", function(e){
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); search.focus(); if(window.innerWidth<=900){ sidebar.classList.add("open"); scrim.classList.add("on"); } }
+});
+function count(sel){ return document.querySelectorAll(sel).length; }
+function refreshCounts(){
+  var set = function(id, v){ var el = document.getElementById(id); if(el) el.textContent = v; };
+  set('tc-sections', count('section[data-doc]'));
+  set('tc-sidebar', count('.sb-link[data-nav]'));
+  set('tc-sources', count('.source-box'));
+  set('tc-figs', count('.fig'));
+  set('tc-tables', count('table'));
+  set('tc-labs', count('.lab'));
+  set('tc-faqs', count('.faq'));
+}
+var EXP = {"sections": 25, "sidebar": 104, "sources": 25, "figs": 20, "tables": 7, "labs": 8, "faqs": 36};
+function runTrustCheck(){
+  var checks = [];
+  checks.push(['Doc sections: ' + count('section[data-doc]') + ' / ' + EXP.sections, count('section[data-doc]') === EXP.sections]);
+  checks.push(['Sidebar entries: ' + count('.sb-link[data-nav]') + ' / ' + EXP.sidebar, count('.sb-link[data-nav]') === EXP.sidebar]);
+  checks.push(['Source boxes: ' + count('.source-box') + ' / ' + EXP.sources, count('.source-box') === EXP.sources]);
+  checks.push(['Figures (class fig): ' + count('.fig') + ' / ' + EXP.figs, count('.fig') === EXP.figs]);
+  checks.push(['Tables: ' + count('table') + ' / ' + EXP.tables, count('table') === EXP.tables]);
+  checks.push(['Labs: ' + count('.lab') + ' / 8', count('.lab') === 8]);
+  checks.push(['FAQs: ' + count('.faq') + ' / 36', count('.faq') === 36]);
+  checks.push(['Figures par lazy-load attribute nahi (' + count('.fig[loading]') + ' mile)', count('.fig[loading]') === 0]);
+  var ph = false;
+  document.querySelectorAll('.faq-q').forEach(function(el){
+    var t = (el.textContent || '').trim();
+    if (/^(q|a)$/i.test(t) || /^(placeholder|lorem|todo)/i.test(t)) { ph = true; }
+  });
+  checks.push(['Placeholder FAQs nahi hain', !ph]);
+  var badAnchor = false;
+  document.querySelectorAll('.sb-link[data-nav]').forEach(function(a){
+    var slug = a.getAttribute('data-nav');
+    if(!document.getElementById('sec-' + slug)) { badAnchor = true; }
+    var an = a.getAttribute('data-anchor');
+    if(an && !document.getElementById(an)) { badAnchor = true; }
+  });
+  checks.push(['Saare sidebar links resolve hote hain', !badAnchor]);
+  var bt = document.body.textContent || '';
+  checks.push(['Hinglish text maujood hai (poora page scan)', bt.indexOf('hai') > -1 && bt.indexOf('seekho') > -1 && bt.indexOf('karo') > -1]);
+  checks.push(['Main element maujood hai', !!document.getElementById('main')]);
+  var urls = {};
+  document.querySelectorAll('.source-box a').forEach(function(a){ urls[a.getAttribute('href')] = true; });
+  var nUrls = Object.keys(urls).length;
+  checks.push(['Source URL sirf 1 hai (distinct: ' + nUrls + ')', nUrls === 1]);
+  var pass = 0;
+  var items = '';
+  checks.forEach(function(c){ if(c[1]) { pass++; items += '<li>\u2713 ' + c[0] + '</li>'; } else { items += '<li>\u2717 ' + c[0] + '</li>'; } });
+  var box = document.getElementById('check-result');
+  box.style.display = '';
+  var ok = pass === checks.length;
+  box.className = 'check-result ' + (ok ? 'pass' : 'fail');
+  box.innerHTML = '<strong>' + (ok ? '\u2713 PASS' : '\u2717 FAIL') + ' — ' + pass + '/' + checks.length + ' checks pass</strong><ul>' + items + '</ul>';
+  return ok;
+}
+var runBtn = document.getElementById('run-check-btn');
+if(runBtn){ runBtn.addEventListener('click', runTrustCheck); }
+refreshCounts();
+route();
+
+
+</script></body></html>

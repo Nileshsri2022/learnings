@@ -1,0 +1,1316 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Grokking AI Applications — Poori Book, Hinglish me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#121316; --surface-lowest:#0d0e11; --surface-low:#1b1b1f; --surface:#1f1f23;
+  --surface-high:#292a2d; --surface-highest:#343538; --bright:#38393c;
+  --text:#e3e2e6; --text-var:#c1cab0; --muted:#8b947d; --outline-var:#424936;
+  --lime:#9ee939; --lime-strong:#84cc16; --lime-dim:#334f00; --on-lime:#1f3700;
+  --blue:#7bd0ff; --blue-soft:#a1dbff;
+  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-soft)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-high);padding:.1em .38em;border-radius:4px;color:var(--lime);word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+strong{color:#fff}
+::selection{background:rgba(132,204,22,.35)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:36px}
+#topbar{display:none}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:300px;background:var(--surface-low);border-right:1px solid var(--surface-highest);z-index:60;display:flex;flex-direction:column}
+.sb-top{padding:16px 16px 10px;border-bottom:1px solid var(--surface-high)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sb-logo{width:34px;height:34px;border-radius:8px;background:var(--lime-strong);color:var(--on-lime);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;flex:none}
+.sb-brand h2{font-family:var(--font-head);font-size:17px;margin:0;letter-spacing:-.01em}
+.sb-brand small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.sb-search{position:relative}
+.sb-search input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:8px 12px 8px 34px;font-family:var(--font-body);font-size:13.5px;min-height:38px}
+.sb-search input:focus{outline:none;border-color:var(--lime-strong)}
+.sb-search span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px 20px;scrollbar-width:thin;scrollbar-color:var(--surface-highest) transparent}
+.sb-group{margin-bottom:14px}
+.sb-group-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.sb-count{background:var(--surface-high);color:var(--text-var);border-radius:99px;padding:1px 8px;font-size:10.5px}
+.sb-link{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;color:var(--text-var);text-decoration:none;font-size:13.5px;line-height:1.35;border-left:2px solid transparent;min-height:36px}
+.sb-link:hover{background:var(--surface);color:var(--text)}
+.sb-link.active{background:var(--surface-high);color:var(--lime);font-weight:600;border-left-color:var(--lime-strong)}
+.sb-num{font-family:var(--font-mono);font-size:10.5px;background:var(--surface-highest);color:var(--text-var);border-radius:5px;padding:2px 5px;min-width:27px;text-align:center;flex:none}
+.sb-link.active .sb-num{background:var(--lime-strong);color:var(--on-lime)}
+.sb-link.hidden{display:none}
+.sb-foot{padding:10px 16px;background:var(--surface-lowest);border-top:1px solid var(--surface-high);font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.sb-dot{width:8px;height:8px;border-radius:99px;background:var(--lime);display:inline-block;margin-right:7px;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+#scrim{display:none}
+#main{margin-left:300px;min-height:100vh}
+#progress{position:fixed;top:0;left:300px;right:0;height:3px;background:transparent;z-index:70}
+#progress-bar{height:100%;width:0;background:var(--lime-strong);transition:width .25s}
+.wrap{max-width:880px;margin:0 auto;padding:34px 28px 70px}
+.section{display:none}
+.section.active{display:block}
+.section h1{font-family:var(--font-head);font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 14px;font-weight:700}
+.section h3{font-family:var(--font-head);font-size:20px;margin:30px 0 10px;letter-spacing:-.01em;color:#fff}
+.section h4{font-family:var(--font-head);font-size:16.5px;margin:22px 0 8px;color:var(--text)}
+.section p{margin:10px 0;color:#d6d8ce}
+.section ul,.section ol{margin:10px 0;padding-left:22px;color:#d6d8ce}
+.section li{margin:5px 0}
+.section li>ul,.section li>ol{margin:4px 0}
+.sec-meta{display:flex;align-items:center;gap:10px}
+.num-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--lime-strong);color:var(--on-lime);border-radius:6px;padding:3px 9px}
+.num-chip.lab-chip{background:var(--blue);color:#00354a}
+.sec-group{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:17px;line-height:1.6;color:var(--text);background:var(--surface-low);border:1px solid var(--surface-high);border-radius:10px;padding:14px 16px;margin:14px 0 20px}
+.lead strong{color:var(--lime)}
+.codeblock{background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:10px;margin:14px 0;overflow:hidden}
+.codeblock-head{display:flex;justify-content:space-between;align-items:center;background:var(--surface-high);padding:5px 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.codeblock pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;color:#d9e7c8}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--surface-highest);border-radius:10px;background:var(--surface-low)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:480px}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);background:var(--surface-high);padding:9px 12px}
+td{padding:8px 12px;border-top:1px solid var(--surface-high);vertical-align:top;color:#d6d8ce}
+td code{white-space:nowrap}
+.note{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--text-var)}
+.livecheck{background:#1d2410;border:1px solid var(--lime-dim);border-radius:10px;padding:13px 16px;margin:16px 0}
+.livecheck-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.livecheck p{margin:4px 0;color:#e6efc9}
+.source-box{display:flex;gap:10px;align-items:flex-start;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:13px 16px;margin:28px 0 8px;font-size:13.5px;word-break:break-all}
+.source-tag{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;background:var(--lime-strong);color:var(--on-lime);border-radius:5px;padding:3px 7px;flex:none}
+.source-box a{color:var(--blue-soft);text-decoration:none}
+.source-box a:hover{text-decoration:underline}
+.pn-nav{display:flex;gap:12px;margin-top:22px}
+.pn-btn{flex:1;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center}
+.pn-btn:hover{border-color:var(--lime-strong)}
+.pn-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pn-title{color:var(--text);font-weight:600;font-size:14.5px}
+.pn-btn:last-child{text-align:right}
+.pn-spacer{flex:1}
+.lab{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:18px;margin:18px 0}
+.lab-head{display:flex;gap:10px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+.lab-badge{background:var(--blue);color:#00354a;font-weight:700;border-radius:5px;padding:3px 8px;letter-spacing:.05em}
+.lab-label{display:block;font-size:13px;color:var(--text-var);margin-bottom:6px}
+.lab-input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.lab-input:focus{outline:none;border-color:var(--lime-strong)}
+.mono{font-family:var(--font-mono)}
+.lab-select{background:var(--surface);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;padding:7px 10px;font-size:13.5px;font-family:var(--font-mono);width:100%;min-width:0;max-width:100%}
+.lab-controls{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.lab-controls label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-var);font-family:var(--font-mono);min-width:0;flex:1}
+.lab-controls label.lab-check{flex-direction:row;align-items:center;gap:8px;font-family:var(--font-body);font-size:13.5px;min-height:36px;flex:1 1 100%}
+.lab-check input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.lab-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip-btn{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.chip-btn:hover{border-color:var(--lime-strong);color:var(--lime)}
+.chip-btn.on{background:var(--lime-strong);color:var(--on-lime);font-weight:600}
+.lab-out{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:12px 14px;margin-top:12px}
+.lab-out-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.lab-note{font-size:13.5px;color:var(--text-var);margin-top:10px}
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.faq{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px}
+.faq summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq-q{font-weight:600;font-size:15px}
+.faq-num{font-family:var(--font-mono);font-size:11px;color:var(--lime);background:var(--surface-high);border-radius:5px;padding:2px 6px;margin-right:8px}
+.faq-a{padding:2px 16px 16px;color:#d6d8ce;font-size:14.5px}
+.cnt{font-family:var(--font-mono);font-size:11px;background:var(--surface-high);border-radius:99px;padding:2px 8px;color:var(--text-var)}
+.tc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.tc-card{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:14px;text-align:center}
+.tc-num{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--lime)}
+.tc-lbl{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.run-check{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:9px;padding:11px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)}
+.run-check:hover{background:var(--lime)}
+.check-result{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.check-result.pass{background:#1d2410;border:1px solid var(--lime-dim);color:#e6efc9}
+.check-result.fail{background:#2a1215;border:1px solid #7f1d1d;color:#fecaca}
+.check-result ul{margin:8px 0 0;padding-left:20px}
+.oos li{margin:8px 0}
+.home-hero{padding:12px 0 6px}
+.home-hero h1{font-size:38px;margin-bottom:10px}
+.home-stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.home-stat{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px}
+.home-stat b{font-family:var(--font-head);font-size:21px;color:var(--lime);display:block}
+.home-stat span{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.fig{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:16px;margin:16px 0}
+.fig-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:10px}
+.fig svg{width:100%;height:auto;display:block}
+.fig-cap{font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
+.fig-note{font-size:13px;color:var(--text-var);margin:8px 0 0;background:var(--surface);border:1px solid var(--surface-high);border-radius:8px;padding:8px 12px}
+.lc-flow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:6px 0}
+.lc-box{flex:1;min-width:110px;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:12px 10px;text-align:center;font-family:var(--font-mono);font-size:12px;color:var(--text-var);display:flex;align-items:center;justify-content:center}
+.lc-hot{flex:1;min-width:110px;background:#1d2410;border:1px solid var(--lime-strong);border-radius:8px;padding:12px 10px;text-align:center;font-family:var(--font-mono);font-size:12px;color:var(--lime);display:flex;align-items:center;justify-content:center;font-weight:700}
+.lc-arrow{align-self:center;color:var(--muted);font-size:16px;flex:none}
+.lc-back{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-top:10px;text-align:center}
+.risk-table{border:1px solid var(--surface-highest);border-radius:8px;overflow:hidden}
+.risk-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;font-family:var(--font-mono);font-size:12.5px}
+.risk-row span{padding:9px 12px;border-top:1px solid var(--surface-high);color:#d6d8ce;min-width:0;overflow-wrap:break-word}
+.risk-row.risk-head span{background:var(--surface-high);color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.05em;border-top:none}
+@media (max-width:900px){
+  #sidebar{display:none;width:300px;max-width:88vw}
+  #sidebar.open{display:flex;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+  #scrim.on{display:block}
+  #main{margin-left:0}
+  #progress{left:0}
+  #topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;background:rgba(18,19,22,.92);backdrop-filter:blur(8px);padding:10px 16px;border-bottom:1px solid var(--surface-high)}
+  #topbar .tb-title{font-family:var(--font-head);font-weight:700;font-size:16px}
+  #topbar .tb-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #menu-btn{background:var(--surface-high);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+  .wrap{padding:22px 16px 60px}
+  .section h1{font-size:26px}
+  .home-hero h1{font-size:29px}
+  .pn-nav{flex-direction:column}
+  .pn-btn:last-child{text-align:left}
+  td code{white-space:normal}
+  .risk-row{grid-template-columns:1fr 1fr}
+  .risk-row span:nth-child(-n+2){border-top:none}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .sb-dot{animation:none}
+}
+
+.lab-btn{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:9px;padding:11px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body);margin:6px 6px 6px 0}
+.lab-btn-alt{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-weight:600;cursor:pointer}
+.lab input[type="text"],.lab input[type="number"],.lab input[type="date"],.lab select{background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px;margin:4px 0}
+.lab label{display:block;margin:6px 0;font-size:13.5px}
+.lab input[type="range"]{accent-color:var(--lime-strong)}
+</style>
+</head>
+<body>
+<header id="topbar"><button id="menu-btn" type="button" aria-label="Sidebar kholo">☰</button><div><div class="tb-title">Grokking AI Applications</div><div class="tb-sub" id="tb-current">Home</div></div></header>
+<div id="scrim"></div>
+<aside id="sidebar" aria-label="Saare sections">
+<div class="sb-top"><div class="sb-brand"><div class="sb-logo">AI</div><div><h2>Grokking AI Applications</h2><small>Poori book · Hinglish · O'Reilly</small></div></div><div class="sb-search"><span>⌕</span><input id="sb-search-input" type="text" placeholder="Search karo…" aria-label="Sections search karo"></div></div>
+<nav class="sb-nav"><div class="sb-group"><div class="sb-group-head"><span>Shuruaat</span><span class="sb-count">3</span></div><a class="sb-link" href="#/home" data-nav="home" data-search="home shuruaat"><span class="sb-num">00</span><span class="sb-title">Home</span></a><a class="sb-link" href="#/foreword" data-nav="foreword" data-search="foreword shuruaat"><span class="sb-num">01</span><span class="sb-title">Foreword</span></a><a class="sb-link" href="#/preface" data-nav="preface" data-search="preface shuruaat"><span class="sb-num">02</span><span class="sb-title">Preface</span></a></div><div class="sb-group"><div class="sb-group-head"><span>Part One — Basics</span><span class="sb-count">3</span></div><a class="sb-link" href="#/ch1" data-nav="ch1" data-search="ch 1 black box llm peeking inside"><span class="sb-num">03</span><span class="sb-title">Ch 1 — Black Box ke Andar</span></a><a class="sb-link" href="#/ch2" data-nav="ch2" data-search="ch 2 first genai app langflow chatbot"><span class="sb-num">04</span><span class="sb-title">Ch 2 — Pehli GenAI App</span></a><a class="sb-link" href="#/ch3" data-nav="ch3" data-search="ch 3 writing right prompt healthy chef"><span class="sb-num">05</span><span class="sb-title">Ch 3 — Sahi Prompt Likhna</span></a></div><div class="sb-group"><div class="sb-group-head"><span>Part Two — Ecosystem</span><span class="sb-count">5</span></div><a class="sb-link" href="#/ch4" data-nav="ch4" data-search="ch 4 rag documents pizzamate chroma"><span class="sb-num">06</span><span class="sb-title">Ch 4 — Apne Documents se RAG</span></a><a class="sb-link" href="#/ch5" data-nav="ch5" data-search="ch 5 tools agents calculator history travel"><span class="sb-num">07</span><span class="sb-title">Ch 5 — Tools aur Agents</span></a><a class="sb-link" href="#/ch6" data-nav="ch6" data-search="ch 6 agentic structures copygenie supervisor"><span class="sb-num">08</span><span class="sb-title">Ch 6 — Agentic Structures</span></a><a class="sb-link" href="#/ch7" data-nav="ch7" data-search="ch 7 data ecosystem knime luminia"><span class="sb-num">09</span><span class="sb-title">Ch 7 — Data Ecosystem me GenAI</span></a><a class="sb-link" href="#/ch8" data-nav="ch8" data-search="ch 8 deploy orchestrate mcp langsmith hugging face"><span class="sb-num">10</span><span class="sb-title">Ch 8 — Deploy aur Orchestrate</span></a></div><div class="sb-group"><div class="sb-group-head"><span>Antim Baatein</span><span class="sb-count">2</span></div><a class="sb-link" href="#/index" data-nav="index" data-search="index lookup reference"><span class="sb-num">11</span><span class="sb-title">Index — Lookup Reference</span></a><a class="sb-link" href="#/about" data-nav="about" data-search="about author illustrator"><span class="sb-num">12</span><span class="sb-title">About the Author & Illustrator</span></a></div><div class="sb-group"><div class="sb-group-head"><span>Labs</span><span class="sb-count">8</span></div><a class="sb-link" href="#/labs" data-nav="labs" data-anchor="lab-1" data-search="lab 1 next word predictor gpt"><span class="sb-num">L1</span><span class="sb-title">Lab 1 — Next-Word Predictor</span></a><a class="sb-link" href="#/labs" data-nav="labs" data-anchor="lab-2" data-search="lab 2 personality chatbot pirate"><span class="sb-num">L2</span><span class="sb-title">Lab 2 — Personality Chatbot</span></a><a class="sb-link" href="#/labs" data-nav="labs" data-anchor="lab-3" data-search="lab 3 prompt template builder"><span class="sb-num">L3</span><span class="sb-title">Lab 3 — Prompt Template Builder</span></a><a class="sb-link" href="#/labs" data-nav="labs" data-anchor="lab-4" data-search="lab 4 rag pet search distance"><span class="sb-num">L4</span><span class="sb-title">Lab 4 — RAG Pet Search</span></a><a class="sb-link" href="#/labs" data-nav="labs" data-anchor="lab-5" data-search="lab 5 calculator agent arithmetic"><span class="sb-num">L5</span><span class="sb-title">Lab 5 — Calculator Agent</span></a><a class="sb-link" href="#/labs" data-nav="labs" data-anchor="lab-6" data-search="lab 6 agentic structure chooser"><span class="sb-num">L6</span><span class="sb-title">Lab 6 — Agentic Structure Chooser</span></a><a class="sb-link" href="#/labs" data-nav="labs" data-anchor="lab-7" data-search="lab 7 recency segment calculator luminia"><span class="sb-num">L7</span><span class="sb-title">Lab 7 — Recency Segment Calculator</span></a><a class="sb-link" href="#/labs" data-nav="labs" data-anchor="lab-8" data-search="lab 8 deployment cost estimator"><span class="sb-num">L8</span><span class="sb-title">Lab 8 — Deployment Cost Estimator</span></a></div><div class="sb-group"><div class="sb-group-head"><span>End Matter</span><span class="sb-count">3</span></div><a class="sb-link" href="#/labs" data-nav="labs" data-search="labs interactive exercises"><span class="sb-num">L1–L8</span><span class="sb-title">Labs — Interactive Exercises</span></a><a class="sb-link" href="#/faqs" data-nav="faqs" data-search="faqs 36 sawaal"><span class="sb-num">F</span><span class="sb-title">FAQs — 36 sawaal</span></a><a class="sb-link" href="#/trust" data-nav="trust" data-search="trust check"><span class="sb-num">✓</span><span class="sb-title">Trust Check</span></a></div></nav>
+<div class="sb-foot"><span><span class="sb-dot"></span>16 views · 12 book sections</span><span>78 / 300</span></div>
+</aside>
+<main id="main"><div id="progress"><div id="progress-bar"></div></div><div class="wrap"><section class="section" id="sec-home">
+
+<div class="home-hero">
+<div class="sec-meta"><span class="num-chip">00</span><span class="sec-group">Shuruaat · Home</span></div>
+<h1>Grokking AI Applications</h1>
+<p class="lead">GenAI apps banana <strong>normal software banana jaisa nahi hai</strong> — model deterministic nahi hai, uski koi memory nahi hoti, aur woh andar se dikhta bhi nahi. Ye SPA poori book ka Hinglish notes version hai: <strong>LLM andar se kaise kaam karta hai, pehla chatbot kaise banayein, sahi prompt kaise likhein, apne documents se RAG kaise karein, tools aur agents kaise jodein, multi-agent teams kaise banayein, data ecosystem se kaise jodein, aur deploy karke monitor kaise karein</strong> — sab kuch, ek hi page par.</p>
+<div class="home-stats">
+<div class="home-stat"><b>272</b><span>pages</span></div>
+<div class="home-stat"><b>7h 45m</b><span>reading time</span></div>
+<div class="home-stat"><b>8</b><span>chapters</span></div>
+<div class="home-stat"><b>5 ★</b><span>rating · 2 reviews</span></div>
+<div class="home-stat"><b>Beginner</b><span>level</span></div>
+<div class="home-stat"><b>9781633435872</b><span>ISBN</span></div>
+</div>
+<h3>Book ke baare me — ek nazar me</h3>
+<ul>
+<li><strong>Subtitle:</strong> An illustrated guide for programmers and other curious people — matlab ye book diagrams aur illustrations se bhari hui hai, aur sirf programmers ke liye nahi, curious readers ke liye bhi hai.</li>
+<li><strong>Publisher:</strong> Manning Publications, August 2026. Copyright page par ©2026 likha hai.</li>
+<li><strong>Kaun padhe:</strong> jo bhi GenAI applications banana chahta hai — AI ya coding ka background zaroori nahi hai. Non-technical reader low-code route se chal sakta hai, technical reader ko har chapter ke ant me Python version milega.</li>
+<li><strong>Book ka thesis:</strong> GenAI ke saath tum kam jaan kar bhi zyada bana sakte ho — coding hamesha zaroori nahi hai, aur seekhna ek hi language ya tool tak limited nahi hai.</li>
+<li><strong>Do hisse:</strong> Part One me LLM ke essentials aur app banana (Ch 1–3 ke aas-paas), Part Two me wider ecosystem — data, tools, deployment (Ch 4–8).</li>
+<li><strong>Teen real projects:</strong> ek customer-service assistant, ek marketing advisor, aur ek travel planner — poori book me inhi par kaam hota hai.</li>
+<li><strong>Tools:</strong> Langflow (low-code visual tool), KNIME (data workflows, Ch 7), aur Python (har chapter ke ant me, scripts chapter ke naam se — jaise CH2-HelloWorld.py — aur ek SCRIPT_GUIDE.md bhi hai).</li>
+<li><strong>Code repository:</strong> <a href="https://github.com/laibniz/GrokkingAIapplications">github.com/laibniz/GrokkingAIapplications</a> — saare chapter scripts wahin hain. Manning ki liveBook edition bhi hai, jisme highlight, bookmark aur notes ki suvidha hai.</li>
+<li><strong>Early Release?</strong> Nahi — poori book hai. Book page par koi Early Release label nahi hai, aur reader me title page se lekar index tak sab kuch hai.</li>
+</ul>
+<h3>Roadmap — kis chapter me kya hai</h3>
+<div class="tbl-wrap"><table><tr><th>Chapter</th><th>Topic</th><th>Kya seekhoge</th></tr>
+<tr><td>Ch 1</td><td>Peeking inside the black box</td><td>LLM kya hai, embeddings, GPT ka structure, training vs inference, fine-tuning</td></tr>
+<tr><td>Ch 2</td><td>Building your first GenAI app</td><td>Langflow, pehla chatbot, system message, Python version</td></tr>
+<tr><td>Ch 3</td><td>Writing the right prompt</td><td>Prompt template, 5 enhancement techniques, Healthy Chef project</td></tr>
+<tr><td>Ch 4</td><td>Augmenting LLMs with your own documents</td><td>RAG, embeddings, vector store, PizzaMate project</td></tr>
+<tr><td>Ch 5</td><td>Tools aur agents</td><td>Calculator, web search, agent loop, HistoryTravelBuddy</td></tr>
+<tr><td>Ch 6</td><td>Agentic structures</td><td>4 types, pipeline, CopyGenie multi-agent team</td></tr>
+<tr><td>Ch 7</td><td>Data ecosystem</td><td>KNIME workflows, joins, segmentation, API bridge</td></tr>
+<tr><td>Ch 8</td><td>Deploy aur orchestrate</td><td>Hugging Face Spaces, MCP, LangSmith, website embedding</td></tr>
+</table></div>
+<h3>Is SPA ko kaise use karein</h3>
+<p>Sidebar se koi bhi chapter kholo — har section ke ant me <strong>Source</strong> line hai jo O'Reilly ki book page se judti hai. Har chapter ke neeche uske exercises aur summary bhi hain. <strong>Labs</strong> section me 8 interactive labs hain — book ke numbers ke saath khud experiment karo. <strong>FAQs</strong> me 36 sawaal hain, aur <strong>Trust Check</strong> me live counts + self-check button hai jo page ko scan karke PASS/FAIL batata hai.</p>
+<div class="note"><strong>Ek imaandaar baat:</strong> book ke figures aur screenshots yahan SVG/CSS se dobara banaye gaye hain — original images copy nahi ki gayi hain. Code ko descriptions se dobara likha gaya hai, verbatim hone ka daava nahi hai. Jo numbers book me chhape hain, woh exact wahi hain — aur jahan book ke andar hi do alag baatein chhapi hain, dono taraf se likha gaya hai, bina suljhaaye.</div>
+</div>
+
+</section>
+<section class="section" id="sec-foreword" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">
+
+<div class="sec-meta"><span class="num-chip">01</span><span class="sec-group">Shuruaat · Foreword</span></div>
+<h1>Foreword — AI apps normal software se alag kyun hain</h1>
+<p class="lead">Foreword ek visual low-code tool ke co-founder ne likha hai. Unki sabse badi baat ye hai: <strong>AI applications deterministic software jaise nahi hote</strong> — aur isiliye unhe banane ka tareeqa bhi alag hai.</p>
+<h3>4 differences jo sab kuch badal dete hain</h3>
+<ul>
+<li><strong>Nondeterministic:</strong> wahi prompt dobara do to wahi jawab mile, ye guarantee nahi hai. Model har baar thoda alag jawab de sakta hai.</li>
+<li><strong>Stateless:</strong> model ko pichli baat-cheet yaad nahi rehti — har chat uske liye pehli mulaqaat jaisi hai.</li>
+<li><strong>Opaque:</strong> model andar se dikhta nahi — woh kisi faisle par kyun pahuncha, ye seedha nahi dekha ja sakta.</li>
+<li><strong>Debug nahi hota jaise code hota hai:</strong> normal code me bug dhoondh kar fix karte ho; yahan model tumhara code chalata hi nahi — woh apni training se behaviour generate karta hai.</li>
+</ul>
+<h3>Toh developer kya kare?</h3>
+<p>Developer model ko seedha control nahi karta — woh usse <strong>influence</strong> karta hai: prompts se, retrieval (apna data dene) se, tool orchestration se, aur output ko observe karke. Foreword ke hisaab se <strong>design choices hi asli kaam hain</strong> — prompt me kya daalein, memory kaise manage karein, agent ko kab action lene dein.</p>
+<p>Isi liye <strong>prompt engineering, RAG, aur agent design hi naya programming model</strong> ban gaye hain. Ye book unhi teenon ko, real projects ke saath, sikhati hai.</p>
+<h3>Book ke teen real projects</h3>
+<p>Foreword me book ke projects ka naam liya gaya hai: <strong>ek customer-service assistant, ek marketing advisor, aur ek travel planner</strong>. Ye koi toy examples nahi hain — poori book inhi ko banate hue aage badhti hai, aur foreword is book ko "manual for building applications" kehta hai.</p>
+<div class="livecheck"><div class="livecheck-tag">Yaad rakhne wali baat</div>
+<p>LLM outputs nondeterministic hain aur models stateless hain — isliye results unpredictable hote hain aur unhe <strong>observe karna padta hai</strong>. Book ye bhi samjhati hai ki models aisa behave kyun karte hain — sirf kaise banayein ye nahi, kyun aisa hota hai ye bhi.</p></div>
+<p>Foreword ka aakhri point: is book me <strong>domain understanding aur systems thinking dono</strong> milte hain — matlab sirf tool chalana nahi, poori system ko samajh kar banana.</p>
+<div class="source-box"><span class="source-tag">Source:</span><span>Ye section O'Reilly ki book <a href="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">Grokking AI Applications</a> par based hai — poori book reader me padh kar, apne shabdon me likha gaya hai.</span></div><div class="pn-nav"><a class="pn-btn" href="#/home"><span class="pn-label">← Pichla</span><span class="pn-title">Home</span></a><a class="pn-btn" href="#/preface"><span class="pn-label">Agla →</span><span class="pn-title">Preface</span></a></div>
+</section>
+<section class="section" id="sec-preface" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">
+
+<div class="sec-meta"><span class="num-chip">02</span><span class="sec-group">Shuruaat · Preface</span></div>
+<h1>Preface — kam jaan kar, zyada banana</h1>
+<p class="lead">Preface seedha un logon ke liye hai <strong>jo GenAI applications banana chahte hain lekin nahi jaante kahan se shuru karein</strong>. Book pehle basics se shuru hoti hai, phir turant haath se banwana shuru kar deti hai.</p>
+<h3>Book ka plan — pehle samjho, phir banao</h3>
+<p>Pehle book LLM ke fundamentals ko demystify karti hai — <strong>training, embeddings, prompts, RAG, agents</strong> — aur phir reader ko turant practice me daal deti hai. Har cheez visual diagrams aur step-by-step instructions ke saath hai, aur projects ek low-code visual workflow tool me bante hain, jinme har chapter ke ant me Python code bhi hota hai.</p>
+<h3>Low-code pehle kyun?</h3>
+<p>Kyunki low-code <strong>tez hai aur syntax par nahi, soch par focus</strong> karta hai. Drag-drop se flow banta hai, to dimaag is par lagta hai ki app kya karegi — brackets aur semicolons par nahi. Har chapter ke ant me usi flow ka Python version hai, to jo code seekhna chahe, woh bhi seekh sakta hai.</p>
+<h3>Reader ka safar — 8 steps</h3>
+<ol>
+<li><strong>Chatbots</strong> — pehla app, pehla chatbot</li>
+<li><strong>Prompting</strong> — sahi prompt likhna</li>
+<li><strong>Apna data jodna</strong> — RAG se documents se jawab</li>
+<li><strong>Tools call karna</strong> — model se kaam karwana</li>
+<li><strong>Multi-agent systems</strong> — kai agents ki team</li>
+<li><strong>Data ecosystem me integrate karna</strong> — KNIME workflows</li>
+<li><strong>Deploy aur orchestrate karna</strong> — asli users tak pahunchana</li>
+<li><strong>Aage kya</strong> — practice ki routine aur next tools</li>
+</ol>
+<h3>Ek zaroori sach — LLMs soch nahi sakte</h3>
+<p>Preface me saaf likha hai: <strong>LLMs soch nahi sakte; unki intelligence ek simulation hai.</strong> Reader ko ye baat dimaag me rakh kar banana seekhna hai — model ko jaadui dimaag mat samjho, use ek powerful pattern-matching machine samjho, aur usi hisaab se design karo.</p>
+<div class="note"><strong>Code aur illustrations ke baare me:</strong> code repository me saare chapter scripts hain (chapter ke naam se, jaise CH2-HelloWorld.py) aur ek SCRIPT_GUIDE.md bhi hai. Illustrations poori book me hain — diagrams, flowcharts, aur tools ke screenshots — aur woh illustrator ne banayi hain.</div>
+<div class="source-box"><span class="source-tag">Source:</span><span>Ye section O'Reilly ki book <a href="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">Grokking AI Applications</a> par based hai — poori book reader me padh kar, apne shabdon me likha gaya hai.</span></div><div class="pn-nav"><a class="pn-btn" href="#/foreword"><span class="pn-label">← Pichla</span><span class="pn-title">Foreword</span></a><a class="pn-btn" href="#/ch1"><span class="pn-label">Agla →</span><span class="pn-title">Ch 1 — Black Box ke Andar</span></a></div>
+</section>
+<section class="section" id="sec-ch1" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">
+
+<div class="sec-meta"><span class="num-chip">03</span><span class="sec-group">Part One — Basics · Chapter 1</span></div>
+<h1>Ch 1 — Peeking inside the black box</h1>
+<p class="lead">GenAI application ek aisa program hai jiske <strong>beech me ek LLM baitha hai — ek black box</strong>. Andar text jaata hai, bahar text aata hai. Is chapter me hum us box ke andar jhaankte hain.</p>
+
+<h3>1.1 GenAI apps kya hain</h3>
+<p>GenAI app woh program hai jo kahin na kahin <strong>ek large language model use karta hai</strong>. LLM hi uska centre hai — prompt andar, jawab bahar. Book ka black-box metaphor ek box hai jiske upar "LLM" likha hai: text in, text out.</p>
+<p><strong>LLM na database hai, na search engine:</strong> woh text ko verbatim store nahi karta, aur documents retrieve bhi nahi karta. Woh training me seekhe patterns se <strong>agle token ki prediction</strong> karta hai — isiliye woh fluent lekin galat ya inconsistent jawab bhi de sakta hai.</p>
+
+<div class="fig"><div class="fig-tag">Figure 1.1 — GenAI app: beech me LLM black box (recreation)</div>
+<div class="lc-flow"><div class="lc-box">User ka prompt<br>(text)</div><div class="lc-arrow">→</div><div class="lc-hot">LLM<br>black box</div><div class="lc-arrow">→</div><div class="lc-box">Jawaab<br>(text)</div></div>
+<div class="fig-cap">Book ki Figure 1.1 aur 1.2 ka idea: LLM app ke centre me hai — input text, output text. Aas-paas app ka baaki hissa (UI, tools, data) us box ko gherta hai.</div></div>
+
+<h3>1.2 Black box: LLMs — 3 tarah ki machine learning</h3>
+<p>LLM ko samajhne se pehle machine learning ke 3 types samjho:</p>
+<div class="tbl-wrap"><table><tr><th>Type</th><th>Kaise seekhta hai</th><th>Book ka example</th></tr>
+<tr><td><strong>Supervised learning</strong></td><td>Labelled examples se</td><td>Labelled pictures se billi aur kutte ko alag karna seekhna</td></tr>
+<tr><td><strong>Unsupervised learning</strong></td><td>Bina labels ke structure dhoondhna</td><td>Customers ko unke behaviour se groups me baantna</td></tr>
+<tr><td><strong>Reinforcement learning</strong></td><td>Trial aur error + rewards se</td><td>Game khelne wala program jo jeet-haar se seekhta hai</td></tr>
+</table></div>
+<p>ChatGPT banane ke <strong>3 stages</strong> hain: (1) <strong>pre-training</strong> — vast text par; (2) <strong>supervised fine-tuning</strong> — insaan ke likhe examples par; (3) <strong>RLHF</strong> — reinforcement learning from human feedback.</p>
+
+<h3>1.3 Learning how to speak — words numbers ban jaate hain</h3>
+<p><strong>Embedding</strong> matlab har word ke liye numbers ki ek list (vector). Jinka matlab milta-julta hai, unke numbers bhi milte-julte hote hain. Book ke toy example me har word ke liye <strong>sirf 3 numbers</strong> hain — asli models me hazaaron hote hain.</p>
+<p><strong>Context matlab badal deta hai:</strong> "bank" ka matlab nadi ka kinaara bhi ho sakta hai aur financial institution bhi — aas-paas ke words dekh kar LLM har word ko dobara weight karta hai.</p>
+<p><strong>Generation = next-word prediction, baar-baar:</strong> model har possible agle word ko ek probability deta hai aur ek ko pick karta hai (sampling). Isiliye <strong>wahi prompt dobara do to jawab alag ho sakta hai</strong>.</p>
+
+<div class="fig"><div class="fig-tag">Figure 1.7 — Toy GPT: 8 words, har word ke 3 numbers (recreation)</div>
+<div class="tbl-wrap"><table><tr><th>Word</th><th>Number 1</th><th>Number 2</th><th>Number 3</th></tr>
+<tr><td>The</td><td>0.12</td><td>0.45</td><td>0.78</td></tr>
+<tr><td>capital</td><td>0.33</td><td>0.21</td><td>0.90</td></tr>
+<tr><td>of</td><td>0.08</td><td>0.66</td><td>0.41</td></tr>
+<tr><td>Italy</td><td>0.71</td><td>0.19</td><td>0.55</td></tr>
+<tr><td>is</td><td>0.25</td><td>0.83</td><td>0.37</td></tr>
+<tr><td>Paris</td><td>0.69</td><td>0.52</td><td>0.14</td></tr>
+<tr><td>Rome</td><td>0.74</td><td>0.48</td><td>0.29</td></tr>
+<tr><td>London</td><td>0.61</td><td>0.57</td><td>0.22</td></tr>
+</table></div>
+<div class="fig-cap">Book ka toy example: 8 words × 3 numbers = embedding step me <strong>24 numbers</strong>. Numbers yahan illustrative hain — book me sirf structure diya hai (8 words, 3 numbers each), exact values nahi. Milte-julte matlab wale words (Paris, Rome, London — teeno capitals) ke numbers ek dusre ke kareeb hain, yehi embedding ka idea hai.</div></div>
+
+<h3>1.4 What's in a GPT?</h3>
+<p>GPT matlab <strong>Generative Pre-trained Transformer</strong>. Ye blocks se bana hota hai — har block me do cheezein hoti hain: ek <strong>self-attention layer</strong> (jo tay karti hai ki har word ko dusre words par kitna dhyaan dena hai) aur ek <strong>feed-forward neural network</strong>. Aise kai blocks ek ke upar ek stack hote hain.</p>
+<p>LLM ki zindagi ke <strong>2 phases</strong> hain: <strong>training</strong> (data se seekhna) aur <strong>inference</strong> (trained model ko use karna).</p>
+
+<div class="fig"><div class="fig-tag">Figure 1.11 — GPT architecture: stacked blocks (recreation)</div>
+<div class="lc-flow"><div class="lc-box">Input<br>embeddings</div><div class="lc-arrow">→</div><div class="lc-box">Block 1<br>attention + FFN</div><div class="lc-arrow">→</div><div class="lc-box">Block 2<br>attention + FFN</div><div class="lc-arrow">→</div><div class="lc-box">Block 3<br>attention + FFN</div><div class="lc-arrow">→</div><div class="lc-hot">Next-word<br>probabilities</div></div>
+<div class="fig-cap">Book ki Figure 1.11: teen blocks dikhaye gaye hain (asli GPT-3 me 96 layers hain). Har block: self-attention + feed-forward network.</div></div>
+
+<h3>GPT-3 ke asli numbers — scale samjho</h3>
+<div class="tbl-wrap"><table><tr><th>Cheez</th><th>Toy GPT (book)</th><th>Real GPT-3 (book)</th></tr>
+<tr><td>Vocabulary</td><td>8 words</td><td>lagbhag 50,000 tokens</td></tr>
+<tr><td>Numbers per token</td><td>3</td><td>12,288</td></tr>
+<tr><td>Layers / blocks</td><td>2 layers</td><td>96 layers</td></tr>
+<tr><td>Parameters</td><td>—</td><td>175 billion</td></tr>
+<tr><td>Context window</td><td>—</td><td>2,048 tokens (lagbhag 3 pages)</td></tr>
+<tr><td>Embedding matrix</td><td>24 numbers</td><td>lagbhag 12,000 × 50,000 = 0.5 billion se zyada numbers, 1 GB se zyada storage</td></tr>
+<tr><td>Poora model</td><td>—</td><td>lagbhag 350 GB</td></tr>
+</table></div>
+
+<div class="fig"><div class="fig-tag">Figure — GPT-3 ka scale, ek nazar me (recreation)</div>
+<svg viewBox="0 0 640 190" role="img" aria-label="GPT-3 scale bars"><rect x="10" y="10" width="620" height="170" rx="10" fill="#1b1b1f" stroke="#343538"/><text x="30" y="42" fill="#e3e2e6" font-family="monospace" font-size="13">Parameters: 175 billion</text><rect x="30" y="52" width="580" height="16" rx="4" fill="#84cc16"/><text x="30" y="96" fill="#e3e2e6" font-family="monospace" font-size="13">Layers: 96</text><rect x="30" y="106" width="320" height="16" rx="4" fill="#7bd0ff"/><text x="30" y="150" fill="#e3e2e6" font-family="monospace" font-size="13">Context window: 2,048 tokens (lagbhag 3 pages)</text><rect x="30" y="160" width="140" height="10" rx="4" fill="#9ee939"/></svg>
+<div class="fig-cap">Scale ka andaaza: 175 billion parameters, 96 layers, 2,048 tokens ka context. Training me lagbhag <strong>45 TB text</strong> aur <strong>3,640 petaflop-days</strong> compute laga — ek gaming laptop (lagbhag 100 TFLOPS, matlab 0.1 PFLOPS) ko lagbhag <strong>100 saal</strong> lagenge; energy lagbhag <strong>120 households ke ek saal</strong> ke barabar batayi gayi hai.</div></div>
+
+<h3>1.5 Training your own LLM — fine-tuning</h3>
+<p>Scratch se train karna bahut mehenga hai — isliye practical raasta <strong>fine-tuning</strong> hai: pehle se trained model ko ek chhote, specialised dataset se apne kaam ke liye adapt kar lo.</p>
+<p>Book ka example: ek company ka support data — office hours <strong>9 AM se 6 PM, Monday se Friday</strong>, address <strong>3180 18th St, San Francisco</strong>, phone <strong>+1-800-242-8478</strong>. Fine-tuned model generic hours ki jagah company ke apne hours batata hai.</p>
+
+<div class="fig"><div class="fig-tag">Figure 1.12 — Training vs inference (recreation)</div>
+<div class="lc-flow"><div class="lc-box">Training<br>data se seekhna<br>(mehenga, ek baar)</div><div class="lc-arrow">→</div><div class="lc-hot">Trained model<br>(weights)</div><div class="lc-arrow">→</div><div class="lc-box">Inference<br>model ko use karna<br>(har prompt par)</div></div>
+<div class="fig-cap">Book ki Figure 1.12 ka idea: training me model data se seekhta hai; inference me wahi trained model har prompt ka jawab deta hai.</div></div>
+<div class="livecheck"><div class="livecheck-tag">Worked example — next-word prediction</div>
+<p>Prompt: Italy ki capital ke baare me. Model <strong>Rome ko 0.47 probability</strong> deta hai — saare candidates me sabse zyada. Aur ek business example: ek chatbot predict karta hai ki customer ke khareedne ki <strong>72% chance</strong> hai. Ye probabilities hain, facts nahi — isiliye model kabhi-kabhi galat bhi hota hai.</p></div>
+<h3>Exercises aur Summary</h3>
+<p>Chapter ke ant me 3 exercises hain: (1) black box ko apne dost ko samjha kar batao; (2) pata karo ek recent model me kitne parameters hain; (3) chatbot ko hallucinate karne ki koshish karo — matlab aisa prompt do jisme woh confident hokar galat jawab de.</p>
+<p><strong>Summary:</strong> LLM ek black box hai jo text predict karta hai; GenAI apps us box ko ek bade application ke andar rakhte hain; embeddings words ko numbers me badalte hain; attention aur stacking model ko kaam karwate hain; training mehenga hai, isliye fine-tuning practical raasta hai.</p>
+<div class="note"><strong>Figures 1.1–1.13:</strong> is chapter me 13 figures hain — GenAI app, black box, "har chat ek pehli mulaqaat hai" (model ki koi memory nahi), "taming the beast" (LLM ko control karna), ML ke 3 types, ChatGPT ke learning stages, words-as-numbers, context ka matlab badalna, next-word guessing (Rome 0.47), GPT sentence completion, GPT architecture, training vs inference, aur fine-tuning. Upar jo figures dikhayi gayi hain, woh inhi ke SVG/CSS recreations hain.</div>
+<div class="source-box"><span class="source-tag">Source:</span><span>Ye section O'Reilly ki book <a href="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">Grokking AI Applications</a> par based hai — poori book reader me padh kar, apne shabdon me likha gaya hai.</span></div><div class="pn-nav"><a class="pn-btn" href="#/preface"><span class="pn-label">← Pichla</span><span class="pn-title">Preface</span></a><a class="pn-btn" href="#/ch2"><span class="pn-label">Agla →</span><span class="pn-title">Ch 2 — Pehli GenAI App</span></a></div>
+</section>
+<section class="section" id="sec-ch2" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">
+
+<div class="sec-meta"><span class="num-chip">04</span><span class="sec-group">Part One — Basics · Chapter 2</span></div>
+<h1>Ch 2 — Building your first GenAI app</h1>
+<p class="lead">Pehla app banane ke liye code likhne ki zaroorat nahi — <strong>low-code tool</strong> se blocks ko drag karke jodo, aur chatbot taiyaar. Is chapter me hum <strong>Langflow</strong> se pehla chatbot banate hain.</p>
+
+<h3>2.1 Low-code tool kya hai?</h3>
+<p>Low-code tools me tum code likhne ki jagah <strong>ready-made blocks ko drag karke jodte ho</strong> — jaise Lego ke bricks. Book abstraction ka safar batati hai: assembly language (8086 example, <code>c = a * b</code>) se higher-level languages tak, aur ab low-code tak. Har step par developer ko machine ke kareeb jaane ki zaroorat kam hoti gayi.</p>
+
+<div class="fig"><div class="fig-tag">Figure 2.1 — Abstraction ka safar: assembly se low-code tak (recreation)</div>
+<div class="lc-flow"><div class="lc-box">Assembly<br>8086<br>c = a * b</div><div class="lc-arrow">→</div><div class="lc-box">Higher-level<br>languages<br>(Python jaise)</div><div class="lc-arrow">→</div><div class="lc-hot">Low-code<br>drag-drop<br>blocks</div></div>
+<div class="fig-cap">Book ki Figure 2.1 ka idea: abstraction badhti gayi — assembly me machine ke kareeb, low-code me soch par focus, syntax par nahi.</div></div>
+
+<h3>2.2 Install aur start — Langflow</h3>
+<p>Python versions <strong>3.10 se 3.14</strong> tak supported hain. Commands ye hain:</p>
+<div class="codeblock"><div class="codeblock-head"><span>Terminal — Langflow install (book ke hisaab se)</span></div><pre><code>pip install uv
+uv venv
+source .venv/bin/activate
+uv pip install langflow
+uv run langflow run</code></pre></div>
+<p>Uske baad app <code>http://127.0.0.1:7860</code> par khulta hai. macOS aur Windows ke liye ek <strong>desktop version</strong> bhi hai (langflow.org par), aur ek sandbox bhi hai jahan bina install kiye try kar sakte ho.</p>
+
+<h3>2.3–2.4 Langflow se milo — flow ki anatomy</h3>
+<p>Langflow ek <strong>open-source visual tool</strong> hai — LLM applications ko components ko jod kar banate ho. Har component ke <strong>inputs aur outputs (ports)</strong> hote hain, aur port ke rang ka matlab hota hai:</p>
+<div class="tbl-wrap"><table><tr><th>Port ka rang</th><th>Matlab</th></tr>
+<tr><td><strong>Indigo (neela-baingani)</strong></td><td>Text ya messages</td></tr>
+<tr><td><strong>Red (laal)</strong></td><td>Numeric ya tabular data</td></tr>
+<tr><td><strong>Yellow (peela)</strong></td><td>Embeddings</td></tr>
+</table></div>
+<p>Ek <strong>flow</strong> components ka graph hai; ek <strong>template</strong> ready-made flow hai. Book me 3 templates ka naam hai: <strong>Basic prompting, Vector store RAG, Simple agent</strong>.</p>
+
+<div class="fig"><div class="fig-tag">Figure 2.2 — Langflow canvas: components aur ports (recreation)</div>
+<div class="lc-flow"><div class="lc-box">Chat Input<br><span style="color:#7bd0ff">■ indigo port</span></div><div class="lc-arrow">→</div><div class="lc-box">OpenAI<br>model</div><div class="lc-arrow">→</div><div class="lc-box">Chat Output<br><span style="color:#7bd0ff">■ indigo port</span></div></div>
+<div class="fig-cap">Book ki Figures 2.2–2.4 ka idea: canvas par components, unke ports, aur beech me connections. Indigo ports text/messages ke liye, laal numeric/tabular ke liye, peele embeddings ke liye.</div></div>
+
+<h3>2.5 Model se connect karna — API key</h3>
+<p>Model component ko provider ko call karne ke liye <strong>API key</strong> chahiye — ek secret credential. Key ko Langflow me <strong>encrypted global variable</strong> ki tarah store karte hain (globe icon se), aur phir component me select karte hain. Key banane ke liye provider ki API keys page par jaakar "Create New Secret Key" karna hota hai, uska naam dena hota hai.</p>
+<p><strong>Cost ka hisaab:</strong> OpenAI account ke liye minimum top-up <strong>$5</strong> chahiye. <strong>Ollama</strong> free local alternative hai — performance kam hoti hai, lekin paise nahi lagte.</p>
+
+<h3>2.6–2.8 Pirate chatbot — pehla bot</h3>
+<p>Pehla chatbot ek <strong>pirate</strong> hai: components hain <strong>Chat Input → OpenAI → Chat Output</strong>. System message (system prompt) bot ki personality set karta hai — yahan use pirate English bolne ko kaha gaya hai.</p>
+<div class="fig"><div class="fig-tag">Figure 2.8 — Pirate chatbot flow (recreation)</div>
+<div class="lc-flow"><div class="lc-box">Chat Input</div><div class="lc-arrow">→</div><div class="lc-hot">OpenAI<br>gpt-4o-mini</div><div class="lc-arrow">→</div><div class="lc-box">Chat Output</div></div>
+<div class="lc-back">System message: sirf Pirate English me jawab do</div>
+<div class="fig-cap">Sample exchange: user poochta hai bot kaisa feel kar raha hai, aur bot pirate style me jawab deta hai — jaise shaant samundar par jahaz chal raha ho — aur badle me user ka haal poochta hai.</div></div>
+<p><strong>Ek zaroori baat:</strong> pehle bot ki <strong>koi memory nahi hoti</strong> — har message uske liye ek nayi baat-cheet hai. Dusri chat me woh pehli chat ko bhool chuka hota hai. Yehi statelessness hai, jo Ch 1 me samjhayi gayi thi.</p>
+
+<h3>2.9 What if we coded it? — CH2-HelloWorld.py</h3>
+<p>Chapter ke ant me usi flow ka Python version hai. Script <code>langchain-openai</code> ke <code>ChatOpenAI</code> se <strong>gpt-4o-mini</strong> model, <strong>temperature 0.1</strong> par chalata hai. Kaam ka flow ye hai:</p>
+<div class="codeblock"><div class="codeblock-head"><span>Python — CH2-HelloWorld.py (description se reconstructed)</span></div><pre><code>from dotenv import load_dotenv
+from langchain_openai import ChatOpenAI
+from langchain_core.messages import SystemMessage, HumanMessage
+
+load_dotenv()
+
+llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.1)
+system = SystemMessage(
+    content="You are a helpful assistant who only answers in Pirate English."
+)
+
+while True:
+    user_text = input("You: ")
+    if user_text.strip().lower() == "exit":
+        break
+    reply = llm.invoke([system, HumanMessage(content=user_text)])
+    print("Pirate:", reply.content)</code></pre></div>
+<p>Script environment variables load karta hai, ek system message banata hai (sirf Pirate English), phir ek chat loop chalata hai — user ka input padhta hai, jab tak user "exit" na likhe, model ko system message + user message bhejta hai, aur jawab print karta hai.</p>
+<h3>Exercises aur Summary</h3>
+<p>Exercises: (1) kisi aur personality wala chatbot banao; (2) koi aur model try karo; (3) bot ko conversation yaad rakhne ki koshish karwao — aur dekho kya hota hai (hint: bina memory ke woh bhool jayega).</p>
+<p><strong>Summary:</strong> low-code se blocks jod kar app banti hai; Langflow me flow components ka graph hai; model ko API key chahiye; system message personality set karta hai; aur pehla bot stateless hota hai — memory usme nahi hoti.</p>
+<div class="source-box"><span class="source-tag">Source:</span><span>Ye section O'Reilly ki book <a href="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">Grokking AI Applications</a> par based hai — poori book reader me padh kar, apne shabdon me likha gaya hai.</span></div><div class="pn-nav"><a class="pn-btn" href="#/ch1"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 1 — Black Box ke Andar</span></a><a class="pn-btn" href="#/ch3"><span class="pn-label">Agla →</span><span class="pn-title">Ch 3 — Sahi Prompt Likhna</span></a></div>
+</section>
+<section class="section" id="sec-ch3" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">
+
+<div class="sec-meta"><span class="num-chip">05</span><span class="sec-group">Part One — Basics · Chapter 3</span></div>
+<h1>Ch 3 — Writing the right prompt</h1>
+<p class="lead">Model ko control karne ka sabse seedha tareeqa hai <strong>prompt</strong>. Is chapter me seekhte hain ki <strong>sahi prompt kaise likhein</strong> — aur Healthy Chef project ke saath practice karte hain.</p>
+
+<h3>3.1 A recipe for every answer — prompt template</h3>
+<p>Prompt sirf ek sawaal nahi hai — ek <strong>template</strong> hai jiske 4 parts hote hain:</p>
+<div class="fig"><div class="fig-tag">Figure 3.1 — Prompt template ke 4 parts (recreation)</div>
+<div class="lc-flow"><div class="lc-box">1. Instruction<br>(kya karna hai)</div><div class="lc-arrow">→</div><div class="lc-box">2. Context<br>(background)</div><div class="lc-arrow">→</div><div class="lc-box">3. Input data<br>(actual sawaal/data)</div><div class="lc-arrow">→</div><div class="lc-box">4. Output indicator<br>(kis format me jawab chahiye)</div></div>
+<div class="fig-cap">Book ki Figure 3.1: prompt template — instruction, context, input data, output indicator. Variables jaise {output_format} aur {food} placeholders hote hain jo run time par bharte hain.</div></div>
+<p>Variables jaise <code>{output_format}</code> aur <code>{food}</code> placeholders hote hain — ek hi template ko alag-alag input dekar dobara use kar sakte ho.</p>
+
+<h3>3.2 The five basic prompting techniques</h3>
+<div class="tbl-wrap"><table><tr><th>#</th><th>Technique</th><th>Kya matlab</th><th>Kaise kaam karta hai</th></tr>
+<tr><td>1</td><td><strong>Zero-shot prompting</strong></td><td>Bina kisi example ke seedha sawaal poochna</td><td>Model apni training se seedha jawab deta hai</td></tr>
+<tr><td>2</td><td><strong>Few-shot prompting</strong></td><td>Prompt me 1–2 examples dekar batana ki kya chahiye</td><td>Model pattern dekh kar usi style me jawab deta hai</td></tr>
+<tr><td>3</td><td><strong>Chain-of-thought</strong></td><td>Model ko step-by-step sochne ko kehna</td><td>Complex sawaal par reasoning behtar hoti hai</td></tr>
+<tr><td>4</td><td><strong>Role prompting</strong></td><td>Model ko ek role dena (jaise "tum ek chef ho")</td><td>Jawab us role ke tone aur knowledge me aata hai</td></tr>
+<tr><td>5</td><td><strong>Structured output</strong></td><td>Jawab ka format tay karna (jaise JSON)</td><td>Output machine-readable hota hai, app use kar sakti hai</td></tr>
+</table></div>
+<p><strong>Chain-of-thought</strong> me ek aur technique hai: model ko pehle apna plan banane ko kaho, phir us plan ko follow karne ko kaho — isse reasoning behtar hoti hai. Aur structured output me <strong>JSON</strong> ke saath-saath model ko <strong>ek specific format me code</strong> bhi likhne ko kaha ja sakta hai.</p>
+
+<h3>3.3 Putting it to work — Healthy Chef</h3>
+<p>Is chapter ka project <strong>Healthy Chef</strong> hai: ek chef-app jo kisi dish ka recipe de, aur phir ek dietitian usi recipe ko sehat ke nazariye se review kare. Example: <strong>Margherita pizza, gluten-free version</strong> — chef recipe deta hai, dietitian batata hai ki kya healthy hai aur kya nahi.</p>
+<div class="fig"><div class="fig-tag">Figure 3.5 — Healthy Chef: do chained calls (recreation)</div>
+<div class="lc-flow"><div class="lc-box">User: {food}<br>Margherita pizza</div><div class="lc-arrow">→</div><div class="lc-box">Chef<br>(recipe deta hai)</div><div class="lc-arrow">→</div><div class="lc-box">Dietitian<br>(health review)</div><div class="lc-arrow">→</div><div class="lc-box">Final jawab</div></div>
+<div class="fig-cap">Book ki Figure 3.5: Healthy Chef me do chained calls — pehle chef recipe deta hai, phir dietitian usi recipe ko review karta hai. Gluten-free Margherita pizza example me chef recipe deta hai aur dietitian uske nutrition par comment karta hai.</div></div>
+<p><strong>Prompt template ke steps:</strong> pehle ek Prompt component lo, usme <strong>instruction, context, input data aur output indicator</strong> daalo, variables bharo, phir model se connect karo. Ek acchi recipe (prompt) se accha khaana (jawab) banta hai — isiliye prompt ko recipe ki tarah socho.</p>
+
+<h3>3.4 What if we coded it? — CH3-HelloWorldImproved.py aur CH3-HealthyChef.py</h3>
+<p><strong>CH3-HelloWorldImproved.py</strong> me do cheezein hain: ek <code>PROMPT_TEMPLATE</code> (prompt template) aur ek <code>render_prompt</code> function jo template me variables bhar kar final prompt banata hai.</p>
+<p><strong>CH3-HealthyChef.py</strong> me do chained calls hain: pehle chef (recipe), phir dietitian (health review). Code description ke hisaab se:</p>
+<div class="codeblock"><div class="codeblock-head"><span>Python — CH3-HealthyChef.py (description se reconstructed)</span></div><pre><code>from dotenv import load_dotenv
+from langchain_openai import ChatOpenAI
+
+load_dotenv()
+llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.1)
+
+chef_prompt = """
+You are a professional chef.
+Give a detailed recipe for {food}, {diet} style.
+Include ingredients and step-by-step instructions.
+"""
+
+dietitian_prompt = """
+You are a professional dietitian.
+Review this recipe from a health perspective:
+{recipe}
+Mention what is healthy and what could be improved.
+"""
+
+recipe = llm.invoke(chef_prompt.format(food="Margherita pizza", diet="gluten-free")).content
+review = llm.invoke(dietitian_prompt.format(recipe=recipe)).content
+
+print("CHEF:", recipe)
+print("DIETITIAN:", review)</code></pre></div>
+<p>Dono scripts <strong>gpt-4o-mini</strong> use karte hain, temperature 0.1 par. Pehle call se recipe aati hai, dusri call us recipe ko input bana kar review deti hai — yahi <strong>chaining</strong> hai.</p>
+<h3>Exercises aur Summary</h3>
+<p>Exercises: (1) apni kisi recipe ke liye prompt template banao; (2) chain-of-thought se ek mushkil sawaal poochho aur zero-shot se compare karo; (3) structured output me JSON me jawab lo.</p>
+<p><strong>Summary:</strong> prompt ke 4 parts hain; 5 basic techniques hain (zero-shot, few-shot, chain-of-thought, role, structured output); chaining se ek call ka output dusri call ka input ban jata hai; aur Healthy Chef dikhata hai ki ye sab ek real app me kaise judta hai.</p>
+<div class="source-box"><span class="source-tag">Source:</span><span>Ye section O'Reilly ki book <a href="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">Grokking AI Applications</a> par based hai — poori book reader me padh kar, apne shabdon me likha gaya hai.</span></div><div class="pn-nav"><a class="pn-btn" href="#/ch2"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 2 — Pehli GenAI App</span></a><a class="pn-btn" href="#/ch4"><span class="pn-label">Agla →</span><span class="pn-title">Ch 4 — Apne Documents se RAG</span></a></div>
+</section>
+<section class="section" id="sec-ch4" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">
+
+<div class="sec-meta"><span class="num-chip">06</span><span class="sec-group">Part Two — Ecosystem · Chapter 4</span></div>
+<h1>Ch 4 — Augmenting LLMs with your own documents</h1>
+<p class="lead">Model ko sab kuch yaad nahi hota — aur tumhare private documents to bilkul nahi. Is chapter me <strong>RAG (Retrieval-Augmented Generation)</strong> seekhte hain: model ko jawab dene se pehle apne documents se relevant hissa dhoondh kar do.</p>
+
+<h3>4.1 Why augment LLMs with documents?</h3>
+<p>Model ke paas <strong>general knowledge</strong> hai, lekin tumhare business ka data — menu, price list, internal docs — uske paas nahi hai. Aur fine-tuning har baat ke liye mehenga hai. RAG ka idea simple hai: <strong>sawaal aane par pehle apne documents se relevant hissa retrieve karo, phir woh hissa prompt me daal kar model se jawab lo.</strong></p>
+
+<h3>4.2 Finding documents with embeddings</h3>
+<p>Embeddings se documents ko numbers me badla jata hai, aur similar matlab wale documents paas-paas aate hain. Book ka <strong>pet example</strong> ye samjhata hai — 6 pets, har ek ke 2 numbers:</p>
+<div class="tbl-wrap"><table><tr><th>Pet</th><th>Number 1</th><th>Number 2</th><th>Query Q (0.3, 0.1) se distance</th></tr>
+<tr><td>Tessa</td><td>0.8</td><td>0.7</td><td>0.78</td></tr>
+<tr><td>Barbie</td><td>0.3</td><td>0.8</td><td>0.70</td></tr>
+<tr><td>Tilly</td><td>0.1</td><td>0.6</td><td>0.54</td></tr>
+<tr><td>Kit</td><td>0.7</td><td>0.4</td><td>0.50</td></tr>
+<tr><td>Fox</td><td>0.2</td><td>0.3</td><td>0.22</td></tr>
+<tr><td>Brian</td><td>0.8</td><td>0.1</td><td>0.50</td></tr>
+</table></div>
+<p>Query Q (0.3, 0.1) se sabse nazdeek <strong>Fox (0.22)</strong> hai, phir <strong>Kit (0.50)</strong> aur <strong>Brian (0.50)</strong>. Top 3 = <strong>Fox, Kit, Brian</strong> — yehi retrieval ka result hota hai. Lab 4 me tum ye calculation khud live kar sakte ho.</p>
+
+<div class="fig"><div class="fig-tag">Figure 4.5 — Pet embeddings scatter plot (recreation)</div>
+<svg viewBox="0 0 460 300" role="img" aria-label="Pet scatter plot"><rect x="5" y="5" width="450" height="290" rx="10" fill="#1b1b1f" stroke="#343538"/><text x="20" y="30" fill="#e3e2e6" font-family="monospace" font-size="13">Pet embeddings — Q (0.3, 0.1) se distance</text><line x1="60" y1="270" x2="430" y2="270" stroke="#343538"/><line x1="60" y1="270" x2="60" y2="30" stroke="#343538"/><circle cx="97" cy="246" r="7" fill="#9ee939"/><text x="108" y="250" fill="#e3e2e6" font-family="monospace" font-size="12">Q (0.3, 0.1)</text><circle cx="134" cy="186" r="6" fill="#7bd0ff"/><text x="145" y="190" fill="#e3e2e6" font-family="monospace" font-size="12">Fox 0.22</text><circle cx="319" cy="162" r="6" fill="#7bd0ff"/><text x="330" y="166" fill="#e3e2e6" font-family="monospace" font-size="12">Kit 0.50</text><circle cx="356" cy="246" r="6" fill="#7bd0ff"/><text x="367" y="250" fill="#e3e2e6" font-family="monospace" font-size="12">Brian 0.50</text><circle cx="97" cy="114" r="6" fill="#84cc16"/><text x="108" y="118" fill="#e3e2e6" font-family="monospace" font-size="12">Tilly 0.54</text><circle cx="171" cy="66" r="6" fill="#84cc16"/><text x="182" y="70" fill="#e3e2e6" font-family="monospace" font-size="12">Barbie 0.70</text><circle cx="356" cy="90" r="6" fill="#84cc16"/><text x="367" y="94" fill="#e3e2e6" font-family="monospace" font-size="12">Tessa 0.78</text></svg>
+<div class="fig-cap">Book ki Figure 4.5 ka idea: Q se sabse kareeb Fox hai (distance 0.22), phir Kit aur Brian (dono 0.50). Distance Euclidean formula se nikali gayi hai. Top 3 retrieve hote hain.</div></div>
+
+<h3>4.3–4.4 Vector stores aur chunking</h3>
+<p>Documents ko pehle <strong>chunks</strong> me todte hain, phir har chunk ka embedding banakar <strong>vector store</strong> me daalte hain. Book me chunk size <strong>400 characters</strong> aur overlap <strong>150 characters</strong> hai — overlap isliye ki chunk ke beech me koi sentence adhoora na reh jaye.</p>
+<div class="fig"><div class="fig-tag">Figure 4.8 — Chunking: 400 characters, 150 overlap (recreation)</div>
+<svg viewBox="0 0 640 120" role="img" aria-label="Chunking diagram"><rect x="10" y="10" width="620" height="100" rx="10" fill="#1b1b1f" stroke="#343538"/><rect x="30" y="30" width="260" height="24" rx="4" fill="#84cc16"/><text x="40" y="46" fill="#121316" font-family="monospace" font-size="12">Chunk 1 — 400 chars</text><rect x="150" y="66" width="260" height="24" rx="4" fill="#7bd0ff"/><text x="160" y="82" fill="#121316" font-family="monospace" font-size="12">Chunk 2 — 400 chars (150 overlap)</text><text x="30" y="108" fill="#e3e2e6" font-family="monospace" font-size="12">Overlap = 150 chars, taaki sentence beech me na toote</text></svg>
+<div class="fig-cap">Book ki Figure 4.8 ka idea: har chunk 400 characters ka, agla chunk 150 characters overlap ke saath shuru hota hai.</div></div>
+<p>Vector store me <strong>Chroma DB</strong> use hota hai — collection ka naam <code>menu</code> hai aur persist directory bhi <code>menu</code> hai.</p>
+
+<h3>4.5 RAG pipeline — kaise judta hai</h3>
+<div class="fig"><div class="fig-tag">Figure 4.10 — RAG pipeline (recreation)</div>
+<div class="lc-flow"><div class="lc-box">Documents<br>(menu PDF)</div><div class="lc-arrow">→</div><div class="lc-box">Chunks<br>400 / 150</div><div class="lc-arrow">→</div><div class="lc-box">Embeddings<br>+ Chroma DB</div><div class="lc-arrow">→</div><div class="lc-box">Retrieve<br>top k</div><div class="lc-arrow">→</div><div class="lc-hot">LLM<br>jawab deta hai</div></div>
+<div class="fig-cap">Book ki Figure 4.10: RAG pipeline — documents ko chunk karo, embeddings banao, vector store me daalo, sawaal par top-k chunks retrieve karo, unhe prompt me daal kar model se jawab lo.</div></div>
+<p>Prompt template me model ko kaha jata hai ki jawab <strong>"using the context"</strong> de — matlab retrieved text ka use kare. Python version me template thoda alag likha hai: <strong>"using only the provided context"</strong> — dono ka matlab lagbhag ek hai, lekin wording alag hai.</p>
+
+<h3>4.6 PizzaMate — Brooklyn ki pizzeria</h3>
+<p>Is chapter ka project <strong>PizzaMate</strong> hai — Brooklyn ki ek pizzeria ke liye chatbot. Menu ek PDF hai ("Lu Sule Pizzeria - Info and Menu.pdf"). Menu me <strong>Margherita $14</strong> aur <strong>Marinara $13</strong> hai.</p>
+<p><strong>Test sawaal:</strong> do Margherita aur Tuscany ki ek bottle wine ki price kya hogi? Model batata hai: wine <strong>Morellino</strong> hai — menu me sirf wahi ek Tuscan wine hai. Lekin dhyaan do: ye step model apne <strong>khud ke knowledge</strong> se karta hai, retrieved text se nahi — kyunki menu me ye nahi likha ki Morellino Tuscany se hai. Yehi RAG ki ek limit hai: <strong>retrieval sirf wahi deta hai jo document me hai</strong>, baaki model apne knowledge se bhar deta hai.</p>
+<p><strong>Ek discrepancy — dono taraf:</strong> Langflow template me retrieval ka default <strong>top k = 10</strong> hai, jabki Python version me retriever <strong>k=4</strong> use karta hai. Dono alag hain — book dono ko alag jagah batati hai, aur is SPA me dono ko waise hi likha gaya hai, bina ek ko sahi maane.</p>
+
+<h3>4.7 What if we coded it? — RAG Python me</h3>
+<p>Python version me <code>RecursiveCharacterTextSplitter</code> (chunk 400, overlap 150), <code>Chroma</code> vector store, retriever <strong>k=4</strong>, aur <code>RetrievalQA</code> chain use hoti hai. Flow ye hai:</p>
+<div class="codeblock"><div class="codeblock-head"><span>Python — RAG flow (description se reconstructed)</span></div><pre><code>from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_chroma import Chroma
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain.chains import RetrievalQA
+
+splitter = RecursiveCharacterTextSplitter(chunk_size=400, chunk_overlap=150)
+chunks = splitter.split_text(menu_text)
+
+store = Chroma.from_documents(chunks, OpenAIEmbeddings(), collection_name="menu", persist_directory="menu")
+retriever = store.as_retriever(search_kwargs={"k": 4})
+
+qa = RetrievalQA.from_chain_type(llm=ChatOpenAI(model="gpt-4o-mini", temperature=0.1), retriever=retriever)
+answer = qa.invoke("Do Margherita pizzas aur ek bottle wine ki price kya hogi?")</code></pre></div>
+<h3>Exercises aur Summary</h3>
+<p>Exercises: (1) apna koi document lekar RAG banao; (2) chunk size badal kar dekho kya farq padta hai; (3) top-k badal kar dekho jawab kaise badalta hai.</p>
+<p><strong>Summary:</strong> RAG model ko apna data deta hai; embeddings se similar documents milte hain; chunking (400/150) aur vector store (Chroma) pipeline ke parts hain; aur retrieved context hi model ko grounded jawab dene me madad karta hai — lekin model apna knowledge bhi use karta hai, isliye hamesha verify karo.</p>
+<div class="source-box"><span class="source-tag">Source:</span><span>Ye section O'Reilly ki book <a href="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">Grokking AI Applications</a> par based hai — poori book reader me padh kar, apne shabdon me likha gaya hai.</span></div><div class="pn-nav"><a class="pn-btn" href="#/ch3"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 3 — Sahi Prompt Likhna</span></a><a class="pn-btn" href="#/ch5"><span class="pn-label">Agla →</span><span class="pn-title">Ch 5 — Tools aur Agents</span></a></div>
+</section>
+<section class="section" id="sec-ch5" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">
+
+<div class="sec-meta"><span class="num-chip">07</span><span class="sec-group">Part Two — Ecosystem · Chapter 5</span></div>
+<h1>Ch 5 — Tools aur Agents</h1>
+<p class="lead">LLM sirf text likh sakta hai — <strong>calculate nahi kar sakta, web search nahi kar sakta</strong>. Is chapter me model ko <strong>tools</strong> dete hain, aur tools ko use karne wala <strong>agent</strong> banate hain.</p>
+
+<h3>5.1 Jab model galat calculate kare</h3>
+<p>Book ka sabse seedha example: <strong>8473.232 × 23214.11</strong> — LLM se seedha poochho to woh galat jawab dega, kyunki woh calculate nahi karta, predict karta hai. Lekin agar use ek <strong>calculator tool</strong> de do, to woh tool ko call karke sahi jawab la sakta hai. Yahi tools ka point hai: <strong>model ko woh kaam karne do jo woh achha karta hai, baaki tools ko do.</strong></p>
+
+<h3>5.2–5.3 Tools kya hain — aur agent kya hai</h3>
+<div class="tbl-wrap"><table><tr><th>Cheez</th><th>Matlab</th><th>Example</th></tr>
+<tr><td><strong>Chain</strong></td><td>Fixed steps, ek ke baad ek</td><td>Healthy Chef: chef → dietitian (Ch 3)</td></tr>
+<tr><td><strong>Agent</strong></td><td>Model khud decide karta hai kaunsa tool, kab use kare</td><td>HistoryTravelBuddy: search, URL, Wikipedia tools me se chunna</td></tr>
+<tr><td><strong>Tool</strong></td><td>Ek function jo model call kar sakta hai</td><td>Calculator, web search, Wikipedia</td></tr>
+</table></div>
+<p><strong>Agent loop:</strong> model sochta hai (thought) → tool call karta hai (action) → tool ka result dekhta hai (observation) → phir sochta hai — jab tak jawab taiyaar na ho jaye.</p>
+
+<div class="fig"><div class="fig-tag">Figure 5.2 — Chain vs Agent (recreation)</div>
+<div class="lc-flow"><div class="lc-box"><strong>Chain</strong><br>Fixed steps<br>chef → dietitian</div><div class="lc-arrow">→</div><div class="lc-box">Har step<br>pehle se tay</div><div class="lc-arrow">→</div><div class="lc-hot"><strong>Agent</strong><br>Model khud chunta hai<br>kaunsa tool, kab</div></div>
+<div class="fig-cap">Book ki Figure 5.2 ka idea: chain me steps fixed hote hain; agent me model khud decide karta hai kaunsa tool kab use kare.</div></div>
+
+<div class="fig"><div class="fig-tag">Figure 5.3 — Agent loop: thought → action → observation (recreation)</div>
+<div class="lc-flow"><div class="lc-box">Thought<br>(kya karna hai?)</div><div class="lc-arrow">→</div><div class="lc-box">Action<br>(tool call)</div><div class="lc-arrow">→</div><div class="lc-box">Observation<br>(tool ka result)</div><div class="lc-arrow">→</div><div class="lc-hot">Thought<br>(aage kya?)</div></div>
+<div class="lc-back">↺ loop tab tak chalega jab tak final jawab taiyaar na ho</div>
+<div class="fig-cap">Book ki Figure 5.3 ka idea: agent ek loop me kaam karta hai — sochta hai, tool call karta hai, result dekhta hai, phir dobara sochta hai.</div></div>
+
+<h3>5.4 HistoryTravelBuddy — travel planner agent</h3>
+<p>Is chapter ka project <strong>HistoryTravelBuddy</strong> hai — ek travel agent jo 3 tools use karta hai: <strong>Serp Search</strong> (web search), <strong>URL</strong> (page fetch karna), aur <strong>Wikipedia</strong>. SerpApi ka free plan <strong>250 searches per month</strong> deta hai.</p>
+<p>Langflow me agent banane ke liye <strong>Agent component</strong> use hota hai, jisme model aur tools jodte hain. Agent component me <strong>verbose mode</strong> on karne se loop ke steps dikhte hain — kaunsa tool kab call hua.</p>
+
+<h3>5.5 Debt example — agent kaise calculate karta hai</h3>
+<p>Book ka worked example: teen logon ke beech paise ka hisaab — Mary ko <strong>$37.5</strong> dene hain, John ko <strong>$233.2</strong> dene hain, aur Aldo ko <strong>$45.5</strong> milne hain. Average nikaalne ke liye agent calculator tool use karta hai:</p>
+<div class="livecheck"><div class="livecheck-tag">Worked example — debt average</div>
+<p>(37.5 + 233.2 − 45.5) / 3 = <strong>$75.07</strong>. Agent khud calculate nahi karta — woh calculator tool ko call karta hai, tool sahi jawab deta hai, aur agent usko final jawab me likhta hai.</p></div>
+
+<h3>5.6 What if we coded it? — agent Python me</h3>
+<p>Python version me <code>@tool</code> decorator se calculator banaya jata hai, <code>SerpAPIWrapper</code> aur <code>WikipediaQueryRun</code> tools jode jate hain, aur <code>create_tool_calling_agent</code> se agent banaya jata hai (<strong>gpt-4o-mini, temperature 0.1</strong>), phir <code>AgentExecutor</code> verbose True ke saath chalaya jata hai:</p>
+<div class="codeblock"><div class="codeblock-head"><span>Python — agent flow (description se reconstructed)</span></div><pre><code>from langchain_core.tools import tool
+from langchain_community.utilities import SerpAPIWrapper, WikipediaQueryRun
+from langchain.agents import create_tool_calling_agent, AgentExecutor
+from langchain_openai import ChatOpenAI
+
+@tool
+def calculator(expression: str) -> str:
+    """Calculate a math expression."""
+    return str(eval(expression))
+
+tools = [
+    calculator,
+    SerpAPIWrapper(),
+    WikipediaQueryRun(),
+]
+
+llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.1)
+agent = create_tool_calling_agent(llm, tools, prompt)
+executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
+
+result = executor.invoke({"input": "Mary ko $37.5, John ko $233.2 dene hain, Aldo ko $45.5 milne hain. Average kitna hai?"})
+print(result["output"])</code></pre></div>
+<p><strong>Note:</strong> upar ka code description se dobara likha gaya hai — exact verbatim code ka daava nahi hai. <code>eval</code> yahan sirf demo ke liye hai; production me safe parser use karo.</p>
+<h3>Exercises aur Summary</h3>
+<p>Exercises: (1) apna ek tool banao (jaise currency converter); (2) agent ko aisa sawaal do jisme use 2 tools use karne padein; (3) verbose mode on karke agent ka loop dekho.</p>
+<p><strong>Summary:</strong> LLM calculate nahi kar sakta — tools kar sakte hain; agent woh hai jo khud decide karta hai kaunsa tool kab use kare; agent loop thought → action → observation ka hai; aur HistoryTravelBuddy dikhata hai ki search + URL + Wikipedia tools se ek real travel agent kaise banta hai.</p>
+<div class="source-box"><span class="source-tag">Source:</span><span>Ye section O'Reilly ki book <a href="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">Grokking AI Applications</a> par based hai — poori book reader me padh kar, apne shabdon me likha gaya hai.</span></div><div class="pn-nav"><a class="pn-btn" href="#/ch4"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 4 — Apne Documents se RAG</span></a><a class="pn-btn" href="#/ch6"><span class="pn-label">Agla →</span><span class="pn-title">Ch 6 — Agentic Structures</span></a></div>
+</section>
+<section class="section" id="sec-ch6" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">
+
+<div class="sec-meta"><span class="num-chip">08</span><span class="sec-group">Part Two — Ecosystem · Chapter 6</span></div>
+<h1>Ch 6 — Agentic structures</h1>
+<p class="lead">Ek agent se kaam na bane to <strong>kai agents ki team</strong> banao. Is chapter me 4 tarah ki agentic structures seekhte hain — aur <strong>CopyGenie</strong> project me ek poori team banate hain.</p>
+
+<h3>6.1 Four types of agentic structures</h3>
+<div class="tbl-wrap"><table><tr><th>Type</th><th>Structure</th><th>Kaise kaam karta hai</th></tr>
+<tr><td><strong>Type 0</strong></td><td>Single agent</td><td>Ek agent, apne tools ke saath, poora kaam karta hai</td></tr>
+<tr><td><strong>Type 1</strong></td><td>Pipeline</td><td>Agents ek ke baad ek — pehle ka output dusre ka input (jaise Healthy Chef)</td></tr>
+<tr><td><strong>Type 2</strong></td><td>Parallel team</td><td>Kai agents ek saath alag-alag hissa karte hain</td></tr>
+<tr><td><strong>Type 3</strong></td><td>Supervisor</td><td>Ek supervisor agent baaki agents ko kaam baantta hai aur result check karta hai</td></tr>
+</table></div>
+
+<div class="fig"><div class="fig-tag">Figure 6.1 — 4 agentic structures, ek nazar me (recreation)</div>
+<div class="lc-flow"><div class="lc-box"><strong>Type 0</strong><br>Single agent</div><div class="lc-arrow">→</div><div class="lc-box"><strong>Type 1</strong><br>Pipeline<br>A → B → C</div><div class="lc-arrow">→</div><div class="lc-box"><strong>Type 2</strong><br>Parallel team<br>A, B, C ek saath</div><div class="lc-arrow">→</div><div class="lc-hot"><strong>Type 3</strong><br>Supervisor<br>team ko lead karta hai</div></div>
+<div class="fig-cap">Book ki Figure 6.1 ka idea: Type 0 single agent, Type 1 pipeline, Type 2 parallel team, Type 3 supervisor — complexity badhti jaati hai.</div></div>
+
+<h3>6.2 Healthy Chef, reimagined — pipeline (Type 1)</h3>
+<p>Ch 3 ka Healthy Chef ab <strong>pipeline</strong> ban jata hai. Is baar chef ke paas ek real cookbook hai — <strong>1919 ki ek Italian cookbook</strong> — jo vector store me daali gayi hai. Text ko <strong>Split Text</strong> se toda gaya: separator space-newline-three-spaces, defaults <strong>1,000 characters chunk / 200 overlap</strong>. FAISS index ka naam <code>cookbook</code> hai.</p>
+<p><strong>Ek error aur uska fix:</strong> FAISS load karte waqt ek <strong>pickle error</strong> aaya — fix tha <strong>Allow Dangerous Deserialization</strong> on karna. Ye ek real-world lesson hai: vector store load karte waqt deserialization settings matter karti hain.</p>
+<p><strong>EatWell guide:</strong> dietitian ki jagah ab ek <strong>EatWell guide</strong> hai jo healthy eating ke principles batata hai. Test: <strong>ravioli</strong> — model ko stuffed-onion ya eggplant-and-tomato variant me se ek banana hai, cookbook se dekh kar.</p>
+
+<h3>6.3 CopyGenie — supervisor team (Type 3)</h3>
+<p>Is chapter ka bada project <strong>CopyGenie</strong> hai — Sonoma Valley ki ek family winery ke liye marketing copy banane wali multi-agent team. Team me 3 agents hain:</p>
+<div class="fig"><div class="fig-tag">Figure 6.5 — CopyGenie team: planner → copywriter → supervisor (recreation)</div>
+<div class="lc-flow"><div class="lc-box">Planner<br>social-media<br>calendar banata hai</div><div class="lc-arrow">→</div><div class="lc-box">Copywriter<br>brand rules se<br>posts likhta hai</div><div class="lc-arrow">→</div><div class="lc-hot">Supervisor<br>7-step workflow<br>check karta hai</div><div class="lc-arrow">→</div><div class="lc-box">Email<br>(Composio → Gmail)</div></div>
+<div class="fig-cap">Book ki Figure 6.5 ka idea: CopyGenie me planner calendar banata hai, copywriter posts likhta hai, supervisor 7-step workflow se check karta hai, aur final email Composio ke through Gmail se bheja jata hai.</div></div>
+<ul>
+<li><strong>Planner:</strong> social-media calendar banata hai — CSV file, columns: Year, Date, Occasion, Global. Planner <strong>har channel ke liye mahine me 4 posts</strong> plan karta hai.</li>
+<li><strong>Copywriter:</strong> brand rules ke hisaab se posts likhta hai — tone <strong>warm, friendly, informative</strong>.</li>
+<li><strong>Supervisor:</strong> 7-step workflow se poora kaam check karta hai aur aage badhata hai.</li>
+</ul>
+<p><strong>Sample:</strong> 7 September — <strong>Zero Emissions Day</strong> (LinkedIn post). Team ne pehle ek <strong>test email</strong> bheja, phir final run me <strong>3 mahine ke Facebook posts</strong> banaye.</p>
+
+<h3>6.4 What if we coded it? — CopyGenie Python me</h3>
+<p>Python version me cookbook URL se text liya jata hai aur <strong>4,000 characters</strong> tak truncate kiya jata hai, FAISS retriever <strong>k=4</strong> ke saath, chef + dietitian dono <strong>gpt-4o-mini, temperature 0.2</strong> par. CopyGenie supervisor <strong>gpt-4.1-mini, temperature 0.2</strong> par chalata hai. Calendar file <code>Social_Media_Calendar_2025_2027.csv</code> hai, brand guidelines <code>Brand Guidelines.docx</code> se <code>docx2txt</code> se padhi jati hain, aur email <strong>Composio</strong> ke <code>gmail_send_email</code> se bheja jata hai.</p>
+<div class="codeblock"><div class="codeblock-head"><span>Python — CopyGenie supervisor flow (description se reconstructed)</span></div><pre><code>from langchain_openai import ChatOpenAI
+from composio import Composio
+
+supervisor = ChatOpenAI(model="gpt-4.1-mini", temperature=0.2)
+chef = ChatOpenAI(model="gpt-4o-mini", temperature=0.2)
+
+# Planner: calendar CSV se 4 posts per channel per month plan karta hai
+# Copywriter: brand guidelines (Brand Guidelines.docx) ke hisaab se likhta hai
+# Supervisor: 7-step workflow se check karta hai
+# Email: Composio se Gmail par bheja jata hai
+
+composio = Composio()
+composio.gmail_send_email(to="team@example.com", subject="CopyGenie: September posts", body=final_posts)</code></pre></div>
+<h3>Exercises aur Summary</h3>
+<p>Exercises: (1) apne kisi kaam ke liye pipeline banao; (2) supervisor team banao jisme ek agent doosre ka kaam check kare; (3) CopyGenie ko apne kisi business par try karo.</p>
+<p><strong>Summary:</strong> 4 structures hain — single, pipeline, parallel, supervisor; complexity badhne par supervisor zaroori ho jata hai; Healthy Chef pipeline dikhata hai; CopyGenie supervisor team dikhata hai — planner, copywriter, supervisor, aur email tak ka poora flow.</p>
+<div class="source-box"><span class="source-tag">Source:</span><span>Ye section O'Reilly ki book <a href="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">Grokking AI Applications</a> par based hai — poori book reader me padh kar, apne shabdon me likha gaya hai.</span></div><div class="pn-nav"><a class="pn-btn" href="#/ch5"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 5 — Tools aur Agents</span></a><a class="pn-btn" href="#/ch7"><span class="pn-label">Agla →</span><span class="pn-title">Ch 7 — Data Ecosystem me GenAI</span></a></div>
+</section>
+<section class="section" id="sec-ch7" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">
+
+<div class="sec-meta"><span class="num-chip">09</span><span class="sec-group">Part Two — Ecosystem · Chapter 7</span></div>
+<h1>Ch 7 — GenAI in a data ecosystem</h1>
+<p class="lead">Real companies me data <strong>spreadsheets aur databases</strong> me rehta hai — chatbot me nahi. Is chapter me <strong>KNIME</strong> se GenAI ko data workflows se jodte hain.</p>
+
+<h3>7.1 Data ecosystem kya hai?</h3>
+<p>Data ecosystem matlab woh poora system jahan company ka data rehta hai — <strong>CRM, spreadsheets, databases, dashboards</strong>. GenAI app ko is ecosystem se judna padta hai, warna woh sirf ek alag khilona reh jayega.</p>
+
+<h3>7.2 KNIME — visual data workflows</h3>
+<p><strong>KNIME</strong> (pronounced "naim") ek visual data workflow tool hai — nodes ko jod kar data pipeline banti hai. Har node ek kaam karta hai: data padhna, filter karna, join karna, likhna.</p>
+
+<div class="fig"><div class="fig-tag">Figure 7.3 — KNIME workflow: nodes ka flow (recreation)</div>
+<div class="lc-flow"><div class="lc-box">Customer Master<br>(CSV reader)</div><div class="lc-arrow">→</div><div class="lc-box">Joiner<br>(inner / left outer)</div><div class="lc-arrow">→</div><div class="lc-box">GroupBy<br>(segment)</div><div class="lc-arrow">→</div><div class="lc-box">Langflow Runner<br>(email generate)</div><div class="lc-arrow">→</div><div class="lc-box">Email<br>send</div></div>
+<div class="fig-cap">Book ki Figure 7.3 ka idea: KNIME workflow — Customer Master aur Transactions ko join karo, GroupBy se segment banao, Langflow Runner se email generate karo.</div></div>
+
+<h3>7.3 Luminia — fictional lighting brand</h3>
+<p>Is chapter ka project <strong>Luminia</strong> hai — ek fictional lighting brand. Data do tables me hai:</p>
+<div class="tbl-wrap"><table><tr><th>Table</th><th>Sample rows</th></tr>
+<tr><td><strong>Customer Master</strong></td><td>CUST001 (53, Manchester), CUST002 (41, Milan), CUST003 (37, Milan)</td></tr>
+<tr><td><strong>Transactions</strong></td><td>CUST002 Sleep Lamp 2025-01-25 $439.96; CUST002 Essential Oil Diffuser 2025-03-10 $288.00; CUST085 Comfort Bundle Pack 2025-04-04 $215.50</td></tr>
+</table></div>
+
+<h3>7.4 Joins — inner vs left outer</h3>
+<div class="tbl-wrap"><table><tr><th>Join type</th><th>Kya hota hai</th><th>Luminia example</th></tr>
+<tr><td><strong>Inner join</strong></td><td>Sirf woh rows jo dono tables me match karein</td><td>CUST085 nikal jata hai — uska Customer Master record nahi hai</td></tr>
+<tr><td><strong>Left outer join</strong></td><td>Left table ki saari rows, missing fields me <code>?</code></td><td>CUST085 rehta hai, uske naam/age/city ki jagah <code>?</code> dikhta hai</td></tr>
+</table></div>
+<p><strong>CUST085 ka case:</strong> uska transaction hai (Comfort Bundle Pack, $215.50) lekin Customer Master me uska record nahi hai. Inner join use hata deta hai; left outer join use rakhta hai aur missing fields ko <code>?</code> se dikhata hai.</p>
+
+<h3>7.5 Segmentation — GroupBy</h3>
+<p><strong>GroupBy</strong> node se customers ko segments me baanta jata hai — jaise name, email, gender, aur subscription se din (days from subscription) ke hisaab se. Date endpoint <strong>31 December 2026</strong> hai — us din se peeche ginke "days ago" nikala jata hai. Example: last purchase <strong>2025-10-05</strong> ko hui thi, to us din se days ago calculate hota hai.</p>
+<div class="note"><strong>Ek discrepancy — dono taraf:</strong> GroupBy description me grouping columns ke naam hain — name, email, gender, days from subscription — lekin Customer Master ke sample me sirf CustomerID, FirstName, Age, City dikhte hain. Sample aur description alag hain; dono ko waise hi likha gaya hai.</div>
+
+<h3>7.6 Email generation — Langflow API + KNIME</h3>
+<p>Langflow me ek email flow banaya jata hai (Prompt + OpenAI chain) aur use <strong>API</strong> ki tarah expose kiya jata hai. KNIME se <strong>Langflow Runner</strong> node ke through call kiya jata hai. <strong>Row Filter</strong> node se "Test Customers" filter kiye jate hain.</p>
+<p><strong>curl test:</strong> ek profile bhej kar test kiya jata hai — segment <strong>LIGHTS</strong>, recent purchase <strong>30 days ago</strong>. Sample profile: <strong>loyal_customer</strong>, last purchase <strong>45 days ago</strong>, interests: smart lighting aur energy savings.</p>
+
+<h3>7.7 What if we coded it? — FastAPI app</h3>
+<p>Python version ek <strong>FastAPI</strong> app hai: <code>EmailRequest</code> (customer_profile, segment), <code>POST /generate-email</code>, <strong>ChatOpenAI gpt-4o-mini, temperature 0.7</strong>, aur run karne ke liye <code>uvicorn</code>:</p>
+<div class="codeblock"><div class="codeblock-head"><span>Python — FastAPI email app (description se reconstructed)</span></div><pre><code>from fastapi import FastAPI
+from pydantic import BaseModel
+from langchain_openai import ChatOpenAI
+
+app = FastAPI()
+
+class EmailRequest(BaseModel):
+    customer_profile: str
+    segment: str
+
+llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.7)
+
+@app.post("/generate-email")
+def generate_email(req: EmailRequest):
+    prompt = (
+        "Write a marketing email for a customer. "
+        f"Profile: {req.customer_profile}. Segment: {req.segment}. "
+        "Tone: warm and friendly."
+    )
+    return {"email": llm.invoke(prompt).content}</code></pre></div>
+<p>Run karne ke liye: <code>uvicorn main:app --reload</code>. API ko curl se test kiya ja sakta hai — segment LIGHTS, recent purchase 30 days ago wali profile bhej kar.</p>
+<div class="note"><strong>Ek discrepancy — dono taraf:</strong> Ch 7 ke script ka docstring kehta hai use <strong>CH7_LuminiaDEM</strong> ki tarah chalao, jabki <code>__main__</code> hint me naam <strong>CH7_Luminia_Email_API</strong> likha hai. Dono naam book me alag jagah chhape hain; yahan dono likhe gaye hain, bina ek ko sahi maane.</div>
+<h3>Exercises aur Summary</h3>
+<p>Exercises: (1) apna koi CSV lekar KNIME me join karo; (2) inner aur left outer join ka farq apne data par dekho; (3) Langflow flow ko API bana kar curl se call karo.</p>
+<p><strong>Summary:</strong> GenAI ko data ecosystem se judna padta hai; KNIME se visual workflows bante hain; joins (inner vs left outer) data ko sahi tarike se milate hain; GroupBy se segmentation hoti hai; aur Langflow flow ko API bana kar KNIME se call kiya ja sakta hai.</p>
+<div class="source-box"><span class="source-tag">Source:</span><span>Ye section O'Reilly ki book <a href="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">Grokking AI Applications</a> par based hai — poori book reader me padh kar, apne shabdon me likha gaya hai.</span></div><div class="pn-nav"><a class="pn-btn" href="#/ch6"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 6 — Agentic Structures</span></a><a class="pn-btn" href="#/ch8"><span class="pn-label">Agla →</span><span class="pn-title">Ch 8 — Deploy aur Orchestrate</span></a></div>
+</section>
+<section class="section" id="sec-ch8" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">
+
+<div class="sec-meta"><span class="num-chip">10</span><span class="sec-group">Part Two — Ecosystem · Chapter 8</span></div>
+<h1>Ch 8 — Deploying and orchestrating your GenAI apps</h1>
+<p class="lead">App bana li — ab use <strong>logon tak pahunchana</strong> hai. Is chapter me deployment, monitoring, aur dusre agents se judne ke protocols seekhte hain.</p>
+
+<h3>8.1 Deployment options — kahan host karein</h3>
+<div class="tbl-wrap"><table><tr><th>Option</th><th>Kaise</th><th>Trade-offs</th></tr>
+<tr><td><strong>Self-hosted</strong></td><td>Apne server par chalao</td><td>Poora control, lekin maintenance tumhari</td></tr>
+<tr><td><strong>Cloud</strong></td><td>Cloud provider par deploy karo</td><td>Scale aasan, lekin cost aur setup</td></tr>
+<tr><td><strong>Hugging Face Spaces</strong></td><td>Spaces par app host karo</td><td>Sabse aasan shuruaat; free tier me limits hain</td></tr>
+</table></div>
+<p><strong>Hugging Face Spaces free tier ki limit:</strong> app har kuch ghanton me <strong>restart</strong> hoti hai aur disk wipe ho jati hai — matlab free tier par data persist nahi karta. Paid tier lagbhag <strong>$5–60 per month</strong> hai, ek chhote 4 GB RAM instance ke liye.</p>
+<p><strong>Environment variables:</strong> <code>LANGFLOW_SUPERUSER</code>, <code>LANGFLOW_SUPERUSER_PASSWORD</code>, <code>LANGFLOW_SECRET_KEY</code> — inhe deploy karte waqt set karna hota hai.</p>
+
+<div class="fig"><div class="fig-tag">Figure 8.1 — Deployment options (recreation)</div>
+<div class="lc-flow"><div class="lc-box">Self-hosted<br>poora control</div><div class="lc-arrow">→</div><div class="lc-box">Cloud<br>scale aasan</div><div class="lc-arrow">→</div><div class="lc-hot">Hugging Face Spaces<br>free: restart har kuch ghante<br>paid: $5–60/month</div></div>
+<div class="fig-cap">Book ki Figure 8.1 ka idea: teen deployment options — self-hosted, cloud, aur Hugging Face Spaces. Free tier restart karta hai aur disk wipe karta hai; paid tier $5–60/month.</div></div>
+
+<h3>8.2 Share kaise karein — flow.json aur playground link</h3>
+<p>Flow ko share karne ke do tareeqe: <strong>flow.json export</strong> karke, ya <strong>playground link</strong> bhej kar. Ek chetavni: <strong>API keys export mat karo</strong> — flow.json me keys nahi honi chahiye.</p>
+
+<h3>8.3 MCP, A2A, ACP — agents kaise baat karte hain</h3>
+<div class="tbl-wrap"><table><tr><th>Protocol</th><th>Full form</th><th>Kya karta hai</th></tr>
+<tr><td><strong>MCP</strong></td><td>Model Context Protocol</td><td>Agent ko tools/data se jodne ka standard — "USB-C-style standard plug" ki tarah</td></tr>
+<tr><td><strong>A2A</strong></td><td>Agent-to-Agent</td><td>Google ka protocol — agents ek dusre se baat karte hain</td></tr>
+<tr><td><strong>ACP</strong></td><td>Agent Communication Protocol</td><td>Agents ke beech communication ka ek aur standard</td></tr>
+</table></div>
+
+<div class="fig"><div class="fig-tag">Figure 8.4 — MCP: USB-C-style standard plug (recreation)</div>
+<div class="lc-flow"><div class="lc-box">Agent<br>(client)</div><div class="lc-arrow">→</div><div class="lc-hot">MCP plug<br>standard interface</div><div class="lc-arrow">→</div><div class="lc-box">MCP server<br>tools: fetch_invoice,<br>create_ticket,<br>get_customer_timeline</div></div>
+<div class="fig-cap">Book ki Figure 8.4 ka idea: MCP ek standard plug hai — jaise USB-C har device me lagta hai, waise MCP har tool/server se agent ko jodta hai. MCP server ke tools: fetch_invoice, create_ticket, get_customer_timeline.</div></div>
+
+<h3>8.4 HungryTraveler — MCP se sab kuch jodna</h3>
+<p>Is chapter ka project <strong>HungryTraveler</strong> hai — Ch 5 ka HistoryTravelBuddy aur Ch 3 ka HealthyChef, dono ko <strong>MCP tools</strong> bana kar, plus <strong>Gmail via Composio</strong>. Test: <strong>Rajasthan ki trip, partner aur child ke saath</strong> — model Rajasthani itinerary banata hai, local dishes ke saath.</p>
+
+<h3>8.5 LangSmith — monitor karo</h3>
+<p><strong>LangSmith</strong> (smith.langchain.com) se app ko monitor karte hain. Setup: <code>LANGCHAIN_API_KEY</code> aur <code>LANGCHAIN_PROJECT</code> environment variables set karo. Phir har run ka <strong>trace waterfall</strong> dikhta hai — kaunsa step kab chala, kitna time laga.</p>
+<p><strong>Parallel-recipe bug example:</strong> book me ek bug ka example hai jisme parallel recipes me kuch galat hua — trace waterfall se pata chala ki kaunsa step kab chala aur kahan galti hui. Monitoring isiliye zaroori hai: <strong>production me model ka behaviour dekhna padta hai, assume nahi kar sakte.</strong></p>
+
+<div class="fig"><div class="fig-tag">Figure 8.6 — LangSmith trace waterfall (recreation)</div>
+<svg viewBox="0 0 640 150" role="img" aria-label="Trace waterfall"><rect x="10" y="10" width="620" height="130" rx="10" fill="#1b1b1f" stroke="#343538"/><text x="30" y="36" fill="#e3e2e6" font-family="monospace" font-size="13">Trace waterfall — har step ka time</text><rect x="30" y="46" width="300" height="16" rx="4" fill="#84cc16"/><text x="340" y="59" fill="#e3e2e6" font-family="monospace" font-size="12">Agent start</text><rect x="80" y="72" width="180" height="16" rx="4" fill="#7bd0ff"/><text x="270" y="85" fill="#e3e2e6" font-family="monospace" font-size="12">Tool call: search</text><rect x="80" y="98" width="260" height="16" rx="4" fill="#9ee939"/><text x="350" y="111" fill="#e3e2e6" font-family="monospace" font-size="12">Tool call: Wikipedia</text></svg>
+<div class="fig-cap">Book ki Figure 8.6 ka idea: LangSmith trace waterfall — har step ek bar hai, jisse pata chalta hai kaunsa step kab chala aur kitna time laga. Parallel-recipe bug isi se pakda gaya tha.</div></div>
+
+<h3>8.6 Website me embed karna</h3>
+<p>App ko website me embed karne ke do tareeqe: <strong>widget</strong> (jaise WordPress Custom HTML block me) ya <strong>server-side REST API</strong>. Widget ke liye ek configurator hai jahan se embed code milta hai.</p>
+
+<h3>8.7 What if we coded it? — MCP server aur client</h3>
+<p><strong>CH8-MCPserverCreation.py</strong> <code>FastMCP</code> se MCP server banata hai, <code>add</code> tool add karta hai, aur test karne ke liye <code>python CH8-MCPserverCreation.py 4 5</code> chalaya jata hai. MCP client <code>stdio_client</code> aur <code>ClientSession</code> se server se judta hai, <code>add</code> ko <strong>4.0 aur 3.0</strong> ke saath call karta hai, aur print karta hai <code>4 + 3 = (result)</code>.</p>
+<div class="codeblock"><div class="codeblock-head"><span>Python — MCP server + client (description se reconstructed)</span></div><pre><code># CH8-MCPserverCreation.py
+from fastmcp import FastMCP
+
+mcp = FastMCP("calculator")
+
+@mcp.tool
+def add(a: float, b: float) -> float:
+    """Add two numbers."""
+    return a + b
+
+# Test: python CH8-MCPserverCreation.py 4 5
+
+# MCP client (description se)
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+async with stdio_client(server_params) as (read, write):
+    async with ClientSession(read, write) as session:
+        result = await session.call_tool("add", {"a": 4.0, "b": 3.0})
+        print("4 + 3 =", result.content[0].text)</code></pre></div>
+
+<h3>8.8 Now what happens? — aage ka raasta</h3>
+<p>Book ka aakhri hissa ek routine deta hai: <strong>har hafte ek chhota app banao</strong>, Langflow se aage badho — <strong>n8n (400+ nodes), WhatsApp integration, Flowise</strong> — aur curious raho. Seekhne ke liye online courses (Coursera, DeepLearning.AI) ka naam liya gaya hai, aur time ka suggestion hai: <strong>Friday ko 3 ghante, ya roz 30 minute</strong>.</p>
+<h3>Exercises aur Summary</h3>
+<p>Exercises: (1) apna flow Hugging Face Spaces par deploy karo; (2) MCP server banao aur client se call karo; (3) LangSmith par ek trace dekho aur samjho.</p>
+<p><strong>Summary:</strong> deployment ke 3 options hain; free tier restart karta hai; MCP/A2A/ACP agents ko jodne ke standards hain; HungryTraveler dikhata hai ki sab kuch MCP se kaise judta hai; LangSmith se monitoring hoti hai; aur aage badhne ka raasta hai — har hafte ek chhota app.</p>
+<div class="source-box"><span class="source-tag">Source:</span><span>Ye section O'Reilly ki book <a href="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">Grokking AI Applications</a> par based hai — poori book reader me padh kar, apne shabdon me likha gaya hai.</span></div><div class="pn-nav"><a class="pn-btn" href="#/ch7"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 7 — Data Ecosystem me GenAI</span></a><a class="pn-btn" href="#/index"><span class="pn-label">Agla →</span><span class="pn-title">Index — Lookup Reference</span></a></div>
+</section>
+<section class="section" id="sec-index" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">
+
+<div class="sec-meta"><span class="num-chip">11</span><span class="sec-group">Antim Baatein · Index</span></div>
+<h1>Index — Lookup Reference</h1>
+<p class="lead">Book ke index ke saare terms — <strong>kya kahan hai, ye dhoondhne ke liye</strong>. Reader ke HTML index me page numbers nahi dikhte, isliye ye section <strong>lookup reference</strong> hai: term milega, page number nahi.</p>
+<div class="tbl-wrap"><table><tr><th>Term</th><th>Kahan milega</th></tr>
+<tr><td>A2A (Agent-to-Agent)</td><td>Ch 8 — protocols</td></tr>
+<tr><td>ACP (Agent Communication Protocol)</td><td>Ch 8 — protocols</td></tr>
+<tr><td>Agent</td><td>Ch 5, Ch 6</td></tr>
+<tr><td>Agent loop (thought → action → observation)</td><td>Ch 5</td></tr>
+<tr><td>Agentic structures (Type 0–3)</td><td>Ch 6</td></tr>
+<tr><td>API key</td><td>Ch 2</td></tr>
+<tr><td>Black box</td><td>Ch 1</td></tr>
+<tr><td>Chain-of-thought</td><td>Ch 3</td></tr>
+<tr><td>Chroma DB</td><td>Ch 4</td></tr>
+<tr><td>Chunking (400 / 150)</td><td>Ch 4</td></tr>
+<tr><td>Composio</td><td>Ch 6, Ch 8</td></tr>
+<tr><td>CopyGenie</td><td>Ch 6</td></tr>
+<tr><td>Embeddings</td><td>Ch 1, Ch 4</td></tr>
+<tr><td>FAISS</td><td>Ch 6</td></tr>
+<tr><td>Few-shot prompting</td><td>Ch 3</td></tr>
+<tr><td>Fine-tuning</td><td>Ch 1</td></tr>
+<tr><td>GPT-3 (175B params, 96 layers)</td><td>Ch 1</td></tr>
+<tr><td>Healthy Chef</td><td>Ch 3, Ch 6</td></tr>
+<tr><td>HistoryTravelBuddy</td><td>Ch 5</td></tr>
+<tr><td>Hugging Face Spaces</td><td>Ch 8</td></tr>
+<tr><td>HungryTraveler</td><td>Ch 8</td></tr>
+<tr><td>KNIME</td><td>Ch 7</td></tr>
+<tr><td>Langflow</td><td>Ch 2–8</td></tr>
+<tr><td>LangSmith</td><td>Ch 8</td></tr>
+<tr><td>Luminia</td><td>Ch 7</td></tr>
+<tr><td>MCP (Model Context Protocol)</td><td>Ch 8</td></tr>
+<tr><td>Nondeterministic</td><td>Foreword, Ch 1</td></tr>
+<tr><td>Ollama</td><td>Ch 2</td></tr>
+<tr><td>PizzaMate</td><td>Ch 4</td></tr>
+<tr><td>Prompt template</td><td>Ch 3</td></tr>
+<tr><td>RAG (Retrieval-Augmented Generation)</td><td>Ch 4</td></tr>
+<tr><td>RLHF</td><td>Ch 1</td></tr>
+<tr><td>Role prompting</td><td>Ch 3</td></tr>
+<tr><td>SerpApi</td><td>Ch 5</td></tr>
+<tr><td>Stateless</td><td>Foreword, Ch 1, Ch 2</td></tr>
+<tr><td>Structured output (JSON)</td><td>Ch 3</td></tr>
+<tr><td>Supervisor (Type 3)</td><td>Ch 6</td></tr>
+<tr><td>Temperature</td><td>Ch 2, Ch 5, Ch 6, Ch 7</td></tr>
+<tr><td>Toy GPT (8 words, 3 numbers)</td><td>Ch 1</td></tr>
+<tr><td>Vector store</td><td>Ch 4</td></tr>
+<tr><td>Zero-shot prompting</td><td>Ch 3</td></tr>
+</table></div>
+<p><strong>Kaise use karein:</strong> koi term dhoondhna ho to upar wali table me dekho — saath me chapter likha hai. Us chapter ke section me jaakar poora context padho. Index me jo terms the, woh sab yahan hain — koi term chhoda nahi gaya hai.</p>
+<div class="source-box"><span class="source-tag">Source:</span><span>Ye section O'Reilly ki book <a href="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">Grokking AI Applications</a> par based hai — poori book reader me padh kar, apne shabdon me likha gaya hai.</span></div><div class="pn-nav"><a class="pn-btn" href="#/ch8"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 8 — Deploy aur Orchestrate</span></a><a class="pn-btn" href="#/about"><span class="pn-label">Agla →</span><span class="pn-title">About the Author & Illustrator</span></a></div>
+</section>
+<section class="section" id="sec-about" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">
+
+<div class="sec-meta"><span class="num-chip">12</span><span class="sec-group">Antim Baatein · About</span></div>
+<h1>About the Author &amp; Illustrator</h1>
+<p class="lead">Book ko kisne likha aur kisne illustrate kiya — aur unke baare me book kya batati hai.</p>
+
+<h3>Author</h3>
+<p>Author ek <strong>technologist aur AI practitioner</strong> hain — unhone pehle bhi AI aur data par likha hai, aur unka kaam enterprise AI applications par raha hai. Book ke About the Author page par unki biography aur photo hai.</p>
+
+<h3>Illustrator</h3>
+<p>Illustrator ne book ke saare diagrams aur illustrations banaye hain — jo is book ki pehchan hain. About the Illustrator page par unki poori biography aur photo hai.</p>
+
+<div class="note"><strong>Credit discrepancy — dono taraf, bina suljhaaye:</strong> O'Reilly ki book page aur search list me illustrator ko author ki tarah list kiya gaya hai — matlab dono naam author ke roop me dikhte hain. Lekin title page par author ek hai aur illustrator ka credit alag se diya gaya hai. Aur About the Author page par ek dusra biographical paragraph bhi hai jiska koi naam-heading aur photo nahi hai — woh paragraph ek technologist ke baare me hai jo is book ke co-author aur ek aur algorithms/data structures book ke author hain. Is SPA me dono taraf ki baat likhi gayi hai, bina ye tay kiye ki kaun sa credit sahi hai.</div>
+
+<h3>Acknowledgments — kis-kisko dhanyavaad</h3>
+<p>Acknowledgments me author ne un logon ko dhanyavaad diya hai jinhone book banane me madad ki — reviewers, editors, aur Manning team. Book ke shuru me Contents, About This Book, About the Author, aur About the Illustrator bhi hain.</p>
+
+<h3>Book ke facts — ek jagah</h3>
+<div class="tbl-wrap"><table><tr><th>Fact</th><th>Detail</th></tr>
+<tr><td>Publisher</td><td>Manning Publications</td></tr>
+<tr><td>Published</td><td>August 2026</td></tr>
+<tr><td>Pages</td><td>272</td></tr>
+<tr><td>Reading time</td><td>7h 45m</td></tr>
+<tr><td>Level</td><td>Beginner</td></tr>
+<tr><td>Skill</td><td>AI</td></tr>
+<tr><td>Rating</td><td>5 stars (2 reviews)</td></tr>
+<tr><td>ISBN</td><td>9781633435872 (copyright page par printed; URL number same)</td></tr>
+<tr><td>Chapters</td><td>8 (Foreword + Preface + Ch 1–8 + Index)</td></tr>
+<tr><td>Appendices</td><td>Koi nahi</td></tr>
+<tr><td>Code repository</td><td>github.com/laibniz/GrokkingAIapplications</td></tr>
+<tr><td>liveBook</td><td>livebook.manning.com/book/grokking-ai-applications</td></tr>
+</table></div>
+<div class="note"><strong>Reader progress ke baare me:</strong> reader ka progress indicator poori reading ke dauraan unreliable raha — shuru me 0%, Ch 1 ke baad 10% complete / about 6 hours left, aur Ch 3–8 ke baad bhi 10% hi dikhata raha, jabki har section par 100% ka checkmark tha. Book page par reading time 7h 45m hai, to Ch 1 ke baad "about 6 hours left" bhi us hisaab se consistent nahi hai. Ye reader ki display problem hai, book ki nahi — isliye yahan dono taraf ki baat likhi gayi hai.</div>
+<div class="source-box"><span class="source-tag">Source:</span><span>Ye section O'Reilly ki book <a href="https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/">Grokking AI Applications</a> par based hai — poori book reader me padh kar, apne shabdon me likha gaya hai.</span></div><div class="pn-nav"><a class="pn-btn" href="#/index"><span class="pn-label">← Pichla</span><span class="pn-title">Index — Lookup Reference</span></a><a class="pn-btn" href="#/labs"><span class="pn-label">Agla →</span><span class="pn-title">Labs — Interactive Exercises</span></a></div>
+</section>
+<section class="section" id="sec-labs">
+
+<div class="sec-meta"><span class="num-chip">L1–L8</span><span class="sec-group">End Matter · Labs</span></div>
+<h1>Labs — Interactive Exercises</h1>
+<p class="lead">Book ke numbers aur ideas ke saath <strong>khud experiment karo</strong>. Har lab browser me hi chalti hai — koi API key nahi chahiye, koi data bahar nahi jata.</p>
+
+<div class="lab" data-lab="1" id="lab-1">
+<h3>Lab 1 — Toy GPT: next-word predictor</h3>
+<p>Book ka toy GPT 8 words jaanta hai. Prompt <strong>"The capital of Italy is"</strong> ke baad model agle word ki probability deta hai — <strong>Rome ki probability 0.47 hai (book ka number)</strong>. Temperature badlo aur dekho: low temperature par model hamesha sabse likely word chunega, high par random.</p>
+<label>Temperature (0 = deterministic, 1 = random): <input type="range" id="lab1-temp" min="0" max="100" value="10"> <span id="lab1-temp-val">0.10</span></label>
+<br><button class="lab-btn" type="button" onclick="lab1Run()">Next word predict karo</button>
+<button class="lab-btn lab-btn-alt" type="button" onclick="lab1RunMany()">10 baar chalao</button>
+<div class="lab-out" id="lab1-out">Abhi tak koi prediction nahi — button dabao.</div>
+<p class="lab-note">Rome 0.47 book ka number hai; baaki candidates ki probabilities demo ke liye hain.</p>
+</div>
+
+<div class="lab" data-lab="2" id="lab-2">
+<h3>Lab 2 — Pirate chatbot (no memory)</h3>
+<p>Ch 2 ka pirate chatbot — system message use Pirate English bolne ko kehta hai. Kuch bhi likho, bot pirate style me jawab dega. <strong>Dhyan do: bot ki koi memory nahi hai</strong> — pichla message bhool jata hai, kyunki model stateless hai.</p>
+<label>Tumhara message: <input type="text" id="lab2-msg" value="How are you today?" size="30"></label>
+<br><button class="lab-btn" type="button" onclick="lab2Run()">Bhejo</button>
+<div class="lab-out" id="lab2-out">Abhi tak koi chat nahi.</div>
+<p class="lab-note">Memory: none — har message ek nayi baat-cheet hai (Ch 1 aur Ch 2).</p>
+</div>
+
+<div class="lab" data-lab="3" id="lab-3">
+<h3>Lab 3 — Prompt template builder</h3>
+<p>Ch 3 ke 4 parts — instruction, context, input data, output indicator — bharo aur dekho final prompt kaisa banta hai. Example: Healthy Chef style.</p>
+<label>Instruction: <input type="text" id="lab3-inst" value="Give a detailed recipe" size="40"></label><br>
+<label>Context: <input type="text" id="lab3-ctx" value="for a home cook with basic skills" size="40"></label><br>
+<label>Input data (food): <input type="text" id="lab3-food" value="Margherita pizza, gluten-free" size="40"></label><br>
+<label>Output format: <input type="text" id="lab3-fmt" value="ingredients list, then numbered steps" size="40"></label><br>
+<button class="lab-btn" type="button" onclick="lab3Run()">Prompt banao</button>
+<div class="lab-out" id="lab3-out">Abhi tak koi prompt nahi bana.</div>
+</div>
+
+<div class="lab" data-lab="4" id="lab-4">
+<h3>Lab 4 — RAG pet search (live distance)</h3>
+<p>Ch 4 ka pet example — query Q se har pet ki Euclidean distance nikalo. Q ke coordinates badlo aur dekho top 3 kaise badalte hain. Default Q (0.3, 0.1) par top 3 = <strong>Fox, Kit, Brian</strong>.</p>
+<label>Q x: <input type="number" id="lab4-qx" value="0.3" step="0.1" min="0" max="1"></label>
+<label>Q y: <input type="number" id="lab4-qy" value="0.1" step="0.1" min="0" max="1"></label><br>
+<button class="lab-btn" type="button" onclick="lab4Run()">Distances nikalo</button>
+<div class="lab-out" id="lab4-out">Abhi tak koi calculation nahi.</div>
+</div>
+
+<div class="lab" data-lab="5" id="lab-5">
+<h3>Lab 5 — Calculator agent</h3>
+<p>Ch 5: LLM calculate nahi kar sakta, isliye agent <strong>calculator tool</strong> ko call karta hai. Do examples: (a) 8473.232 × 23214.11; (b) debt average — Mary $37.5, John $233.2, Aldo −$45.5, average = $75.07.</p>
+<label>Multiply: <input type="text" id="lab5-expr" value="8473.232 * 23214.11" size="24"></label>
+<button class="lab-btn" type="button" onclick="lab5Run()">Calculator tool chalao</button><br>
+<label>Debt: Mary <input type="number" id="lab5-mary" value="37.5" step="0.1">, John <input type="number" id="lab5-john" value="233.2" step="0.1">, Aldo <input type="number" id="lab5-aldo" value="45.5" step="0.1"></label>
+<button class="lab-btn" type="button" onclick="lab5Debt()">Debt average nikalo</button>
+<div class="lab-out" id="lab5-out">Abhi tak koi tool call nahi.</div>
+</div>
+
+<div class="lab" data-lab="6" id="lab-6">
+<h3>Lab 6 — Agentic structure chooser</h3>
+<p>Ch 6 ke 4 types me se apne kaam ke liye sahi structure chuno. Apna kaam describe karo aur dekho kaun sa type fit baithta hai.</p>
+<label>Kaam kaisa hai?
+<select id="lab6-kind">
+<option value="single">Ek seedha kaam, ek hi step</option>
+<option value="pipeline">Steps ek ke baad ek, pehle ka output dusre ka input</option>
+<option value="parallel">Kai independent hisse, ek saath ho sakte hain</option>
+<option value="supervisor">Complex kaam, quality check aur coordination chahiye</option>
+</select></label><br>
+<button class="lab-btn" type="button" onclick="lab6Run()">Structure batao</button>
+<div class="lab-out" id="lab6-out">Abhi tak koi choice nahi.</div>
+</div>
+
+<div class="lab" data-lab="7" id="lab-7">
+<h3>Lab 7 — Luminia recency segment calculator</h3>
+<p>Ch 7: Luminia me segment last purchase se tay hota hai. Date endpoint <strong>31 December 2026</strong> hai. Last purchase date daalo aur dekho kitne din pehle ki baat hai aur segment kya banta hai.</p>
+<label>Last purchase date: <input type="date" id="lab7-date" value="2025-10-05"></label><br>
+<button class="lab-btn" type="button" onclick="lab7Run()">Segment nikalo</button>
+<button class="lab-btn lab-btn-alt" type="button" onclick="lab7Sample()">CUST002 ka sample dekho</button>
+<div class="lab-out" id="lab7-out">Abhi tak koi calculation nahi.</div>
+<p class="lab-note">CUST002: Sleep Lamp 2025-01-25 ($439.96), Essential Oil Diffuser 2025-03-10 ($288.00). Endpoint: 31 December 2026.</p>
+</div>
+
+<div class="lab" data-lab="8" id="lab-8">
+<h3>Lab 8 — Deployment cost estimator</h3>
+<p>Ch 8: deployment option chuno aur mahine daalo — cost ka estimate milega. Hugging Face Spaces free tier <strong>har kuch ghanton me restart</strong> hota hai aur disk wipe karta hai; paid tier <strong>$5–60/month</strong> hai.</p>
+<label>Option:
+<select id="lab8-opt">
+<option value="free">Hugging Face Spaces — Free tier</option>
+<option value="paid">Hugging Face Spaces — Paid (4 GB RAM)</option>
+<option value="cloud">Cloud (managed)</option>
+<option value="self">Self-hosted (apna server)</option>
+</select></label>
+<label>Months: <input type="number" id="lab8-months" value="6" min="1" max="24"></label><br>
+<button class="lab-btn" type="button" onclick="lab8Run()">Estimate nikalo</button>
+<div class="lab-out" id="lab8-out">Abhi tak koi estimate nahi.</div>
+</div>
+
+</section>
+<section class="section" id="sec-faqs">
+<div class="sec-meta"><span class="num-chip">F</span><span class="sec-group">End Matter · FAQs</span></div><h1>FAQs — 36 sawaal, seedhe jawaab</h1><p class="lead">Book ke har chapter se uthaye gaye sawaal — <strong>jo cheez padhte waqt dimag me aati hai, uska jawaab yahin hai.</strong></p><div class="faq-list"><details class="faq" data-faq="1"><summary><span class="faq-num">Q1</span><span class="faq-q">GenAI app kya hoti hai?</span></summary><div class="faq-a">Aisa program jiske beech me ek LLM baitha hai — prompt andar, jawab bahar. LLM hi app ka centre hai; aas-paas UI, tools aur data hote hain.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q2</span><span class="faq-q">LLM database ya search engine kyun nahi hai?</span></summary><div class="faq-a">Kyunki woh text ko verbatim store nahi karta aur documents retrieve nahi karta. Woh training ke patterns se agle token ki prediction karta hai — isliye fluent lekin galat jawab bhi de sakta hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q3</span><span class="faq-q">Embedding kya hoti hai?</span></summary><div class="faq-a">Har word ke liye numbers ki ek list (vector). Milte-julte matlab wale words ke numbers milte-julte hote hain — isiliye model similarity samajh pata hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q4</span><span class="faq-q">Toy GPT me kitne words aur numbers hain?</span></summary><div class="faq-a">8 words, har word ke 3 numbers — kul 24 numbers. Ye book ka toy example hai; asli GPT-3 me 12,288 numbers per token hote hain.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q5</span><span class="faq-q">GPT-3 kitna bada hai?</span></summary><div class="faq-a">Lagbhag 50,000 tokens ki vocabulary, 96 layers, 175 billion parameters, 2,048 tokens ka context (lagbhag 3 pages), aur poora model lagbhag 350 GB ka.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q6</span><span class="faq-q">GPT-3 ko train karne me kitna compute laga?</span></summary><div class="faq-a">Lagbhag 45 TB text aur 3,640 petaflop-days. Ek gaming laptop (lagbhag 100 TFLOPS) ko lagbhag 100 saal lagenge; energy lagbhag 120 households ke ek saal ke barabar batayi gayi hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q7</span><span class="faq-q">Fine-tuning kya hai aur kab use karein?</span></summary><div class="faq-a">Pehle se trained model ko ek chhote, specialised dataset se apne kaam ke liye adapt karna. Scratch se train karna bahut mehenga hai, isliye fine-tuning practical raasta hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q8</span><span class="faq-q">ChatGPT banane ke 3 stages kaun se hain?</span></summary><div class="faq-a">(1) Pre-training — vast text par; (2) supervised fine-tuning — insaan ke likhe examples par; (3) RLHF — reinforcement learning from human feedback.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q9</span><span class="faq-q">LLM nondeterministic kyun hota hai?</span></summary><div class="faq-a">Kyunki woh har baar probabilities se sample karta hai — wahi prompt dobara do to jawab thoda alag ho sakta hai. Isiliye results ko observe karna padta hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q10</span><span class="faq-q">Model stateless kyun hota hai?</span></summary><div class="faq-a">Model ko pichli baat-cheet yaad nahi rehti — har chat uske liye pehli mulaqaat jaisi hai. Memory app ko alag se manage karni padti hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q11</span><span class="faq-q">Langflow kya hai?</span></summary><div class="faq-a">Ek open-source low-code visual tool — LLM applications ko components ko drag karke jod kar banate ho. Flow components ka graph hai; template ready-made flow hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q12</span><span class="faq-q">Langflow kaise install karte hain?</span></summary><div class="faq-a">Python 3.10–3.14 par: pip install uv, uv venv, activate, uv pip install langflow, phir uv run langflow run. App http://127.0.0.1:7860 par khulta hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q13</span><span class="faq-q">Langflow me port ke rang ka kya matlab hai?</span></summary><div class="faq-a">Indigo (neela-baingani) = text/messages, laal = numeric/tabular data, peela = embeddings.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q14</span><span class="faq-q">OpenAI use karne me kitna kharcha aata hai?</span></summary><div class="faq-a">Account ke liye minimum top-up $5 chahiye. Ollama free local alternative hai — performance kam, lekin paise nahi lagte.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q15</span><span class="faq-q">Pehla chatbot kaise banayein?</span></summary><div class="faq-a">Chat Input → OpenAI → Chat Output. System message se personality set karo — jaise pirate English. Pehle bot ki koi memory nahi hoti.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q16</span><span class="faq-q">Prompt template ke 4 parts kaun se hain?</span></summary><div class="faq-a">Instruction (kya karna hai), context (background), input data (actual sawaal/data), output indicator (kis format me jawab chahiye). Variables jaise {output_format} aur {food} placeholders hote hain.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q17</span><span class="faq-q">5 basic prompting techniques kaun si hain?</span></summary><div class="faq-a">Zero-shot (bina example), few-shot (examples ke saath), chain-of-thought (step-by-step sochna), role prompting (role dena), structured output (JSON jaise format me jawab).</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q18</span><span class="faq-q">Chain-of-thought kab use karein?</span></summary><div class="faq-a">Complex sawaal par — model ko pehle plan banane ko kaho, phir us plan ko follow karne ko kaho. Reasoning behtar hoti hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q19</span><span class="faq-q">Healthy Chef project kya hai?</span></summary><div class="faq-a">Ek chef-app: pehle chef recipe deta hai (Margherita pizza, gluten-free), phir dietitian usi recipe ko sehat ke nazariye se review karta hai. Do chained calls ka example hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q20</span><span class="faq-q">RAG kya hai?</span></summary><div class="faq-a">Retrieval-Augmented Generation — sawaal aane par pehle apne documents se relevant hissa retrieve karo, phir woh hissa prompt me daal kar model se jawab lo.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q21</span><span class="faq-q">RAG me chunking kyun karte hain?</span></summary><div class="faq-a">Documents ko chhote chunks me todte hain taaki embeddings ban sakein aur relevant hissa retrieve ho sake. Book me chunk 400 characters, overlap 150 characters hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q22</span><span class="faq-q">Pet example me top 3 kaun se hain?</span></summary><div class="faq-a">Query Q (0.3, 0.1) se sabse nazdeek Fox (distance 0.22), phir Kit (0.50) aur Brian (0.50). Yehi retrieval ka result hota hai — Lab 4 me live calculate karo.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q23</span><span class="faq-q">PizzaMate project kya hai?</span></summary><div class="faq-a">Brooklyn ki ek pizzeria ke liye RAG chatbot — menu PDF se jawab deta hai. Margherita $14, Marinara $13. Chroma DB collection 'menu' use hoti hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q24</span><span class="faq-q">Langflow me top k = 10 aur Python me k=4 — kaun sa sahi hai?</span></summary><div class="faq-a">Dono book me alag jagah chhape hain — Langflow template ka default top k = 10 hai, Python retriever k=4 use karta hai. Is SPA me dono ko waise hi likha gaya hai, bina ek ko sahi maane.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q25</span><span class="faq-q">LLM calculate kyun nahi kar sakta?</span></summary><div class="faq-a">Kyunki woh calculate nahi karta, predict karta hai — 8473.232 × 23214.11 jaise sawaal par woh galat jawab dega. Isiliye use calculator tool dena padta hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q26</span><span class="faq-q">Agent aur chain me kya farq hai?</span></summary><div class="faq-a">Chain me steps fixed hote hain (ek ke baad ek); agent me model khud decide karta hai kaunsa tool, kab use kare. Agent loop: thought → action → observation.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q27</span><span class="faq-q">HistoryTravelBuddy kya hai?</span></summary><div class="faq-a">Ek travel agent jo 3 tools use karta hai: Serp Search (web search), URL (page fetch), Wikipedia. SerpApi ka free plan 250 searches per month deta hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q28</span><span class="faq-q">4 agentic structures kaun si hain?</span></summary><div class="faq-a">Type 0 single agent, Type 1 pipeline, Type 2 parallel team, Type 3 supervisor. Complexity badhne par supervisor zaroori ho jata hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q29</span><span class="faq-q">CopyGenie kya hai?</span></summary><div class="faq-a">Sonoma Valley ki ek family winery ke liye multi-agent team — planner (calendar), copywriter (brand rules: warm, friendly, informative), supervisor (7-step workflow), aur email Composio se Gmail par.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q30</span><span class="faq-q">KNIME kya hai?</span></summary><div class="faq-a">Ek visual data workflow tool — nodes ko jod kar data pipeline banti hai. Ch 7 me Luminia (fictional lighting brand) ka data isse process hota hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q31</span><span class="faq-q">Inner join aur left outer join me kya farq hai?</span></summary><div class="faq-a">Inner join sirf matching rows rakhta hai; left outer join left table ki saari rows rakhta hai aur missing fields me '?' dikhata hai. CUST085 ka example: uska transaction hai lekin Customer Master record nahi — inner join use hata deta hai, left outer rakhta hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q32</span><span class="faq-q">MCP kya hai?</span></summary><div class="faq-a">Model Context Protocol — agent ko tools/data se jodne ka standard, 'USB-C-style standard plug' ki tarah. MCP server ke tools: fetch_invoice, create_ticket, get_customer_timeline.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q33</span><span class="faq-q">A2A aur ACP kya hain?</span></summary><div class="faq-a">A2A (Agent-to-Agent) Google ka protocol hai — agents ek dusre se baat karte hain. ACP (Agent Communication Protocol) agents ke beech communication ka ek aur standard hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q34</span><span class="faq-q">Hugging Face Spaces free tier ki kya limit hai?</span></summary><div class="faq-a">App har kuch ghanton me restart hoti hai aur disk wipe ho jati hai — data persist nahi karta. Paid tier lagbhag $5–60/month hai, chhote 4 GB RAM instance ke liye.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q35</span><span class="faq-q">LangSmith kya karta hai?</span></summary><div class="faq-a">App ko monitor karta hai — har run ka trace waterfall dikhta hai: kaunsa step kab chala, kitna time laga. Parallel-recipe bug isi se pakda gaya tha.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q36</span><span class="faq-q">Is book me appendices hain?</span></summary><div class="faq-a">Nahi — koi appendix nahi hai. Structure: Foreword, Preface, Acknowledgments, Contents, About This Book, About the Author, About the Illustrator, Ch 1–8, Index.</div></details></div><div class="pn-nav"><a class="pn-btn" href="#/labs"><span class="pn-label">← Pichla</span><span class="pn-title">Labs — Interactive Exercises</span></a><a class="pn-btn" href="#/trust"><span class="pn-label">Agla →</span><span class="pn-title">Trust Check</span></a></div>
+</section>
+<section class="section" id="sec-trust">
+
+<div class="sec-meta"><span class="num-chip">✓</span><span class="sec-group">End Matter · Trust Check</span></div>
+<h1>Trust Check — sab kuch included hai?</h1>
+<p class="lead">Is page par neeche diye gaye counts <strong>live page se gine gaye hain</strong> — ye koi haath se likha daava nahi hai. <strong>Self-check chalao</strong> button dabao: page khud scan karke PASS ya FAIL batayega.</p>
+<div class="tc-cards">
+<div class="tc-card"><div class="tc-num" id="tc-sections">–</div><div class="tc-lbl">Book sections</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sidebar">–</div><div class="tc-lbl">Sidebar entries</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sources">–</div><div class="tc-lbl">Source boxes</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-urls">–</div><div class="tc-lbl">Distinct Source URLs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-faqs">–</div><div class="tc-lbl">FAQs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-labs">–</div><div class="tc-lbl">Labs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-figures">–</div><div class="tc-lbl">Figures</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-tables">–</div><div class="tc-lbl">Tables</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-hinglish">–</div><div class="tc-lbl">Hinglish markers</div></div>
+</div>
+<button class="run-check" id="run-check" type="button">Self-check chalao</button>
+<div class="check-result" id="check-result" hidden></div>
+<h3>Cross-check — book ke contents vs is SPA ke sections</h3>
+<div class="tbl-wrap"><table><tr><th>Book ka hissa</th><th>Is SPA me kya hai</th><th>Status</th></tr>
+<tr><td>Foreword</td><td>Poora section — nondeterministic, stateless, opaque apps</td><td>✓</td></tr><tr><td>Preface</td><td>Poora section — low-code pehle, Python har chapter ke ant me</td><td>✓</td></tr><tr><td>Ch 1 — Black Box</td><td>13 figures, toy GPT + GPT-3 ke saare numbers</td><td>✓</td></tr><tr><td>Ch 2 — Pehli App</td><td>Langflow install, pirate chatbot, CH2 code</td><td>✓</td></tr><tr><td>Ch 3 — Prompt</td><td>Template, 5 techniques, Healthy Chef</td><td>✓</td></tr><tr><td>Ch 4 — RAG</td><td>Pet distances, PizzaMate, chunk 400/150</td><td>✓</td></tr><tr><td>Ch 5 — Tools/Agents</td><td>Calculator, debt average, HistoryTravelBuddy</td><td>✓</td></tr><tr><td>Ch 6 — Structures</td><td>4 types, Healthy Chef pipeline, CopyGenie</td><td>✓</td></tr><tr><td>Ch 7 — Data Ecosystem</td><td>KNIME workflow, Luminia joins, API</td><td>✓</td></tr><tr><td>Ch 8 — Deploy</td><td>Spaces, MCP/A2A/ACP, LangSmith, HungryTraveler</td><td>✓</td></tr><tr><td>Index</td><td>A–Z terms, lookup-only (reader me page numbers nahi)</td><td>✓</td></tr><tr><td>About Author & Illustrator</td><td>Dono bios, credit discrepancy ke saath</td><td>✓</td></tr></table></div>
+<h3>Jo genuinely out of scope hai (imaandaari se)</h3>
+<ul class="oos">
+<li><strong>Original illustrations aur screenshots:</strong> book ke diagrams aur Langflow/KNIME ke screenshots ko yahan SVG/CSS se dobara banaya gaya hai — original images copy nahi ki gayi hain. Jo figure sirf image thi aur uska internal data reader ke text me nahi tha, uska sirf caption + aas-paas ka text diya gaya hai.</li>
+<li><strong>Code verbatim nahi hai:</strong> har chapter ke ant wale Python scripts ko descriptions se dobara likha gaya hai — exact verbatim code ka daava nahi hai. Repository ka link Home section me diya gaya hai.</li>
+<li><strong>API keys aur live accounts:</strong> OpenAI key, SerpApi key, LangSmith key jaise credentials ke bina labs sirf local simulation hain — asli API calls is page se nahi hote.</li>
+<li><strong>Index page numbers:</strong> reader ke HTML index me page numbers nahi dikhte, isliye Index section lookup reference hai — term mil jayega, page number nahi.</li>
+<li><strong>Audiobook:</strong> book ka audiobook version is SPA ke scope se bahar hai.</li>
+<li><strong>LiveBook features:</strong> highlight, bookmark aur notes wali liveBook suvidhaein is static page me nahi hain.</li>
+</ul>
+<div class="note"><strong>Discrepancies — dono taraf, bina suljhaaye:</strong> (1) O'Reilly ki book page par illustrator ko author ki tarah list kiya gaya hai, jabki title page par author ek hai aur illustrator ka credit alag hai; (2) About the Author page par ek dusra bio paragraph hai jiska koi naam-heading aur photo nahi hai; (3) reader ka progress indicator poori reading ke dauraan 10% par atka raha jabki har section par 100% ka tick tha; (4) Ch 4 me Langflow ka default top k = 10 hai jabki Python version me retriever k=4 use karta hai; (5) Ch 7 ke script ka docstring ek naam batata hai aur __main__ hint dusra; (6) reader me kuch code listings ki lines apne block se bahar dikhti hain — prose ke hisaab se woh loop/function ka hissa hain. In sab ko apne-apne chapters me dono taraf se likha gaya hai.</div>
+<div class="pn-nav"><a class="pn-btn" href="#/faqs"><span class="pn-label">← Pichla</span><span class="pn-title">FAQs — 36 sawaal</span></a><span class="pn-spacer"></span></div>
+</section></div></main>
+
+<script>
+var ORDER = ["home", "foreword", "preface", "ch1", "ch2", "ch3", "ch4", "ch5", "ch6", "ch7", "ch8", "index", "about", "labs", "faqs", "trust"];
+var TITLES = {"home": "Home", "foreword": "Foreword", "preface": "Preface", "ch1": "Ch 1 — Black Box ke Andar", "ch2": "Ch 2 — Pehli GenAI App", "ch3": "Ch 3 — Sahi Prompt Likhna", "ch4": "Ch 4 — Apne Documents se RAG", "ch5": "Ch 5 — Tools aur Agents", "ch6": "Ch 6 — Agentic Structures", "ch7": "Ch 7 — Data Ecosystem me GenAI", "ch8": "Ch 8 — Deploy aur Orchestrate", "index": "Index — Lookup Reference", "about": "About the Author & Illustrator", "labs": "Labs — Interactive Exercises", "faqs": "FAQs — 36 sawaal", "trust": "Trust Check"};
+var BOOK_URL = "https://learning.oreilly.com/library/view/grokking-ai-applications/9781633435872/";
+function currentId(){
+  var h = (location.hash || "").replace(/^#\//, "");
+  if(ORDER.indexOf(h) === -1) h = "home";
+  return h;
+}
+function showSection(id, anchor){
+  document.querySelectorAll(".section").forEach(function(s){ s.classList.remove("active"); });
+  var el = document.getElementById("sec-" + id);
+  if(el) el.classList.add("active");
+  var navId = id;
+  if(id === "labs" && anchor){ navId = anchor; }
+  document.querySelectorAll(".sb-link").forEach(function(l){ l.classList.remove("active"); });
+  var link = document.querySelector('.sb-link[data-nav="' + navId + '"]');
+  if(!link && id === "labs"){ link = document.querySelector('.sb-link[data-nav="lab-1"]'); }
+  if(link) link.classList.add("active");
+  var tb = document.getElementById("tb-current");
+  if(tb) tb.textContent = TITLES[id] || id;
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("scrim").classList.remove("on");
+  window.scrollTo(0, 0);
+  if(anchor){
+    setTimeout(function(){ var t = document.getElementById(anchor); if(t) t.scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
+  }
+}
+function route(){
+  var id = currentId();
+  showSection(id, null);
+}
+window.addEventListener("hashchange", route);
+document.querySelectorAll("[data-anchor]").forEach(function(l){
+  l.addEventListener("click", function(e){
+    e.preventDefault();
+    var a = l.getAttribute("data-anchor");
+    if(location.hash === "#/labs"){ showSection("labs", a); }
+    else { location.hash = "#/labs"; setTimeout(function(){ showSection("labs", a); }, 80); }
+  });
+});
+var menuBtn = document.getElementById("menu-btn");
+if(menuBtn){ menuBtn.addEventListener("click", function(){
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("scrim").classList.toggle("on");
+}); }
+var scrim = document.getElementById("scrim");
+if(scrim){ scrim.addEventListener("click", function(){
+  document.getElementById("sidebar").classList.remove("open");
+  scrim.classList.remove("on");
+}); }
+var searchInput = document.getElementById("sb-search-input");
+if(searchInput){ searchInput.addEventListener("input", function(){
+  var q = searchInput.value.toLowerCase();
+  document.querySelectorAll(".sb-link").forEach(function(l){
+    var t = (l.getAttribute("data-search") || "") + " " + l.textContent.toLowerCase();
+    l.classList.toggle("hidden", q !== "" && t.indexOf(q) === -1);
+  });
+}); }
+window.addEventListener("scroll", function(){
+  var h = document.documentElement;
+  var max = h.scrollHeight - h.clientHeight;
+  var p = max > 0 ? (h.scrollTop / max) * 100 : 0;
+  var bar = document.getElementById("progress-bar");
+  if(bar) bar.style.width = p + "%";
+});
+/* ---------- Trust Check ---------- */
+function count(sel){ return document.querySelectorAll(sel).length; }
+function visibleText(){
+  var clone = document.body.cloneNode(true);
+  clone.querySelectorAll("script, style").forEach(function(n){ n.remove(); });
+  return clone.textContent;
+}
+function hinglishCount(){
+  var markers = ["hai","ka","ki","se","mein","aur","yeh","matlab","kyunki","lekin","jaise","phir","pehle","ab","agar","toh","nahi","karo","dekho","samjho","dhyaan","zaroori","kaise","kya","kab","bhi","par","tak","liye","saath","baad","jab","isliye","waisa","aisa","chahiye","hota","hoti","hote","raha","rahi","rahe","gaya","gayi","karte","karta","karti","milta","milti","hoga","hogi","sakte","sakta","sakti"];
+  var text = visibleText().toLowerCase();
+  var total = 0;
+  markers.forEach(function(m){
+    var re = new RegExp("\\b" + m + "\\b", "g");
+    var found = text.match(re);
+    if(found) total += found.length;
+  });
+  return total;
+}
+function refreshCounts(){
+  var docs = document.querySelectorAll('[data-doc="1"]');
+  var urls = {}; docs.forEach(function(d){ urls[d.getAttribute("data-url")] = true; });
+  var set = function(id, v){ var el = document.getElementById(id); if(el) el.textContent = v; };
+  set("tc-sections", docs.length);
+  set("tc-sidebar", count(".sb-link"));
+  set("tc-sources", count(".source-box"));
+  set("tc-urls", Object.keys(urls).length);
+  set("tc-faqs", count("[data-faq]"));
+  set("tc-labs", count("[data-lab]"));
+  set("tc-figures", count(".fig"));
+  set("tc-tables", count(".tbl-wrap table"));
+  set("tc-hinglish", hinglishCount());
+}
+refreshCounts();
+var runBtn = document.getElementById("run-check");
+if(runBtn){ runBtn.addEventListener("click", function(){
+  refreshCounts();
+  var checks = [], docs = document.querySelectorAll('[data-doc="1"]');
+  var urls = {}, noSrc = 0;
+  docs.forEach(function(d){
+    var u = d.getAttribute("data-url");
+    urls[u] = true;
+    var sb = d.querySelector(".source-box a");
+    if(!sb || sb.getAttribute("href") !== u) noSrc++;
+  });
+  var distinct = Object.keys(urls).length;
+  checks.push([docs.length === 12, "Book sections = 12 (Foreword + Preface + Ch 1–8 + Index + About; mile: " + docs.length + ")"]);
+  checks.push([count(".sb-link") === 24, "Sidebar entries = 24 (mile: " + count(".sb-link") + ")"]);
+  checks.push([count(".source-box") === 12, "Source boxes = 12 (har book section ke ant me ek; mile: " + count(".source-box") + ")"]);
+  checks.push([noSrc === 0, "Har section ki Source line usi ke book URL se judi hai (bina Source wale: " + noSrc + ")"]);
+  checks.push([distinct === 1, "Distinct Source URLs = 1 (mile: " + distinct + ")"]);
+  checks.push([count("[data-faq]") === 36, "FAQs = 36 (mile: " + count("[data-faq]") + ")"]);
+  var badFaq = 0;
+  document.querySelectorAll("[data-faq]").forEach(function(f){
+    var q = (f.querySelector(".faq-q") || {}).textContent || "";
+    var a = (f.querySelector(".faq-a") || {}).textContent || "";
+    if(/^\s*(q|a)\s*$/i.test(q) || /^\s*(placeholder|lorem|todo)\b/i.test(q) || /^\s*(placeholder|lorem|todo)\b/i.test(a)) badFaq++;
+  });
+  checks.push([badFaq === 0, "Koi placeholder FAQ nahi (mile: " + badFaq + ")"]);
+  checks.push([count("[data-lab]") === 8, "Labs = 8 (mile: " + count("[data-lab]") + ")"]);
+  checks.push([count(".fig") === 21, "Figures = 21 (mile: " + count(".fig") + ")"]);
+  checks.push([count(".tbl-wrap table") === 16, "Tables = 16 (15 content + 1 Trust cross-check; mile: " + count(".tbl-wrap table") + ")"]);
+  var names = ["De Mauro","Schweigert","Nader","Gentile","Enzo","Rebecca","Maicol","Giulia","Santoshi","Alex","Andrea","Nilesh","Srivastava"];
+  var text = visibleText();
+  var foundNames = names.filter(function(n){ return text.indexOf(n) !== -1; });
+  checks.push([foundNames.length === 0, "Visible text me koi personal name nahi (mile: " + (foundNames.length ? foundNames.join(", ") : "koi nahi") + ")"]);
+  checks.push([document.querySelectorAll('[loading="lazy"]').length === 0, "Koi lazy-loading figure nahi (mile: " + document.querySelectorAll('[loading="lazy"]').length + ")"]);
+  checks.push([hinglishCount() >= 500, "Hinglish markers ≥ 500 (mile: " + hinglishCount() + ")"]);
+  var pass = checks.every(function(c){ return c[0]; });
+  var res = document.getElementById("check-result");
+  res.hidden = false; res.className = "check-result " + (pass ? "pass" : "fail");
+  res.innerHTML = "<strong>" + (pass ? "TRUST CHECK: PASS — sab kuch included hai" : "TRUST CHECK: FAIL — neeche wali jaanch dekho") + "</strong><ul>" +
+    checks.map(function(c){ return "<li>" + (c[0] ? "✓ " : "✗ ") + c[1] + "</li>"; }).join("") + "</ul>";
+  res.scrollIntoView({behavior:"smooth", block:"center"});
+}); }
+
+
+/* ---------- Labs ---------- */
+window.lab1Run = function(){
+  var temp = parseInt(document.getElementById("lab1-temp").value, 10) / 100;
+  document.getElementById("lab1-temp-val").textContent = temp.toFixed(2);
+  var cands = [["Rome", 0.47], ["Paris", 0.20], ["London", 0.15], ["Milan", 0.10], ["Venice", 0.08]];
+  var pick = sampleWord(cands, temp);
+  document.getElementById("lab1-out").innerHTML = "Prompt: <b>The capital of Italy is</b><br>Model ka agla word: <b>" + pick + "</b><br>Temperature: " + temp.toFixed(2) + " — Rome ki probability book ke hisaab se 0.47 hai.";
+};
+function sampleWord(cands, temp){
+  var T = temp + 0.05;
+  var weights = cands.map(function(c){ return Math.pow(c[1], 1 / T); });
+  var total = weights.reduce(function(a, b){ return a + b; }, 0);
+  var r = Math.random() * total, acc = 0;
+  for(var i = 0; i < cands.length; i++){
+    acc += weights[i];
+    if(r < acc) return cands[i][0];
+  }
+  return cands[0][0];
+}
+window.lab1RunMany = function(){
+  var counts = {"Rome": 0, "Paris": 0, "London": 0, "Milan": 0, "Venice": 0};
+  var temp = parseInt(document.getElementById("lab1-temp").value, 10) / 100;
+  var cands = [["Rome", 0.47], ["Paris", 0.20], ["London", 0.15], ["Milan", 0.10], ["Venice", 0.08]];
+  for(var n = 0; n < 10; n++){
+    counts[sampleWord(cands, temp)]++;
+  }
+  var lines = Object.keys(counts).map(function(k){ return k + ": " + counts[k] + " baar"; });
+  document.getElementById("lab1-out").innerHTML = "10 baar chalaya (temperature " + temp.toFixed(2) + "):<br>" + lines.join("<br>") + "<br>Low temperature par Rome hamesha jeetta hai — high par randomness badhti hai.";
+};
+window.lab2Run = function(){
+  var msg = document.getElementById("lab2-msg").value || "hello";
+  var lower = msg.toLowerCase();
+  var reply;
+  if(lower.indexOf("how are you") !== -1 || lower.indexOf("how") !== -1){
+    reply = "Ahoy, matey! Me sails be smooth as a calm sea, and the wind be at me back. How be ye doin', me hearty?";
+  } else if(lower.indexOf("bye") !== -1 || lower.indexOf("exit") !== -1){
+    reply = "Fair winds to ye, matey! The sea will miss ye till we meet again, arrr!";
+  } else if(lower.indexOf("name") !== -1){
+    reply = "Me name be Pirate Bot, scourge o' the seven seas and keeper o' the finest treasure maps, arrr!";
+  } else {
+    reply = "Arrr, matey! Ye said: '" + msg + "' — a fine question for a pirate! Me compass says the answer be hidden in the deep, but me heart says: sail on, brave sailor!";
+  }
+  document.getElementById("lab2-out").innerHTML = "<b>Tum:</b> " + msg + "<br><b>Pirate bot:</b> " + reply + "<br><span style='color:#9ee939'>Memory: none — bot ko pichla message yaad nahi (stateless).</span>";
+};
+window.lab3Run = function(){
+  var inst = document.getElementById("lab3-inst").value;
+  var ctx = document.getElementById("lab3-ctx").value;
+  var food = document.getElementById("lab3-food").value;
+  var fmt = document.getElementById("lab3-fmt").value;
+  var prompt = "Instruction: " + inst + ".\nContext: " + ctx + ".\nInput data: " + food + ".\nOutput indicator: Please respond in this format — " + fmt + ".";
+  document.getElementById("lab3-out").innerHTML = "<b>Tumhara prompt template:</b><br>" + prompt.replace(/\n/g, "<br>") + "<br><br>Yehi 4 parts hain — instruction, context, input data, output indicator (Ch 3).";
+};
+window.lab4Run = function(){
+  var qx = parseFloat(document.getElementById("lab4-qx").value);
+  var qy = parseFloat(document.getElementById("lab4-qy").value);
+  if(isNaN(qx) || isNaN(qy)){ document.getElementById("lab4-out").textContent = "Q ke coordinates numbers me daalo (0 se 1 ke beech)."; return; }
+  var pets = [["Tessa", 0.8, 0.7], ["Barbie", 0.3, 0.8], ["Tilly", 0.1, 0.6], ["Kit", 0.7, 0.4], ["Fox", 0.2, 0.3], ["Brian", 0.8, 0.1]];
+  var rows = pets.map(function(p){
+    var d = Math.sqrt(Math.pow(p[1] - qx, 2) + Math.pow(p[2] - qy, 2));
+    return [p[0], d];
+  });
+  rows.sort(function(a, b){ return a[1] - b[1]; });
+  var lines = rows.map(function(r, i){ return (i + 1) + ". " + r[0] + " — distance " + r[1].toFixed(2) + (i < 3 ? "  ★ TOP 3" : ""); });
+  document.getElementById("lab4-out").innerHTML = "Query Q (" + qx + ", " + qy + ") se distances:<br>" + lines.join("<br>") + "<br><br>Top 3 retrieve honge: <b>" + rows[0][0] + ", " + rows[1][0] + ", " + rows[2][0] + "</b>.";
+};
+window.lab5Run = function(){
+  var expr = document.getElementById("lab5-expr").value;
+  var parts = expr.split("*");
+  if(parts.length !== 2){ document.getElementById("lab5-out").textContent = "Expression aise likho: number * number (jaise 8473.232 * 23214.11)."; return; }
+  var a = parseFloat(parts[0].trim()), b = parseFloat(parts[1].trim());
+  if(isNaN(a) || isNaN(b)){ document.getElementById("lab5-out").textContent = "Dono numbers hone chahiye."; return; }
+  var res = a * b;
+  document.getElementById("lab5-out").innerHTML = "Agent ne calculator tool ko call kiya: " + a + " × " + b + " = <b>" + res.toLocaleString("en-US", {maximumFractionDigits: 4}) + "</b><br>LLM khud calculate nahi karta — tool sahi jawab deta hai (Ch 5).";
+};
+window.lab5Debt = function(){
+  var m = parseFloat(document.getElementById("lab5-mary").value);
+  var j = parseFloat(document.getElementById("lab5-john").value);
+  var a = parseFloat(document.getElementById("lab5-aldo").value);
+  if(isNaN(m) || isNaN(j) || isNaN(a)){ document.getElementById("lab5-out").textContent = "Teeno amounts numbers me daalo."; return; }
+  var avg = (m + j - a) / 3;
+  document.getElementById("lab5-out").innerHTML = "Agent ne calculator tool ko call kiya: (" + m + " + " + j + " − " + a + ") / 3 = <b>$" + avg.toFixed(2) + "</b><br>Book ka answer: $75.07 (default values ke saath).";
+};
+window.lab6Run = function(){
+  var kind = document.getElementById("lab6-kind").value;
+  var map = {
+    "single": ["Type 0 — Single agent", "Ek agent apne tools ke saath poora kaam karta hai. Simple kaam ke liye yahi kaafi hai — jaise ek chatbot jo ek sawaal ka jawab de."],
+    "pipeline": ["Type 1 — Pipeline", "Agents ek ke baad ek — pehle ka output dusre ka input. Example: Healthy Chef — chef → dietitian (Ch 3 aur Ch 6)."],
+    "parallel": ["Type 2 — Parallel team", "Kai agents ek saath alag-alag hissa karte hain. Jab kaam ke hisse independent hon, to parallel tez hota hai."],
+    "supervisor": ["Type 3 — Supervisor", "Ek supervisor agent baaki agents ko kaam baantta hai aur result check karta hai. Example: CopyGenie — planner, copywriter, supervisor (Ch 6)."]
+  };
+  var r = map[kind];
+  document.getElementById("lab6-out").innerHTML = "<b>" + r[0] + "</b><br>" + r[1];
+};
+window.lab7Run = function(){
+  var dateStr = document.getElementById("lab7-date").value;
+  if(!dateStr){ document.getElementById("lab7-out").textContent = "Ek date chuno."; return; }
+  var end = new Date(2026, 11, 31);
+  var last = new Date(dateStr + "T00:00:00");
+  var days = Math.round((end - last) / 86400000);
+  var seg = days < 0 ? "Future date — endpoint 31 Dec 2026 se aage hai" : (days <= 30 ? "Recent (30 din ke andar)" : (days <= 90 ? "Warm (30–90 din)" : "Cold (90+ din)"));
+  document.getElementById("lab7-out").innerHTML = "Last purchase: " + dateStr + "<br>Endpoint: 31 December 2026<br>Days ago: <b>" + days + "</b><br>Segment: <b>" + seg + "</b>";
+};
+window.lab7Sample = function(){
+  document.getElementById("lab7-date").value = "2025-03-10";
+  window.lab7Run();
+  var out = document.getElementById("lab7-out");
+  out.innerHTML += "<br><br>CUST002 ka sample: Sleep Lamp 2025-01-25 ($439.96), Essential Oil Diffuser 2025-03-10 ($288.00) — latest purchase 2025-03-10.";
+};
+window.lab8Run = function(){
+  var opt = document.getElementById("lab8-opt").value;
+  var months = parseInt(document.getElementById("lab8-months").value, 10) || 6;
+  var msg;
+  if(opt === "free"){
+    msg = "<b>Hugging Face Spaces — Free tier</b><br>Cost: <b>$0</b> (" + months + " mahine)<br>⚠️ App har kuch ghanton me restart hoti hai aur disk wipe ho jati hai — data persist nahi karta.";
+  } else if(opt === "paid"){
+    msg = "<b>Hugging Face Spaces — Paid (4 GB RAM)</b><br>Cost: $5–60/month × " + months + " mahine = <b>$" + (5 * months) + " – $" + (60 * months) + "</b><br>Disk persist karta hai, restart nahi hota.";
+  } else if(opt === "cloud"){
+    msg = "<b>Cloud (managed)</b><br>Cost: provider aur usage par depend karta hai — book me koi fixed number nahi diya gaya.<br>Scale aasan hai, lekin cost aur setup tumhara.";
+  } else {
+    msg = "<b>Self-hosted (apna server)</b><br>Cost: server + maintenance — book me koi fixed number nahi diya gaya.<br>Poora control tumhara, lekin maintenance bhi tumhari.";
+  }
+  document.getElementById("lab8-out").innerHTML = msg;
+};
+
+route();
+</script>
+</body>
+</html>

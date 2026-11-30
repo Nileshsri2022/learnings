@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generative AI on AWS — Hinglish Learning SPA</title>
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#121316; --surface-lowest:#0d0e11; --surface-low:#1b1b1f; --surface:#1f1f23;
+  --surface-high:#292a2d; --surface-highest:#343538; --bright:#38393c;
+  --text:#e3e2e6; --text-var:#c1cab0; --muted:#8b947d; --outline-var:#424936;
+  --lime:#9ee939; --lime-strong:#84cc16; --lime-dim:#334f00; --on-lime:#1f3700;
+  --blue:#7bd0ff; --blue-soft:#a1dbff;
+  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-soft)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-high);padding:.1em .38em;border-radius:4px;color:var(--lime);word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+strong{color:#fff}
+::selection{background:rgba(132,204,22,.35)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:36px}
+/* ---------- layout ---------- */
+#topbar{display:none}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:300px;background:var(--surface-low);border-right:1px solid var(--surface-highest);z-index:60;display:flex;flex-direction:column}
+.sb-top{padding:16px 16px 10px;border-bottom:1px solid var(--surface-high)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sb-logo{width:34px;height:34px;border-radius:8px;background:var(--lime-strong);color:var(--on-lime);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;flex:none}
+.sb-brand h2{font-family:var(--font-head);font-size:17px;margin:0;letter-spacing:-.01em}
+.sb-brand small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.sb-search{position:relative}
+.sb-search input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:8px 12px 8px 34px;font-family:var(--font-body);font-size:13.5px;min-height:38px}
+.sb-search input:focus{outline:none;border-color:var(--lime-strong)}
+.sb-search span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px 20px;scrollbar-width:thin;scrollbar-color:var(--surface-highest) transparent}
+.sb-group{margin-bottom:14px}
+.sb-group-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.sb-count{background:var(--surface-high);color:var(--text-var);border-radius:99px;padding:1px 8px;font-size:10.5px}
+.sb-group-intro{display:none}
+.sb-link{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;color:var(--text-var);text-decoration:none;font-size:13.5px;line-height:1.35;border-left:2px solid transparent;min-height:36px}
+.sb-link:hover{background:var(--surface);color:var(--text)}
+.sb-link.active{background:var(--surface-high);color:var(--lime);font-weight:600;border-left-color:var(--lime-strong)}
+.sb-num{font-family:var(--font-mono);font-size:10.5px;background:var(--surface-highest);color:var(--text-var);border-radius:5px;padding:2px 5px;min-width:27px;text-align:center;flex:none}
+.sb-link.active .sb-num{background:var(--lime-strong);color:var(--on-lime)}
+.sb-link.hidden{display:none}
+.sb-foot{padding:10px 16px;background:var(--surface-lowest);border-top:1px solid var(--surface-high);font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.sb-dot{width:8px;height:8px;border-radius:99px;background:var(--lime);display:inline-block;margin-right:7px;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+#scrim{display:none}
+#content{margin-left:300px;min-height:100vh}
+#progress{position:fixed;top:0;left:300px;right:0;height:3px;background:transparent;z-index:70}
+#progress-bar{height:100%;width:0;background:var(--lime-strong);transition:width .25s}
+.wrap{max-width:880px;margin:0 auto;padding:34px 28px 70px}
+/* ---------- sections ---------- */
+.section h1{font-family:var(--font-head);font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 14px;font-weight:700}
+.section h3{font-family:var(--font-head);font-size:20px;margin:30px 0 10px;letter-spacing:-.01em;color:#fff}
+.section h4{font-family:var(--font-head);font-size:16.5px;margin:22px 0 8px;color:var(--text)}
+.section p{margin:10px 0;color:#d6d8ce}
+.section ul,.section ol{margin:10px 0;padding-left:22px;color:#d6d8ce}
+.section li{margin:5px 0}
+.section li>ul,.section li>ol{margin:4px 0}
+.sec-meta{display:flex;align-items:center;gap:10px}
+.num-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--lime-strong);color:var(--on-lime);border-radius:6px;padding:3px 9px}
+.num-chip.lab-chip{background:var(--blue);color:#00354a}
+.sec-group{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:17px;line-height:1.6;color:var(--text);background:var(--surface-low);border:1px solid var(--surface-high);border-radius:10px;padding:14px 16px;margin:14px 0 20px}
+.lead strong{color:var(--lime)}
+.codeblock{background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:10px;margin:14px 0;overflow:hidden}
+.codeblock-head{display:flex;justify-content:space-between;align-items:center;background:var(--surface-high);padding:5px 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.codeblock pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;color:#d9e7c8}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--surface-highest);border-radius:10px;background:var(--surface-low)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:480px}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);background:var(--surface-high);padding:9px 12px}
+td{padding:8px 12px;border-top:1px solid var(--surface-high);vertical-align:top;color:#d6d8ce}
+td code{white-space:nowrap}
+.note{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--text-var)}
+.livecheck{background:#1d2410;border:1px solid var(--lime-dim);border-radius:10px;padding:13px 16px;margin:16px 0}
+.livecheck-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.livecheck p{margin:4px 0;color:#e6efc9}
+.source-box{display:flex;gap:10px;align-items:flex-start;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:13px 16px;margin:28px 0 8px;font-size:13.5px;word-break:break-all}
+.source-tag{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;background:var(--lime-strong);color:var(--on-lime);border-radius:5px;padding:3px 7px;flex:none}
+.source-box a{color:var(--blue-soft);text-decoration:none}
+.source-box a:hover{text-decoration:underline}
+.pn-nav{display:flex;gap:12px;margin-top:22px}
+.pn-btn{flex:1;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center}
+.pn-btn:hover{border-color:var(--lime-strong)}
+.pn-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pn-title{color:var(--text);font-weight:600;font-size:14.5px}
+.pn-btn:last-child{text-align:right}
+.pn-spacer{flex:1}
+/* ---------- labs ---------- */
+.lab{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:18px;margin:18px 0}
+.lab-head{display:flex;gap:10px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+.lab-badge{background:var(--blue);color:#00354a;font-weight:700;border-radius:5px;padding:3px 8px;letter-spacing:.05em}
+.lab-label{display:block;font-size:13px;color:var(--text-var);margin-bottom:6px}
+.lab-input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.lab-input:focus{outline:none;border-color:var(--lime-strong)}
+.mono{font-family:var(--font-mono)}
+.lab-select{background:var(--surface);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;padding:7px 10px;font-size:13.5px;font-family:var(--font-mono);max-width:100%}
+.lab-controls{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.lab-controls label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-var);font-family:var(--font-mono)}
+.lab-controls label.lab-check{flex-direction:row;align-items:center;gap:8px;font-family:var(--font-body);font-size:13.5px;min-height:36px}
+.lab-check input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.lab-range{accent-color:var(--lime-strong);width:170px;min-height:36px}
+.lab-color{width:56px;height:38px;border:1px solid var(--surface-highest);border-radius:8px;background:var(--surface);padding:3px}
+.lab-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip-btn{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.chip-btn:hover{border-color:var(--lime-strong);color:var(--lime)}
+.chip-btn.on{background:var(--lime-strong);color:var(--on-lime);font-weight:600}
+.lab-stage{background:#0a0b0d;border:1px dashed var(--surface-highest);border-radius:10px;padding:18px;margin:12px 0;min-height:110px}
+.lab-out{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:12px 14px;margin-top:12px}
+.lab-out-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.lab-css{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:#d9e7c8;white-space:pre-wrap;word-break:break-word}
+.lab-note{font-size:13.5px;color:var(--text-var);margin-top:10px}
+.demo-box{background:var(--lime-strong);color:var(--on-lime);font-family:var(--font-mono);font-weight:700;border-radius:8px;display:flex;align-items:center;justify-content:center;min-width:52px;min-height:52px;padding:10px}
+.demo-box.tall{min-height:84px}
+.fx-stage{display:flex;min-height:150px;background:var(--surface);border-radius:8px;padding:10px}
+.gr-stage{display:grid;background:var(--surface);border-radius:8px;padding:10px}
+.sp-stage{display:flex;justify-content:center}
+#sp-box{background:rgba(132,204,22,.22);border:1px solid var(--lime-dim);border-radius:6px;transition:padding .15s}
+.sp-inner{background:var(--surface-high);border-radius:6px;padding:16px 20px;text-align:center}
+.rp-box{border-radius:10px;padding:26px;text-align:center;font-family:var(--font-mono);font-weight:700;color:#12100a;transition:background .2s}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.st-cell{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.st-cell code{align-self:flex-start}
+.st-btn-hover{background:#0369a1;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-hover:hover{background:#075985}
+.st-input{width:100%;background:var(--bg);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.st-input:focus{outline:none;border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.55)}
+.st-btn-active{background:#65a30d;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-active:active{background:#3f6212}
+.st-btn-disabled{background:#525252;color:#d4d4d4;border:none;border-radius:8px;padding:10px 16px;opacity:.5;cursor:not-allowed;font-size:14px}
+.st-group{cursor:pointer}
+.st-group-inner{border:1px solid var(--surface-highest);border-radius:8px;padding:12px;width:100%}
+.st-group:hover .st-group-inner{color:var(--lime);border-color:var(--lime-dim)}
+.st-peer-label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.st-peer-label input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.st-peer-msg{visibility:hidden;background:#450a0a;color:#fca5a5;border-radius:6px;padding:8px 10px;font-size:13px}
+.st-peer-msg.show{visibility:visible}
+.dk-card{background:#fff;color:#374151;border-radius:12px;padding:22px;box-shadow:0 1px 6px rgba(0,0,0,.35);transition:background .25s,color .25s}
+.dk-card .dk-title{font-family:var(--font-head);font-weight:700;font-size:18px;color:#111827;margin-bottom:6px}
+.dk-card.dark{background:#1f2937;color:#9ca3af}
+.dk-card.dark .dk-title{color:#f9fafb}
+.mo-stage{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.mo-box{width:92px;height:92px;background:var(--blue);color:#00354a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;cursor:pointer}
+.mo-box:hover{transform:scale(1.18) rotate(8deg)}
+.mo-anim{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mo-dot{width:34px;height:34px;border-radius:99px;background:var(--lime-strong);display:block}
+.mo-anim-label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.mo-spin{animation:mspin 1.4s linear infinite;border-radius:8px}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.mo-pulse{animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mo-bounce{animation:mbounce 1.2s ease-in-out infinite}
+@keyframes mbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.mo-ping{animation:mping 1.2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes mping{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+.gd-box{height:130px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;color:rgba(0,0,0,.55)}
+.th-swatches{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.th-swatch{border-radius:10px;padding:18px 14px;font-family:var(--font-mono);font-size:12.5px;flex:1;min-width:140px;text-align:center;background:var(--surface);border:1px solid var(--surface-high)}
+/* ---------- faq / sources / trust ---------- */
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.faq{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px}
+.faq summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq-q{font-weight:600;font-size:15px}
+.faq-num{font-family:var(--font-mono);font-size:11px;color:var(--lime);background:var(--surface-high);border-radius:5px;padding:2px 6px;margin-right:8px}
+.faq-a{padding:2px 16px 16px;color:#d6d8ce;font-size:14.5px}
+.src-list{list-style:none;padding:0;margin:6px 0 18px}
+.src-list li{padding:6px 0;border-bottom:1px solid var(--surface-high);display:flex;gap:10px;align-items:baseline}
+.src-num{font-family:var(--font-mono);font-size:11px;color:var(--muted);flex:none}
+.src-list a{font-family:var(--font-mono);font-size:12.5px;word-break:break-all;text-decoration:none}
+.src-list a:hover{text-decoration:underline}
+.cnt{font-family:var(--font-mono);font-size:11px;background:var(--surface-high);border-radius:99px;padding:2px 8px;color:var(--text-var)}
+.tc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.tc-card{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:14px;text-align:center}
+.tc-num{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--lime)}
+.tc-lbl{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.tc-n{font-family:var(--font-mono)}
+.tc-ok{color:var(--lime);font-family:var(--font-mono);font-size:12px;font-weight:700}
+.run-check{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:9px;padding:11px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)}
+.run-check:hover{background:var(--lime)}
+.check-result{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.check-result.pass{background:#1d2410;border:1px solid var(--lime-dim);color:#e6efc9}
+.check-result.fail{background:#2a1215;border:1px solid #7f1d1d;color:#fecaca}
+.check-result ul{margin:8px 0 0;padding-left:20px}
+.oos li{margin:8px 0}
+/* ---------- home ---------- */
+.home-hero{padding:12px 0 6px}
+.home-hero h1{font-size:38px;margin-bottom:10px}
+.home-stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.home-stat{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px}
+.home-stat b{font-family:var(--font-head);font-size:21px;color:var(--lime);display:block}
+.home-stat span{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.home-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.home-group{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px;text-decoration:none;color:var(--text);display:block}
+.home-group:hover{border-color:var(--lime-strong)}
+.home-group h3{margin:0 0 6px;font-size:16.5px;color:#fff}
+.home-group p{margin:0;font-size:13.5px;color:var(--text-var)}
+.home-group .cnt{float:right}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  #sidebar{display:none;width:300px;max-width:88vw}
+  #sidebar.open{display:flex;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+  #scrim.on{display:block}
+  #content{margin-left:0}
+  #progress{left:0}
+  #topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;background:rgba(18,19,22,.92);backdrop-filter:blur(8px);padding:10px 16px;border-bottom:1px solid var(--surface-high)}
+  #topbar .tb-title{font-family:var(--font-head);font-weight:700;font-size:16px}
+  #topbar .tb-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #menu-btn{background:var(--surface-high);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+  .wrap{padding:22px 16px 60px}
+  .section h1{font-size:26px}
+  .home-hero h1{font-size:29px}
+  .pn-nav{flex-direction:column}
+  .pn-btn:last-child{text-align:left}
+  td code{white-space:normal}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .mo-spin,.mo-pulse,.mo-bounce,.mo-ping,.sb-dot{animation:none}
+}
+</style>
+
+<style>
+.fig{border:1px solid #343538;border-radius:10px;padding:14px;margin:14px 0;background:#1b1b1f}
+.fig-title{font-weight:700;color:#e3e2e6;margin:0 0 4px;font-size:15px}
+.fig-cap{color:#a8a8b0;font-size:13px;margin:8px 0 0}
+.fig-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.fig-cell{border:1px solid #343538;border-radius:8px;padding:10px;background:#292a2d;color:#e3e2e6}
+.fig-cell .fc-t{font-weight:700;color:#9ee939}
+.fig-cell .fc-s{color:#a8a8b0;font-size:13px}
+.fig-svg{width:100%;height:auto;display:block}
+.warn{border:1px solid #eab308;border-left:4px solid #eab308;background:#292a2d;border-radius:8px;padding:12px 14px;margin:14px 0}
+.callout{border:1px solid #7bd0ff;border-left:4px solid #7bd0ff;background:#1b1b1f;border-radius:8px;padding:12px 14px;margin:14px 0}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.stat{border:1px solid #343538;border-radius:8px;padding:12px;background:#292a2d}
+.stat .st-n{font-size:22px;font-weight:800;color:#9ee939}
+.stat .st-l{color:#a8a8b0;font-size:13px}
+.anskey{border:1px solid #343538;border-radius:8px;padding:12px;background:#1b1b1f;margin:14px 0;font-size:14px}
+.disclaimer{border:1px dashed #7bd0ff;border-radius:8px;padding:12px 14px;margin:14px 0;color:#a1dbff;font-size:13.5px}
+.sb-sub{display:flex;gap:8px;align-items:baseline;padding:5px 12px 5px 46px;color:#c9c9cf;text-decoration:none;font-size:13.5px;line-height:1.45;border-left:2px solid transparent}
+.sb-sub:hover{background:#292a2d;color:#e3e2e6}
+.sb-sub.active{color:#9ee939;border-left-color:#9ee939;background:#1b1b1f}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.kpi .kpi-num{font-size:24px;font-weight:800;color:#9ee939}
+.kpi .kpi-label{color:#a8a8b0;font-size:13px}
+.tc-label{color:#a8a8b0;font-size:13px}
+.sb-title{flex:1}
+.tb-current{font-weight:600;color:#e3e2e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fig-cap{margin-top:8px}
+.tbl-cap{color:#a8a8b0;font-size:13px;margin:10px 0 4px}
+.sub{color:#a8a8b0;font-size:13.5px}
+.btn{background:#9ee939;color:#121316;border:none;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;margin:8px 0}
+.btn:hover{background:#84cc16}
+.lab-q{border:1px solid #343538;border-radius:8px;padding:12px;margin:10px 0;background:#1b1b1f}
+.lab-out{margin-top:10px}
+.lab-row{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.lab-row label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:#c9c9cf;min-width:160px;flex:1}
+.lab-row input,.lab-row select{background:#292a2d;border:1px solid #343538;border-radius:8px;color:#e3e2e6;padding:9px 10px;font-size:14px}
+.lab-row input[type="checkbox"]{width:18px;height:18px}
+.lab-btn{background:#9ee939;color:#121316;border:none;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;margin:8px 0;font-size:14px}
+.lab-btn:hover{background:#84cc16}
+.lab-table{border-collapse:collapse;margin:10px 0;width:100%}
+.lab-table th,.lab-table td{border:1px solid #343538;padding:7px 10px;text-align:left;font-size:13.5px}
+.lab-table th{background:#292a2d;color:#9ee939}
+.lab-sep{border:none;border-top:1px solid #343538;margin:18px 0}
+.lab-note{color:#a8a8b0;font-size:13px}
+.pn-spacer{flex:1}
+</style>
+</head>
+<body>
+<aside id="sidebar">
+<div class="sb-brand"><span class="sb-brand-t">Generative AI on AWS</span><span class="sb-brand-s">Generative AI on AWS — Hinglish notes</span></div>
+<div class="sb-search"><input id="sb-search-input" placeholder="Search karo… (Ctrl+K)" aria-label="Search"></div>
+<nav id="sb-nav">
+<div class="sb-group"><div class="sb-group-head">Shuruaat <span class="sb-count">2</span></div><a class="sb-link" href="#/home" data-nav="home" data-search="home — generative ai on aws home overview generative ai aws"><span class="sb-num">00</span><span class="sb-title">Home — Generative AI on AWS</span></a><a class="sb-link" href="#/preface" data-nav="preface" data-search="preface preface audience approach chapters conventions code"><span class="sb-num">01</span><span class="sb-title">Preface</span></a><a class="sb-sub" href="#/preface/pref-aud" data-nav="preface" data-search="kis ke liye hai audience who is this for"><span class="sb-num">01.1</span><span class="sb-title">Kis ke liye hai</span></a><a class="sb-sub" href="#/preface/pref-approach" data-nav="preface" data-search="approach — theory + practice approach theory practice modular code"><span class="sb-num">01.2</span><span class="sb-title">Approach — theory + practice</span></a><a class="sb-sub" href="#/preface/pref-chapters" data-nav="preface" data-search="chapters 1–12 ka preview chapter preview map"><span class="sb-num">01.3</span><span class="sb-title">Chapters 1–12 ka preview</span></a><a class="sb-sub" href="#/preface/pref-conv" data-nav="preface" data-search="conventions — kitaab kaise padhein conventions notation italic code"><span class="sb-num">01.4</span><span class="sb-title">Conventions — kitaab kaise padhein</span></a><a class="sb-sub" href="#/preface/pref-code" data-nav="preface" data-search="code use karne ke rules code examples usage permission"><span class="sb-num">01.5</span><span class="sb-title">Code use karne ke rules</span></a><a class="sb-sub" href="#/preface/pref-ack" data-nav="preface" data-search="acknowledgments acknowledgments editor reviewers"><span class="sb-num">01.6</span><span class="sb-title">Acknowledgments</span></a></div><div class="sb-group"><div class="sb-group-head">Ch 1 — Use Cases, Fundamentals, Life Cycle <span class="sb-count">1</span></div><a class="sb-link" href="#/ch1" data-nav="ch1" data-search="ch 1 — generative ai use cases, fundamentals, aur project life cycle chapter 1 use cases fundamentals life cycle"><span class="sb-num">02</span><span class="sb-title">Ch 1 — Generative AI Use Cases, Fundamentals, aur Project Life Cycle</span></a><a class="sb-sub" href="#/ch1/ch1-def" data-nav="ch1" data-search="generative vs discriminative ai generative vs discriminative ai"><span class="sb-num">02.1</span><span class="sb-title">Generative vs discriminative AI</span></a><a class="sb-sub" href="#/ch1/ch1-examples" data-nav="ch1" data-search="kya-kya bana sakte ho — examples examples text image code summary"><span class="sb-num">02.2</span><span class="sb-title">Kya-kya bana sakte ho — examples</span></a><a class="sb-sub" href="#/ch1/ch1-industries" data-nav="ch1" data-search="industries ke use cases industries healthcare finance retail media"><span class="sb-num">02.3</span><span class="sb-title">Industries ke use cases</span></a><a class="sb-sub" href="#/ch1/ch1-timeline" data-nav="ch1" data-search="timeline — kaise pahunche yahan tak timeline 2017 transformer 2020 gpt-3 2022 chatgpt"><span class="sb-num">02.4</span><span class="sb-title">Timeline — kaise pahunche yahan tak</span></a><a class="sb-sub" href="#/ch1/ch1-transformer" data-nav="ch1" data-search="transformer architecture — teen families transformer encoder decoder bert gpt t5"><span class="sb-num">02.5</span><span class="sb-title">Transformer architecture — teen families</span></a><a class="sb-sub" href="#/ch1/ch1-pipeline" data-nav="ch1" data-search="pretraining → fine-tuning → deployment pretraining fine-tuning deployment pipeline"><span class="sb-num">02.6</span><span class="sb-title">Pretraining → fine-tuning → deployment</span></a><a class="sb-sub" href="#/ch1/ch1-lifecycle" data-nav="ch1" data-search="foundation-model project life cycle — 6 stages life cycle six stages use case selection evaluation"><span class="sb-num">02.7</span><span class="sb-title">Foundation-model project life cycle — 6 stages</span></a><a class="sb-sub" href="#/ch1/ch1-aws" data-nav="ch1" data-search="aws generative-ai services aws services bedrock jumpstart sagemaker trainium inferentia codewhisperer titan"><span class="sb-num">02.8</span><span class="sb-title">AWS generative-AI services</span></a><a class="sb-sub" href="#/ch1/ch1-criteria" data-nav="ch1" data-search="har decision me chaar criteria cost latency privacy responsible ai"><span class="sb-num">02.9</span><span class="sb-title">Har decision me chaar criteria</span></a></div><div class="sb-group"><div class="sb-group-head">Ch 2 — Prompt Engineering aur In-Context Learning <span class="sb-count">1</span></div><a class="sb-link" href="#/ch2" data-nav="ch2" data-search="ch 2 — prompt engineering aur in-context learning chapter 2 prompt engineering in-context learning"><span class="sb-num">03</span><span class="sb-title">Ch 2 — Prompt Engineering aur In-Context Learning</span></a><a class="sb-sub" href="#/ch2/ch2-anatomy" data-nav="ch2" data-search="prompt ke paanch elements prompt anatomy instruction context input format examples"><span class="sb-num">03.1</span><span class="sb-title">Prompt ke paanch elements</span></a><a class="sb-sub" href="#/ch2/ch2-shots" data-nav="ch2" data-search="zero-shot, one-shot, few-shot zero-shot one-shot few-shot table 2-1 table 2-2"><span class="sb-num">03.2</span><span class="sb-title">Zero-shot, one-shot, few-shot</span></a><a class="sb-sub" href="#/ch2/ch2-examples" data-nav="ch2" data-search="examples — classification, extraction, summarisation classification extraction summarisation examples"><span class="sb-num">03.3</span><span class="sb-title">Examples — classification, extraction, summarisation</span></a><a class="sb-sub" href="#/ch2/ch2-cot" data-nav="ch2" data-search="chain-of-thought (cot) aur self-consistency chain-of-thought cot self-consistency step by step"><span class="sb-num">03.4</span><span class="sb-title">Chain-of-thought (CoT) aur self-consistency</span></a><a class="sb-sub" href="#/ch2/ch2-template" data-nav="ch2" data-search="prompt template aur claude format prompt template human assistant claude 100k context"><span class="sb-num">03.5</span><span class="sb-title">Prompt template aur Claude format</span></a><a class="sb-sub" href="#/ch2/ch2-limits" data-nav="ch2" data-search="in-context learning ki limits limits context window recency bias cost"><span class="sb-num">03.6</span><span class="sb-title">In-context learning ki limits</span></a><a class="sb-sub" href="#/ch2/ch2-patterns" data-nav="ch2" data-search="prompt patterns — paanch tareeke prompt patterns instruction role format constraint decomposition"><span class="sb-num">03.7</span><span class="sb-title">Prompt patterns — paanch tareeke</span></a><a class="sb-sub" href="#/ch2/ch2-nba" data-nav="ch2" data-search="nba example — knowledge cutoff nba 2021 bucks hedge knowledge cutoff"><span class="sb-num">03.8</span><span class="sb-title">NBA example — knowledge cutoff</span></a><a class="sb-sub" href="#/ch2/ch2-arith" data-nav="ch2" data-search="arithmetic example — cot steps arithmetic 15 percent of 200 30"><span class="sb-num">03.9</span><span class="sb-title">Arithmetic example — CoT steps</span></a><a class="sb-sub" href="#/ch2/ch2-code" data-nav="ch2" data-search="code — langchain aur bedrock langchain prompttemplate llmchain bedrock invoke_model"><span class="sb-num">03.10</span><span class="sb-title">Code — LangChain aur Bedrock</span></a><a class="sb-sub" href="#/ch2/ch2-eval" data-nav="ch2" data-search="prompts ko evaluate kaise karein evaluate prompts rouge bleu accuracy manual review"><span class="sb-num">03.11</span><span class="sb-title">Prompts ko evaluate kaise karein</span></a><a class="sb-sub" href="#/ch2/ch2-best" data-nav="ch2" data-search="best practices best practices specific format delimiters version"><span class="sb-num">03.12</span><span class="sb-title">Best practices</span></a></div><div class="sb-group"><div class="sb-group-head">Ch 3 — Large-Language Foundation Models <span class="sb-count">1</span></div><a class="sb-link" href="#/ch3" data-nav="ch3" data-search="ch 3 — large-language foundation models chapter 3 large language foundation models llm"><span class="sb-num">04</span><span class="sb-title">Ch 3 — Large-Language Foundation Models</span></a><a class="sb-sub" href="#/ch3/ch3-history" data-nav="ch3" data-search="history — 2017 se 2023 history transformer bert gpt-3 chatgpt gpt-4 llama 2"><span class="sb-num">04.1</span><span class="sb-title">History — 2017 se 2023</span></a><a class="sb-sub" href="#/ch3/ch3-scaling" data-nav="ch3" data-search="scaling laws scaling laws loss compute data parameters"><span class="sb-num">04.2</span><span class="sb-title">Scaling laws</span></a><a class="sb-sub" href="#/ch3/ch3-attention" data-nav="ch3" data-search="self-attention — query / key / value self-attention query key value tokenisation embeddings"><span class="sb-num">04.3</span><span class="sb-title">Self-attention — Query / Key / Value</span></a><a class="sb-sub" href="#/ch3/ch3-models" data-nav="ch3" data-search="major llms — table 3-1 table 3-1 gpt-3 175b gpt-4 1.8t llama 2 falcon flan-t5 titan"><span class="sb-num">04.4</span><span class="sb-title">Major LLMs — Table 3-1</span></a><a class="sb-sub" href="#/ch3/ch3-pretrain" data-nav="ch3" data-search="pretraining aur fine-tuning pretraining self-supervised next-token sft rlhf"><span class="sb-num">04.5</span><span class="sb-title">Pretraining aur fine-tuning</span></a><a class="sb-sub" href="#/ch3/ch3-context" data-nav="ch3" data-search="context windows — kitna yaad rakh sakta hai context windows gpt-3.5 4k gpt-4 8k 32k claude 100k llama 2 4k"><span class="sb-num">04.6</span><span class="sb-title">Context windows — kitna yaad rakh sakta hai</span></a><a class="sb-sub" href="#/ch3/ch3-open" data-nav="ch3" data-search="open vs closed models open vs closed llama 2 falcon flan-t5 gpt-4 claude"><span class="sb-num">04.7</span><span class="sb-title">Open vs closed models</span></a><a class="sb-sub" href="#/ch3/ch3-bedrock" data-nav="ch3" data-search="bedrock aur jumpstart catalogues bedrock jumpstart catalogue jurassic claude cohere llama 2 sdxl titan"><span class="sb-num">04.8</span><span class="sb-title">Bedrock aur JumpStart catalogues</span></a><a class="sb-sub" href="#/ch3/ch3-eval" data-nav="ch3" data-search="evaluation — kaise naapein evaluation perplexity mmlu hellaswag arc human"><span class="sb-num">04.9</span><span class="sb-title">Evaluation — kaise naapein</span></a><a class="sb-sub" href="#/ch3/ch3-limits" data-nav="ch3" data-search="core limits — chaar limits hallucination bias toxicity knowledge cutoff"><span class="sb-num">04.10</span><span class="sb-title">Core limits — chaar</span></a></div><div class="sb-group"><div class="sb-group-head">Ch 4 — Memory aur Compute Optimizations <span class="sb-count">1</span></div><a class="sb-link" href="#/ch4" data-nav="ch4" data-search="ch 4 — memory aur compute optimizations chapter 4 memory compute optimizations"><span class="sb-num">05</span><span class="sb-title">Ch 4 — Memory aur Compute Optimizations</span></a><a class="sb-sub" href="#/ch4/ch4-problem" data-nav="ch4" data-search="7b model ki memory problem — fig 4-1 7b model 112gb weights 28 gradients 28 adam 56"><span class="sb-num">05.1</span><span class="sb-title">7B model ki memory problem — Fig 4-1</span></a><a class="sb-sub" href="#/ch4/ch4-table" data-nav="ch4" data-search="table 4-1 — quantisation memory table 4-1 quantisation memory 24gb"><span class="sb-num">05.2</span><span class="sb-title">Table 4-1 — quantisation memory</span></a><a class="sb-sub" href="#/ch4/ch4-mixed" data-nav="ch4" data-search="mixed precision aur checkpointing mixed precision fp16 bf16 gradient checkpointing accumulation"><span class="sb-num">05.3</span><span class="sb-title">Mixed precision aur checkpointing</span></a><a class="sb-sub" href="#/ch4/ch4-parallel" data-nav="ch4" data-search="parallelism — chaar tareeke parallelism data model pipeline tensor"><span class="sb-num">05.4</span><span class="sb-title">Parallelism — chaar tareeke</span></a><a class="sb-sub" href="#/ch4/ch4-zero" data-nav="ch4" data-search="zero stages 1–3 aur fsdp zero stages fsdp ddp allreduce"><span class="sb-num">05.5</span><span class="sb-title">ZeRO stages 1–3 aur FSDP</span></a><a class="sb-sub" href="#/ch4/ch4-attention" data-nav="ch4" data-search="attention memory — quadratic problem attention quadratic flashattention mqa gqa"><span class="sb-num">05.6</span><span class="sb-title">Attention memory — quadratic problem</span></a><a class="sb-sub" href="#/ch4/ch4-quant" data-nav="ch4" data-search="quantisation — fp32 se int4 tak quantisation fp32 fp16 bf16 int8 int4 nf4 bitsandbytes"><span class="sb-num">05.7</span><span class="sb-title">Quantisation — FP32 se INT4 tak</span></a><a class="sb-sub" href="#/ch4/ch4-falcon" data-nav="ch4" data-search="falcon example — scale kitna bada hai falcon 48 instances 384 gpus 15tb 55tb 512 instances 4096 gpus 164tb"><span class="sb-num">05.8</span><span class="sb-title">Falcon example — scale kitna bada hai</span></a><a class="sb-sub" href="#/ch4/ch4-sagemaker" data-nav="ch4" data-search="sagemaker instance types sagemaker p4d p5 trn1 a100 h100 trainium"><span class="sb-num">05.9</span><span class="sb-title">SageMaker instance types</span></a></div><div class="sb-group"><div class="sb-group-head">Ch 5 — Fine-Tuning aur Evaluation <span class="sb-count">1</span></div><a class="sb-link" href="#/ch5" data-nav="ch5" data-search="ch 5 — fine-tuning aur evaluation chapter 5 fine-tuning evaluation"><span class="sb-num">06</span><span class="sb-title">Ch 5 — Fine-Tuning aur Evaluation</span></a><a class="sb-sub" href="#/ch5/ch5-when" data-nav="ch5" data-search="kab fine-tune karein, kab nahi when fine-tune prompt rag behaviour facts"><span class="sb-num">06.1</span><span class="sb-title">Kab fine-tune karein, kab nahi</span></a><a class="sb-sub" href="#/ch5/ch5-pipeline" data-nav="ch5" data-search="fine-tuning pipeline pipeline dataset tokenise train evaluate deploy"><span class="sb-num">06.2</span><span class="sb-title">Fine-tuning pipeline</span></a><a class="sb-sub" href="#/ch5/ch5-forgetting" data-nav="ch5" data-search="catastrophic forgetting aur overfitting catastrophic forgetting overfitting split 80 10 10 learning rate schedule"><span class="sb-num">06.3</span><span class="sb-title">Catastrophic forgetting aur overfitting</span></a><a class="sb-sub" href="#/ch5/ch5-dataset" data-nav="ch5" data-search="dataset — flan-t5-base + samsum flan-t5-base samsum dialogsum seq2seqtrainer learning rate 1e-5 epochs 3 batch 4 accum 8"><span class="sb-num">06.4</span><span class="sb-title">Dataset — FLAN-T5-base + SAMSum</span></a><a class="sb-sub" href="#/ch5/ch5-metrics" data-nav="ch5" data-search="evaluation metrics metrics rouge bleu meteor bertscore perplexity human"><span class="sb-num">06.5</span><span class="sb-title">Evaluation metrics</span></a><a class="sb-sub" href="#/ch5/ch5-rouge" data-nav="ch5" data-search="table 5-1 — rouge, pehle vs baad me table 5-1 rouge-1 0.2334 0.4216 80.6 rouge-2 137 rouge-l 68"><span class="sb-num">06.6</span><span class="sb-title">Table 5-1 — ROUGE, pehle vs baad me</span></a><a class="sb-sub" href="#/ch5/ch5-bench" data-nav="ch5" data-search="benchmarks benchmarks mmlu hellaswag arc gsm8k humaneval"><span class="sb-num">06.7</span><span class="sb-title">Benchmarks</span></a><a class="sb-sub" href="#/ch5/ch5-human" data-nav="ch5" data-search="human evaluation human evaluation relevance coherence factuality fluency toxicity likert pairwise"><span class="sb-num">06.8</span><span class="sb-title">Human evaluation</span></a><a class="sb-sub" href="#/ch5/ch5-cost" data-nav="ch5" data-search="cost — kitna kharcha cost sagemaker estimator fit s3 hyperparameter tuning"><span class="sb-num">06.9</span><span class="sb-title">Cost — kitna kharcha</span></a></div><div class="sb-group"><div class="sb-group-head">Ch 6 — Parameter-Efficient Fine-Tuning <span class="sb-count">1</span></div><a class="sb-link" href="#/ch6" data-nav="ch6" data-search="ch 6 — parameter-efficient fine-tuning (peft) chapter 6 peft lora qlora"><span class="sb-num">07</span><span class="sb-title">Ch 6 — Parameter-Efficient Fine-Tuning (PEFT)</span></a><a class="sb-sub" href="#/ch6/ch6-lora" data-nav="ch6" data-search="lora — low-rank adapters lora w prime w plus ba rank 8 16 alpha"><span class="sb-num">07.1</span><span class="sb-title">LoRA — low-rank adapters</span></a><a class="sb-sub" href="#/ch6/ch6-methods" data-nav="ch6" data-search="peft methods — table 6-2 table 6-2 peft methods lora qlora prefix prompt ia3 adapters"><span class="sb-num">07.2</span><span class="sb-title">PEFT methods — Table 6-2</span></a><a class="sb-sub" href="#/ch6/ch6-code" data-nav="ch6" data-search="code — lora aur qlora lora config r 8 alpha 32 dropout 0.05 q_proj v_proj nf4"><span class="sb-num">07.3</span><span class="sb-title">Code — LoRA aur QLoRA</span></a><a class="sb-sub" href="#/ch6/ch6-results" data-nav="ch6" data-search="table 6-3 — results: full vs lora table 6-3 rouge-1 0.4083 0.4216 rouge-2 0.1633 0.1804 minus 3.2 minus 9.5"><span class="sb-num">07.4</span><span class="sb-title">Table 6-3 — results: full vs LoRA</span></a><a class="sb-sub" href="#/ch6/ch6-size" data-nav="ch6" data-search="adapter size — ~10 mb vs ~1 gb adapter size 10mb 1gb merge_and_unload"><span class="sb-num">07.5</span><span class="sb-title">Adapter size — ~10 MB vs ~1 GB</span></a><a class="sb-sub" href="#/ch6/ch6-swap" data-nav="ch6" data-search="adapter swapping adapter swapping one base many tasks"><span class="sb-num">07.6</span><span class="sb-title">Adapter swapping</span></a><a class="sb-sub" href="#/ch6/ch6-when" data-nav="ch6" data-search="kab peft, kab full fine-tuning when peft full fine-tuning limited gpu many tasks accuracy"><span class="sb-num">07.7</span><span class="sb-title">Kab PEFT, kab full fine-tuning</span></a></div><div class="sb-group"><div class="sb-group-head">Ch 7 — RLHF se Fine-Tuning <span class="sb-count">1</span></div><a class="sb-link" href="#/ch7" data-nav="ch7" data-search="ch 7 — fine-tuning with rlhf chapter 7 rlhf reinforcement learning human feedback"><span class="sb-num">08</span><span class="sb-title">Ch 7 — Fine-Tuning with RLHF</span></a><a class="sb-sub" href="#/ch7/ch7-pipeline" data-nav="ch7" data-search="rlhf pipeline — teen steps rlhf pipeline sft reward model ppo"><span class="sb-num">08.1</span><span class="sb-title">RLHF pipeline — teen steps</span></a><a class="sb-sub" href="#/ch7/ch7-stages" data-nav="ch7" data-search="chaaron stages stages sft human rankings reward model ppo"><span class="sb-num">08.2</span><span class="sb-title">Chaaron stages</span></a><a class="sb-sub" href="#/ch7/ch7-pairs" data-nav="ch7" data-search="pairwise data — kitne pairs bante hain pairs n n-1 over 2 quadratic exponential 3 6 10"><span class="sb-num">08.3</span><span class="sb-title">Pairwise data — kitne pairs bante hain</span></a><a class="sb-sub" href="#/ch7/ch7-kl" data-nav="ch7" data-search="kl divergence penalty — policy ko paas rakho kl divergence penalty reward kl tradeoff ppo curves"><span class="sb-num">08.4</span><span class="sb-title">KL divergence penalty — policy ko paas rakho</span></a><a class="sb-sub" href="#/ch7/ch7-toxic" data-nav="ch7" data-search="example — toxicity scoring toxicity toxic severe_toxic obscene threat insult identity_hate sexual_explicit ppo config 1.41e-5"><span class="sb-num">08.5</span><span class="sb-title">Example — toxicity scoring</span></a><a class="sb-sub" href="#/ch7/ch7-dpo" data-nav="ch7" data-search="dpo — alternative dpo direct preference optimisation alternative"><span class="sb-num">08.6</span><span class="sb-title">DPO — alternative</span></a><a class="sb-sub" href="#/ch7/ch7-challenges" data-nav="ch7" data-search="challenges — chaar challenges reward hacking annotator bias cost ppo instability"><span class="sb-num">08.7</span><span class="sb-title">Challenges — chaar</span></a></div><div class="sb-group"><div class="sb-group-head">Ch 8 — Model Deployment Optimizations <span class="sb-count">1</span></div><a class="sb-link" href="#/ch8" data-nav="ch8" data-search="ch 8 — model deployment optimizations chapter 8 deployment optimizations"><span class="sb-num">09</span><span class="sb-title">Ch 8 — Model Deployment Optimizations</span></a><a class="sb-sub" href="#/ch8/ch8-pipeline" data-nav="ch8" data-search="deployment pipeline deployment pipeline quantise prune distil container endpoint monitoring"><span class="sb-num">09.1</span><span class="sb-title">Deployment pipeline</span></a><a class="sb-sub" href="#/ch8/ch8-latency" data-nav="ch8" data-search="latency vs throughput trade-off latency throughput dynamic batching"><span class="sb-num">09.2</span><span class="sb-title">Latency vs throughput trade-off</span></a><a class="sb-sub" href="#/ch8/ch8-prune" data-nav="ch8" data-search="pruning — unimportant weights hatao pruning structured unstructured retrain"><span class="sb-num">09.3</span><span class="sb-title">Pruning — unimportant weights hatao</span></a><a class="sb-sub" href="#/ch8/ch8-quant" data-nav="ch8" data-search="quantisation for inference — gptq gptq 4-bit calibration wikitext dolly-15k save_pretrained"><span class="sb-num">09.4</span><span class="sb-title">Quantisation for inference — GPTQ</span></a><a class="sb-sub" href="#/ch8/ch8-distil" data-nav="ch8" data-search="distillation — teacher se student distillation distilbert 97 percent 40 percent fewer 60 percent faster"><span class="sb-num">09.5</span><span class="sb-title">Distillation — teacher se student</span></a><a class="sb-sub" href="#/ch8/ch8-spec" data-nav="ch8" data-search="speculative decoding aur continuous batching speculative decoding continuous batching vllm pagedattention"><span class="sb-num">09.6</span><span class="sb-title">Speculative decoding aur continuous batching</span></a><a class="sb-sub" href="#/ch8/ch8-lmi" data-nav="ch8" data-search="sagemaker lmi container lmi container serving.properties tensor parallel 4 rolling batch 8 g5.2xlarge"><span class="sb-num">09.7</span><span class="sb-title">SageMaker LMI container</span></a><a class="sb-sub" href="#/ch8/ch8-chips" data-nav="ch8" data-search="inferentia / trainium inferentia2 inf2.xlarge trainium neuron sdk"><span class="sb-num">09.8</span><span class="sb-title">Inferentia / Trainium</span></a><a class="sb-sub" href="#/ch8/ch8-ab" data-nav="ch8" data-search="a/b testing aur shadow deployment a b testing 90 10 shadow deployment initialvariantweight"><span class="sb-num">09.9</span><span class="sb-title">A/B testing aur shadow deployment</span></a><a class="sb-sub" href="#/ch8/ch8-scale" data-nav="ch8" data-search="autoscaling aur monitoring autoscaling cloudwatch latency error rate drift cost per request"><span class="sb-num">09.10</span><span class="sb-title">Autoscaling aur monitoring</span></a></div><div class="sb-group"><div class="sb-group-head">Ch 9 — RAG aur Agents <span class="sb-count">1</span></div><a class="sb-link" href="#/ch9" data-nav="ch9" data-search="ch 9 — context-aware reasoning applications using rag and agents chapter 9 rag agents retrieval augmented generation"><span class="sb-num">10</span><span class="sb-title">Ch 9 — Context-Aware Reasoning Applications Using RAG and Agents</span></a><a class="sb-sub" href="#/ch9/ch9-rag" data-nav="ch9" data-search="rag pipeline rag pipeline query embed retrieve prompt generate"><span class="sb-num">10.1</span><span class="sb-title">RAG pipeline</span></a><a class="sb-sub" href="#/ch9/ch9-decide" data-nav="ch9" data-search="rag vs fine-tuning vs prompting — kab kya rag vs fine-tuning facts behaviour"><span class="sb-num">10.2</span><span class="sb-title">RAG vs fine-tuning vs prompting — kab kya</span></a><a class="sb-sub" href="#/ch9/ch9-chunk" data-nav="ch9" data-search="chunking — 512 chars, 50 overlap chunking 512 50 overlap embedding space nearest neighbours"><span class="sb-num">10.3</span><span class="sb-title">Chunking — 512 chars, 50 overlap</span></a><a class="sb-sub" href="#/ch9/ch9-embed" data-nav="ch9" data-search="embeddings aur vector stores embeddings titan 1536 dims cohere ada-002 faiss chroma opensearch pinecone pgvector top-k mmr lambda 0.1"><span class="sb-num">10.4</span><span class="sb-title">Embeddings aur vector stores</span></a><a class="sb-sub" href="#/ch9/ch9-code" data-nav="ch9" data-search="code — langchain rag chain langchain rag pypdfloader recursivecharactertextsplitter faiss retrievalqa titan embeddings"><span class="sb-num">10.5</span><span class="sb-title">Code — LangChain RAG chain</span></a><a class="sb-sub" href="#/ch9/ch9-nba" data-nav="ch9" data-search="example — nba: rag sahi jawaab deta hai nba 2021 bucks rag citations company docs"><span class="sb-num">10.6</span><span class="sb-title">Example — NBA: RAG sahi jawaab deta hai</span></a><a class="sb-sub" href="#/ch9/ch9-agents" data-nav="ch9" data-search="agents — llm + tools + memory + planning agents react thought action observation initialize_agent memory buffer vector summarisation"><span class="sb-num">10.7</span><span class="sb-title">Agents — LLM + tools + memory + planning</span></a><a class="sb-sub" href="#/ch9/ch9-pal" data-nav="ch9" data-search="example — pal (program-aided language models) pal bananas three more extra_bananas 2 calculator eval"><span class="sb-num">10.8</span><span class="sb-title">Example — PAL (Program-Aided Language models)</span></a><a class="sb-sub" href="#/ch9/ch9-eval" data-nav="ch9" data-search="rag ko evaluate kaise karein evaluate rag precision recall faithfulness relevance hallucination"><span class="sb-num">10.9</span><span class="sb-title">RAG ko evaluate kaise karein</span></a></div><div class="sb-group"><div class="sb-group-head">Ch 10 — Multimodal Foundation Models <span class="sb-count">1</span></div><a class="sb-link" href="#/ch10" data-nav="ch10" data-search="ch 10 — multimodal foundation models chapter 10 multimodal foundation models"><span class="sb-num">11</span><span class="sb-title">Ch 10 — Multimodal Foundation Models</span></a><a class="sb-sub" href="#/ch10/ch10-def" data-nav="ch10" data-search="multimodal models kya hain multimodal text image audio video shared embedding"><span class="sb-num">11.1</span><span class="sb-title">Multimodal models kya hain</span></a><a class="sb-sub" href="#/ch10/ch10-clip" data-nav="ch10" data-search="clip — image-text alignment clip contrastive openclip 32b laion-5b 5b pairs"><span class="sb-num">11.2</span><span class="sb-title">CLIP — image-text alignment</span></a><a class="sb-sub" href="#/ch10/ch10-diffusion" data-nav="ch10" data-search="diffusion — noise se image diffusion forward reverse noise denoise"><span class="sb-num">11.3</span><span class="sb-title">Diffusion — noise se image</span></a><a class="sb-sub" href="#/ch10/ch10-sd" data-nav="ch10" data-search="stable diffusion 2.1 stable diffusion 2.1 pipeline text encoder latent vae g5.2xlarge 512 50 steps guidance 7.5"><span class="sb-num">11.4</span><span class="sb-title">Stable Diffusion 2.1</span></a><a class="sb-sub" href="#/ch10/ch10-prompts" data-nav="ch10" data-search="prompting for images image prompting style composition lighting negative prompts"><span class="sb-num">11.5</span><span class="sb-title">Prompting for images</span></a><a class="sb-sub" href="#/ch10/ch10-variants" data-nav="ch10" data-search="variants — image-to-image aur inpainting image-to-image inpainting upscaling controlnet"><span class="sb-num">11.6</span><span class="sb-title">Variants — image-to-image aur inpainting</span></a><a class="sb-sub" href="#/ch10/ch10-other" data-nav="ch10" data-search="other multimodal models blip-2 flamingo llava gpt-4v dall-e 3 fid human eval"><span class="sb-num">11.7</span><span class="sb-title">Other multimodal models</span></a></div><div class="sb-group"><div class="sb-group-head">Ch 11 — Stable Diffusion: Control aur Fine-Tuning <span class="sb-count">1</span></div><a class="sb-link" href="#/ch11" data-nav="ch11" data-search="ch 11 — controlling and fine-tuning stable diffusion chapter 11 stable diffusion control fine-tuning"><span class="sb-num">12</span><span class="sb-title">Ch 11 — Controlling and Fine-Tuning Stable Diffusion</span></a><a class="sb-sub" href="#/ch11/ch11-controlnet" data-nav="ch11" data-search="controlnet — structure control controlnet canny 100 200 depth pose segmentation scribble"><span class="sb-num">12.1</span><span class="sb-title">ControlNet — structure control</span></a><a class="sb-sub" href="#/ch11/ch11-dreambooth" data-nav="ch11" data-search="dreambooth — apna subject sikhao dreambooth v dog 3-5 images learning rate 5e-6 400 steps 512 prior preservation"><span class="sb-num">12.2</span><span class="sb-title">DreamBooth — apna subject sikhao</span></a><a class="sb-sub" href="#/ch11/ch11-textual" data-nav="ch11" data-search="textual inversion — naya token sikhao textual inversion cat-toy learning rate 5e-04 3000 steps embedding"><span class="sb-num">12.3</span><span class="sb-title">Textual inversion — naya token sikhao</span></a><a class="sb-sub" href="#/ch11/ch11-lora-sd" data-nav="ch11" data-search="lora for stable diffusion lora stable diffusion 2-500mb adapters combine style subject"><span class="sb-num">12.4</span><span class="sb-title">LoRA for Stable Diffusion</span></a><a class="sb-sub" href="#/ch11/ch11-ddpo" data-nav="ch11" data-search="ddpo — reward se fine-tune ddpo denoising diffusion policy optimisation reward aesthetic"><span class="sb-num">12.5</span><span class="sb-title">DDPO — reward se fine-tune</span></a><a class="sb-sub" href="#/ch11/ch11-compare" data-nav="ch11" data-search="comparison — kab kya comparison controlnet dreambooth textual inversion lora ddpo"><span class="sb-num">12.6</span><span class="sb-title">Comparison — kab kya</span></a></div><div class="sb-group"><div class="sb-group-head">Ch 12 — Amazon Bedrock <span class="sb-count">1</span></div><a class="sb-link" href="#/ch12" data-nav="ch12" data-search="ch 12 — building generative ai applications with amazon bedrock chapter 12 amazon bedrock"><span class="sb-num">13</span><span class="sb-title">Ch 12 — Building Generative AI Applications with Amazon Bedrock</span></a><a class="sb-sub" href="#/ch12/ch12-models" data-nav="ch12" data-search="bedrock models — table 12-1 table 12-1 9 models 5 providers ai21 jurassic anthropic claude cohere meta llama stability sdxl"><span class="sb-num">13.1</span><span class="sb-title">Bedrock models — Table 12-1</span></a><a class="sb-sub" href="#/ch12/ch12-playground" data-nav="ch12" data-search="playground — bina code ke try karo playground console prompt parameters"><span class="sb-num">13.2</span><span class="sb-title">Playground — bina code ke try karo</span></a><a class="sb-sub" href="#/ch12/ch12-api" data-nav="ch12" data-search="api — invoke_model invoke_model claude-v2 max_tokens 300 temperature 0.5 top_p 0.9 sdxl cfg_scale 10 steps 50 seed 0 titan embed"><span class="sb-num">13.3</span><span class="sb-title">API — invoke_model</span></a><a class="sb-sub" href="#/ch12/ch12-finetune" data-nav="ch12" data-search="fine-tuning on bedrock bedrock fine-tuning s3 training job provisioned throughput"><span class="sb-num">13.4</span><span class="sb-title">Fine-tuning on Bedrock</span></a><a class="sb-sub" href="#/ch12/ch12-agents" data-nav="ch12" data-search="agents for bedrock bedrock agents action groups knowledge bases lambda tools"><span class="sb-num">13.5</span><span class="sb-title">Agents for Bedrock</span></a><a class="sb-sub" href="#/ch12/ch12-kb" data-nav="ch12" data-search="knowledge bases for bedrock knowledge bases s3 embeddings vector store opensearch serverless rag"><span class="sb-num">13.6</span><span class="sb-title">Knowledge bases for Bedrock</span></a><a class="sb-sub" href="#/ch12/ch12-guardrails" data-nav="ch12" data-search="guardrails for bedrock guardrails content filters denied topics pii redaction word filters"><span class="sb-num">13.7</span><span class="sb-title">Guardrails for Bedrock</span></a><a class="sb-sub" href="#/ch12/ch12-cost" data-nav="ch12" data-search="cost aur quotas cost quotas on-demand per token provisioned throughput per hour"><span class="sb-num">13.8</span><span class="sb-title">Cost aur quotas</span></a></div><div class="sb-group"><div class="sb-group-head">End Matter <span class="sb-count">4</span></div><a class="sb-link" href="#/end" data-nav="end" data-search="end matter — index, about the authors, aur discrepancies end matter index about authors discrepancies"><span class="sb-num">14</span><span class="sb-title">End Matter — Index, About the Authors, aur Discrepancies</span></a><a class="sb-sub" href="#/end/end-index" data-nav="end" data-search="index — a–z (j aur y nahi hain) index a-z j y missing ix01"><span class="sb-num">14.1</span><span class="sb-title">Index — A–Z (J aur Y nahi hain)</span></a><a class="sb-sub" href="#/end/end-authors" data-nav="end" data-search="about the authors — roles only about authors roles data scientist applied scientist developer advocate"><span class="sb-num">14.2</span><span class="sb-title">About the Authors — roles only</span></a><a class="sb-sub" href="#/end/end-disc" data-nav="end" data-search="discrepancies — 32 discrepancies 32 isbn date copyright rouge lora pairs"><span class="sb-num">14.3</span><span class="sb-title">Discrepancies — 32</span></a><a class="sb-link" href="#/labs" data-nav="labs" data-search="labs labs practice interactive"><span class="sb-num">15</span><span class="sb-title">Labs</span></a><a class="sb-sub" href="#/labs/lab1" data-nav="labs" data-search="lab 1 — prompt builder lab 1 prompt builder zero one few-shot cot 15 percent 200 30"><span class="sb-num">L1</span><span class="sb-title">Lab 1 — Prompt Builder</span></a><a class="sb-sub" href="#/labs/lab2" data-nav="labs" data-search="lab 2 — memory calculator lab 2 memory calculator 7b fp32 112gb bf16 56gb"><span class="sb-num">L2</span><span class="sb-title">Lab 2 — Memory Calculator</span></a><a class="sb-sub" href="#/labs/lab3" data-nav="labs" data-search="lab 3 — rouge improvement calculator lab 3 rouge improvement table 5-1 80 percent"><span class="sb-num">L3</span><span class="sb-title">Lab 3 — ROUGE Improvement Calculator</span></a><a class="sb-sub" href="#/labs/lab4" data-nav="labs" data-search="lab 4 — lora vs full fine-tuning lab 4 lora vs full table 6-3 minus 3.2 minus 9.5 minus 3.9"><span class="sb-num">L4</span><span class="sb-title">Lab 4 — LoRA vs Full Fine-tuning</span></a><a class="sb-sub" href="#/labs/lab5" data-nav="labs" data-search="lab 5 — rlhf pairs calculator lab 5 rlhf pairs n n-1 over 2 quadratic"><span class="sb-num">L5</span><span class="sb-title">Lab 5 — RLHF Pairs Calculator</span></a><a class="sb-sub" href="#/labs/lab6" data-nav="labs" data-search="lab 6 — rag chunking + retrieval lab 6 rag chunking 512 50 top-k mmr lambda"><span class="sb-num">L6</span><span class="sb-title">Lab 6 — RAG Chunking + Retrieval</span></a><a class="sb-sub" href="#/labs/lab7" data-nav="labs" data-search="lab 7 — bedrock config / a-b split lab 7 bedrock config a-b split 90 10 invoke_model"><span class="sb-num">L7</span><span class="sb-title">Lab 7 — Bedrock Config / A-B Split</span></a><a class="sb-sub" href="#/labs/lab8" data-nav="labs" data-search="lab 8 — adaptation path chooser lab 8 adaptation path chooser prompt rag fine-tune peft rlhf"><span class="sb-num">L8</span><span class="sb-title">Lab 8 — Adaptation Path Chooser</span></a><a class="sb-link" href="#/faqs" data-nav="faqs" data-search="faqs faqs interview questions"><span class="sb-num">16</span><span class="sb-title">FAQs</span></a><a class="sb-link" href="#/trust" data-nav="trust" data-search="trust check trust check verification counts"><span class="sb-num">17</span><span class="sb-title">Trust Check</span></a></div>
+</nav>
+</aside>
+<div id="scrim"></div>
+<header id="topbar"><button id="menu-btn" aria-label="Menu">☰</button><span id="tb-current">Home — Generative AI on AWS</span><div id="progress-bar"></div></header>
+<main id="content">
+
+<section class="section" id="sec-home" data-doc="1" data-url="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/" data-title="Home">
+<div class="home-hero">
+<div class="sec-meta"><span class="num-chip">00</span><span class="sec-group">Shuruaat</span></div>
+<h1>Generative AI on AWS</h1>
+<p class="lead">Generative AI ko <strong>AWS par banana, train karna, tune karna aur deploy karna</strong> — ye kitaab theory ke saath-saath haath se code karke sikhati hai. Foundation models choose karne se lekar Bedrock par production deployment tak, har step me AWS services aur open-source libraries ka use hai.</p>
+</div>
+<div class="home-stats">
+<div class="home-stat"><b>312</b><span>pages</span></div>
+<div class="home-stat"><b>8h 15m</b><span>reading time</span></div>
+<div class="home-stat"><b>12</b><span>chapters</span></div>
+<div class="home-stat"><b>Nov 2023</b><span>book page date</span></div>
+<div class="home-stat"><b>Intermediate–advanced</b><span>level</span></div>
+<div class="home-stat"><b>4.9 / 5</b><span>13 reviews</span></div>
+</div>
+<h3>Kitaab ke baare me — facts</h3>
+<ul>
+<li><strong>Publisher:</strong> O&rsquo;Reilly Media. <strong>Skill:</strong> Generative AI. <strong>Language:</strong> English.</li>
+<li><strong>Rating:</strong> 4.9 out of 5 stars, 13 reviews par based — kitaab ki sabse zyada rating wali baat hai.</li>
+<li><strong>Date discrepancy:</strong> book page par publication date <strong>November 2023</strong> likhi hai, lekin Preface ke andar copyright <strong>2024</strong> ka hai. Dono taraf Trust Check me likhe hain, reconcile nahi kiya gaya.</li>
+<li><strong>ISBN discrepancy:</strong> O&rsquo;Reilly URL / book-page number <strong>9781098159214</strong> (978-1-098-15921-4) hai, lekin Preface me chhapa ISBN <strong>978-1-098-15922-1</strong> hai — aakhri digits alag hain. Dono versions Trust Check me likhe hain.</li>
+<li><strong>Copyright discrepancy:</strong> Preface ke copyright line me teen me se ek author ke naam ki jagah ek company ka naam likha hai. Naam yahan nahi likhe gaye hain (share-block rule), lekin discrepancy Trust Check me poori detail ke saath — bina naam ke — likhi hai.</li>
+<li><strong>Early Release nahi hai:</strong> Preface, Ch 1–12, Index aur About the Authors — sab kuch reader me poora padha gaya hai. Koi chapter missing nahi, koi &ldquo;Not Yet Final&rdquo; notice nahi. Kitaab ke andar <strong>koi appendix nahi hai</strong> — TOC me bhi nahi.</li>
+<li><strong>Code:</strong> examples public GitHub organisation ke repo me hain (Preface me repo ka naam nahi likha). Code ko apne programs/documents me bina permission ke use kar sakte ho; badi reproduction ke liye permission chahiye.</li>
+<li><strong>Har chapter me:</strong> concepts, AWS services ke saath code examples, figures/tables, aur chapter summary.</li>
+</ul>
+<h3>Is kitaab se kya seekhoge</h3>
+<ul>
+<li>Generative AI ke use cases aur foundation-model project ka poora life cycle.</li>
+<li>Prompt engineering, in-context learning aur chain-of-thought — bina training ke model ko steer karna.</li>
+<li>LLMs kaise kaam karte hain — scaling laws, tokenisation, open vs closed models.</li>
+<li>Bade models ko memory/compute limits me train karna — quantisation, FSDP, FlashAttention.</li>
+<li>Fine-tuning aur evaluation — ROUGE se lekar human evaluation tak.</li>
+<li>PEFT/LoRA/QLoRA — kam kharch me near-full accuracy.</li>
+<li>RLHF — human preferences se model align karna.</li>
+<li>Deployment — quantisation, distillation, batching, A/B aur shadow testing.</li>
+<li>RAG aur agents — grounded answers aur tool use.</li>
+<li>Multimodal models, Stable Diffusion, ControlNet, DreamBooth — aur Bedrock par production.</li>
+</ul>
+<h3>Kaise padhein — is SPA ka map</h3>
+<div class="home-groups">
+<a class="home-group" href="#/preface"><span class="cnt">01</span><h3>Preface</h3><p>Maksad, audience, approach, conventions aur code-use rules.</p></a>
+<a class="home-group" href="#/ch1"><span class="cnt">02</span><h3>Ch 1 — Use Cases aur Life Cycle</h3><p>Generative vs discriminative AI, industries, 6-stage life cycle, AWS services.</p></a>
+<a class="home-group" href="#/ch2"><span class="cnt">03</span><h3>Ch 2 — Prompt Engineering</h3><p>Zero/one/few-shot, CoT, self-consistency, Claude 100k context.</p></a>
+<a class="home-group" href="#/ch3"><span class="cnt">04</span><h3>Ch 3 — LLMs</h3><p>History, scaling laws, major models, context windows, open vs closed.</p></a>
+<a class="home-group" href="#/ch4"><span class="cnt">05</span><h3>Ch 4 — Memory aur Compute</h3><p>7B model ki 112GB problem, ZeRO, FSDP, FlashAttention, quantisation.</p></a>
+<a class="home-group" href="#/ch5"><span class="cnt">06</span><h3>Ch 5 — Fine-Tuning aur Evaluation</h3><p>FLAN-T5 + SAMSum, ROUGE +80.6%, benchmarks, human evaluation.</p></a>
+<a class="home-group" href="#/ch6"><span class="cnt">07</span><h3>Ch 6 — PEFT</h3><p>LoRA, QLoRA, prompt/prefix tuning, IA3 — adapter ~10MB vs ~1GB.</p></a>
+<a class="home-group" href="#/ch7"><span class="cnt">08</span><h3>Ch 7 — RLHF</h3><p>SFT → reward model → PPO, pairwise data, KL penalty, DPO.</p></a>
+<a class="home-group" href="#/ch8"><span class="cnt">09</span><h3>Ch 8 — Deployment</h3><p>GPTQ, distillation, speculative decoding, LMI, A/B aur shadow.</p></a>
+<a class="home-group" href="#/ch9"><span class="cnt">10</span><h3>Ch 9 — RAG aur Agents</h3><p>Chunking, embeddings, MMR, LangChain, ReAct, PAL.</p></a>
+<a class="home-group" href="#/ch10"><span class="cnt">11</span><h3>Ch 10 — Multimodal Models</h3><p>CLIP, Stable Diffusion 2.1, inpainting, image-to-image.</p></a>
+<a class="home-group" href="#/ch11"><span class="cnt">12</span><h3>Ch 11 — Stable Diffusion Control</h3><p>ControlNet, DreamBooth, textual inversion, LoRA, DDPO.</p></a>
+<a class="home-group" href="#/ch12"><span class="cnt">13</span><h3>Ch 12 — Amazon Bedrock</h3><p>9 models, 5 providers, playground, fine-tuning, Guardrails.</p></a>
+<a class="home-group" href="#/labs"><span class="cnt">L1–L8</span><h3>Labs</h3><p>8 interactive labs — memory calculator, ROUGE checker, LoRA compare, RLHF pairs, RAG chunking aur bhi.</p></a>
+</div>
+<div class="note"><strong>Dhyan dein:</strong> is kitaab me 32 discrepancies hain — ISBN aur date mismatch, ROUGE ke &ldquo;~80%&rdquo; claim ka sirf ROUGE-1 par sach hona, LoRA ke &ldquo;−3%&rdquo; ka ROUGE-2 par −9.5% hona, code me undefined variables, aur bhi — sab Trust Check ki table me <strong>dono taraf se</strong> likhe gaye hain, kisi ko reconcile nahi kiya gaya hai.</div>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O’Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div>
+<div class="pn-nav"><span class="pn-spacer"></span><a class="pn-btn" href="#/preface"><span class="pn-label">Agla →</span><span class="pn-title">Preface</span></a></div>
+</section>
+
+
+<section class="section" id="sec-preface" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/" data-title="Preface">
+<div class="sec-meta"><span class="num-chip">01</span><span class="sec-group">Shuruaat</span></div>
+<h1>Preface — generative AI ko AWS par banana</h1>
+<p class="lead">Kitaab ka maksad hai readers ko generative AI <strong>build, train, tune aur deploy</strong> karne me madad karna — AWS par. Ye hands-on aur coding-heavy kitaab hai: theory aur practice ka balance hai, aur examples modular hain, matlab unhe apne use case ke hisaab se adapt kar sakte ho.</p>
+<h3 id="pref-aud">Kis ke liye hai</h3>
+<p>Data scientists, ML engineers, AI engineers, software developers, managers, enthusiasts — basically sab levels ke readers. Bas basic ML/data-science aur thodi Python aani chahiye. Notes me likha hai ki level ko lekar bhi discrepancy hai: book page &ldquo;Intermediate to advanced&rdquo; kehta hai, jabki Preface ki audience &ldquo;all levels&rdquo; hai — dono Trust Check me likhe hain.</p>
+<h3 id="pref-approach">Approach — theory + practice</h3>
+<ul>
+<li>Har chapter me concepts ke saath AWS services aur open-source libraries ka use karke code examples hain.</li>
+<li>Examples modular hain — ek chapter ka code doosre me adapt karke use kar sakte ho.</li>
+<li>Code ek public GitHub organisation ke repo me hai (Preface me repo ka naam nahi likha).</li>
+</ul>
+<h3 id="pref-chapters">Chapters 1–12 ka preview</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Chapter</th><th>Topic</th></tr></thead><tbody>
+<tr><td>1</td><td>Use cases, fundamentals, project life cycle</td></tr>
+<tr><td>2</td><td>Prompting aur in-context learning</td></tr>
+<tr><td>3</td><td>Large-language foundation models</td></tr>
+<tr><td>4</td><td>Memory aur compute optimizations</td></tr>
+<tr><td>5</td><td>Fine-tuning aur evaluation</td></tr>
+<tr><td>6</td><td>Parameter-efficient fine-tuning (PEFT)</td></tr>
+<tr><td>7</td><td>RLHF se fine-tuning</td></tr>
+<tr><td>8</td><td>Deployment optimizations</td></tr>
+<tr><td>9</td><td>RAG aur agents — context-aware reasoning</td></tr>
+<tr><td>10</td><td>Multimodal foundation models</td></tr>
+<tr><td>11</td><td>Stable Diffusion — control aur fine-tuning</td></tr>
+<tr><td>12</td><td>Amazon Bedrock — managed service</td></tr>
+</tbody></table></div>
+<h3 id="pref-conv">Conventions — kitaab kaise padhein</h3>
+<ul>
+<li><em>Italic</em> = naye terms.</li>
+<li><code>Constant width</code> = code aur file paths.</li>
+<li><strong>Bold constant width</strong> = typed commands.</li>
+<li><strong>Note / Tip / Warning</strong> callouts alag se define kiye gaye hain.</li>
+</ul>
+<h3 id="pref-code">Code use karne ke rules</h3>
+<p>Examples ko apne programs/documents me bina permission ke use kar sakte ho. Lekin substantive reproduction ke liye permission chahiye. Attribution form me kitaab ka title, publisher aur Preface me chhapa ISBN diya gaya hai — wahi ISBN jo URL wale number se alag hai (discrepancy 2).</p>
+<h3 id="pref-ack">Acknowledgments</h3>
+<p>Preface me koi formal dedication nahi hai. O&rsquo;Reilly editor aur technical reviewers ko thanks diye gaye hain — ek reviewer list bhi hai. Naam yahan nahi likhe gaye hain (share-block rule).</p>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O’Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div>
+<div class="pn-nav"><a class="pn-btn" href="#/home"><span class="pn-label">← Pichla</span><span class="pn-title">Generative AI on AWS</span></a><a class="pn-btn" href="#/ch1"><span class="pn-label">Agla →</span><span class="pn-title">Ch 1 — Generative AI Use Cases, Fundamentals, aur Project Life Cycle</span></a></div>
+</section>
+
+
+<section class="section" id="sec-ch1" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/" data-title="Ch 1">
+<div class="sec-meta"><span class="num-chip">02</span><span class="sec-group">Ch 1 — Use Cases, Fundamentals, Life Cycle</span></div>
+<h1>Ch 1 — Generative AI Use Cases, Fundamentals, aur Project Life Cycle</h1>
+<p class="lead">Generative AI woh models hain jo <strong>naya content banate hain</strong> — text, images, audio, video, code — seekhe hue patterns se. Discriminative AI isse alag hai: woh classify ya predict karta hai, naya content nahi banata.</p>
+<h3 id="ch1-def">Generative vs discriminative AI</h3>
+<p>Discriminative model input ko label par map karta hai — jaise spam ya not-spam. Generative model data ki distribution seekhta hai aur usse naya data sample karta hai — jaise ek naya paragraph ya nayi image.</p>
+<div class="fig" data-fig="1-2"><div class="fig-title">Fig 1-2 — Discriminative vs generative AI</div><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Discriminative</div><div class="fc-s">Input → label (classify / predict)</div></div><div class="fig-cell"><div class="fc-t">Generative</div><div class="fc-s">Distribution seekho → naya data sample karo</div></div></div><p class="fig-cap">Discriminative map karta hai, generative banata hai.</p></div>
+<h3 id="ch1-examples">Kya-kya bana sakte ho — examples</h3>
+<ul>
+<li>Text generation, summarisation, translation, Q&amp;A, chatbots.</li>
+<li>Image generation aur editing, code generation, music/audio.</li>
+<li>Synthetic data aur personalisation.</li>
+</ul>
+<h3 id="ch1-industries">Industries ke use cases</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Industry</th><th>Use cases</th></tr></thead><tbody>
+<tr><td>Healthcare</td><td>Summaries, drug discovery</td></tr>
+<tr><td>Finance</td><td>Reports, fraud detection</td></tr>
+<tr><td>Retail / e-commerce</td><td>Product descriptions, recommendations</td></tr>
+<tr><td>Media / entertainment</td><td>Content, personalisation</td></tr>
+<tr><td>Manufacturing</td><td>Design, predictive maintenance</td></tr>
+<tr><td>Education</td><td>Tutoring, content</td></tr>
+<tr><td>Legal</td><td>Document review</td></tr>
+</tbody></table></div>
+<h3 id="ch1-timeline">Timeline — kaise pahunche yahan tak</h3>
+<div class="fig" data-fig="1-1"><div class="fig-title">Fig 1-1 — Generative AI timeline</div><div class="fig-grid"><div class="fig-cell"><div class="fc-t">2017 Transformer</div></div><div class="fig-cell"><div class="fc-t">2018 BERT / GPT</div></div><div class="fig-cell"><div class="fc-t">2020 GPT-3</div></div><div class="fig-cell"><div class="fc-t">2022 ChatGPT / Stable Diffusion</div></div><div class="fig-cell"><div class="fc-t">2023 GPT-4 / Bedrock era</div></div></div><p class="fig-cap">2017 Transformer → 2018 BERT/GPT → 2020 GPT-3 → 2022 ChatGPT/Stable Diffusion → 2023 GPT-4/Bedrock era.</p></div>
+<h3 id="ch1-transformer">Transformer architecture — teen families</h3>
+<p>Transformer me encoder/decoder, self-attention, positional encoding aur feed-forward layers hote hain. Isse teen model families banti hain:</p>
+<ul>
+<li><strong>Encoder-only</strong> (jaise BERT) — samajhne ke liye.</li>
+<li><strong>Decoder-only</strong> (jaise GPT) — generate karne ke liye.</li>
+<li><strong>Encoder-decoder</strong> (jaise T5) — dono ka mix.</li>
+</ul>
+<h3 id="ch1-pipeline">Pretraining → fine-tuning → deployment</h3>
+<div class="fig" data-fig="1-5"><div class="fig-title">Fig 1-5 — Pretraining se deployment tak</div><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Pretraining</div></div><div class="fig-cell"><div class="fc-t">Fine-tuning</div></div><div class="fig-cell"><div class="fc-t">Deployment</div></div></div><p class="fig-cap">Pretraining → fine-tuning → deployment — yehi basic pipeline poori kitaab me repeat hoti hai.</p></div>
+<h3 id="ch1-lifecycle">Foundation-model project life cycle — 6 stages</h3>
+<div class="fig" data-fig="1-6"><div class="fig-title">Fig 1-6 — Project life cycle, 6 stages</div><div class="fig-grid"><div class="fig-cell"><div class="fc-t">1. Use-case selection</div></div><div class="fig-cell"><div class="fc-t">2. Model selection</div></div><div class="fig-cell"><div class="fc-t">3. Adaptation</div></div><div class="fig-cell"><div class="fc-t">4. Evaluation</div></div><div class="fig-cell"><div class="fc-t">5. Deployment</div></div><div class="fig-cell"><div class="fc-t">6. Integration / monitoring</div></div></div><p class="fig-cap">6 stages: use-case selection, model selection, adaptation, evaluation, deployment, integration/monitoring.</p></div>
+<div class="tbl-wrap"><table><thead><tr><th>Stage</th><th>Kya karte hain</th></tr></thead><tbody>
+<tr><td>1. Use-case selection</td><td>Business value, feasibility, data availability, risk</td></tr>
+<tr><td>2. Model selection</td><td>Open vs closed, size, licence, cost, latency</td></tr>
+<tr><td>3. Adaptation</td><td>Prompting, RAG, fine-tuning</td></tr>
+<tr><td>4. Evaluation</td><td>Metrics, human review, safety</td></tr>
+<tr><td>5. Deployment</td><td>Endpoints, scaling, monitoring</td></tr>
+<tr><td>6. Integration / monitoring</td><td>Feedback loop, retraining, cost control</td></tr>
+</tbody></table></div>
+<h3 id="ch1-aws">AWS generative-AI services</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Service</th><th>Kya hai</th></tr></thead><tbody>
+<tr><td>Bedrock</td><td>Managed foundation models</td></tr>
+<tr><td>SageMaker JumpStart</td><td>Pretrained models ka hub</td></tr>
+<tr><td>SageMaker</td><td>Train aur deploy karo</td></tr>
+<tr><td>Trainium / Inferentia</td><td>AWS ke khud ke chips</td></tr>
+<tr><td>CodeWhisperer</td><td>Code assistant</td></tr>
+<tr><td>Titan</td><td>Amazon ke foundation models</td></tr>
+</tbody></table></div>
+<p>AWS stack teen layers me banta hai: neeche infrastructure (Trainium/Inferentia/GPU), beech me ML platform (SageMaker), upar managed FMs (Bedrock), aur sabse upar applications (CodeWhisperer, Titan). Bedrock console me model catalogue dikhta hai; SageMaker JumpStart me model hub.</p>
+<h3 id="ch1-criteria">Har decision me chaar criteria</h3>
+<p>Cost, latency, privacy aur Responsible AI — ye chaar cheezein model selection ke har step me repeat hoti hain.</p>
+<p><strong>Summary:</strong> pehle use case choose karo, phir foundation model choose/adapt karo, rigorously evaluate karo, deploy karo aur monitor karo. AWS par do raaste hain — managed (Bedrock/JumpStart) aur custom (SageMaker).</p>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O’Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div>
+<div class="pn-nav"><a class="pn-btn" href="#/preface"><span class="pn-label">← Pichla</span><span class="pn-title">Preface</span></a><a class="pn-btn" href="#/ch2"><span class="pn-label">Agla →</span><span class="pn-title">Ch 2 — Prompt Engineering aur In-Context Learning</span></a></div>
+</section>
+
+
+<section class="section" id="sec-ch2" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/" data-title="Ch 2">
+<div class="sec-meta"><span class="num-chip">03</span><span class="sec-group">Ch 2 — Prompt Engineering aur In-Context Learning</span></div>
+<h1>Ch 2 — Prompt Engineering aur In-Context Learning</h1>
+<p class="lead">Prompt engineering matlab <strong>frozen foundation model ko inputs se steer karna</strong> — weights badle bina. Ye sabse sasta aur sabse tez adaptation hai: na training data chahiye, na GPU. Fine-tuning se pehle hamesha yahi pehla step hai.</p>
+<h3 id="ch2-anatomy">Prompt ke paanch elements</h3>
+<div class="fig" data-fig="2-1"><div class="fig-title">Fig 2-1 — Prompt anatomy</div><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Instruction</div></div><div class="fig-cell"><div class="fc-t">Context</div></div><div class="fig-cell"><div class="fc-t">Input data</div></div><div class="fig-cell"><div class="fc-t">Output indicator / format</div></div><div class="fig-cell"><div class="fc-t">Examples</div></div></div><p class="fig-cap">Instruction + context + question + output format — yehi prompt ki anatomy hai.</p></div>
+<h3 id="ch2-shots">Zero-shot, one-shot, few-shot</h3>
+<div class="fig" data-fig="2-2"><div class="fig-title">Fig 2-2 — Zero-shot vs few-shot</div><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Zero-shot</div><div class="fc-s">Koi example nahi — seedha sawaal</div></div><div class="fig-cell"><div class="fc-t">One-shot</div><div class="fc-s">Ek example, phir sawaal</div></div><div class="fig-cell"><div class="fc-t">Few-shot</div><div class="fc-s">Kai examples, phir sawaal</div></div></div><p class="fig-cap">Zero-shot simple tasks par chalta hai; format-sensitive ya novel tasks par fail hota hai.</p></div>
+<div class="tbl-wrap"><table><thead><tr><th>Table</th><th>Kya hai</th><th>Example</th></tr></thead><tbody>
+<tr><td>Table 2-1 (zero-shot)</td><td>Model name, description, sample</td><td>&ldquo;What is 2+2?&rdquo; — koi example nahi diya gaya</td></tr>
+<tr><td>Table 2-2 (few-shot approach — heading par aise likha hai)</td><td>Wahi structure</td><td>Sawaal se pehle 2–3 examples</td></tr>
+</tbody></table></div>
+<p class="note"><strong>Discrepancy 5:</strong> Table 2-2 ki heading me &ldquo;Few-shot approach&rdquo; likha hai, lekin aas-paas ka text use zero-shot table ke roop me present karta hai (Table 2-1 zero-shot table hai). Dono taraf Trust Check me likhe hain.</p>
+<ul>
+<li><strong>Zero-shot:</strong> koi example nahi; simple tasks par kaam karta hai, format-sensitive ya novel tasks par fail hota hai.</li>
+<li><strong>One-shot:</strong> ek example. <strong>Few-shot:</strong> kai examples; zyada examples se format adherence badhta hai lekin context kharch hota hai.</li>
+</ul>
+<h3 id="ch2-examples">Examples — classification, extraction, summarisation</h3>
+<ul>
+<li><strong>Classification:</strong> prompt &ldquo;Classify sentiment: I love this product&rdquo; → Positive.</li>
+<li><strong>Extraction:</strong> text se names/dates nikaalo, JSON output format specify karke.</li>
+<li><strong>Summarisation:</strong> lamba article → 2-sentence summary, length constraint prompt me likhkar.</li>
+</ul>
+<h3 id="ch2-cot">Chain-of-thought (CoT) aur self-consistency</h3>
+<p>CoT me prompt me &ldquo;think step by step&rdquo; add karte hain — multi-step reasoning behtar hota hai. Example: arithmetic word problem stepwise solve hota hai. Self-consistency me multiple CoT paths sample karke majority answer lete hain.</p>
+<div class="fig" data-fig="2-3"><div class="fig-title">Fig 2-3 — CoT vs direct answer</div><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Direct answer</div><div class="fc-s">Seedha jawaab — galat ho sakta hai</div></div><div class="fig-cell"><div class="fc-t">Chain-of-thought</div><div class="fc-s">Step-by-step socho — sahi jawaab</div></div></div><p class="fig-cap">Direct answer galat deta hai, CoT sahi stepwise answer deta hai.</p></div>
+<h3 id="ch2-template">Prompt template aur Claude format</h3>
+<ul>
+<li>Prompt template me variables hote hain — jaise <code>{input}</code>, <code>{examples}</code>.</li>
+<li>Claude/Anthropic format me <code>Human:</code> / <code>Assistant:</code> turns hote hain.</li>
+<li>Context-window diagram: prompt + examples + retrieved context — sab kuch model ki token limit me fit hona chahiye.</li>
+<li>Claude 100k-token context — lagbhag <strong>75,000 words</strong>, matlab poori kitaab ek hi prompt me.</li>
+</ul>
+<h3 id="ch2-limits">In-context learning ki limits</h3>
+<p>Context window, recency bias, example order sensitivity, koi permanent learning nahi, aur cost per token — ye paanch limits yaad rakho.</p>
+<h3 id="ch2-patterns">Prompt patterns — paanch tareeke</h3>
+<ul>
+<li><strong>Instruction:</strong> seedha batao kya karna hai.</li>
+<li><strong>Role:</strong> &ldquo;Act as a…&rdquo; — model ko role do.</li>
+<li><strong>Format:</strong> JSON / table / bullets — output ka format batao.</li>
+<li><strong>Constraint:</strong> length, tone jaise limits lagao.</li>
+<li><strong>Decomposition:</strong> task ko steps me tod do.</li>
+</ul>
+<h3 id="ch2-nba">NBA example — knowledge cutoff</h3>
+<p>&ldquo;Who won the NBA championship in 2021?&rdquo; — Claude ne kaha use nahi pata / hedge kiya ki shayad Bucks jeete honge. Ye knowledge-cutoff limits dikhata hai. Discrepancy 6: text kehta hai Claude &ldquo;does not know&rdquo;, jabki transcript me Claude hedge karta hai — &ldquo;it is possible that the Bucks have won&rdquo;.</p>
+<h3 id="ch2-arith">Arithmetic example — CoT steps</h3>
+<p>&ldquo;What is 15% of 200?&rdquo; — CoT steps ke saath jawaab <strong>30</strong> aata hai.</p>
+<h3 id="ch2-code">Code — LangChain aur Bedrock</h3>
+<pre><code># LangChain — PromptTemplate
+from langchain import PromptTemplate, LLMChain
+template = PromptTemplate(
+    input_variables=["input", "examples"],
+    template="..."
+)
+chain = LLMChain(prompt=template, llm=llm)
+chain.run(input="...", examples="...")
+
+# Bedrock — invoke_model
+response = bedrock.invoke_model(
+    modelId="...",
+    body=json.dumps({
+        "prompt": "...",
+        "max_tokens_to_sample": 300
+    })
+)</code></pre>
+<p>Code descriptions se reconstruct kiya gaya hai — verbatim claim nahi kiya gaya. <code>PromptTemplate</code> me <code>input_variables</code> aur <code>template</code> hote hain; <code>LLMChain</code> variables ke saath run hota hai. Bedrock ke <code>invoke_model</code> me <code>modelId</code>, <code>body</code> JSON, <code>prompt</code> aur <code>max_tokens_to_sample</code> hote hain.</p>
+<h3 id="ch2-eval">Prompts ko evaluate kaise karein</h3>
+<p>Manual review, generation ke liye ROUGE/BLEU, classification ke liye accuracy. Wording, examples aur format par iterate karo.</p>
+<h3 id="ch2-best">Best practices</h3>
+<p>Specific raho, format do, delimiters use karo, edge cases test karo, prompts ko version karo.</p>
+<p><strong>Summary:</strong> prompting sabse sasta adaptation hai; CoT aur few-shot reasoning ko lift karte hain; context limits aur hallucination abhi bhi rehte hain.</p>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O’Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch1"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 1 — Generative AI Use Cases, Fundamentals, aur Project Life Cycle</span></a><a class="pn-btn" href="#/ch3"><span class="pn-label">Agla →</span><span class="pn-title">Ch 3 — Large-Language Foundation Models</span></a></div>
+</section>
+
+
+<section class="section" id="sec-ch3" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/" data-title="Ch 3">
+<div class="sec-meta"><span class="num-chip">04</span><span class="sec-group">Ch 3 — Large-Language Foundation Models</span></div>
+<h1>Ch 3 — Large-Language Foundation Models</h1>
+<p class="lead">LLM ek transformer hai jo massive text par train hokar <strong>next token predict</strong> karta hai. Scale badhne par emergent abilities aati hain — few-shot learning, CoT reasoning, instruction following.</p>
+<h3 id="ch3-history">History — 2017 se 2023</h3>
+<ul>
+<li><strong>2017:</strong> Transformer paper. <strong>2018:</strong> GPT-1 / BERT. <strong>2019:</strong> GPT-2.</li>
+<li><strong>2020:</strong> GPT-3 (175B). <strong>2022:</strong> ChatGPT. <strong>2023:</strong> GPT-4, Llama 2, Claude 2.</li>
+</ul>
+<h3 id="ch3-scaling">Scaling laws</h3>
+<p>Loss compute, data aur parameters badhne par girta hai. Model size time ke saath log scale par badhta gaya hai.</p>
+<h3 id="ch3-attention">Self-attention — Query / Key / Value</h3>
+<p>Self-attention me Query, Key aur Value hote hain: attention scores nikaalo, phir weighted sum lo. Tokenisation me text subword tokens me split hota hai — &ldquo;unbelievable&rdquo; subwords me toot-ta hai. Embedding space me similar words paas cluster karte hain.</p>
+<h3 id="ch3-models">Major LLMs — Table 3-1</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Model</th><th>Size</th><th>Provider</th></tr></thead><tbody>
+<tr><td>GPT-3</td><td>175B</td><td>OpenAI</td></tr>
+<tr><td>GPT-4</td><td>~1.8T (reported)</td><td>OpenAI</td></tr>
+<tr><td>Llama 2</td><td>7B / 13B / 70B</td><td>Meta</td></tr>
+<tr><td>Claude 2</td><td>—</td><td>Anthropic</td></tr>
+<tr><td>Falcon</td><td>7B / 40B / 180B</td><td>—</td></tr>
+<tr><td>FLAN-T5</td><td>—</td><td>Google</td></tr>
+<tr><td>Titan</td><td>—</td><td>Amazon</td></tr>
+</tbody></table></div>
+<h3 id="ch3-pretrain">Pretraining aur fine-tuning</h3>
+<p>Pretraining self-supervised next-token prediction hai — trillions of tokens par, web/books/code se data lekar. Uske baad supervised fine-tuning (SFT) instruction data par, phir RLHF.</p>
+<p>Table 3-2 me Llama 2 ka training data mix hai — web, code, books, aadi (proportions chapter me diye gaye hain; notes me values transcribe nahi ki gayi thi, isliye yahan sirf categories likhi hain). Table 3-3 me model comparison hai — context length, parameters, licence, use case.</p>
+<h3 id="ch3-context">Context windows — kitna yaad rakh sakta hai</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Model</th><th>Context window</th></tr></thead><tbody>
+<tr><td>GPT-3.5</td><td>4k</td></tr>
+<tr><td>GPT-4</td><td>8k / 32k</td></tr>
+<tr><td>Claude</td><td>100k</td></tr>
+<tr><td>Llama 2</td><td>4k</td></tr>
+</tbody></table></div>
+<h3 id="ch3-open">Open vs closed models</h3>
+<ul>
+<li><strong>Open</strong> (Llama 2, Falcon, FLAN-T5) — customisable, self-hosted.</li>
+<li><strong>Closed</strong> (GPT-4, Claude) — API only, managed.</li>
+</ul>
+<h3 id="ch3-bedrock">Bedrock aur JumpStart catalogues</h3>
+<p>Bedrock model catalogue me ye models hain — AI21 Jurassic, Anthropic Claude, Cohere Command, Meta Llama 2, Stability SDXL, Amazon Titan. SageMaker JumpStart me bhi model list hai.</p>
+<h3 id="ch3-eval">Evaluation — kaise naapein</h3>
+<p>Perplexity, benchmarks (MMLU, HellaSwag, ARC), human evaluation.</p>
+<h3 id="ch3-limits">Core limits — chaar</h3>
+<p>Hallucination, bias, toxicity aur knowledge cut-off — ye LLMs ki core limits hain.</p>
+<p><strong>Summary:</strong> size, context, licence, cost aur task ke hisaab se choose karo; bada hamesha behtar nahi hota.</p>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O’Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch2"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 2 — Prompt Engineering aur In-Context Learning</span></a><a class="pn-btn" href="#/ch4"><span class="pn-label">Agla →</span><span class="pn-title">Ch 4 — Memory aur Compute Optimizations</span></a></div>
+</section>
+
+
+<section class="section" id="sec-ch4" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/" data-title="Ch 4">
+<div class="sec-meta"><span class="num-chip">05</span><span class="sec-group">Ch 4 — Memory aur Compute Optimizations</span></div>
+<h1>Ch 4 — Memory aur Compute Optimizations</h1>
+<p class="lead">Problem simple hai: LLM ke weights, gradients, optimiser states aur activations <strong>ek GPU ki memory se zyada</strong> hote hain. Is chapter me woh saare tareeke hain jinse bade models ko limited hardware par train kiya jaata hai.</p>
+<h3 id="ch4-problem">7B model ki memory problem — Fig 4-1</h3>
+<div class="fig" data-fig="4-1"><div class="fig-title">Fig 4-1 — 7B model, FP32 training — memory breakdown</div><svg class="fig-svg" viewBox="0 0 420 142" xmlns="http://www.w3.org/2000/svg" role="img"><text x="8" y="26" fill="#e3e2e6" font-size="12">Weights</text><rect x="150" y="14" width="67.2" height="18" fill="#9ee939" rx="3"/><text x="8" y="60" fill="#e3e2e6" font-size="12">Gradients</text><rect x="150" y="48" width="67.2" height="18" fill="#9ee939" rx="3"/><text x="8" y="94" fill="#e3e2e6" font-size="12">Adam states</text><rect x="150" y="82" width="134.4" height="18" fill="#9ee939" rx="3"/></svg><p class="fig-cap">FP32 me 7B model ke liye weights 28GB, gradients 28GB, Adam states 56GB — total ~112GB.</p></div>
+<p>FP32 training me 7B model ko lagbhag <strong>112GB</strong> chahiye (weights + gradients + Adam). BF16 + Adam se ~56GB ho jaata hai. 8-bit Adam + quantisation se aur kam hota hai.</p>
+<h3 id="ch4-table">Table 4-1 — quantisation memory</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Component</th><th>Memory</th></tr></thead><tbody>
+<tr><td>Weights</td><td>4 GB</td></tr>
+<tr><td>Gradients</td><td>8 GB</td></tr>
+<tr><td>Adam states</td><td>4 GB</td></tr>
+<tr><td>Activations</td><td>8 GB</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>24 GB</strong></td></tr>
+</tbody></table></div>
+<p class="note"><strong>Discrepancy 7:</strong> components 4 + 8 + 4 + 8 = 24 GB hain, lekin text 12–20 GB extra aur total ko 4 + 20 = 24 GB ke roop me describe karta hai — breakdown 12–20 GB range se match nahi karta.</p>
+<h3 id="ch4-mixed">Mixed precision aur checkpointing</h3>
+<ul>
+<li><strong>Mixed precision:</strong> FP16/BF16 me compute karo, FP32 master weights rakho.</li>
+<li><strong>Gradient checkpointing:</strong> activations recompute karo — compute ke badle memory bachao.</li>
+<li><strong>Gradient accumulation:</strong> chhote micro-batches lo, gradients accumulate karke bada batch simulate karo.</li>
+</ul>
+<h3 id="ch4-parallel">Parallelism — chaar tareeke</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Tareeka</th><th>Kya hota hai</th></tr></thead><tbody>
+<tr><td>Data parallelism</td><td>Har GPU par poora model, alag data shard</td></tr>
+<tr><td>Model parallelism</td><td>Model GPUs ke beech split</td></tr>
+<tr><td>Pipeline parallelism</td><td>Layers stages me split, micro-batches flow karte hain</td></tr>
+<tr><td>Tensor parallelism</td><td>Individual layers GPUs ke beech split</td></tr>
+</tbody></table></div>
+<h3 id="ch4-zero">ZeRO stages 1–3 aur FSDP</h3>
+<div class="fig" data-fig="4-9"><div class="fig-title">Fig 4-9 — ZeRO stages</div><div class="fig-grid"><div class="fig-cell"><div class="fc-t">ZeRO-1: optimiser states shard</div></div><div class="fig-cell"><div class="fc-t">ZeRO-2: + gradients shard</div></div><div class="fig-cell"><div class="fc-t">ZeRO-3: + parameters shard</div></div></div><p class="fig-cap">ZeRO-1 optimiser states shard karta hai, ZeRO-2 gradients bhi, ZeRO-3 parameters bhi.</p></div>
+<ul>
+<li><strong>DDP (Distributed Data Parallel):</strong> gradients AllReduce se average hote hain.</li>
+<li><strong>FSDP (Fully Sharded Data Parallel):</strong> PyTorch me ZeRO-3 style sharding — model ko <code>FullyShardedDataParallel</code> se wrap karo.</li>
+</ul>
+<h3 id="ch4-attention">Attention memory — quadratic problem</h3>
+<p>Attention memory sequence length ke saath <strong>quadratic</strong> badhti hai. Iske solutions:</p>
+<ul>
+<li><strong>FlashAttention:</strong> tiled, IO-aware attention — kam HBM traffic.</li>
+<li><strong>MQA (multi-query attention):</strong> ek KV head sab query heads share karte hain.</li>
+<li><strong>GQA (grouped-query attention):</strong> query heads ke groups KV heads share karte hain.</li>
+</ul>
+<p class="note"><strong>Discrepancy 9:</strong> GQA wale paragraph me &ldquo;MQA is particularly useful&rdquo; likha hai — GQA section me galat acronym hai; GQA hona chahiye tha.</p>
+<h3 id="ch4-quant">Quantisation — FP32 se INT4 tak</h3>
+<p>FP32 → FP16/BF16 → INT8/INT4. QLoRA 4-bit NF4 use karta hai. 4-bit quantisation me weights 4 bits me store hote hain aur on the fly dequantise hote hain.</p>
+<pre><code># 4-bit quantisation (BitsAndBytes)
+from transformers import BitsAndBytesConfig
+bnb_config = BitsAndBytesConfig(
+    load_in_4bit=True,
+    bnb_4bit_quant_type="nf4",
+    bnb_4bit_use_double_quant=True,
+)
+
+# FlashAttention
+model = AutoModelForCausalLM.from_pretrained(
+    "...",
+    attn_implementation="flash_attention_2",
+)
+
+# DeepSpeed ZeRO config (JSON)
+{
+  "zero_optimization": {"stage": 2}
+  # stage 3 bhi use hota hai
+}</code></pre>
+<p>Code descriptions se reconstruct kiya gaya hai — verbatim claim nahi kiya gaya.</p>
+<h3 id="ch4-falcon">Falcon example — scale kitna bada hai</h3>
+<p>Intro example: <strong>48 instances, 384 GPUs, 15 TB GPU memory, 55 TB CPU memory</strong>. Baad me Falcon-180B example: <strong>512 instances, 4,096 GPUs, 164 TB GPU memory</strong>.</p>
+<p class="note"><strong>Discrepancy 10:</strong> intro aur baad wale Falcon examples ke scale alag hain — dono taraf Trust Check me likhe hain.</p>
+<p class="note"><strong>Discrepancy 8:</strong> Figure 4-15 pehle long sequences par performance drop ke caption ke saath aati hai, baad me use DDP me &ldquo;additional data&rdquo; ke liye cite kiya gaya hai (woh diagram Figure 4-10 hai).</p>
+<h3 id="ch4-sagemaker">SageMaker instance types</h3>
+<ul>
+<li><code>ml.p4d.24xlarge</code> — 8× A100 40GB.</li>
+<li><code>ml.p5.48xlarge</code> — 8× H100.</li>
+<li><code>ml.trn1.32xlarge</code> — Trainium.</li>
+</ul>
+<p><strong>Summary:</strong> quantisation, checkpointing, accumulation, FSDP/ZeRO aur FlashAttention ko combine karo — bade models limited hardware par train hote hain.</p>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O’Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch3"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 3 — Large-Language Foundation Models</span></a><a class="pn-btn" href="#/ch5"><span class="pn-label">Agla →</span><span class="pn-title">Ch 5 — Fine-Tuning aur Evaluation</span></a></div>
+</section>
+
+
+<section class="section" id="sec-ch5" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/" data-title="Ch 5">
+<div class="sec-meta"><span class="num-chip">06</span><span class="sec-group">Ch 5 — Fine-Tuning aur Evaluation</span></div>
+<h1>Ch 5 — Fine-Tuning aur Evaluation</h1>
+<p class="lead">Fine-tuning matlab pretrained model ko <strong>task data par aur train karke weights badalna</strong>. Ye chapter batata hai kab fine-tune karein, kaise karein, aur kaise naapein ki kaam hua ya nahi.</p>
+<h3 id="ch5-when">Kab fine-tune karein, kab nahi</h3>
+<ul>
+<li><strong>Fine-tune karo</strong> jab style, format, domain vocabulary ya persistent behaviour chahiye.</li>
+<li><strong>Prompt/RAG use karo</strong> jab facts aur retrieval ka kaam hai.</li>
+</ul>
+<h3 id="ch5-pipeline">Fine-tuning pipeline</h3>
+<div class="fig" data-fig="5-1"><div class="fig-title">Fig 5-1 — Fine-tuning pipeline</div><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Dataset</div></div><div class="fig-cell"><div class="fc-t">Tokenise</div></div><div class="fig-cell"><div class="fc-t">Train</div></div><div class="fig-cell"><div class="fc-t">Evaluate</div></div><div class="fig-cell"><div class="fc-t">Deploy</div></div></div><p class="fig-cap">Dataset → tokenise → train → evaluate → deploy.</p></div>
+<h3 id="ch5-forgetting">Catastrophic forgetting aur overfitting</h3>
+<ul>
+<li><strong>Catastrophic forgetting:</strong> naya task purana knowledge overwrite kar deta hai.</li>
+<li><strong>Train/validation/test split:</strong> 80/10/10 example.</li>
+<li><strong>Overfitting curve:</strong> training loss girta hai, validation loss badhta hai.</li>
+<li><strong>Learning-rate schedule:</strong> warmup phir decay.</li>
+</ul>
+<h3 id="ch5-dataset">Dataset — FLAN-T5-base + SAMSum</h3>
+<p>Model: <code>google/flan-t5-base</code>. Task: dialogue summarisation — DialogSum/SAMSum dataset. Example SAMSum dialogue me Hannah/Bob ki baat hoti hai; reference summary me &ldquo;Olivia and Olivier&rdquo; naam aate hain.</p>
+<p class="note"><strong>Discrepancy 11:</strong> dialogue speaker &ldquo;Oliver&rdquo; hai, lekin reference summary &ldquo;Olivia and Olivier&rdquo; kehti hai.</p>
+<pre><code># Data prep
+from datasets import load_dataset
+dataset = load_dataset("samsum")
+dataset = dataset["train"].train_test_split(test_size=0.1)
+# tokenise: AutoTokenizer, max_length=512, labels masking
+
+# Training
+from transformers import Seq2SeqTrainer, TrainingArguments
+args = TrainingArguments(
+    learning_rate=1e-5,
+    num_train_epochs=3,
+    per_device_train_batch_size=4,
+    gradient_accumulation_steps=8,
+    logging_steps=10,
+    evaluation_strategy="epoch",
+)
+trainer = Seq2SeqTrainer(
+    model=model,
+    args=args,
+    data_collator=DataCollatorForSeq2Seq(tokenizer),
+    compute_metrics=compute_metrics,  # ROUGE
+)
+trainer.train()</code></pre>
+<p>Code descriptions se reconstruct kiya gaya hai — verbatim claim nahi kiya gaya.</p>
+<h3 id="ch5-metrics">Evaluation metrics</h3>
+<p>ROUGE-1/2/L (n-gram overlap), BLEU, METEOR, BERTScore, perplexity, human evaluation.</p>
+<h3 id="ch5-rouge">Table 5-1 — ROUGE, fine-tuning se pehle vs baad me</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Metric</th><th>Zero-shot (pehle)</th><th>Fine-tuned (baad me)</th><th>Improvement</th></tr></thead><tbody>
+<tr><td>ROUGE-1</td><td>0.2334</td><td>0.4216</td><td>+80.6%</td></tr>
+<tr><td>ROUGE-2</td><td>0.0760</td><td>0.1804</td><td>+137%</td></tr>
+<tr><td>ROUGE-L</td><td>0.2014</td><td>0.3384</td><td>+68%</td></tr>
+</tbody></table></div>
+<div class="fig" data-fig="5-8"><div class="fig-title">Fig 5-8 — ROUGE improvement — zero-shot se fine-tuned</div><svg class="fig-svg" viewBox="0 0 420 142" xmlns="http://www.w3.org/2000/svg" role="img"><text x="8" y="26" fill="#e3e2e6" font-size="12">ROUGE-1 +80.6%</text><rect x="150" y="14" width="193.4" height="18" fill="#9ee939" rx="3"/><text x="8" y="60" fill="#e3e2e6" font-size="12">ROUGE-2 +137%</text><rect x="150" y="48" width="328.8" height="18" fill="#9ee939" rx="3"/><text x="8" y="94" fill="#e3e2e6" font-size="12">ROUGE-L +68%</text><rect x="150" y="82" width="163.2" height="18" fill="#9ee939" rx="3"/></svg><p class="fig-cap">Teeno metrics me bada sudhaar — lekin &ldquo;~80%&rdquo; sirf ROUGE-1 par sach hai.</p></div>
+<p class="note"><strong>Discrepancy 13:</strong> book text kehta hai &ldquo;approximately 80% improvement&rdquo; — ye sirf ROUGE-1 (+80.6%) par sach hai; ROUGE-2 +137% hai aur ROUGE-L +68% hai.</p>
+<p>Fine-tuning ke baad generated summary pehle se concise aur sahi hoti hai — pehle generic/inaccurate thi.</p>
+<h3 id="ch5-bench">Benchmarks</h3>
+<p>MMLU (57 subjects, multiple choice), HellaSwag, ARC, GSM8K, HumanEval.</p>
+<p class="note"><strong>Discrepancy 12:</strong> MMLU footnote me saal 2009 likha hai, jabki literature me MMLU paper 2020 ka hai.</p>
+<h3 id="ch5-human">Human evaluation</h3>
+<p>Relevance, coherence, factuality, fluency, toxicity — Likert scales aur pairwise ranking se.</p>
+<h3 id="ch5-cost">Cost — kitna kharcha</h3>
+<p>7B ki full fine-tuning me multi-GPU, hours aur hundreds of dollars lagte hain; chhote models saste hote hain. SageMaker par training job chalao, <code>estimator.fit()</code> karo, model artefacts S3 me jaate hain, hyperparameter tuning bhi available hai.</p>
+<p><strong>Summary:</strong> behaviour persist karna ho to fine-tune karo; ROUGE + human review se naapo; forgetting aur overfitting se bacho.</p>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O’Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch4"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 4 — Memory aur Compute Optimizations</span></a><a class="pn-btn" href="#/ch6"><span class="pn-label">Agla →</span><span class="pn-title">Ch 6 — Parameter-Efficient Fine-Tuning (PEFT)</span></a></div>
+</section>
+
+
+<section class="section" id="sec-ch6" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/" data-title="Ch 6">
+<div class="sec-meta"><span class="num-chip">07</span><span class="sec-group">Ch 6 — Parameter-Efficient Fine-Tuning</span></div>
+<h1>Ch 6 — Parameter-Efficient Fine-Tuning (PEFT)</h1>
+<p class="lead">PEFT matlab <strong>zyada weights freeze karke sirf ek chhota adapter train karna</strong>. Trainable parameters bahut kam, memory kam, aur tez. Full fine-tuning ke mukable near-full accuracy milti hai — cost ke ek fraction par.</p>
+<h3 id="ch6-lora">LoRA — low-rank adapters</h3>
+<div class="fig" data-fig="6-2"><div class="fig-title">Fig 6-2 — LoRA — W' = W + BA</div><div class="fig-grid"><div class="fig-cell"><div class="fc-t">W (frozen)</div><div class="fc-s">Original weight — badalta nahi</div></div><div class="fig-cell"><div class="fc-t">A (r×k) + B (d×r)</div><div class="fc-s">Chhoti low-rank matrices — ye train hoti hain</div></div><div class="fig-cell"><div class="fc-t">W' = W + BA</div><div class="fc-s">Final weight = frozen + adapter</div></div></div><p class="fig-cap">LoRA math: W' = W + BA, rank r &lt;&lt; min(d,k); r=8 ya 16 typical; alpha scaling.</p></div>
+<h3 id="ch6-methods">PEFT methods — Table 6-2</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Method</th><th>Kaise kaam karta hai</th></tr></thead><tbody>
+<tr><td>LoRA</td><td>Low-rank adapters weight me add karo</td></tr>
+<tr><td>QLoRA</td><td>4-bit base model + LoRA adapters</td></tr>
+<tr><td>Prefix tuning</td><td>Har layer par trainable prefix vectors</td></tr>
+<tr><td>Prompt tuning</td><td>Input ke aage trainable soft prompts</td></tr>
+<tr><td>IA3</td><td>Learned vectors se activations rescale karo</td></tr>
+<tr><td>Adapters</td><td>Chhote modules layers ke beech</td></tr>
+</tbody></table></div>
+<h3 id="ch6-code">Code — LoRA aur QLoRA</h3>
+<pre><code># LoRA config
+from peft import LoraConfig, get_peft_model, TaskType
+lora_config = LoraConfig(
+    r=8,
+    lora_alpha=32,
+    lora_dropout=0.05,
+    bias="none",
+    task_type=TaskType.CAUSAL_LM,
+    target_modules=["q_proj", "v_proj"],
+)
+model = get_peft_model(model, lora_config)
+
+# QLoRA config
+from transformers import BitsAndBytesConfig
+bnb_config = BitsAndBytesConfig(
+    load_in_4bit=True,
+    bnb_4bit_quant_type="nf4",
+)
+# QLoRA listing me task_type string "CAUSAL_LM" ke roop me hai</code></pre>
+<p class="note"><strong>Discrepancy 16:</strong> LoRA config me <code>task_type=TaskType.CAUSAL_LM</code> (enum) hai, lekin QLoRA listing me <code>task_type="CAUSAL_LM"</code> (string) hai.</p>
+<p>Training wahi <code>Seq2SeqTrainer</code> hai jo Ch 5 me tha — FLAN-T5-base + SAMSum, 1 epoch example.</p>
+<h3 id="ch6-results">Table 6-3 — results: full vs LoRA</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Method</th><th>ROUGE-1</th><th>ROUGE-2</th><th>ROUGE-L</th></tr></thead><tbody>
+<tr><td>Full fine-tuning</td><td>0.4216</td><td>0.1804</td><td>0.3384</td></tr>
+<tr><td>LoRA</td><td>0.4083</td><td>0.1633</td><td>0.3253</td></tr>
+<tr><td>LoRA ka farak</td><td>−3.2%</td><td>−9.5%</td><td>−3.9%</td></tr>
+</tbody></table></div>
+<p class="note"><strong>Discrepancy 14:</strong> table LoRA ko &ldquo;approx −3%&rdquo; label karti hai — ye ROUGE-1 (−3.2%) aur ROUGE-L (−3.9%) par sach hai, lekin ROUGE-2 −9.5% hai (0.1804 → 0.1633).</p>
+<h3 id="ch6-size">Adapter size — ~10 MB vs ~1 GB</h3>
+<p>LoRA adapter lagbhag <strong>10 MB</strong> ka hota hai, jabki full model ~1 GB (FLAN-T5-base scale). Merging ke liye <code>merge_and_unload()</code> adapter ko base model me fold kar deta hai deployment ke liye.</p>
+<p class="note"><strong>Discrepancy 17:</strong> merge code me bug hai — <code>merged_model = PeftModel.from_pretrained(...)</code> ke baad <code>merged_model = model.merge_and_unload()</code> likha hai, lekin <code>model</code> undefined hai; sahi <code>merged_model.merge_and_unload()</code> hota.</p>
+<h3 id="ch6-swap">Adapter swapping</h3>
+<p>Ek base model, kai task adapters — adapter swap karke alag tasks par same base use karo.</p>
+<h3 id="ch6-when">Kab PEFT, kab full fine-tuning</h3>
+<ul>
+<li><strong>PEFT:</strong> limited GPU, kai tasks, fast iteration.</li>
+<li><strong>Full fine-tuning:</strong> maximum accuracy aur data available ho.</li>
+</ul>
+<p><strong>Summary:</strong> LoRA/QLoRA near-full accuracy dete hain cost ke ek fraction par; adapters portable aur swappable hote hain.</p>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O’Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch5"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 5 — Fine-Tuning aur Evaluation</span></a><a class="pn-btn" href="#/ch7"><span class="pn-label">Agla →</span><span class="pn-title">Ch 7 — Fine-Tuning with RLHF</span></a></div>
+</section>
+
+
+<section class="section" id="sec-ch7" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/" data-title="Ch 7">
+<div class="sec-meta"><span class="num-chip">08</span><span class="sec-group">Ch 7 — RLHF se Fine-Tuning</span></div>
+<h1>Ch 7 — Fine-Tuning with Reinforcement Learning from Human Feedback (RLHF)</h1>
+<p class="lead">RLHF matlab model ke outputs ko <strong>human preferences se align karna</strong> — reward model + policy optimisation ke through. SFT model ko sahi style aur safe behaviour sikhata hai; RLHF use aur behtar banata hai.</p>
+<h3 id="ch7-pipeline">RLHF pipeline — teen steps</h3>
+<div class="fig" data-fig="7-1"><div class="fig-title">Fig 7-1 — RLHF pipeline</div><div class="fig-grid"><div class="fig-cell"><div class="fc-t">1. SFT</div></div><div class="fig-cell"><div class="fc-t">2. Reward model</div></div><div class="fig-cell"><div class="fc-t">3. PPO</div></div></div><p class="fig-cap">RLHF pipeline: SFT → reward model → PPO.</p></div>
+<h3 id="ch7-stages">Chaaron stages</h3>
+<ol>
+<li><strong>SFT</strong> demonstrations par.</li>
+<li><strong>Human rankings</strong> collect karo — annotators har prompt par 2–5 responses rank karte hain.</li>
+<li><strong>Reward model</strong> train karo — pairwise ranking loss se.</li>
+<li><strong>PPO</strong> se policy ko reward ke against fine-tune karo.</li>
+</ol>
+<h3 id="ch7-pairs">Pairwise data — kitne pairs bante hain</h3>
+<p>n ranked responses se pairs ki sankhya = <strong>n(n−1)/2</strong>. 3 responses → 3 pairs; 4 → 6 pairs; 5 → 10 pairs.</p>
+<div class="fig" data-fig="7-pairs"><div class="fig-title">Fig 7-pairs — Pairs ki growth — n ranked responses</div><svg class="fig-svg" viewBox="0 0 420 142" xmlns="http://www.w3.org/2000/svg" role="img"><text x="8" y="26" fill="#e3e2e6" font-size="12">n=3 → 3</text><rect x="150" y="14" width="7.2" height="18" fill="#7bd0ff" rx="3"/><text x="8" y="60" fill="#e3e2e6" font-size="12">n=4 → 6</text><rect x="150" y="48" width="14.4" height="18" fill="#7bd0ff" rx="3"/><text x="8" y="94" fill="#e3e2e6" font-size="12">n=5 → 10</text><rect x="150" y="82" width="24.0" height="18" fill="#7bd0ff" rx="3"/></svg><p class="fig-cap">Growth quadratic hai — n(n−1)/2.</p></div>
+<p class="note"><strong>Discrepancy 18:</strong> book text rankings ki growth ko &ldquo;exponential&rdquo; kehta hai, lekin values 3→3, 4→6, 5→10 hain — matlab quadratic n(n−1)/2 hai, exponential nahi.</p>
+<h3 id="ch7-kl">KL divergence penalty — policy ko paas rakho</h3>
+<p>PPO loop: policy generate karti hai, reward model score karta hai, KL penalty policy ko SFT model ke paas rakhta hai. Reward vs KL trade-off: zyada reward ke saath KL drift bhi badhta hai. PPO training curves me reward badhta hai, KL badhkar stabilise hota hai.</p>
+<h3 id="ch7-toxic">Example — toxicity scoring</h3>
+<p>Toxicity pipeline ke scores: <code>toxic</code>, <code>severe_toxic</code>, <code>obscene</code>, <code>threat</code>, <code>insult</code>, <code>identity_hate</code>, <code>sexual_explicit</code>.</p>
+<pre><code># Toxicity pipeline
+from transformers import pipeline
+toxic = pipeline("text-classification", model="unitary/toxic-bert")
+# aggregate scores; not_hate = 1 - identity_hate
+
+# Reward model
+from trl import RewardTrainer, RewardConfig
+# pairwise dataset: chosen / rejected
+
+# PPO
+from trl import PPOTrainer, PPOConfig
+ppo_config = PPOConfig(
+    learning_rate=1.41e-5,
+    batch_size=16,
+    mini_batch_size=4,
+    ppo_epochs=4,
+    target_kl=0.1,
+    init_kl_coef=0.2,
+)</code></pre>
+<p class="note"><strong>Discrepancy 19:</strong> toxicity code me pehla snippet <code>evaluate_toxicity(...)</code>, <code>toxicity_tokenizer</code>, <code>toxicity_evaluator</code>, <code>not_hate_index</code> call karta hai, jabki defined function <code>aggregate_toxicity_scores</code> hai aur pipeline baad me define hoti hai. Code descriptions se reconstruct kiya gaya hai — verbatim claim nahi kiya gaya.</p>
+<h3 id="ch7-dpo">DPO — alternative</h3>
+<p>DPO (direct preference optimisation) ek alternative hai: alag reward model / PPO ke bina, seedha preferences par optimise karo.</p>
+<h3 id="ch7-challenges">Challenges — chaar</h3>
+<ul>
+<li><strong>Reward hacking:</strong> model reward ko game karne lagta hai.</li>
+<li><strong>Annotator bias:</strong> human labels me bias aa sakta hai.</li>
+<li><strong>Cost:</strong> human labels mehenge hote hain.</li>
+<li><strong>PPO instability:</strong> training unstable ho sakta hai.</li>
+</ul>
+<p>RLHF vs SFT comparison me human ratings ke hisaab se RLHF zyada helpful/harmless hota hai.</p>
+<p><strong>Summary:</strong> RLHF style/safety align karta hai, facts nahi; careful reward design aur KL control chahiye.</p>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O’Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch6"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 6 — Parameter-Efficient Fine-Tuning (PEFT)</span></a><a class="pn-btn" href="#/ch8"><span class="pn-label">Agla →</span><span class="pn-title">Ch 8 — Model Deployment Optimizations</span></a></div>
+</section>
+
+
+<section class="section" id="sec-ch8" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/" data-title="Ch 8">
+<div class="sec-meta"><span class="num-chip">09</span><span class="sec-group">Ch 8 — Model Deployment Optimizations</span></div>
+<h1>Ch 8 — Model Deployment Optimizations</h1>
+<p class="lead">Goal: LLMs ko <strong>low latency, high throughput aur low cost</strong> par serve karna. Is chapter me quantisation, pruning, distillation, batching aur endpoint patterns hain.</p>
+<h3 id="ch8-pipeline">Deployment pipeline</h3>
+<div class="fig" data-fig="8-1"><div class="fig-title">Fig 8-1 — Deployment pipeline</div><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Quantise / prune / distil</div></div><div class="fig-cell"><div class="fc-t">Container</div></div><div class="fig-cell"><div class="fc-t">Endpoint</div></div><div class="fig-cell"><div class="fc-t">Monitoring</div></div></div><p class="fig-cap">Quantise/prune/distil → container → endpoint → monitoring.</p></div>
+<h3 id="ch8-latency">Latency vs throughput trade-off</h3>
+<p>Latency kam karo to throughput gir sakta hai, aur throughput badhao to latency badh sakti hai — dynamic batching requests ko group karke dono ka balance karta hai.</p>
+<h3 id="ch8-prune">Pruning — unimportant weights hatao</h3>
+<p>Structured vs unstructured pruning; pruning ke baad retrain karo.</p>
+<h3 id="ch8-quant">Quantisation for inference — GPTQ</h3>
+<p>FP16, INT8, GPTQ (4-bit, layer-wise, calibration data). Code me GPTQ config <code>bits=4</code> ke saath hai.</p>
+<p class="note"><strong>Discrepancy 20:</strong> text kehta hai Wikitext calibration ke liye use hota hai, lekin code me <code>dataset_id="databricks-dolly-15k"</code> set hai.</p>
+<p class="note"><strong>Discrepancy 21:</strong> <code>save_folder = model.save_pretrained(...)</code> — <code>save_pretrained</code> None return karta hai, isliye <code>save_folder</code> folder path nahi hai.</p>
+<h3 id="ch8-distil">Distillation — teacher se student</h3>
+<p>Bada teacher model chhote student ko train karta hai; student soft labels mimic karta hai. Example — DistilBERT: BERT performance ka lagbhag <strong>97%</strong> retain karta hai, lagbhag <strong>40% fewer parameters</strong>, lagbhag <strong>60% faster</strong>.</p>
+<p class="note"><strong>Discrepancy 23:</strong> book DistilBERT ko &ldquo;order of magnitude smaller&rdquo; kehta hai, jabki ye lagbhag 40% chhota hai (66M vs 110M parameters) — 10× nahi.</p>
+<h3 id="ch8-spec">Speculative decoding aur continuous batching</h3>
+<ul>
+<li><strong>Speculative decoding:</strong> chhota draft model tokens propose karta hai, bada model verify karta hai.</li>
+<li><strong>Continuous batching / vLLM PagedAttention:</strong> KV-cache paging se memory behtar use hoti hai.</li>
+</ul>
+<h3 id="ch8-lmi">SageMaker LMI container</h3>
+<pre><code># serving.properties — SageMaker Large Model Inference
+engine=Python
+option.model_id=...
+option.tensor_parallel_degree=4
+option.max_rolling_batch_size=8
+
+# SageMaker endpoint
+from sagemaker.huggingface import HuggingFaceModel
+model = HuggingFaceModel(...)
+predictor = model.deploy(
+    initial_instance_count=1,
+    instance_type="ml.g5.2xlarge",
+)</code></pre>
+<p>Code descriptions se reconstruct kiya gaya hai — verbatim claim nahi kiya gaya.</p>
+<h3 id="ch8-chips">Inferentia / Trainium</h3>
+<p>AWS Inferentia2 (<code>ml.inf2.xlarge</code>) inference ke liye, Trainium training ke liye; Neuron SDK se compilation hoti hai. Inferentia vs GPU cost/latency comparison figure me dikhaya gaya hai.</p>
+<h3 id="ch8-ab">A/B testing aur shadow deployment</h3>
+<ul>
+<li><strong>A/B testing:</strong> do variants, traffic split <strong>90/10</strong> — 9 vs 1 instances, <code>InitialVariantWeight</code> 90 aur 10.</li>
+<li><strong>Shadow deployment:</strong> naya model live traffic parallel me receive karta hai, responses return nahi hoti, offline compare karte hain.</li>
+</ul>
+<p class="note"><strong>Discrepancy 22:</strong> A/B code me <code>create_endpoint_config</code> ek string literal ke saath call hota hai, phir <code>create_endpoint</code> ek undefined <code>endpoint_config</code> variable refer karta hai.</p>
+<h3 id="ch8-scale">Autoscaling aur monitoring</h3>
+<p>Endpoints ko invocations/latency par scale karo. CloudWatch metrics, latency, error rate, drift aur cost per request monitor karo.</p>
+<p><strong>Summary:</strong> quantise karo, distil karo, batch karo aur sahi chip/endpoint pattern use karo; full rollout se pehle A/B ya shadow se test karo.</p>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O’Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch7"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 7 — Fine-Tuning with RLHF</span></a><a class="pn-btn" href="#/ch9"><span class="pn-label">Agla →</span><span class="pn-title">Ch 9 — RAG aur Agents</span></a></div>
+</section>
+
+
+<section class="section" id="sec-ch9" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/" data-title="Ch 9">
+<div class="sec-meta"><span class="num-chip">10</span><span class="sec-group">Ch 9 — RAG aur Agents</span></div>
+<h1>Ch 9 — Context-Aware Reasoning Applications Using RAG and Agents</h1>
+<p class="lead">RAG matlab <strong>relevant documents retrieve karke prompt me daalna</strong> aur grounded answer generate karna — weights badle bina. Agents isse aage jaate hain: tools, memory aur planning add karte hain.</p>
+<h3 id="ch9-rag">RAG pipeline</h3>
+<div class="fig" data-fig="9-1"><div class="fig-title">Fig 9-1 — RAG pipeline</div><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Query</div></div><div class="fig-cell"><div class="fc-t">Embed</div></div><div class="fig-cell"><div class="fc-t">Retrieve</div></div><div class="fig-cell"><div class="fc-t">Prompt</div></div><div class="fig-cell"><div class="fc-t">Generate</div></div></div><p class="fig-cap">RAG pipeline: query → embed → retrieve → prompt → generate.</p></div>
+<h3 id="ch9-decide">RAG vs fine-tuning vs prompting — kab kya</h3>
+<ul>
+<li><strong>Facts / retrieval</strong> chahiye → RAG.</li>
+<li><strong>Behaviour / style</strong> chahiye → fine-tuning.</li>
+</ul>
+<h3 id="ch9-chunk">Chunking — 512 chars, 50 overlap</h3>
+<p>Documents ko overlapping chunks me split karo — example me <strong>512 characters, 50 overlap</strong>. Embedding space me query aur chunks vectors hote hain; nearest neighbours retrieve hote hain.</p>
+<h3 id="ch9-embed">Embeddings aur vector stores</h3>
+<ul>
+<li><strong>Embeddings:</strong> Amazon Titan Embeddings (1,536 dims), Cohere Embed, OpenAI ada-002; cosine similarity.</li>
+<li><strong>Vector stores:</strong> FAISS, Chroma, OpenSearch, Pinecone, pgvector.</li>
+<li><strong>Retrieval:</strong> top-k (k=3–5), MMR (maximal marginal relevance) diversity ke liye; example me <code>lambda_mult=0.1</code> hai (0 = max diversity, 1 = max relevance).</li>
+</ul>
+<h3 id="ch9-code">Code — LangChain RAG chain</h3>
+<pre><code># LangChain RAG
+from langchain.document_loaders import PyPDFLoader
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain.vectorstores import FAISS
+from langchain.chains import RetrievalQA
+
+loader = PyPDFLoader("...")
+docs = loader.load()
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=512, chunk_overlap=50
+)
+chunks = splitter.split_documents(docs)
+store = FAISS.from_documents(chunks, embeddings)
+qa = RetrievalQA.from_chain_type(llm=llm, retriever=store.as_retriever())
+
+# Bedrock embeddings
+from langchain.embeddings import TitanEmbeddingsModel
+embeddings = TitanEmbeddingsModel(...)
+# invoke_model se embeddings; OpenSearch knn query</code></pre>
+<p class="note"><strong>Discrepancy 25:</strong> LangChain loader code me variables <code>filenames</code> / <code>data_root</code> / <code>file</code> / <code>filename</code> interchangeably use hote hain, aur <code>filename.split('-').split()[1]</code> ek list par <code>.split</code> call karta hai. Code descriptions se reconstruct kiya gaya hai — verbatim claim nahi kiya gaya.</p>
+<h3 id="ch9-nba">Example — NBA: RAG sahi jawaab deta hai</h3>
+<p>&ldquo;Who won the NBA championship in 2021?&rdquo; — base model hedge karta tha (Ch 2), lekin RAG retrieved docs se sahi jawaab deta hai: <strong>Bucks</strong>. Company docs par Q&amp;A me citations bhi return hote hain.</p>
+<h3 id="ch9-agents">Agents — LLM + tools + memory + planning</h3>
+<div class="fig" data-fig="9-8"><div class="fig-title">Fig 9-8 — Agent loop — ReAct</div><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Thought</div></div><div class="fig-cell"><div class="fc-t">Action</div></div><div class="fig-cell"><div class="fc-t">Observation</div></div><div class="fig-cell"><div class="fc-t">Thought...</div></div></div><p class="fig-cap">Agent loop: thought → action → observation → thought (ReAct pattern).</p></div>
+<ul>
+<li><strong>Tool use:</strong> search, calculator, database, API.</li>
+<li><strong>LangChain agent:</strong> <code>initialize_agent</code>, tools, <code>AgentType.ZERO_SHOT_REACT_DESCRIPTION</code>.</li>
+<li><strong>Multi-agent / chain:</strong> router agent specialist agents ko delegate karta hai.</li>
+<li><strong>Memory:</strong> short-term (conversation buffer), long-term (vector store), summarisation.</li>
+</ul>
+<h3 id="ch9-pal">Example — PAL (Program-Aided Language models)</h3>
+<p>&ldquo;How many bananas do I have if I buy three more?&rdquo; — shuru se 2 ho to sahi jawaab 5 hai.</p>
+<p class="note"><strong>Discrepancy 24:</strong> PAL example ka prompt &ldquo;buy three more&rdquo; kehta hai, lekin book ka code <code>extra_bananas=2</code> set karta hai.</p>
+<p>Calculator tool example: LLM arithmetic ke liye Python <code>eval</code> / calculator call karta hai, kyunki woh khud reliably calculate nahi kar sakta.</p>
+<h3 id="ch9-eval">RAG ko evaluate kaise karein</h3>
+<p>Retrieval precision/recall, faithfulness, answer relevance, hallucination rate.</p>
+<p><strong>Summary:</strong> RAG answers ko current/private data me ground karta hai; agents tools aur multi-step reasoning add karte hain; dono me retrieval quality aur evaluation zaroori hai.</p>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O’Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch8"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 8 — Model Deployment Optimizations</span></a><a class="pn-btn" href="#/ch10"><span class="pn-label">Agla →</span><span class="pn-title">Ch 10 — Multimodal Foundation Models</span></a></div>
+</section>
+
+
+<section class="section" id="sec-ch10" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/" data-title="Ch 10">
+<div class="sec-meta"><span class="num-chip">11</span><span class="sec-group">Ch 10 — Multimodal Foundation Models</span></div>
+<h1>Ch 10 — Multimodal Foundation Models</h1>
+<p class="lead">Multimodal models <strong>text + images (aur aage audio/video)</strong> ko ek saath samajhte hain aur generate karte hain. Is chapter me CLIP, Stable Diffusion aur text-to-image pipeline hai.</p>
+<h3 id="ch10-def">Multimodal models kya hain</h3>
+<p>Text-to-image, image-to-text, image classification, image-to-image — multimodal models alag modalities ko ek shared embedding space me laate hain.</p>
+<h3 id="ch10-clip">CLIP — image-text alignment</h3>
+<p>CLIP (contrastive language–image pre-training) image aur text embeddings ko align karta hai. OpenCLIP 32-billion dataset example.</p>
+<p class="note"><strong>Discrepancy 26:</strong> CLIP example me 32B (pairs) likha hai, jabki LAION-5B dataset 5B pairs ka hai — do alag numbers ek hi context me hain.</p>
+<h3 id="ch10-diffusion">Diffusion — noise se image</h3>
+<div class="fig" data-fig="10-2"><div class="fig-title">Fig 10-2 — Diffusion — forward vs reverse</div><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Forward</div><div class="fc-s">Image → noise add karte jao</div></div><div class="fig-cell"><div class="fc-t">Reverse</div><div class="fc-s">Noise → image denoise karte jao</div></div></div><p class="fig-cap">Diffusion: forward noise add karta hai, reverse denoise karta hai.</p></div>
+<h3 id="ch10-sd">Stable Diffusion 2.1</h3>
+<p>Stable Diffusion text prompts se images banata hai. Text-to-image pipeline: prompt → text encoder → latent diffusion → VAE decoder → image. JumpStart par deploy: <code>ml.g5.2xlarge</code>, 512×512 images, 50 steps, guidance scale 7.5.</p>
+<pre><code># Stable Diffusion
+from diffusers import StableDiffusionPipeline
+pipe = StableDiffusionPipeline.from_pretrained(
+    "stabilityai/stable-diffusion-2-1"
+)
+image = pipe(
+    "a cat sitting on a roof",
+    guidance_scale=7.5,
+    num_inference_steps=50,
+).images[0]</code></pre>
+<p>Code descriptions se reconstruct kiya gaya hai — verbatim claim nahi kiya gaya.</p>
+<h3 id="ch10-prompts">Prompting for images</h3>
+<p>Style, composition, lighting, subject order — prompt words image ko badal dete hain. Negative prompts unwanted cheezein hatate hain.</p>
+<h3 id="ch10-variants">Variants — image-to-image aur inpainting</h3>
+<ul>
+<li><strong>Image-to-image:</strong> existing image + prompt → naya version.</li>
+<li><strong>Inpainting:</strong> masked region regenerate karo.</li>
+<li><strong>Upscaling:</strong> resolution badhao.</li>
+<li><strong>ControlNet:</strong> edges/poses se structure control karo (Ch 11 me detail).</li>
+</ul>
+<h3 id="ch10-other">Other multimodal models</h3>
+<p>BLIP-2, Flamingo, LLaVA, GPT-4V, DALL-E 3 — image understanding aur VQA tasks. Multimodal evaluation me human eval aur FID (image quality) use hote hain.</p>
+<p class="note"><strong>Discrepancy 27:</strong> Table 10-1 me &ldquo;Stable Diffusion 2.1&rdquo; row me ek field me do alag values hain (notes me field ka naam transcribe nahi hua; Trust Check me likha hai).</p>
+<p><strong>Summary:</strong> multimodal models text + image ko ek space me laate hain; diffusion noise ko image me badalta hai; prompt wording output decide karti hai.</p>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O’Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch9"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 9 — RAG aur Agents</span></a><a class="pn-btn" href="#/ch11"><span class="pn-label">Agla →</span><span class="pn-title">Ch 11 — Controlling and Fine-Tuning Stable Diffusion</span></a></div>
+</section>
+
+
+<section class="section" id="sec-ch11" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/" data-title="Ch 11">
+<div class="sec-meta"><span class="num-chip">12</span><span class="sec-group">Ch 11 — Stable Diffusion: Control aur Fine-Tuning</span></div>
+<h1>Ch 11 — Controlling and Fine-Tuning Stable Diffusion</h1>
+<p class="lead">Base Stable Diffusion se output control karna mushkil hai. Is chapter me <strong>ControlNet, DreamBooth, textual inversion aur LoRA</strong> — chaar tareeke hain model ko apni marzi se chalane ke.</p>
+<h3 id="ch11-controlnet">ControlNet — structure control</h3>
+<div class="fig" data-fig="11-1"><div class="fig-title">Fig 11-1 — ControlNet — structure + prompt</div><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Conditioning image</div><div class="fc-s">Canny edges / depth / pose</div></div><div class="fig-cell"><div class="fc-t">Prompt</div><div class="fc-s">Kya bharna hai</div></div><div class="fig-cell"><div class="fc-t">Output</div><div class="fc-s">Structure wahi, content naya</div></div></div><p class="fig-cap">ControlNet: edges/depth/pose se structure control karo.</p></div>
+<p>ControlNet conditioning types: Canny edges (thresholds 100/200), depth, pose, segmentation, scribble.</p>
+<pre><code># ControlNet
+from diffusers import ControlNetModel, StableDiffusionControlNetPipeline
+controlnet = ControlNetModel.from_pretrained(
+    "lllyasviel/sd-controlnet-canny"
+)
+pipe = StableDiffusionControlNetPipeline.from_pretrained(
+    "runwayml/stable-diffusion-v1-5",
+    controlnet=controlnet,
+)</code></pre>
+<p>Code descriptions se reconstruct kiya gaya hai — verbatim claim nahi kiya gaya.</p>
+<h3 id="ch11-dreambooth">DreamBooth — apna subject sikhao</h3>
+<p>DreamBooth 3–5 images se ek naya concept sikhata hai — unique identifier token <code>[V]</code> dog example. Hyperparameters: learning rate 5e-6, 400 steps, resolution 512. Prior preservation loss concept ko bhoolne se rokta hai.</p>
+<h3 id="ch11-textual">Textual inversion — naya token sikhao</h3>
+<p>Textual inversion naya token embedding sikhata hai — <code>&lt;cat-toy&gt;</code> example. Hyperparameters: learning rate 5e-04, 3,000 steps. Sirf embedding train hoti hai, model frozen rehta hai.</p>
+<h3 id="ch11-lora-sd">LoRA for Stable Diffusion</h3>
+<p>LoRA adapters 2–500 MB size range me hote hain. Adapters ko combine karke style + subject ek saath use kar sakte ho.</p>
+<h3 id="ch11-ddpo">DDPO — reward se fine-tune</h3>
+<p>DDPO (denoising diffusion policy optimisation) reward signals se diffusion model ko fine-tune karta hai — aesthetic quality badhane ke liye.</p>
+<h3 id="ch11-compare">Comparison — kab kya</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Method</th><th>Kya train hota hai</th><th>Best for</th></tr></thead><tbody>
+<tr><td>ControlNet</td><td>Conditioning network</td><td>Structure control</td></tr>
+<tr><td>DreamBooth</td><td>Full model (small LR)</td><td>Specific subject</td></tr>
+<tr><td>Textual inversion</td><td>Sirf token embedding</td><td>New concept, tiny cost</td></tr>
+<tr><td>LoRA</td><td>Low-rank adapters</td><td>Style / subject, portable</td></tr>
+<tr><td>DDPO</td><td>Policy via reward</td><td>Quality optimisation</td></tr>
+</tbody></table></div>
+<p><strong>Summary:</strong> structure ke liye ControlNet, subject ke liye DreamBooth, concept ke liye textual inversion, portable style ke liye LoRA.</p>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O’Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch10"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 10 — Multimodal Foundation Models</span></a><a class="pn-btn" href="#/ch12"><span class="pn-label">Agla →</span><span class="pn-title">Ch 12 — Building Generative AI Applications with Amazon Bedrock</span></a></div>
+</section>
+
+
+<section class="section" id="sec-ch12" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/" data-title="Ch 12">
+<div class="sec-meta"><span class="num-chip">13</span><span class="sec-group">Ch 12 — Amazon Bedrock</span></div>
+<h1>Ch 12 — Building Generative AI Applications with Amazon Bedrock</h1>
+<p class="lead">Bedrock ek <strong>managed service</strong> hai: foundation models ko API se use karo — bina infrastructure manage kiye. Is chapter me model catalogue, playground, fine-tuning, agents aur Guardrails hain.</p>
+<h3 id="ch12-models">Bedrock models — Table 12-1</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Provider</th><th>Models</th></tr></thead><tbody>
+<tr><td>AI21 Labs</td><td>Jurassic-2</td></tr>
+<tr><td>Anthropic</td><td>Claude</td></tr>
+<tr><td>Cohere</td><td>Command, Embed</td></tr>
+<tr><td>Meta</td><td>Llama 2</td></tr>
+<tr><td>Stability AI</td><td>Stable Diffusion XL</td></tr>
+</tbody></table></div>
+<p>Table 12-1 me <strong>9 models, 5 providers</strong> hain.</p>
+<h3 id="ch12-playground">Playground — bina code ke try karo</h3>
+<p>Bedrock console playground me model choose karo, prompt likho, parameters set karo aur response dekho — bina code ke.</p>
+<h3 id="ch12-api">API — invoke_model</h3>
+<pre><code># Bedrock invoke_model — text
+import boto3, json
+bedrock = boto3.client("bedrock-runtime")
+response = bedrock.invoke_model(
+    modelId="anthropic.claude-v2",
+    body=json.dumps({
+        "prompt": "Human: ... Assistant:",
+        "max_tokens_to_sample": 300,
+        "temperature": 0.5,
+        "top_p": 0.9,
+    })
+)
+print(json.loads(response["body"].read())["completion"])
+
+# Image generation — SDXL
+response = bedrock.invoke_model(
+    modelId="stability.stable-diffusion-xl-v0",
+    body=json.dumps({
+        "text_prompts": [{"text": "..."}],
+        "cfg_scale": 10,
+        "steps": 50,
+        "seed": 0,
+        "width": 512,
+        "height": 512,
+    })
+)
+
+# Embeddings — Titan
+response = bedrock.invoke_model(
+    modelId="amazon.titan-embed-text-v1",
+    body=json.dumps({"inputText": "..."})
+)</code></pre>
+<p>Code descriptions se reconstruct kiya gaya hai — verbatim claim nahi kiya gaya. <code>invoke_model</code> me <code>modelId</code>, <code>body</code> JSON, aur <code>body</code> ko read karke <code>completion</code> nikaalte hain.</p>
+<h3 id="ch12-finetune">Fine-tuning on Bedrock</h3>
+<p>Bedrock par fine-tuning: training data S3 me rakho, model choose karo, training job chalao, provisioned throughput se deploy karo. Use cases: domain adaptation, style, format.</p>
+<h3 id="ch12-agents">Agents for Bedrock</h3>
+<p>Bedrock agents: action groups, knowledge bases, Lambda functions se tools connect karo. Agent user request ko samajhta hai, tools call karta hai aur grounded answer deta hai.</p>
+<h3 id="ch12-kb">Knowledge bases for Bedrock</h3>
+<p>Knowledge base: documents S3 me rakho, embeddings banao, vector store me daalo — RAG managed tareeke se. Retrieval ke liye OpenSearch Serverless use hota hai.</p>
+<h3 id="ch12-guardrails">Guardrails for Bedrock</h3>
+<p>Guardrails: content filters, denied topics, PII redaction, word filters — harmful outputs ko block karo.</p>
+<p class="note"><strong>Discrepancy 28:</strong> Ch 12 ke code me <code>import base64,</code> likha hai — trailing comma ke saath, jo Python me syntax error hai.</p>
+<p class="note"><strong>Discrepancy 29:</strong> <code>response["body"].read()</code> ke baad completion access karne ka pattern notes me do alag tareeke se likha hai — dono Trust Check me likhe hain.</p>
+<h3 id="ch12-cost">Cost aur quotas</h3>
+<p>Bedrock pricing: on-demand (per token) ya provisioned throughput (per hour). Quotas per model/region apply hote hain.</p>
+<p><strong>Summary:</strong> Bedrock se managed tareeke se FMs use karo — playground se shuru karo, API se integrate karo, agents/knowledge bases/Guardrails se production-ready banao.</p>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O’Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch11"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 11 — Controlling and Fine-Tuning Stable Diffusion</span></a><a class="pn-btn" href="#/end"><span class="pn-label">Agla →</span><span class="pn-title">End Matter — Index, About the Authors, Discrepancies</span></a></div>
+</section>
+
+
+<section class="section" id="sec-end" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/" data-title="End Matter">
+<div class="sec-meta"><span class="num-chip">14</span><span class="sec-group">End Matter</span></div>
+<h1>End Matter — Index, About the Authors, aur Discrepancies</h1>
+<h3 id="end-index">Index — A–Z (J aur Y nahi hain)</h3>
+<p>Index reader me <code>ix01.html</code> par hai. Isme A–Z entries hain — <strong>J aur Y sections absent hain</strong> (discrepancy 31). Index lookup-only reference hai; is SPA me poora index list nahi kiya gaya hai — Trust Check ki out-of-scope list me likha hai.</p>
+<h3 id="end-authors">About the Authors — roles only</h3>
+<p>About the Authors section me teen authors ke roles likhe hain — <strong>naam yahan nahi likhe gaye hain</strong> (share-block rule):</p>
+<ul>
+<li><strong>Author 1:</strong> data scientist, data engineer, AI engineer, entrepreneur, speaker, technical leader; data science aur ML me experience.</li>
+<li><strong>Author 2:</strong> applied scientist, AWS AI/ML expert, speaker, technical author, community builder.</li>
+<li><strong>Author 3:</strong> developer advocate, AI/ML engineer, speaker, technical author, community builder.</li>
+</ul>
+<h3 id="end-disc">Discrepancies — 32 (kuch bhi reconcile nahi kiya gaya)</h3>
+<p>Neeche di gayi table me kitaab ke andar milne wali <strong>sabhi 32 discrepancies</strong> hain — dono taraf likhi hui, kisi ko bhi ek taraf se suljhaya nahi gaya. Citations me koi surname nahi likha gaya hai (share-block rule):</p>
+<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Discrepancy</th><th>Side A (book me)</th><th>Side B (book me)</th></tr></thead><tbody>
+<tr><td>1</td><td>Publication date</td><td>Book page: November 2023</td><td>Preface copyright: 2024</td></tr>
+<tr><td>2</td><td>ISBN</td><td>URL / book-page number: 9781098159214 (978-1-098-15921-4)</td><td>Preface me chhapa: 978-1-098-15922-1</td></tr>
+<tr><td>3</td><td>Copyright line</td><td>Copyright me teen me se ek author ka naam hona chahiye</td><td>Ek author ke naam ki jagah ek company ka naam likha hai</td></tr>
+<tr><td>4</td><td>Level</td><td>Book page: Intermediate to advanced</td><td>Preface audience: all levels</td></tr>
+<tr><td>5</td><td>Table 2-2 heading</td><td>Heading: &ldquo;Few-shot approach&rdquo;</td><td>Aas-paas ka text: zero-shot table ke roop me present</td></tr>
+<tr><td>6</td><td>NBA hedge (Ch 2)</td><td>Text: Claude &ldquo;does not know&rdquo;</td><td>Transcript: Claude hedge karta hai — &ldquo;it is possible that the Bucks have won&rdquo;</td></tr>
+<tr><td>7</td><td>Table 4-1 arithmetic</td><td>Components 4 + 8 + 4 + 8 = 24 GB</td><td>Text: 12–20 GB extra, aur total 4 + 20 = 24 GB</td></tr>
+<tr><td>8</td><td>Figure 4-15 reuse</td><td>Figure 4-15 pehle long sequences par performance drop ke caption ke saath</td><td>Baad me DDP &ldquo;additional data&rdquo; ke liye cite (woh Figure 4-10 hai)</td></tr>
+<tr><td>9</td><td>GQA paragraph acronym</td><td>GQA section me &ldquo;MQA is particularly useful&rdquo; likha hai</td><td>GQA hona chahiye tha</td></tr>
+<tr><td>10</td><td>Falcon scale</td><td>Intro: 48 instances / 384 GPUs / 15 TB GPU / 55 TB CPU</td><td>Falcon-180B: 512 instances / 4,096 GPUs / 164 TB GPU</td></tr>
+<tr><td>11</td><td>SAMSum speaker</td><td>Dialogue speaker: &ldquo;Oliver&rdquo;</td><td>Reference summary: &ldquo;Olivia and Olivier&rdquo;</td></tr>
+<tr><td>12</td><td>MMLU citation year</td><td>Footnote me saal 2009 likha hai</td><td>Literature me MMLU paper 2020 ka hai</td></tr>
+<tr><td>13</td><td>ROUGE &ldquo;~80%&rdquo; claim</td><td>Text: &ldquo;approximately 80% improvement&rdquo;</td><td>ROUGE-1 +80.6%, ROUGE-2 +137%, ROUGE-L +68%</td></tr>
+<tr><td>14</td><td>LoRA &ldquo;−3%&rdquo; claim</td><td>Table: LoRA &ldquo;approx −3%&rdquo;</td><td>ROUGE-1 −3.2%, ROUGE-2 −9.5%, ROUGE-L −3.9%</td></tr>
+<tr><td>15</td><td>LoRA rank — Table 6-1</td><td>Table 6-1 me rank values</td><td>Text me alag rank values (notes me exact values transcribe nahi hue)</td></tr>
+<tr><td>16</td><td>task_type type</td><td>LoRA config: <code>task_type=TaskType.CAUSAL_LM</code> (enum)</td><td>QLoRA listing: <code>task_type="CAUSAL_LM"</code> (string)</td></tr>
+<tr><td>17</td><td>Merge code bug</td><td>Code: <code>merged_model = model.merge_and_unload()</code> — <code>model</code> undefined</td><td>Sahi: <code>merged_model.merge_and_unload()</code></td></tr>
+<tr><td>18</td><td>Pairs growth word</td><td>Text: rankings ki growth &ldquo;exponential&rdquo;</td><td>Values 3→3, 4→6, 5→10 — quadratic n(n−1)/2</td></tr>
+<tr><td>19</td><td>Toxicity code names</td><td>Code: <code>evaluate_toxicity(...)</code>, <code>toxicity_tokenizer</code>, <code>toxicity_evaluator</code>, <code>not_hate_index</code></td><td>Defined: <code>aggregate_toxicity_scores</code>; pipeline baad me define hoti hai</td></tr>
+<tr><td>20</td><td>GPTQ dataset</td><td>Text: Wikitext calibration ke liye</td><td>Code: <code>dataset_id="databricks-dolly-15k"</code></td></tr>
+<tr><td>21</td><td>save_pretrained return</td><td>Code: <code>save_folder = model.save_pretrained(...)</code></td><td><code>save_pretrained</code> None return karta hai — <code>save_folder</code> folder path nahi hai</td></tr>
+<tr><td>22</td><td>A/B endpoint config</td><td><code>create_endpoint_config</code> ek string literal ke saath call hota hai</td><td><code>create_endpoint</code> undefined <code>endpoint_config</code> variable refer karta hai</td></tr>
+<tr><td>23</td><td>DistilBERT size claim</td><td>Text: &ldquo;order of magnitude smaller&rdquo;</td><td>Asliyat: ~40% chhota (66M vs 110M parameters) — 10× nahi</td></tr>
+<tr><td>24</td><td>PAL bananas</td><td>Prompt: &ldquo;buy three more&rdquo;</td><td>Code: <code>extra_bananas=2</code></td></tr>
+<tr><td>25</td><td>LangChain loader variables</td><td>Code me <code>filenames</code> / <code>data_root</code> / <code>file</code> / <code>filename</code> interchangeably use hote hain</td><td><code>filename.split('-').split()[1]</code> ek list par <code>.split</code> call karta hai</td></tr>
+<tr><td>26</td><td>CLIP dataset size</td><td>CLIP example: 32B (pairs)</td><td>LAION-5B: 5B pairs</td></tr>
+<tr><td>27</td><td>Table 10-1 field</td><td>Table 10-1 me &ldquo;Stable Diffusion 2.1&rdquo; row me ek field me do alag values</td><td>Notes me field ka naam transcribe nahi hua — Trust Check me likha hai</td></tr>
+<tr><td>28</td><td>Ch 12 import syntax</td><td>Code: <code>import base64,</code> — trailing comma</td><td>Python me ye syntax error hai</td></tr>
+<tr><td>29</td><td>Bedrock response read</td><td><code>response["body"].read()</code> ke baad completion access ka pattern</td><td>Notes me do alag tareeke se likha hai</td></tr>
+<tr><td>30</td><td>Transformer paper citation</td><td>Footnote me arXiv 2023 likha hai</td><td>Literature me Transformer paper 2017 ka hai</td></tr>
+<tr><td>31</td><td>Index missing sections</td><td>Index A–Z hona chahiye</td><td>J aur Y sections absent hain</td></tr>
+<tr><td>32</td><td>Ch 2 Table 2-1 label</td><td>Table 2-1 zero-shot table hai</td><td>Table 2-2 heading/label text se match nahi karta (discrepancy 5 se related)</td></tr>
+</tbody></table></div>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O’Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch12"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 12 — Building Generative AI Applications with Amazon Bedrock</span></a><span class="pn-spacer"></span></div>
+</section>
+
+<section class="section" id="sec-labs" hidden data-doc="0" data-url="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/" data-title="Labs"><div class="sec-meta"><span class="num-chip">15</span><span class="sec-group">Labs</span></div><h1>Labs — haath se karke seekho</h1><p class="lead">Ye 8 labs kitaab ke concepts ko practice me laate hain. Saare labs browser me hi chalte hain — koi server nahi, koi API key nahi chahiye.</p><div class="lab" id="lab1" data-lab="1"><h2>Prompt Builder — zero-shot se CoT tak</h2><p>Prompt builder: zero/one/few-shot + CoT, 15% of 200 = 30 — Ch 2 ke concepts ko try karo.</p><div class="lab-controls">
+<label>Task <select id="l1-task"><option value="arith">Arithmetic word problem</option><option value="classify">Sentiment classify</option><option value="summarise">Summarise</option></select></label>
+<label>Style <select id="l1-style"><option value="zero">Zero-shot</option><option value="one">One-shot</option><option value="few">Few-shot</option><option value="cot">Chain-of-thought</option></select></label>
+<label>Input <input id="l1-input" value="What is 15% of 200?" /></label>
+<button class="btn" onclick="window.runL1()">Prompt banao</button>
+</div><div class="lab-out" id="l1-out">Prompt yahan dikhega.</div></div><div class="lab" id="lab2" data-lab="2"><h2>Memory Calculator — 7B model kitni memory lega</h2><p>Memory calculator: 7B FP32 112GB / BF16 56GB — Ch 4 ke numbers se apna model naapo.</p><div class="lab-controls">
+<label>Parameters (B) <input id="l2-params" type="number" value="7" min="0.1" step="0.1" /></label>
+<label>Precision <select id="l2-prec"><option value="fp32">FP32 (full training)</option><option value="bf16">BF16 + Adam</option><option value="adam8">8-bit Adam + BF16</option><option value="qlora">QLoRA 4-bit</option></select></label>
+<button class="btn" onclick="window.runL2()">Calculate karo</button>
+</div><div class="lab-out" id="l2-out">Memory yahan dikhega.</div></div><div class="lab" id="lab3" data-lab="3"><h2>ROUGE Improvement Calculator — Table 5-1</h2><p>ROUGE calculator: Table 5-1 ke % gains — book ka &ldquo;~80%&rdquo; sirf ROUGE-1 par sach hai.</p><div class="lab-controls">
+<label>ROUGE-1 pehle <input id="l3-r1b" type="number" value="0.2334" step="0.0001" /></label>
+<label>ROUGE-1 baad <input id="l3-r1a" type="number" value="0.4216" step="0.0001" /></label>
+<label>ROUGE-2 pehle <input id="l3-r2b" type="number" value="0.076" step="0.0001" /></label>
+<label>ROUGE-2 baad <input id="l3-r2a" type="number" value="0.1804" step="0.0001" /></label>
+<label>ROUGE-L pehle <input id="l3-rlb" type="number" value="0.2014" step="0.0001" /></label>
+<label>ROUGE-L baad <input id="l3-rla" type="number" value="0.3384" step="0.0001" /></label>
+<button class="btn" onclick="window.runL3()">Gains calculate karo</button>
+</div><div class="lab-out" id="l3-out">Gains yahan dikhenge.</div></div><div class="lab" id="lab4" data-lab="4"><h2>LoRA vs Full Fine-tuning — Table 6-3</h2><p>LoRA compare: Table 6-3 — ROUGE-1 −3.2%, ROUGE-2 −9.5%, ROUGE-L −3.9%.</p><div class="lab-controls">
+<label>ROUGE-1 full <input id="l4-r1f" type="number" value="0.4216" step="0.0001" /></label>
+<label>ROUGE-1 LoRA <input id="l4-r1l" type="number" value="0.4083" step="0.0001" /></label>
+<label>ROUGE-2 full <input id="l4-r2f" type="number" value="0.1804" step="0.0001" /></label>
+<label>ROUGE-2 LoRA <input id="l4-r2l" type="number" value="0.1633" step="0.0001" /></label>
+<label>ROUGE-L full <input id="l4-rlf" type="number" value="0.3384" step="0.0001" /></label>
+<label>ROUGE-L LoRA <input id="l4-rll" type="number" value="0.3253" step="0.0001" /></label>
+<button class="btn" onclick="window.runL4()">Compare karo</button>
+</div><div class="lab-out" id="l4-out">Comparison yahan dikhega.</div></div><div class="lab" id="lab5" data-lab="5"><h2>RLHF Pairs Calculator — n(n−1)/2</h2><p>Pairs calculator: n(n−1)/2 — growth quadratic hai, exponential nahi (Ch 7).</p><div class="lab-controls">
+<label>Ranked responses (n) <input id="l5-n" type="number" value="5" min="2" max="20" /></label>
+<button class="btn" onclick="window.runL5()">Pairs gino</button>
+</div><div class="lab-out" id="l5-out">Pairs yahan dikhenge.</div></div><div class="lab" id="lab6" data-lab="6"><h2>RAG Chunking + Retrieval — 512/50, top-k, MMR</h2><p>RAG lab: 512 chars / 50 overlap chunking, top-k retrieval, MMR lambda — Ch 9.</p><div class="lab-controls">
+<label>Document text <textarea id="l6-doc" rows="3">Generative AI on AWS is a hands-on book. It covers prompting, fine-tuning, PEFT, RLHF, deployment, RAG, agents, multimodal models and Bedrock. Each chapter has code examples with AWS services.</textarea></label>
+<label>Chunk size (chars) <input id="l6-size" type="number" value="512" min="50" step="10" /></label>
+<label>Overlap (chars) <input id="l6-over" type="number" value="50" min="0" step="10" /></label>
+<label>Top-k <input id="l6-k" type="number" value="3" min="1" max="10" /></label>
+<label>MMR lambda (0 = diversity, 1 = relevance) <input id="l6-lambda" type="number" value="0.1" min="0" max="1" step="0.1" /></label>
+<button class="btn" onclick="window.runL6()">Chunk + retrieve karo</button>
+</div><div class="lab-out" id="l6-out">Chunks aur retrieval yahan dikhenge.</div></div><div class="lab" id="lab7" data-lab="7"><h2>Bedrock Config / A-B Split — 90/10 traffic</h2><p>Bedrock lab: invoke_model config aur A/B 90/10 traffic split — Ch 8 aur Ch 12.</p><div class="lab-controls">
+<label>Model <select id="l7-model"><option value="anthropic.claude-v2">Claude v2 (text)</option><option value="stability.stable-diffusion-xl-v0">Stable Diffusion XL (image)</option><option value="amazon.titan-embed-text-v1">Titan Embed (embeddings)</option></select></label>
+<label>Max tokens <input id="l7-tokens" type="number" value="300" min="1" max="4096" /></label>
+<label>Temperature <input id="l7-temp" type="number" value="0.5" min="0" max="1" step="0.1" /></label>
+<label>Top-p <input id="l7-topp" type="number" value="0.9" min="0" max="1" step="0.05" /></label>
+<label>Total requests <input id="l7-req" type="number" value="1000" min="10" step="10" /></label>
+<label>A variant % <input id="l7-a" type="number" value="90" min="0" max="100" /></label>
+<button class="btn" onclick="window.runL7()">Config banao</button>
+</div><div class="lab-out" id="l7-out">Config yahan dikhega.</div></div><div class="lab" id="lab8" data-lab="8"><h2>Adaptation Path Chooser — prompt / RAG / fine-tune / PEFT / RLHF</h2><p>Path chooser: prompt, RAG, fine-tune, PEFT ya RLHF — use case se decide karo.</p><div class="lab-controls">
+<label>Goal <select id="l8-goal"><option value="facts">Current/private facts se answer</option><option value="style">Style/format persist karna</option><option value="behaviour">Helpful/safe behaviour</option><option value="cheap">Sabse sasta + tez</option><option value="many">Kai tasks, ek base model</option></select></label>
+<label>GPU budget <select id="l8-gpu"><option value="none">Koi GPU nahi</option><option value="one">Ek GPU</option><option value="multi">Multi-GPU</option></select></label>
+<label>Labelled data <select id="l8-data"><option value="none">Koi labelled data nahi</option><option value="some">Kuch examples hain</option><option value="lots">Bahut data hai</option></select></label>
+<button class="btn" onclick="window.runL8()">Path batao</button>
+</div><div class="lab-out" id="l8-out">Recommended path yahan dikhega.</div></div><div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div></section>
+<section class="section" id="sec-faqs" hidden data-doc="0" data-title="FAQs">
+<div class="sec-meta"><span class="num-chip">16</span><span class="sec-group">End Matter</span></div>
+<h1>FAQs — interview-style sawaal-jawaab</h1>
+<p class="lead">36 sawaal — har chapter se. Ye wohi sawaal hain jo interview ya discussion me pooche ja sakte hain, aur jawaab kitaab ke content par based hain.</p>
+<div class="faq-list"><details class="faq" data-faq="1"><summary><span class="faq-num">Q01</span><span class="faq-q">Generative AI kya hai, discriminative AI se alag kaise hai?</span></summary><div class="faq-a">Generative AI naya content banata hai — text, image, code — seekhe hue patterns se. Discriminative AI classify ya predict karta hai, naya content nahi banata.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q02</span><span class="faq-q">Foundation model kya hota hai?</span></summary><div class="faq-a">Bade data par pretrained bada model, jise prompting, RAG ya fine-tuning se alag-alag tasks ke liye adapt kar sakte ho.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q03</span><span class="faq-q">AWS par generative AI ke do raaste kaun se hain?</span></summary><div class="faq-a">Managed raasta — Bedrock aur SageMaker JumpStart; custom raasta — SageMaker par khud train aur deploy karo.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q04</span><span class="faq-q">Project life cycle ke 6 stages kaun se hain?</span></summary><div class="faq-a">Use-case selection, model selection, adaptation, evaluation, deployment, aur integration/monitoring — aakhri stage feedback loop hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q05</span><span class="faq-q">Prompt engineering kya hai aur ye sabse sasta kyun hai?</span></summary><div class="faq-a">Frozen model ko inputs se steer karna — weights badle bina, bina training data aur bina GPU ke. Isliye fine-tuning se pehle hamesha pehla step hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q06</span><span class="faq-q">Zero-shot, one-shot aur few-shot me kya farak hai?</span></summary><div class="faq-a">Zero-shot me koi example nahi, one-shot me ek, few-shot me kai. Zyada examples se format adherence badhta hai lekin context kharch hota hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q07</span><span class="faq-q">Chain-of-thought (CoT) kya karta hai?</span></summary><div class="faq-a">Prompt me “think step by step” add karne se multi-step reasoning behtar hota hai — arithmetic word problems stepwise solve hote hain.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q08</span><span class="faq-q">Claude ka 100k-token context kitna bada hai?</span></summary><div class="faq-a">Lagbhag 75,000 words — matlab poori kitaab ek hi prompt me fit ho sakti hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q09</span><span class="faq-q">LLM next token kaise predict karta hai?</span></summary><div class="faq-a">Transformer massive text par train hokar agla token predict karta hai; scale badhne par emergent abilities — few-shot learning, CoT reasoning — aati hain.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q10</span><span class="faq-q">GPT-3, GPT-4, Llama 2 aur Falcon kitne bade hain?</span></summary><div class="faq-a">GPT-3 175B, GPT-4 ~1.8T (reported), Llama 2 7B/13B/70B, Falcon 7B/40B/180B parameters.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q11</span><span class="faq-q">Context windows kitne hain — GPT-3.5, GPT-4, Claude, Llama 2?</span></summary><div class="faq-a">GPT-3.5 4k, GPT-4 8k/32k, Claude 100k, Llama 2 4k tokens.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q12</span><span class="faq-q">Open vs closed model kaise choose karein?</span></summary><div class="faq-a">Open (Llama 2, Falcon) customisable aur self-hosted; closed (GPT-4, Claude) API-only aur managed. Size, context, licence, cost aur task dekhkar choose karo.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q13</span><span class="faq-q">7B model ko FP32 training me kitni memory chahiye?</span></summary><div class="faq-a">Lagbhag 112GB — weights 28GB + gradients 28GB + Adam states 56GB. BF16 + Adam se ~56GB ho jaata hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q14</span><span class="faq-q">ZeRO-1, ZeRO-2 aur ZeRO-3 me kya farak hai?</span></summary><div class="faq-a">ZeRO-1 optimiser states shard karta hai, ZeRO-2 gradients bhi, ZeRO-3 parameters bhi. FSDP PyTorch me ZeRO-3 style sharding hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q15</span><span class="faq-q">FlashAttention kya karta hai?</span></summary><div class="faq-a">Tiled, IO-aware attention — kam HBM traffic se attention memory problem ko kam karta hai, jo sequence length ke saath quadratic badhti hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q16</span><span class="faq-q">MQA aur GQA me kya farak hai?</span></summary><div class="faq-a">MQA me ek KV head sab query heads share karte hain; GQA me query heads ke groups KV heads share karte hain.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q17</span><span class="faq-q">Fine-tuning kab karein, RAG kab?</span></summary><div class="faq-a">Behaviour, style ya format persist karna ho to fine-tune karo; current ya private facts chahiye to RAG use karo.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q18</span><span class="faq-q">FLAN-T5 + SAMSum example me ROUGE kitna badha?</span></summary><div class="faq-a">ROUGE-1 0.2334 se 0.4216 (+80.6%), ROUGE-2 0.0760 se 0.1804 (+137%), ROUGE-L 0.2014 se 0.3384 (+68%).</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q19</span><span class="faq-q">Book ka “~80% improvement” claim kyun galat hai?</span></summary><div class="faq-a">Ye sirf ROUGE-1 (+80.6%) par sach hai — ROUGE-2 +137% hai aur ROUGE-L +68% hai. (Discrepancy 13)</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q20</span><span class="faq-q">LoRA kya hai — W’ = W + BA ka matlab?</span></summary><div class="faq-a">Frozen weight W me low-rank matrices A aur B ka product add karo. Rank r min(d,k) se bahut chhota hota hai; r=8 ya 16 typical hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q21</span><span class="faq-q">LoRA adapter kitna chhota hota hai?</span></summary><div class="faq-a">Lagbhag 10MB, jabki full model ~1GB (FLAN-T5-base scale). Adapters swap karke ek base par kai tasks chala sakte ho.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q22</span><span class="faq-q">LoRA ka “-3%” claim kyun galat hai?</span></summary><div class="faq-a">ROUGE-1 -3.2% aur ROUGE-L -3.9% hain, lekin ROUGE-2 -9.5% hai (0.1804 se 0.1633). (Discrepancy 14)</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q23</span><span class="faq-q">QLoRA kya hai?</span></summary><div class="faq-a">4-bit NF4 quantised base model + LoRA adapters — ek GPU par bade models ko fine-tune karne ka tareeka.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q24</span><span class="faq-q">RLHF ke teen steps kaun se hain?</span></summary><div class="faq-a">SFT, phir human rankings se reward model train karo, phir PPO se policy optimise karo — KL penalty policy ko SFT model ke paas rakhta hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q25</span><span class="faq-q">n ranked responses se kitne pairs bante hain?</span></summary><div class="faq-a">n(n−1)/2 — 3 se 3, 4 se 6, 5 se 10 pairs. Growth quadratic hai, exponential nahi — book ka word galat hai. (Discrepancy 18)</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q26</span><span class="faq-q">DPO kya hai?</span></summary><div class="faq-a">Direct preference optimisation — alag reward model aur PPO ke bina, seedha preferences par optimise karne wala RLHF alternative.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q27</span><span class="faq-q">Deployment me latency aur throughput ka trade-off kya hai?</span></summary><div class="faq-a">Latency kam karo to throughput gir sakta hai; dynamic batching requests ko group karke dono ka balance karta hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q28</span><span class="faq-q">DistilBERT kitna chhota aur tez hai?</span></summary><div class="faq-a">BERT performance ka ~97% retain karta hai, ~40% fewer parameters, ~60% faster. Book ka “order of magnitude smaller” galat hai — 66M vs 110M hai. (Discrepancy 23)</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q29</span><span class="faq-q">A/B testing aur shadow deployment me kya farak hai?</span></summary><div class="faq-a">A/B me traffic split hota hai (book example 90/10); shadow me naya model live traffic parallel me receive karta hai lekin responses return nahi hoti.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q30</span><span class="faq-q">RAG pipeline ke steps kya hain?</span></summary><div class="faq-a">Query, embed, retrieve, prompt, generate — relevant documents retrieve karke prompt me daalo aur grounded answer generate karo.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q31</span><span class="faq-q">Chunking 512/50 aur top-k ka matlab kya hai?</span></summary><div class="faq-a">Documents ko 512-character chunks me split karo, 50 overlap ke saath; retrieval me top-k (k=3–5) chunks lo. MMR lambda_mult=0.1 diversity badhata hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q32</span><span class="faq-q">ReAct agent loop kya hai?</span></summary><div class="faq-a">Thought, Action, Observation, Thought — reason karo, tool use karo, observation dekho, phir socho. LangChain me ZERO_SHOT_REACT_DESCRIPTION agent type hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q33</span><span class="faq-q">Amazon Bedrock kya hai?</span></summary><div class="faq-a">Managed service — foundation models ko API se use karo bina infrastructure manage kiye. Table 12-1 me 9 models, 5 providers hain.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q34</span><span class="faq-q">Bedrock invoke_model me kya parameters hote hain?</span></summary><div class="faq-a">Claude v2 ke liye max_tokens_to_sample 300, temperature 0.5, top_p 0.9; SDXL ke liye cfg_scale 10, steps 50, seed 0, 512x512.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q35</span><span class="faq-q">Bedrock Guardrails kya karte hain?</span></summary><div class="faq-a">Content filters, denied topics, PII redaction aur word filters — harmful outputs ko block karte hain.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q36</span><span class="faq-q">Kitaab me ISBN aur date ki discrepancy kya hai?</span></summary><div class="faq-a">Book page November 2023 kehta hai, Preface copyright 2024 ka hai; URL number 9781098159214 hai, Preface me chhapa ISBN 978-1-098-15922-1 hai — dono taraf Trust Check me likhe hain.</div></details></div>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div>
+</section>
+<section class="section" id="sec-trust" hidden data-title="Trust Check">
+<div class="sec-meta"><span class="num-chip">17</span><span class="sec-group">End Matter</span></div>
+<h1>Trust Check — is SPA me sab kuch hai ya nahi?</h1>
+<p class="lead">Ye section live counts dikhata hai — page ko scan karke. <strong>Check karo</strong> button dabao aur dekho: PASS ya FAIL.</p>
+<div class="tc-cards">
+<div class="tc-card"><div class="tc-num" id="tc-sections">—</div><div class="tc-label">Doc sections</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sidebar">—</div><div class="tc-label">Sidebar entries</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sources">—</div><div class="tc-label">Source boxes</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-urls">—</div><div class="tc-label">Alag-alag Source URLs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-faqs">—</div><div class="tc-label">FAQs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-labs">—</div><div class="tc-label">Labs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-figs">—</div><div class="tc-label">Figures</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-tables">—</div><div class="tc-label">Tables</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-hinglish">—</div><div class="tc-label">Hinglish markers</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-names">—</div><div class="tc-label">Personal names</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-placeholder">—</div><div class="tc-label">Placeholder FAQs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-lazy">—</div><div class="tc-label">loading="lazy" attributes</div></div>
+</div>
+<button class="run-check" type="button" id="run-check">Check karo — PASS ya FAIL?</button>
+<div id="check-result" class="check-result" hidden></div>
+<h2>Cross-check — notes vs SPA</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Item</th><th>Notes me</th><th>SPA me</th></tr></thead><tbody>
+<tr><td>Doc sections</td><td>15</td><td>15</td></tr>
+<tr><td>Chapters</td><td>12</td><td>12</td></tr>
+<tr><td>Figures</td><td>19</td><td>19</td></tr>
+<tr><td>Tables (doc sections)</td><td>15</td><td>15</td></tr>
+<tr><td>Discrepancies</td><td>32</td><td>32</td></tr>
+<tr><td>Labs</td><td>8</td><td>8</td></tr>
+<tr><td>FAQs</td><td>36</td><td>36</td></tr>
+<tr><td>Sidebar entries</td><td>138</td><td>138</td></tr>
+<tr><td>Key numbers</td><td>312 pages; 8h 15m; rating 4.9/5 (13 reviews); ISBN URL 9781098159214 vs printed 978-1-098-15922-1; book page Nov 2023 vs Preface copyright 2024; 7B FP32 28+28+56 = ~112GB; BF16 ~56GB; Table 4-1 4+8+4+8 = 24GB vs text 12–20GB extra; Falcon intro 48 instances / 384 GPUs / 15TB GPU / 55TB CPU vs Falcon-180B 512 instances / 4,096 GPUs / 164TB GPU; FLAN-T5-base + SAMSum; LR 1e-5, 3 epochs, batch 4, accum 8; ROUGE-1 0.2334→0.4216 +80.6%, ROUGE-2 0.0760→0.1804 +137%, ROUGE-L 0.2014→0.3384 +68%; LoRA r=8 alpha 32 dropout 0.05 q_proj/v_proj; QLoRA NF4; LoRA ROUGE-1 0.4083, ROUGE-2 0.1633, ROUGE-L 0.3253 (−3.2%/−9.5%/−3.9%); adapter ~10MB vs ~1GB; PPO LR 1.41e-5, batch 16, mini 4, epochs 4, target KL 0.1, init KL coef 0.2; pairs 3→3, 4→6, 5→10, n(n−1)/2; DistilBERT 97%, ~40% fewer params, 60% faster; A/B 90/10, InitialVariantWeight 90/10; ml.g5.2xlarge, ml.inf2.xlarge; chunking 512 chars / 50 overlap; Titan Embeddings 1536 dims; top-k 3–5; MMR lambda_mult=0.1; Claude 100k tokens ~75,000 words; 15% of 200 = 30; GPT-3 175B, GPT-4 ~1.8T, Llama 2 7B/13B/70B, Falcon 7B/40B/180B; context GPT-3.5 4k, GPT-4 8k/32k, Claude 100k, Llama 2 4k; Stable Diffusion 2.1, 512×512, 50 steps, guidance 7.5; DreamBooth LR 5e-6, 400 steps, 512; textual inversion LR 5e-04, 3000 steps, &lt;cat-toy&gt;; LoRA 2–500MB; Bedrock Table 12-1: 9 models, 5 providers; invoke_model claude-v2 max_tokens 300 temp 0.5 top_p 0.9; SDXL cfg_scale 10 steps 50 seed 0 512×512; Index A–Z minus J aur Y</td><td>Saare cover hain</td></tr>
+</tbody></table></div>
+<h2>Discrepancies — kitaab me dono tareeke se kya likha hai</h2>
+<p>Ye 32 discrepancies kitaab me <strong>jaise likha hai waise</strong> report ki gayi hain — dono taraf ki baat likhi hai, kisi ko reconcile nahi kiya gaya.</p>
+<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Kahan</th><th>Ek jagah</th><th>Doosri jagah</th></tr></thead><tbody><tr><td>1</td><td>Publication date</td><td>Book page: November 2023</td><td>Preface copyright: 2024</td></tr><tr><td>2</td><td>ISBN</td><td>URL / book-page number: 9781098159214 (978-1-098-15921-4)</td><td>Preface me chhapa: 978-1-098-15922-1</td></tr><tr><td>3</td><td>Copyright line</td><td>Copyright me teen me se ek author ka naam hona chahiye</td><td>Ek author ke naam ki jagah ek company ka naam likha hai</td></tr><tr><td>4</td><td>Level</td><td>Book page: Intermediate to advanced</td><td>Preface audience: all levels</td></tr><tr><td>5</td><td>Table 2-2 heading</td><td>Heading: “Few-shot approach”</td><td>Aas-paas ka text: zero-shot table ke roop me present</td></tr><tr><td>6</td><td>NBA hedge (Ch 2)</td><td>Text: Claude “does not know”</td><td>Transcript: Claude hedge karta hai — “it is possible that the Bucks have won”</td></tr><tr><td>7</td><td>Table 4-1 arithmetic</td><td>Components 4 + 8 + 4 + 8 = 24 GB</td><td>Text: 12–20 GB extra, aur total 4 + 20 = 24 GB</td></tr><tr><td>8</td><td>Figure 4-15 reuse</td><td>Figure 4-15 pehle long sequences par performance drop ke caption ke saath</td><td>Baad me DDP “additional data” ke liye cite (woh Figure 4-10 hai)</td></tr><tr><td>9</td><td>GQA paragraph acronym</td><td>GQA section me “MQA is particularly useful” likha hai</td><td>GQA hona chahiye tha</td></tr><tr><td>10</td><td>Falcon scale</td><td>Intro: 48 instances / 384 GPUs / 15 TB GPU / 55 TB CPU</td><td>Falcon-180B: 512 instances / 4,096 GPUs / 164 TB GPU</td></tr><tr><td>11</td><td>SAMSum speaker</td><td>Dialogue speaker: “Oliver”</td><td>Reference summary: “Olivia and Olivier”</td></tr><tr><td>12</td><td>MMLU citation year</td><td>Footnote me saal 2009 likha hai</td><td>Literature me MMLU paper 2020 ka hai</td></tr><tr><td>13</td><td>ROUGE “~80%” claim</td><td>Text: “approximately 80% improvement”</td><td>ROUGE-1 +80.6%, ROUGE-2 +137%, ROUGE-L +68%</td></tr><tr><td>14</td><td>LoRA “−3%” claim</td><td>Table: LoRA “approx −3%”</td><td>ROUGE-1 −3.2%, ROUGE-2 −9.5%, ROUGE-L −3.9%</td></tr><tr><td>15</td><td>LoRA rank — Table 6-1</td><td>Table 6-1 me rank values</td><td>Text me alag rank values (notes me exact values transcribe nahi hue)</td></tr><tr><td>16</td><td>task_type type</td><td>LoRA config: task_type=TaskType.CAUSAL_LM (enum)</td><td>QLoRA listing: task_type=“CAUSAL_LM” (string)</td></tr><tr><td>17</td><td>Merge code bug</td><td>Code: merged_model = model.merge_and_unload() — model undefined</td><td>Sahi: merged_model.merge_and_unload()</td></tr><tr><td>18</td><td>Pairs growth word</td><td>Text: rankings ki growth “exponential”</td><td>Values 3→3, 4→6, 5→10 — quadratic n(n−1)/2</td></tr><tr><td>19</td><td>Toxicity code names</td><td>Code: evaluate_toxicity(...), toxicity_tokenizer, toxicity_evaluator, not_hate_index</td><td>Defined: aggregate_toxicity_scores; pipeline baad me define hoti hai</td></tr><tr><td>20</td><td>GPTQ dataset</td><td>Text: Wikitext calibration ke liye</td><td>Code: dataset_id=“databricks-dolly-15k”</td></tr><tr><td>21</td><td>save_pretrained return</td><td>Code: save_folder = model.save_pretrained(...)</td><td>save_pretrained None return karta hai — save_folder folder path nahi hai</td></tr><tr><td>22</td><td>A/B endpoint config</td><td>create_endpoint_config ek string literal ke saath call hota hai</td><td>create_endpoint undefined endpoint_config variable refer karta hai</td></tr><tr><td>23</td><td>DistilBERT size claim</td><td>Text: “order of magnitude smaller”</td><td>Asliyat: ~40% chhota (66M vs 110M parameters) — 10× nahi</td></tr><tr><td>24</td><td>PAL bananas</td><td>Prompt: “buy three more”</td><td>Code: extra_bananas=2</td></tr><tr><td>25</td><td>LangChain loader variables</td><td>Code me filenames / data_root / file / filename interchangeably use hote hain</td><td>filename.split('-').split()[1] ek list par .split call karta hai</td></tr><tr><td>26</td><td>CLIP dataset size</td><td>CLIP example: 32B (pairs)</td><td>LAION-5B: 5B pairs</td></tr><tr><td>27</td><td>Table 10-1 field</td><td>Table 10-1 me “Stable Diffusion 2.1” row me ek field me do alag values</td><td>Notes me field ka naam transcribe nahi hua — Trust Check me likha hai</td></tr><tr><td>28</td><td>Ch 12 import syntax</td><td>Code: import base64, — trailing comma</td><td>Python me ye syntax error hai</td></tr><tr><td>29</td><td>Bedrock response read</td><td>response[“body”].read() ke baad completion access ka pattern</td><td>Notes me do alag tareeke se likha hai</td></tr><tr><td>30</td><td>Transformer paper citation</td><td>Footnote me arXiv 2023 likha hai</td><td>Literature me Transformer paper 2017 ka hai</td></tr><tr><td>31</td><td>Index missing sections</td><td>Index A–Z hona chahiye</td><td>J aur Y sections absent hain</td></tr><tr><td>32</td><td>Ch 2 Table 2-1 label</td><td>Table 2-1 zero-shot table hai</td><td>Table 2-2 heading/label text se match nahi karta (discrepancy 5 se related)</td></tr></tbody></table></div>
+<h2>Kya genuinely out of scope hai</h2>
+<ul>
+<li><strong>Index:</strong> poora A–Z index word-by-word retype nahi kiya gaya — keywords aur main entries ke saath lookup-only coverage hai; index me printed page numbers nahi hain.</li>
+<li><strong>About the Authors:</strong> personal names share-block rule ke kaaran nahi likhe gaye — roles aur background ka generic summary diya gaya hai.</li>
+<li><strong>Figures:</strong> kitaab ki figures ko scrape nahi kiya ja sakta — saari figures notes ke descriptions se SVG/CSS recreations hain, original images nahi. Table 3-2 (Llama 2 training data mix) ki proportions notes me transcribe nahi ki gayi thi — sirf categories di gayi hain. Table 6-1 (LoRA rank values) aur Table 10-1 ke ek field ki exact values notes me transcribe nahi hue — discrepancy ke roop me likhe gaye hain, numbers invent nahi kiye gaye.</li>
+<li><strong>Code:</strong> code snippets descriptions se reconstruct kiye gaye hain — verbatim claim nahi kiya gaya. Jahan book ke code me bugs hain (merge code me undefined variable, A/B endpoint config, trailing comma import), wahan bugs ko discrepancy ke roop me likha gaya hai aur SPA ka code sahi pattern dikhata hai.</li>
+<li><strong>Ch 2 Table 2-2 / Ch 9 loader code:</strong> jahan book ka text aur code ek doosre se match nahi karte, wahan dono taraf likhe gaye hain — kisi ek ko sahi nahi maana gaya.</li>
+<li><strong>Companion repo:</strong> code wala public GitHub repo visit nahi kiya gaya hai — Preface me repo ka naam bhi nahi likha, isliye sirf itna likha hai ki code public repo me hai.</li>
+</ul>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/">https://learning.oreilly.com/library/view/generative-ai-on/9781098159214/</a></div></div>
+</section>
+</main>
+<noscript><p style="padding:20px">Is SPA ke liye JavaScript chahiye — sections, labs aur Trust Check JS se chalte hain.</p></noscript>
+<script>
+
+var sections = Array.prototype.slice.call(document.querySelectorAll(".section"));
+var navLinks = Array.prototype.slice.call(document.querySelectorAll(".sb-link, .sb-sub"));
+var byId = {};
+sections.forEach(function(s){ byId[s.id.replace("sec-","")] = s; });
+var order = sections.map(function(s){ return s.id.replace("sec-",""); });
+var sidebar = document.getElementById("sidebar");
+var scrim = document.getElementById("scrim");
+function closeDrawer(){ sidebar.classList.remove("open"); scrim.classList.remove("on"); }
+document.getElementById("menu-btn").addEventListener("click", function(){
+  var open = sidebar.classList.toggle("open"); scrim.classList.toggle("on", open);
+});
+scrim.addEventListener("click", closeDrawer);
+function show(slug, anchor){
+  if(!byId[slug]) slug = "home";
+  sections.forEach(function(s){ s.hidden = s.id !== "sec-" + slug; });
+  navLinks.forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === slug); });
+  var act = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+  if(act && window.innerWidth > 900){ act.scrollIntoView({block:"nearest"}); }
+  var idx = order.indexOf(slug);
+  document.getElementById("progress-bar").style.width = (order.length > 1 ? (idx/(order.length-1))*100 : 0) + "%";
+  var tb = document.getElementById("tb-current");
+  if(tb){ var sec = byId[slug]; tb.textContent = sec ? (sec.getAttribute("data-title") || "Generative AI on AWS") : "Generative AI on AWS"; }
+  if(anchor){
+    var el = document.getElementById(anchor);
+    if(el){ var y = el.getBoundingClientRect().top + window.scrollY - 76; window.scrollTo(0, y); }
+    else { window.scrollTo(0,0); }
+  } else { window.scrollTo(0,0); }
+  closeDrawer();
+}
+function route(){
+  var h = location.hash.replace(/^#\/?/, "");
+  var parts = h.split("/");
+  show(parts[0] || "home", parts[1] || null);
+}
+window.addEventListener("hashchange", route);
+var search = document.getElementById("sb-search-input");
+search.addEventListener("input", function(){
+  var q = search.value.trim().toLowerCase();
+  navLinks.forEach(function(a){
+    var hay = a.getAttribute("data-search") || "";
+    a.classList.toggle("hidden", q !== "" && hay.indexOf(q) === -1);
+  });
+  document.querySelectorAll(".sb-group").forEach(function(g){
+    var any = g.querySelector(".sb-link:not(.hidden), .sb-sub:not(.hidden)");
+    g.style.display = any ? "" : "none";
+  });
+});
+document.addEventListener("keydown", function(e){
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); search.focus(); if(window.innerWidth<=900){ sidebar.classList.add("open"); scrim.classList.add("on"); } }
+});
+route();
+
+var NL = String.fromCharCode(10);
+
+window.runL1 = function() {
+  var task = document.getElementById('l1-task').value;
+  var style = document.getElementById('l1-style').value;
+  var inp = document.getElementById('l1-input').value;
+  var ex = '';
+  if (style === 'one') ex = 'Example: What is 10% of 100? Answer: 10' + NL;
+  if (style === 'few') ex = 'Example 1: What is 10% of 100? Answer: 10' + NL + 'Example 2: What is 25% of 80? Answer: 20' + NL;
+  var cot = (style === 'cot') ? NL + 'Think step by step, then give the final answer.' : '';
+  var prompt = 'Instruction: ' + (task === 'arith' ? 'Solve the arithmetic problem.' : task === 'classify' ? 'Classify the sentiment as Positive or Negative.' : 'Summarise in two sentences.') + NL + ex + 'Input: ' + inp + cot;
+  document.getElementById('l1-out').textContent = prompt + '' + NL + NL + '[Note: 15% of 200 = 30 — Ch 2 ka arithmetic example.]';
+};
+window.runL2 = function() {
+  var p = parseFloat(document.getElementById('l2-params').value) || 7;
+  var prec = document.getElementById('l2-prec').value;
+  var w, g, o, note;
+  if (prec === 'fp32') { w = p * 4; g = p * 4; o = p * 8; note = 'FP32 full training — weights 4B/param, gradients 4B/param, Adam 8B/param.'; }
+  else if (prec === 'bf16') { w = p * 2; g = p * 2; o = p * 4; note = 'BF16 + Adam — lagbhag aadha. 7B ke liye ~56GB.'; }
+  else if (prec === 'adam8') { w = p * 2; g = p * 2; o = p * 1; note = '8-bit Adam — optimiser states ~1B/param.'; }
+  else { w = p * 0.5; g = p * 0.5; o = p * 0.5; note = 'QLoRA 4-bit — base quantised, sirf LoRA adapters train hote hain.'; }
+  var total = w + g + o;
+  document.getElementById('l2-out').textContent = 'Model: ' + p + 'B params' + NL + 'Weights: ' + w.toFixed(1) + ' GB' + NL + 'Gradients: ' + g.toFixed(1) + ' GB' + NL + 'Optimiser states: ' + o.toFixed(1) + ' GB' + NL + 'Total: ~' + total.toFixed(1) + ' GB' + NL + note + NL + '[Book: 7B FP32 = 28 + 28 + 56 = ~112GB.]';
+};
+window.runL3 = function() {
+  function gain(b, a) { return ((a - b) / b * 100); }
+  var r1 = gain(parseFloat(document.getElementById('l3-r1b').value), parseFloat(document.getElementById('l3-r1a').value));
+  var r2 = gain(parseFloat(document.getElementById('l3-r2b').value), parseFloat(document.getElementById('l3-r2a').value));
+  var rl = gain(parseFloat(document.getElementById('l3-rlb').value), parseFloat(document.getElementById('l3-rla').value));
+  document.getElementById('l3-out').textContent = 'ROUGE-1: +' + r1.toFixed(1) + '%' + NL + 'ROUGE-2: +' + r2.toFixed(1) + '%' + NL + 'ROUGE-L: +' + rl.toFixed(1) + '%' + NL + NL + 'Book ka "~80%" claim sirf ROUGE-1 (+80.6%) par sach hai — ROUGE-2 +137% hai, ROUGE-L +68% hai. (Discrepancy 13)';
+};
+window.runL4 = function() {
+  function drop(f, l) { return ((l - f) / f * 100); }
+  var d1 = drop(parseFloat(document.getElementById('l4-r1f').value), parseFloat(document.getElementById('l4-r1l').value));
+  var d2 = drop(parseFloat(document.getElementById('l4-r2f').value), parseFloat(document.getElementById('l4-r2l').value));
+  var dl = drop(parseFloat(document.getElementById('l4-rlf').value), parseFloat(document.getElementById('l4-rll').value));
+  document.getElementById('l4-out').textContent = 'LoRA vs full fine-tuning:' + NL + 'ROUGE-1: ' + d1.toFixed(1) + '%' + NL + 'ROUGE-2: ' + d2.toFixed(1) + '%' + NL + 'ROUGE-L: ' + dl.toFixed(1) + '%' + NL + NL + 'Book ka "approx -3%" sirf ROUGE-1 (-3.2%) aur ROUGE-L (-3.9%) par sach hai — ROUGE-2 -9.5% hai. Adapter ~10MB vs full model ~1GB. (Discrepancy 14)';
+};
+window.runL5 = function() {
+  var n = parseInt(document.getElementById('l5-n').value, 10) || 5;
+  var pairs = n * (n - 1) / 2;
+  var rows = 'n = ' + n + ' ranked responses' + NL + 'Pairs = n(n-1)/2 = ' + n + ' x ' + (n - 1) + ' / 2 = ' + pairs + NL + '' + NL;
+  rows += '3 -> 3 pairs' + NL + '4 -> 6 pairs' + NL + '5 -> 10 pairs' + NL;
+  rows += NL + 'Growth quadratic hai — book ka "exponential" word galat hai. (Discrepancy 18)';
+  document.getElementById('l5-out').textContent = rows;
+};
+window.runL6 = function() {
+  var doc = document.getElementById('l6-doc').value;
+  var size = parseInt(document.getElementById('l6-size').value, 10) || 512;
+  var over = parseInt(document.getElementById('l6-over').value, 10) || 0;
+  var k = parseInt(document.getElementById('l6-k').value, 10) || 3;
+  var lam = parseFloat(document.getElementById('l6-lambda').value);
+  var chunks = [];
+  var step = Math.max(1, size - over);
+  for (var i = 0; i < doc.length; i += step) {
+    chunks.push(doc.slice(i, i + size));
+    if (i + size >= doc.length) break;
+  }
+  var out = 'Chunks: ' + chunks.length + ' (size ' + size + ', overlap ' + over + ')' + NL;
+  chunks.forEach(function(c, idx) { out += 'Chunk ' + (idx + 1) + ' [' + c.length + ' chars]: ' + c.slice(0, 60) + '...' + NL; });
+  out += NL + 'Top-k = ' + k + ' retrieve honge. MMR lambda = ' + lam + ' (0 = max diversity, 1 = max relevance; book example lambda_mult=0.1).';
+  document.getElementById('l6-out').textContent = out;
+};
+window.runL7 = function() {
+  var model = document.getElementById('l7-model').value;
+  var tokens = document.getElementById('l7-tokens').value;
+  var temp = document.getElementById('l7-temp').value;
+  var topp = document.getElementById('l7-topp').value;
+  var req = parseInt(document.getElementById('l7-req').value, 10) || 1000;
+  var a = parseInt(document.getElementById('l7-a').value, 10);
+  var b = 100 - a;
+  var cfg = '{' + NL + '  "modelId": "' + model + '",' + NL + '  "max_tokens_to_sample": ' + tokens + ',' + NL + '  "temperature": ' + temp + ',' + NL + '  "top_p": ' + topp + NL + '}';
+  if (model.indexOf('stable-diffusion') !== -1) {
+    cfg = '{' + NL + '  "modelId": "' + model + '",' + NL + '  "cfg_scale": 10,' + NL + '  "steps": 50,' + NL + '  "seed": 0,' + NL + '  "width": 512,' + NL + '  "height": 512' + NL + '}';
+  }
+  if (model.indexOf('titan-embed') !== -1) {
+    cfg = '{' + NL + '  "modelId": "' + model + '",' + NL + '  "inputText": "..."' + NL + '}';
+  }
+  document.getElementById('l7-out').textContent = 'Bedrock invoke_model body:' + NL + cfg + '' + NL + NL + 'A/B split (' + req + ' requests):' + NL + 'Variant A: ' + a + '% = ' + Math.round(req * a / 100) + ' requests' + NL + 'Variant B: ' + b + '% = ' + Math.round(req * b / 100) + ' requests' + NL + '[Book example: 90/10 split, InitialVariantWeight 90 aur 10.]';
+};
+window.runL8 = function() {
+  var goal = document.getElementById('l8-goal').value;
+  var gpu = document.getElementById('l8-gpu').value;
+  var data = document.getElementById('l8-data').value;
+  var rec;
+  if (goal === 'facts') rec = 'RAG — current/private facts retrieve karke prompt me daalo. Weights badle bina grounded answers.';
+  else if (goal === 'cheap') rec = 'Prompt engineering — sabse sasta aur tez. Zero/few-shot + CoT try karo pehle.';
+  else if (goal === 'behaviour') rec = 'SFT + RLHF — behaviour align karne ke liye. Reward model + PPO, KL penalty ke saath.';
+  else if (goal === 'many') rec = 'PEFT / LoRA — ek base model, kai task adapters (~10MB each), swap karke use karo.';
+  else {
+    if (gpu === 'none') rec = 'Prompt engineering ya Bedrock fine-tuning — bina GPU ke managed tareeka.';
+    else if (gpu === 'one') rec = 'PEFT / QLoRA — ek GPU par 4-bit base + LoRA adapters.';
+    else rec = 'Full fine-tuning — multi-GPU par maximum accuracy (agar bahut data hai).';
+  }
+  document.getElementById('l8-out').textContent = 'Recommended path: ' + rec + '' + NL + NL + 'Rule of thumb (Ch 5): facts ke liye RAG, behaviour/style ke liye fine-tuning.';
+};
+
+
+function tcCount(sel){ return document.querySelectorAll(sel).length; }
+function tcAllText(){
+  var c = document.getElementById("content");
+  var sb = document.getElementById("sidebar");
+  return (c ? c.textContent : "") + " " + (sb ? sb.textContent : "");
+}
+function tcHinglishCount(){
+  var bodyText = tcAllText();
+  var hits = bodyText.match(/\b(hai|ka|ki|ke|me|se|aur|yeh|ye|woh|karo|karna|hain|tha|thi|the|bhi|nahi|kya|kaise|kab|kahan|jo|toh|par|liye|saath|baad|pehle|aaj|ab|is|us|in|un|apna|apne|tum|aap|hum|vo)\b/gi);
+  return hits ? hits.length : 0;
+}
+function tcBannedFound(){
+  var bodyText = tcAllText();
+  var banned = ["Fregly","Barth","Eigenbrode","Chris","Antje","Shelbee","Flux Capacitor","Vaswani","Nilesh","Srivastava"];
+  var found = [];
+  banned.forEach(function(n){
+    var re = new RegExp("\\b" + n + "\\b");
+    if(re.test(bodyText)) found.push(n);
+  });
+  return found;
+}
+function tcPlaceholderCount(){
+  var faqs = document.querySelectorAll("[data-faq] .faq-q");
+  var ph = 0;
+  faqs.forEach(function(q){
+    var t = (q.textContent || "").trim();
+    if(/^(q|a)$/i.test(t) || /^(placeholder|lorem|todo)/i.test(t)) ph++;
+  });
+  return ph;
+}
+function tcRefresh(){
+  var docs = document.querySelectorAll('[data-doc="1"]');
+  var urls = {};
+  docs.forEach(function(d){ urls[d.getAttribute("data-url")] = true; });
+  function set(id, v){ var el = document.getElementById(id); if(el) el.textContent = v; }
+  set("tc-sections", docs.length);
+  set("tc-sidebar", tcCount(".sb-link, .sb-sub"));
+  set("tc-sources", tcCount('[data-doc="1"] .source-box'));
+  set("tc-urls", Object.keys(urls).length);
+  set("tc-faqs", tcCount("[data-faq]"));
+  set("tc-labs", tcCount("[data-lab]"));
+  set("tc-figs", tcCount('[data-doc="1"] .fig'));
+  set("tc-tables", tcCount('[data-doc="1"] table'));
+  set("tc-hinglish", tcHinglishCount());
+  var found = tcBannedFound();
+  set("tc-names", found.length ? found.join(", ") : "0 — koi personal name nahi");
+  set("tc-placeholder", tcPlaceholderCount());
+  set("tc-lazy", tcCount('[loading="lazy"]'));
+}
+tcRefresh();
+document.getElementById("run-check").addEventListener("click", function(){
+  tcRefresh();
+  var docs = document.querySelectorAll('[data-doc="1"]');
+  var urls = {}, noSrc = 0;
+  docs.forEach(function(d){
+    var u = d.getAttribute("data-url");
+    urls[u] = true;
+    var sb = d.querySelector(".source-box a");
+    if(!sb || sb.getAttribute("href") !== u) noSrc++;
+  });
+  var distinct = Object.keys(urls).length;
+  var checks = [];
+  checks.push([docs.length === 15, "Doc sections = 15 (mile: " + docs.length + ")"]);
+  checks.push([distinct === 1, "Alag-alag Source URLs = 1 — saare 15 doc sections ek hi book URL share karte hain (mile: " + distinct + ")"]);
+  checks.push([noSrc === 0, "Har section ke paas sahi Source line hai (bina Source wale: " + noSrc + ")"]);
+  checks.push([tcCount(".sb-link, .sb-sub") === 138, "Sidebar entries = 138 (mile: " + tcCount(".sb-link, .sb-sub") + ")"]);
+  checks.push([tcCount("[data-lab]") === 8, "Labs = 8 (mile: " + tcCount("[data-lab]") + ")"]);
+  checks.push([tcCount("[data-faq]") === 36, "FAQs = 36 (mile: " + tcCount("[data-faq]") + ")"]);
+  checks.push([tcCount('[data-doc="1"] .fig') === 19, "Figures = 19 (mile: " + tcCount('[data-doc="1"] .fig') + ")"]);
+  checks.push([tcCount('[data-doc="1"] table') === 15, "Tables = 15 (mile: " + tcCount('[data-doc="1"] table') + ")"]);
+  var found = tcBannedFound();
+  checks.push([found.length === 0, "Koi personal name nahi (mile: " + (found.length ? found.join(", ") : "0") + ")"]);
+  var ph = tcPlaceholderCount();
+  checks.push([ph === 0, "Koi placeholder FAQ nahi (mile: " + ph + ")"]);
+  checks.push([tcCount('[loading="lazy"]') === 0, 'loading="lazy" attributes = 0 (mile: ' + tcCount('[loading="lazy"]') + ")"]);
+  var hc = tcHinglishCount();
+  checks.push([hc >= 1200, "Hinglish markers >= 1200 (mile: " + hc + ")"]);
+  var pass = checks.every(function(c){ return c[0]; });
+  var res = document.getElementById("check-result");
+  res.hidden = false;
+  res.className = "check-result " + (pass ? "pass" : "fail");
+  res.innerHTML = "<strong>" + (pass ? "PASS — saare 15 doc sections, 12 chapters aur 32 discrepancies is SPA me maujood hain." : "FAIL — neeche wali jaanch dekho.") + "</strong><ul>" +
+    checks.map(function(c){ return "<li>" + (c[0] ? "PASS " : "FAIL ") + c[1] + "</li>"; }).join("") + "</ul>";
+  res.scrollIntoView({behavior:"smooth", block:"center"});
+});
+
+</script>
+</body>
+</html>

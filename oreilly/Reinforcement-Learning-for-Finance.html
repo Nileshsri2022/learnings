@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reinforcement Learning for Finance — Poori Kitab Hinglish Me</title><style>
+
+
+:root{
+  color-scheme: dark;
+  --bg:#121316; --surface-lowest:#0d0e11; --surface-low:#1b1b1f; --surface:#1f1f23;
+  --surface-high:#292a2d; --surface-highest:#343538; --bright:#38393c;
+  --text:#e3e2e6; --text-var:#c1cab0; --muted:#8b947d; --outline-var:#424936;
+  --lime:#9ee939; --lime-strong:#84cc16; --lime-dim:#334f00; --on-lime:#1f3700;
+  --blue:#7bd0ff; --blue-soft:#a1dbff;
+  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-soft)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-high);padding:.1em .38em;border-radius:4px;color:var(--lime);word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+strong{color:#fff}
+::selection{background:rgba(132,204,22,.35)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:36px}
+/* ---------- layout ---------- */
+#topbar{display:none}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:300px;background:var(--surface-low);border-right:1px solid var(--surface-highest);z-index:60;display:flex;flex-direction:column}
+.sb-top{padding:16px 16px 10px;border-bottom:1px solid var(--surface-high)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sb-logo{width:34px;height:34px;border-radius:8px;background:var(--lime-strong);color:var(--on-lime);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;flex:none}
+.sb-brand h2{font-family:var(--font-head);font-size:17px;margin:0;letter-spacing:-.01em}
+.sb-brand small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.sb-search{position:relative}
+.sb-search input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:8px 12px 8px 34px;font-family:var(--font-body);font-size:13.5px;min-height:38px}
+.sb-search input:focus{outline:none;border-color:var(--lime-strong)}
+.sb-search span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px 20px;scrollbar-width:thin;scrollbar-color:var(--surface-highest) transparent}
+.sb-group{margin-bottom:14px}
+.sb-group-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.sb-count{background:var(--surface-high);color:var(--text-var);border-radius:99px;padding:1px 8px;font-size:10.5px}
+.sb-group-intro{display:none}
+.sb-link{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;color:var(--text-var);text-decoration:none;font-size:13.5px;line-height:1.35;border-left:2px solid transparent;min-height:36px}
+.sb-link:hover{background:var(--surface);color:var(--text)}
+.sb-link.active{background:var(--surface-high);color:var(--lime);font-weight:600;border-left-color:var(--lime-strong)}
+.sb-num{font-family:var(--font-mono);font-size:10.5px;background:var(--surface-highest);color:var(--text-var);border-radius:5px;padding:2px 5px;min-width:27px;text-align:center;flex:none}
+.sb-link.active .sb-num{background:var(--lime-strong);color:var(--on-lime)}
+.sb-link.hidden{display:none}
+.sb-foot{padding:10px 16px;background:var(--surface-lowest);border-top:1px solid var(--surface-high);font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.sb-dot{width:8px;height:8px;border-radius:99px;background:var(--lime);display:inline-block;margin-right:7px;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+#scrim{display:none}
+#main{margin-left:300px;min-height:100vh}
+#progress{position:fixed;top:0;left:300px;right:0;height:3px;background:transparent;z-index:70}
+#progress-bar{height:100%;width:0;background:var(--lime-strong);transition:width .25s}
+.wrap{max-width:880px;margin:0 auto;padding:34px 28px 70px}
+/* ---------- sections ---------- */
+.section h1{font-family:var(--font-head);font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 14px;font-weight:700}
+.section h3{font-family:var(--font-head);font-size:20px;margin:30px 0 10px;letter-spacing:-.01em;color:#fff}
+.section h4{font-family:var(--font-head);font-size:16.5px;margin:22px 0 8px;color:var(--text)}
+.section p{margin:10px 0;color:#d6d8ce}
+.section ul,.section ol{margin:10px 0;padding-left:22px;color:#d6d8ce}
+.section li{margin:5px 0}
+.section li>ul,.section li>ol{margin:4px 0}
+.sec-meta{display:flex;align-items:center;gap:10px}
+.num-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--lime-strong);color:var(--on-lime);border-radius:6px;padding:3px 9px}
+.num-chip.lab-chip{background:var(--blue);color:#00354a}
+.sec-group{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:17px;line-height:1.6;color:var(--text);background:var(--surface-low);border:1px solid var(--surface-high);border-radius:10px;padding:14px 16px;margin:14px 0 20px}
+.lead strong{color:var(--lime)}
+.codeblock{background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:10px;margin:14px 0;overflow:hidden}
+.codeblock-head{display:flex;justify-content:space-between;align-items:center;background:var(--surface-high);padding:5px 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.codeblock pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;color:#d9e7c8}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--surface-highest);border-radius:10px;background:var(--surface-low)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:480px}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);background:var(--surface-high);padding:9px 12px}
+td{padding:8px 12px;border-top:1px solid var(--surface-high);vertical-align:top;color:#d6d8ce}
+td code{white-space:nowrap}
+.note{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--text-var)}
+.livecheck{background:#1d2410;border:1px solid var(--lime-dim);border-radius:10px;padding:13px 16px;margin:16px 0}
+.livecheck-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.livecheck p{margin:4px 0;color:#e6efc9}
+.source-box{display:flex;gap:10px;align-items:flex-start;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:13px 16px;margin:28px 0 8px;font-size:13.5px;word-break:break-all}
+.source-tag{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;background:var(--lime-strong);color:var(--on-lime);border-radius:5px;padding:3px 7px;flex:none}
+.source-box a{color:var(--blue-soft);text-decoration:none}
+.source-box a:hover{text-decoration:underline}
+.pn-nav{display:flex;gap:12px;margin-top:22px}
+.pn-btn{flex:1;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center}
+.pn-btn:hover{border-color:var(--lime-strong)}
+.pn-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pn-title{color:var(--text);font-weight:600;font-size:14.5px}
+.pn-btn:last-child{text-align:right}
+.pn-spacer{flex:1}
+/* ---------- labs ---------- */
+.lab{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:18px;margin:18px 0}
+.lab-head{display:flex;gap:10px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+.lab-badge{background:var(--blue);color:#00354a;font-weight:700;border-radius:5px;padding:3px 8px;letter-spacing:.05em}
+.lab-label{display:block;font-size:13px;color:var(--text-var);margin-bottom:6px}
+.lab-input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.lab-input:focus{outline:none;border-color:var(--lime-strong)}
+.mono{font-family:var(--font-mono)}
+.lab-select{background:var(--surface);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;padding:7px 10px;font-size:13.5px;font-family:var(--font-mono);max-width:100%}
+.lab-controls{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.lab-controls label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-var);font-family:var(--font-mono)}
+.lab-controls label.lab-check{flex-direction:row;align-items:center;gap:8px;font-family:var(--font-body);font-size:13.5px;min-height:36px}
+.lab-check input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.lab-range{accent-color:var(--lime-strong);width:170px;min-height:36px}
+.lab-color{width:56px;height:38px;border:1px solid var(--surface-highest);border-radius:8px;background:var(--surface);padding:3px}
+.lab-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip-btn{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.chip-btn:hover{border-color:var(--lime-strong);color:var(--lime)}
+.chip-btn.on{background:var(--lime-strong);color:var(--on-lime);font-weight:600}
+.lab-stage{background:#0a0b0d;border:1px dashed var(--surface-highest);border-radius:10px;padding:18px;margin:12px 0;min-height:110px}
+.lab-out{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:12px 14px;margin-top:12px}
+.lab-out-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.lab-css{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:#d9e7c8;white-space:pre-wrap;word-break:break-word}
+.lab-note{font-size:13.5px;color:var(--text-var);margin-top:10px}
+.demo-box{background:var(--lime-strong);color:var(--on-lime);font-family:var(--font-mono);font-weight:700;border-radius:8px;display:flex;align-items:center;justify-content:center;min-width:52px;min-height:52px;padding:10px}
+.demo-box.tall{min-height:84px}
+.fx-stage{display:flex;min-height:150px;background:var(--surface);border-radius:8px;padding:10px}
+.gr-stage{display:grid;background:var(--surface);border-radius:8px;padding:10px}
+.sp-stage{display:flex;justify-content:center}
+#sp-box{background:rgba(132,204,22,.22);border:1px solid var(--lime-dim);border-radius:6px;transition:padding .15s}
+.sp-inner{background:var(--surface-high);border-radius:6px;padding:16px 20px;text-align:center}
+.rp-box{border-radius:10px;padding:26px;text-align:center;font-family:var(--font-mono);font-weight:700;color:#12100a;transition:background .2s}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.st-cell{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.st-cell code{align-self:flex-start}
+.st-btn-hover{background:#0369a1;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-hover:hover{background:#075985}
+.st-input{width:100%;background:var(--bg);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.st-input:focus{outline:none;border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.55)}
+.st-btn-active{background:#65a30d;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-active:active{background:#3f6212}
+.st-btn-disabled{background:#525252;color:#d4d4d4;border:none;border-radius:8px;padding:10px 16px;opacity:.5;cursor:not-allowed;font-size:14px}
+.st-group{cursor:pointer}
+.st-group-inner{border:1px solid var(--surface-highest);border-radius:8px;padding:12px;width:100%}
+.st-group:hover .st-group-inner{color:var(--lime);border-color:var(--lime-dim)}
+.st-peer-label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.st-peer-label input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.st-peer-msg{visibility:hidden;background:#450a0a;color:#fca5a5;border-radius:6px;padding:8px 10px;font-size:13px}
+.st-peer-msg.show{visibility:visible}
+.dk-card{background:#fff;color:#374151;border-radius:12px;padding:22px;box-shadow:0 1px 6px rgba(0,0,0,.35);transition:background .25s,color .25s}
+.dk-card .dk-title{font-family:var(--font-head);font-weight:700;font-size:18px;color:#111827;margin-bottom:6px}
+.dk-card.dark{background:#1f2937;color:#9ca3af}
+.dk-card.dark .dk-title{color:#f9fafb}
+.mo-stage{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.mo-box{width:92px;height:92px;background:var(--blue);color:#00354a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;cursor:pointer}
+.mo-box:hover{transform:scale(1.18) rotate(8deg)}
+.mo-anim{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mo-dot{width:34px;height:34px;border-radius:99px;background:var(--lime-strong);display:block}
+.mo-anim-label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.mo-spin{animation:mspin 1.4s linear infinite;border-radius:8px}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.mo-pulse{animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mo-bounce{animation:mbounce 1.2s ease-in-out infinite}
+@keyframes mbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.mo-ping{animation:mping 1.2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes mping{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+.gd-box{height:130px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;color:rgba(0,0,0,.55)}
+.th-swatches{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.th-swatch{border-radius:10px;padding:18px 14px;font-family:var(--font-mono);font-size:12.5px;flex:1;min-width:140px;text-align:center;background:var(--surface);border:1px solid var(--surface-high)}
+/* ---------- faq / sources / trust ---------- */
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.faq{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px}
+.faq summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq-q{font-weight:600;font-size:15px}
+.faq-num{font-family:var(--font-mono);font-size:11px;color:var(--lime);background:var(--surface-high);border-radius:5px;padding:2px 6px;margin-right:8px}
+.faq-a{padding:2px 16px 16px;color:#d6d8ce;font-size:14.5px}
+.src-list{list-style:none;padding:0;margin:6px 0 18px}
+.src-list li{padding:6px 0;border-bottom:1px solid var(--surface-high);display:flex;gap:10px;align-items:baseline}
+.src-num{font-family:var(--font-mono);font-size:11px;color:var(--muted);flex:none}
+.src-list a{font-family:var(--font-mono);font-size:12.5px;word-break:break-all;text-decoration:none}
+.src-list a:hover{text-decoration:underline}
+.cnt{font-family:var(--font-mono);font-size:11px;background:var(--surface-high);border-radius:99px;padding:2px 8px;color:var(--text-var)}
+.tc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.tc-card{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:14px;text-align:center}
+.tc-num{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--lime)}
+.tc-lbl{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.tc-n{font-family:var(--font-mono)}
+.tc-ok{color:var(--lime);font-family:var(--font-mono);font-size:12px;font-weight:700}
+.run-check{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:9px;padding:11px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)}
+.run-check:hover{background:var(--lime)}
+.check-result{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.check-result.pass{background:#1d2410;border:1px solid var(--lime-dim);color:#e6efc9}
+.check-result.fail{background:#2a1215;border:1px solid #7f1d1d;color:#fecaca}
+.check-result ul{margin:8px 0 0;padding-left:20px}
+.oos li{margin:8px 0}
+/* ---------- home ---------- */
+.home-hero{padding:12px 0 6px}
+.home-hero h1{font-size:38px;margin-bottom:10px}
+.home-stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.home-stat{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px}
+.home-stat b{font-family:var(--font-head);font-size:21px;color:var(--lime);display:block}
+.home-stat span{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.home-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.home-group{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px;text-decoration:none;color:var(--text);display:block}
+.home-group:hover{border-color:var(--lime-strong)}
+.home-group h3{margin:0 0 6px;font-size:16.5px;color:#fff}
+.home-group p{margin:0;font-size:13.5px;color:var(--text-var)}
+.home-group .cnt{float:right}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  #sidebar{display:none;width:300px;max-width:88vw}
+  #sidebar.open{display:flex;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+  #scrim.on{display:block}
+  #main{margin-left:0}
+  #progress{left:0}
+  #topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;background:rgba(18,19,22,.92);backdrop-filter:blur(8px);padding:10px 16px;border-bottom:1px solid var(--surface-high)}
+  #topbar .tb-title{font-family:var(--font-head);font-weight:700;font-size:16px}
+  #topbar .tb-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #menu-btn{background:var(--surface-high);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+  .wrap{padding:22px 16px 60px}
+  .section h1{font-size:26px}
+  .home-hero h1{font-size:29px}
+  .pn-nav{flex-direction:column}
+  .pn-btn:last-child{text-align:left}
+  td code{white-space:normal}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .mo-spin,.mo-pulse,.mo-bounce,.mo-ping,.sb-dot{animation:none}
+}
+
+.fig{margin:18px 0;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px}
+.fig-box{background:#0a0b0d;border:1px solid var(--surface-high);border-radius:10px;padding:16px;overflow-x:auto}
+.fig-box svg{max-width:100%;height:auto;display:block}
+.fig figcaption{margin-top:12px;font-size:13.5px;color:var(--text-var)}
+.fig figcaption strong{color:var(--text)}
+.fig-note{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+
+</style></head>
+<body><header id="topbar"><button id="menu-btn" type="button" aria-label="Sidebar kholo">☰</button><div><div class="tb-title">Reinforcement Learning for Finance</div><div class="tb-sub" id="tb-current">Home</div></div></header><div id="scrim"></div><aside id="sidebar" aria-label="Saare sections">
+<div class="sb-top"><div class="sb-brand"><div class="sb-logo">RL</div><div><h2>Reinforcement Learning for Finance</h2><small>Poori kitab · Hinglish · #205</small></div></div>
+<div class="sb-search"><span>⌕</span><input id="sb-search-input" type="text" placeholder="Search karo… (Ctrl+K)" aria-label="Sections search karo"></div></div>
+<nav class="sb-nav">
+<div class="sb-group"><div class="sb-group-head"><span>Shuruaat</span><span class="sb-count">6</span></div>
+<a class="sb-link" href="#/home" data-nav="home" data-search="home shuruaat start"><span class="sb-num">⌂</span><span class="sb-title">Home</span></a>
+<a class="sb-link" href="#/fm" data-nav="fm" data-search="front matter cover title copyright preface parts"><span class="sb-num">01</span><span class="sb-title">Front Matter</span></a>
+<a class="sb-link" href="#/fm/fm-1" data-nav="fm" data-anchor="fm-1" data-search="cover title page"><span class="sb-num">01.1</span><span class="sb-title">Cover aur Title Page</span></a>
+<a class="sb-link" href="#/fm/fm-2" data-nav="fm" data-anchor="fm-2" data-search="copyright isbn"><span class="sb-num">01.2</span><span class="sb-title">Copyright Page</span></a>
+<a class="sb-link" href="#/fm/fm-3" data-nav="fm" data-anchor="fm-3" data-search="preface"><span class="sb-num">01.3</span><span class="sb-title">Preface</span></a>
+<a class="sb-link" href="#/fm/fm-4" data-nav="fm" data-anchor="fm-4" data-search="part i part ii part iii intro"><span class="sb-num">01.4</span><span class="sb-title">Teen Parts ka Intro</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Part I — Buniyad</span><span class="sb-count">12</span></div>
+<a class="sb-link" href="#/c1" data-nav="c1" data-search="ch 1 learning through interaction bayesian coin die"><span class="sb-num">02</span><span class="sb-title">Ch. 1 — Learning Through Interaction</span></a>
+<a class="sb-link" href="#/c1/c1-1" data-nav="c1" data-anchor="c1-1" data-search="bayesian bernoulli dirichlet coin die"><span class="sb-num">1.1</span><span class="sb-title">Bayesian Learning — Coin aur Die</span></a>
+<a class="sb-link" href="#/c1/c1-2" data-nav="c1" data-anchor="c1-2" data-search="environment state agent action step reward objective policy episode"><span class="sb-num">1.2</span><span class="sb-title">RL ke 9 Building Blocks</span></a>
+<a class="sb-link" href="#/c1/c1-3" data-nav="c1" data-anchor="c1-3" data-search="probability matching most common 78.828"><span class="sb-num">1.3</span><span class="sb-title">Results — Kaunsi Strategy Kitni Jeetti</span></a>
+<a class="sb-link" href="#/c2" data-nav="c2" data-search="ch 2 deep q-learning cartpole"><span class="sb-num">03</span><span class="sb-title">Ch. 2 — Deep Q-Learning</span></a>
+<a class="sb-link" href="#/c2/c2-1" data-nav="c2" data-anchor="c2-1" data-search="mdp bellman decision problems"><span class="sb-num">2.1</span><span class="sb-title">Decision Problems aur MDP</span></a>
+<a class="sb-link" href="#/c2/c2-2" data-nav="c2" data-anchor="c2-2" data-search="q-learning epsilon greedy experience replay"><span class="sb-num">2.2</span><span class="sb-title">Q-Learning aur DQN</span></a>
+<a class="sb-link" href="#/c2/c2-3" data-nav="c2" data-anchor="c2-3" data-search="cartpole random agent dql agent 475"><span class="sb-num">2.3</span><span class="sb-title">CartPole Experiment</span></a>
+<a class="sb-link" href="#/c3" data-nav="c3" data-search="ch 3 financial q-learning finance environment"><span class="sb-num">04</span><span class="sb-title">Ch. 3 — Financial Q-Learning</span></a>
+<a class="sb-link" href="#/c3/c3-1" data-nav="c3" data-anchor="c3-1" data-search="finance environment 12 symbols eur"><span class="sb-num">3.1</span><span class="sb-title">Finance Environment</span></a>
+<a class="sb-link" href="#/c3/c3-2" data-nav="c3" data-anchor="c3-2" data-search="learn 250 test 2603 accuracy 0.525"><span class="sb-num">3.2</span><span class="sb-title">DQL Agent — Static Data Par</span></a>
+<a class="sb-link" href="#/c3/c3-3" data-nav="c3" data-anchor="c3-3" data-search="limited data no impact causal layers"><span class="sb-num">3.3</span><span class="sb-title">Analogy Kahan Fail Hoti Hai</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Part II — Data Augmentation</span><span class="sb-count">8</span></div>
+<a class="sb-link" href="#/c4" data-nav="c4" data-search="ch 4 simulated data noisy mean reverting monte carlo"><span class="sb-num">05</span><span class="sb-title">Ch. 4 — Simulated Data</span></a>
+<a class="sb-link" href="#/c4/c4-1" data-nav="c4" data-anchor="c4-1" data-search="noisy data white noise 0.600 accuracy"><span class="sb-num">4.1</span><span class="sb-title">Noisy Time Series Data</span></a>
+<a class="sb-link" href="#/c4/c4-2" data-nav="c4" data-anchor="c4-2" data-search="mean reverting sde euler maruyama simulation"><span class="sb-num">4.2</span><span class="sb-title">Simulated Series — Mean-Reverting SDE</span></a>
+<a class="sb-link" href="#/c4/c4-3" data-nav="c4" data-anchor="c4-3" data-search="trending mean reverting learn 500"><span class="sb-num">4.3</span><span class="sb-title">Trending vs Mean-Reverting</span></a>
+<a class="sb-link" href="#/c5" data-nav="c5" data-search="ch 5 generated data gan gld"><span class="sb-num">06</span><span class="sb-title">Ch. 5 — Generated Data</span></a>
+<a class="sb-link" href="#/c5/c5-1" data-nav="c5" data-anchor="c5-1" data-search="gan generator discriminator x cubed"><span class="sb-num">5.1</span><span class="sb-title">Simple GAN Example — x-cubed</span></a>
+<a class="sb-link" href="#/c5/c5-2" data-nav="c5" data-anchor="c5-2" data-search="gld log returns 25 synthetic sets"><span class="sb-num">5.2</span><span class="sb-title">Financial Example — GLD Returns</span></a>
+<a class="sb-link" href="#/c5/c5-3" data-nav="c5" data-anchor="c5-3" data-search="ks test p-values 0.05"><span class="sb-num">5.3</span><span class="sb-title">KS Test — Real vs Synthetic</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Part III — Financial Applications</span><span class="sb-count">16</span></div>
+<a class="sb-link" href="#/c6" data-nav="c6" data-search="ch 6 algorithmic trading gld"><span class="sb-num">07</span><span class="sb-title">Ch. 6 — Algorithmic Trading</span></a>
+<a class="sb-link" href="#/c6/c6-1" data-nav="c6" data-anchor="c6-1" data-search="prediction game gld simulated downtrend"><span class="sb-num">6.1</span><span class="sb-title">Prediction Game Dobara</span></a>
+<a class="sb-link" href="#/c6/c6-2" data-nav="c6" data-anchor="c6-2" data-search="trading environment sma del min max mom leverage"><span class="sb-num">6.2</span><span class="sb-title">Trading Environment</span></a>
+<a class="sb-link" href="#/c6/c6-3" data-nav="c6" data-anchor="c6-3" data-search="random 0.7349 trained 1.6505 performance"><span class="sb-num">6.3</span><span class="sb-title">Trained vs Random Agent</span></a>
+<a class="sb-link" href="#/c7" data-nav="c7" data-search="ch 7 dynamic hedging delta bsm"><span class="sb-num">08</span><span class="sb-title">Ch. 7 — Dynamic Hedging</span></a>
+<a class="sb-link" href="#/c7/c7-1" data-nav="c7" data-anchor="c7-1" data-search="delta hedging call value 10.4506 gbm"><span class="sb-num">7.1</span><span class="sb-title">Delta Hedging aur Option Pricing</span></a>
+<a class="sb-link" href="#/c7/c7-2" data-nav="c7" data-anchor="c7-2" data-search="hedging environment 8 dimensional state reward"><span class="sb-num">7.2</span><span class="sb-title">Hedging Environment</span></a>
+<a class="sb-link" href="#/c7/c7-3" data-nav="c7" data-anchor="c7-3" data-search="hedging agent learn 250 test penalties"><span class="sb-num">7.3</span><span class="sb-title">Hedging Agent ke Results</span></a>
+<a class="sb-link" href="#/c8" data-nav="c8" data-search="ch 8 dynamic asset allocation two fund three asset"><span class="sb-num">09</span><span class="sb-title">Ch. 8 — Dynamic Asset Allocation</span></a>
+<a class="sb-link" href="#/c8/c8-1" data-nav="c8" data-anchor="c8-1" data-search="two fund separation efficient frontier cml"><span class="sb-num">8.1</span><span class="sb-title">Two-Fund Separation</span></a>
+<a class="sb-link" href="#/c8/c8-2" data-nav="c8" data-anchor="c8-2" data-search="two asset case investing agent sharpe 1.365"><span class="sb-num">8.2</span><span class="sb-title">Two-Asset Case</span></a>
+<a class="sb-link" href="#/c8/c8-3" data-nav="c8" data-anchor="c8-3" data-search="three asset spx vix xau equally weighted sharpe 4.225"><span class="sb-num">8.3</span><span class="sb-title">Three-Asset Case aur EW Comparison</span></a>
+<a class="sb-link" href="#/c9" data-nav="c9" data-search="ch 9 optimal execution actor critic"><span class="sb-num">10</span><span class="sb-title">Ch. 9 — Optimal Execution</span></a>
+<a class="sb-link" href="#/c9/c9-1" data-nav="c9" data-anchor="c9-1" data-search="lambda kappa optimal trades"><span class="sb-num">9.1</span><span class="sb-title">Optimal Execution Model</span></a>
+<a class="sb-link" href="#/c9/c9-2" data-nav="c9" data-anchor="c9-2" data-search="execution environment temporary permanent cost risk"><span class="sb-num">9.2</span><span class="sb-title">Execution Environment</span></a>
+<a class="sb-link" href="#/c9/c9-3" data-nav="c9" data-anchor="c9-3" data-search="actor critic learn 2500 low lambda high lambda"><span class="sb-num">9.3</span><span class="sb-title">Actor-Critic Agent ke Results</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Samapan</span><span class="sb-count">4</span></div>
+<a class="sb-link" href="#/c10" data-nav="c10" data-search="ch 10 concluding remarks summary"><span class="sb-num">11</span><span class="sb-title">Ch. 10 — Concluding Remarks</span></a>
+<a class="sb-link" href="#/c10/c10-1" data-nav="c10" data-anchor="c10-1" data-search="summary part i part ii part iii"><span class="sb-num">10.1</span><span class="sb-title">Poori Kitab ka Summary</span></a>
+<a class="sb-link" href="#/c10/c10-2" data-nav="c10" data-anchor="c10-2" data-search="takeaways dynamic optimization"><span class="sb-num">10.2</span><span class="sb-title">Kya Seekha — Takeaways</span></a>
+<a class="sb-link" href="#/end" data-nav="end" data-search="end matter index about the author"><span class="sb-num">12</span><span class="sb-title">End Matter — Index aur About the Author</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>End Matter</span><span class="sb-count">11</span></div>
+<a class="sb-link" href="#/labs" data-nav="labs" data-search="labs interactive"><span class="sb-num">13</span><span class="sb-title">Labs — Khud Aazmao</span></a>
+<a class="sb-link" href="#/labs/lab-1" data-nav="labs" data-anchor="lab-1" data-search="lab 1 coin strategy"><span class="sb-num">13.1</span><span class="sb-title">Lab 1 — Coin Strategy Simulator</span></a>
+<a class="sb-link" href="#/labs/lab-2" data-nav="labs" data-anchor="lab-2" data-search="lab 2 bayesian updating dirichlet"><span class="sb-num">13.2</span><span class="sb-title">Lab 2 — Bayesian Updating</span></a>
+<a class="sb-link" href="#/labs/lab-3" data-nav="labs" data-anchor="lab-3" data-search="lab 3 epsilon decay"><span class="sb-num">13.3</span><span class="sb-title">Lab 3 — Epsilon Decay</span></a>
+<a class="sb-link" href="#/labs/lab-4" data-nav="labs" data-anchor="lab-4" data-search="lab 4 q-learning update"><span class="sb-num">13.4</span><span class="sb-title">Lab 4 — Q-Learning Update</span></a>
+<a class="sb-link" href="#/labs/lab-5" data-nav="labs" data-anchor="lab-5" data-search="lab 5 accuracy min accuracy episode"><span class="sb-num">13.5</span><span class="sb-title">Lab 5 — Accuracy aur Episode End</span></a>
+<a class="sb-link" href="#/labs/lab-6" data-nav="labs" data-anchor="lab-6" data-search="lab 6 gan synthetic data"><span class="sb-num">13.6</span><span class="sb-title">Lab 6 — GAN Data Explorer</span></a>
+<a class="sb-link" href="#/labs/lab-7" data-nav="labs" data-anchor="lab-7" data-search="lab 7 bsm call value delta"><span class="sb-num">13.7</span><span class="sb-title">Lab 7 — Option Pricing Calculator</span></a>
+<a class="sb-link" href="#/labs/lab-8" data-nav="labs" data-anchor="lab-8" data-search="lab 8 quiz"><span class="sb-num">13.8</span><span class="sb-title">Lab 8 — Quiz</span></a>
+<a class="sb-link" href="#/faqs" data-nav="faqs" data-search="faqs questions answers"><span class="sb-num">14</span><span class="sb-title">FAQs — 36 Sawaal-Jawaab</span></a>
+<a class="sb-link" href="#/trust" data-nav="trust" data-search="trust check self check discrepancies"><span class="sb-num">15</span><span class="sb-title">Trust Check</span></a>
+</div>
+</nav></aside>
+<main id="main"><div id="progress"><div id="progress-bar"></div></div><div class="wrap">
+<section class="section" id="sec-home" data-title="Home">
+
+<div class="sec-meta"><span class="num-chip">⌂</span><span class="sec-group">Shuruaat</span></div>
+<h1>Home</h1>
+
+<div class="home-hero">
+<div class="sec-meta"><span class="num-chip">O'REILLY · #205</span><span class="sec-group">O'Reilly Media · Oct 2024 / © 2025 · 214 pages</span></div>
+<h1>Reinforcement Learning for Finance</h1>
+<p class="lead">Finance me reinforcement learning aur deep Q-learning kaise kaam karta hai — coin toss se lekar dynamic hedging aur optimal execution tak. Poori kitab Hinglish me, ek hi page par, 8 labs ke saath khud aazmao bhi.</p>
+<div class="home-stats">
+<div class="home-stat"><b>12</b><span>Sections</span></div>
+<div class="home-stat"><b>57</b><span>Sidebar entries</span></div>
+<div class="home-stat"><b>11</b><span>Figures</span></div>
+<div class="home-stat"><b>15</b><span>Tables</span></div>
+<div class="home-stat"><b>8</b><span>Labs</span></div>
+<div class="home-stat"><b>36</b><span>FAQs</span></div>
+</div></div>
+<h3>Kitab ke facts — ek nazar me</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Cheez</th><th>Detail</th></tr></thead><tbody><tr><td><strong>Title</strong></td><td>Reinforcement Learning for Finance</td></tr><tr><td><strong>Subtitle</strong></td><td>A Python-Based Introduction</td></tr><tr><td><strong>Author</strong></td><td>Ek hi author ki kitab hai — naam is page par kahin nahi diya gaya hai</td></tr><tr><td><strong>Publisher</strong></td><td>O'Reilly Media, Inc.</td></tr><tr><td><strong>Published</strong></td><td>Book page: October 2024 / Inside: Copyright © 2025, First Edition October 2024, Revision History 2024-10-14 First Release</td></tr><tr><td><strong>Pages</strong></td><td>214 (book page) — reader me print page numbers nahi hain</td></tr><tr><td><strong>Reading time</strong></td><td>5h 4m (book page)</td></tr><tr><td><strong>Level</strong></td><td>Intermediate to advanced</td></tr><tr><td><strong>Skill</strong></td><td>Reinforcement Learning</td></tr><tr><td><strong>Rating</strong></td><td>2.8 stars — 4 reviews ke basis par</td></tr><tr><td><strong>ISBN (copyright page)</strong></td><td>978-1-098-16914-5 [LSI] — copyright page par chhapa ekmatra ISBN; URL ka number 9781098169169 isse alag hai aur ISBN nahi hai</td></tr><tr><td><strong>Structure</strong></td><td>Front matter (Cover, Title, Copyright, Preface) · Part I The Basics (Ch. 1–3) · Part II Data Augmentation (Ch. 4–5) · Part III Financial Applications (Ch. 6–9) · Ch. 10 Concluding Remarks · Index · About the Author</td></tr><tr><td><strong>Figures / Tables / Code</strong></td><td>41 figures · 17 tabular outputs · 471 numbered code cells · 6 full module listings · 67 chapter references</td></tr></tbody></table></div>
+<h3>Ye kitab kiske liye hai?</h3>
+<p>Preface ke hisaab se reader ko Python, basic statistics, finance aur basic machine learning aana chahiye. Ye kitab advanced RL experts ke liye nahi hai — ye applied introduction hai. Code TensorFlow 2.13 me hai aur book ke companion platform par free registration se chalta hai. Code examples book ki code site se download kiye ja sakte hain (link yahan nahi diya gaya — sirf ek Source URL rule hai).</p>
+<h3>Kaise padho?</h3>
+<p>Sidebar se chapter chuno — har chapter ke sub-topics decimal numbers ke saath hain. Har section ke end me Source line hai. Labs section me 8 interactive labs hain, FAQs me 36 sawaal-jawaab, aur Trust Check me live counts + self-check button + saare discrepancies dono taraf se.</p>
+<p class="note">Note: is page par author ka naam, dedication ke do naam, acknowledgments ke naam, copyright page ke staff ke naam, aur cited researchers ke naam — kisi ka bhi naam nahi diya gaya hai. Jahan zaroorat padi, generically likha gaya hai, jaise "2018 ki ek RL textbook" ya "2014 ka GAN paper". Discrepancy rows me bhi naam wali cheezein generically describe ki gayi hain.</p>
+
+
+</section>
+<section class="section" id="sec-fm" data-doc data-title="Front Matter">
+
+<div class="sec-meta"><span class="num-chip">01</span><span class="sec-group">Shuruaat</span></div>
+<h1>Front Matter</h1>
+
+<h3 id="fm-1">Cover aur Title Page</h3>
+<p>Cover par O'Reilly logo, title, subtitle aur ek bandar (monkey) ki illustration hai, saath me author ka naam. Title page par sirf title, subtitle, author ka naam aur O'Reilly logo hai — aur kuch nahi.</p>
+<h3 id="fm-2">Copyright Page</h3>
+<p>Copyright © 2025, all rights reserved, printed in the USA. Publisher O'Reilly Media, Inc., 1005 Gravenstein Highway North, Sebastopol, CA 95472. First Edition October 2024; revision 2024-10-14 First Release. ISBN 978-1-098-16914-5 [LSI] — copyright page par chhapa ekmatra ISBN hai; koi eBook ISBN print nahi hai. Page par licenses, trademarks aur disclaimer ka text bhi hai. Staff ke naam (acquisitions, development, production, copyediting, proofreading, indexing, design, illustration) is page par nahi diye gaye hain.</p>
+<p class="note">ISBN par dhyaan do: book ka URL number 9781098169169 hai, jo printed ISBN 978-1-098-16914-5 se alag hai (…9169 vs …9145). URL number ko ISBN samajhna galat hoga — Trust Check me dono values di gayi hain.</p>
+<h3 id="fm-3">Preface</h3>
+<p>Preface ek epigraph se shuru hota hai — learning by doing par, matlab involvement se seekhna. Phir bataya gaya hai ki games me RL aur DQL ki breakthroughs ke baad finance ek natural application hai, kyunki finance dynamic decision problems se bhara hai. Applied book literature me gap tha — ye kitab wahi gap bharti hai.</p>
+<p>Target audience ko Python, basic statistics, finance aur basic ML aana chahiye; advanced RL experts ke liye ye kitab nahi hai. Code TensorFlow 2.13 use karta hai aur book ke companion platform par free registration se chalta hai. Conventions: terms aur URLs italic me, code constant width me, user input bold me, emphasis italic me. Code examples book ki code site se downloadable hain; sawaal publisher ko bheje ja sakte hain (email address is page par nahi diya gaya hai).</p>
+<p>Preface me O'Reilly Online Learning ka bhi zikr hai (40+ saal, 60,000+ expert titles) aur errata ka short link diya gaya hai (link yahan reproduce nahi kiya gaya). Acknowledgments me O'Reilly editors, webinar aur training-program participants aur ek cited researcher ka shukriya hai — naam yahan nahi diye gaye. Kitab do family members ko dedicate ki gayi hai — naam yahan nahi diye gaye.</p>
+<h3 id="fm-4">Teen Parts ka Intro</h3>
+<p><strong>Part I — The Basics:</strong> teen basics chapters — RL fundamentals, DQL, aur financial DQL.</p>
+<p><strong>Part II — Data Augmentation:</strong> Ch. 4 Monte Carlo simulation (white noise, SDE simulation), Ch. 5 GANs — aise data generate karna jo target series (jaise koi stock ya EUR/USD) se statistically indistinguishable ho.</p>
+<p><strong>Part III — Financial Applications:</strong> Ch. 6 single-instrument long/short trading, Ch. 7 delta hedging sirf market-observable data se, Ch. 8 dynamic allocation (Sharpe ratios jo individual risky assets se behtar hain), Ch. 9 actor-critic optimal execution.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/reinforcement-learning-for/9781098169169/">Reinforcement Learning for Finance — O'Reilly Learning</a></div>
+
+</section>
+<section class="section" id="sec-c1" data-doc data-title="Ch. 1 — Learning Through Interaction">
+
+<div class="sec-meta"><span class="num-chip">02</span><span class="sec-group">Part I — Buniyad</span></div>
+<h1>Ch. 1 — Learning Through Interaction</h1>
+
+<p class="lead">Interaction se seekhna — pehle probability samjho, phir coin aur die ke games khelo, aur dekho ki agent bina probabilities jaane bhi kaise seekh leta hai.</p>
+<h3 id="c1-1">Bayesian Learning — Coin aur Die</h3>
+<p><strong>Bayesian learning:</strong> probability frequencies se aati hai. Bernoulli aur multinomial models hain; log-likelihood ka derivative lekar maximum likelihood milta hai — alpha_MLE = heads / (heads + tails).</p>
+<p><strong>Tossing a biased coin:</strong> 100 rounds, $1 bets. Random guessing average 49.968 deta hai (optimum 50 ke paas). 80%-heads coin par bhi random guessing average 49.924 deta hai — kyunki random guess aadhi baar sahi hota hi hai.</p>
+<p><strong>Rolling a biased die:</strong> random choice 100 rounds ($6 bets) me average 101.22 deta hai.</p>
+<p><strong>Bayesian updating:</strong> posterior = prior + likelihood ka combination. Dirichlet prior parameters (1,1,1,1,1,1) ke saath flat hota hai; counts (1,2,3,4,5,6) se update karne par mass sabse frequent outcome par concentrate ho jata hai.</p>
+<h3 id="c1-2">RL ke 9 Building Blocks</h3>
+<p>Reinforcement learning matlab interaction aur trial-and-error se seekhna, rewards se driven. Ek mashhoor Go program ne European champion ko 2015 me aur world champion ko 2016 ke shuru me haraya — expert prediction se lagbhag 10 saal pehle. Uska successor 9 ghante me chess, 12 ghante me shogi aur 13 din me Go me superhuman ho gaya. Go program 60,000 positions/second evaluate karta tha, jabki ek traditional chess engine 60 million — wo brute force par nahi, evaluation par bharosa karta tha. Us par bani documentary ke November 2023 tak 34 million se zyada YouTube views the.</p>
+<p>9 building blocks hain: <strong>Environment, State, Agent, Action, Step, Reward, Objective, Policy, Episode</strong> — agent states me act karta hai, environment rewards aur next states deta hai, aur policy states ko actions se map karti hai.</p>
+<p><strong>Sidebar — probability matching:</strong> log aksar outcomes ko unki frequency ke proportion me chunte hain. 2014 ke ek study me 1,557 students me ye paya gaya; utility maximizers sabse zyada cognitively able the.</p>
+<p><strong>Deep Q-Learning preview:</strong> Q-learning model-free hai — theory me Q-values ki table, practice me deep neural network. Agent interaction se high-reward action sequences seekhta hai.</p>
+<h3 id="c1-3">Results — Kaunsi Strategy Kitni Jeetti</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Strategy</th><th>Coin (100 rounds, $1)</th><th>Die (100 rounds, $6)</th></tr></thead><tbody><tr><td>Random guessing</td><td>49.968 (optimum 50)</td><td>101.22</td></tr><tr><td>Probability matching</td><td>66.78 (expected 68)</td><td>176.296 (expected 180)</td></tr><tr><td>Most-common choice</td><td>78.828 (optimum 80)</td><td>297.204 (maximum 300)</td></tr></tbody></table></div>
+<p>Chess me 10^100 se zyada possible move sequences hain (illegal wale bhi), lagbhag 10^40 legal — jabki poore universe me lagbhag 10^80 atoms hain. Conclusion: interaction se agent underlying probabilities jaane bina bhi seekh sakta hai. References: 17. Footnotes: 9.</p>
+<p class="note">Discrepancy (d): Ch. 1 ki prose kehti hai most-common coin strategy average $78.50 deti hai, lekin code output Out[20] 78.828 hai. Dono values Trust Check me hain.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/reinforcement-learning-for/9781098169169/">Reinforcement Learning for Finance — O'Reilly Learning</a></div>
+
+</section>
+<section class="section" id="sec-c2" data-doc data-title="Ch. 2 — Deep Q-Learning">
+
+<div class="sec-meta"><span class="num-chip">03</span><span class="sec-group">Part I — Buniyad</span></div>
+<h1>Ch. 2 — Deep Q-Learning</h1>
+
+<p class="lead">Deep Q-learning — is kitab ka workhorse. Pehle decision problems samjho, phir Bellman equation, phir CartPole par agent train karo.</p>
+<h3 id="c2-1">Decision Problems aur MDP</h3>
+<p>Decision problems ko compare kiya gaya hai: static vs dynamic, deterministic vs stochastic, discrete vs continuous, aur model-based vs model-free. Finance dynamic, stochastic aur largely model-free hai.</p>
+<p><strong>Dynamic programming:</strong> finite-horizon Markov decision process ek tuple hai (S, A, P, R, T). Bellman equation kehti hai ki kisi state ki value = best immediate reward + discounted value of next state. Finance ke paanch examples diye gaye hain: option hedging, portfolio choice, market making, execution, prediction.</p>
+<h3 id="c2-2">Q-Learning aur DQN</h3>
+<p>1989/1992 ke Q-learning paper ke hisaab se Q(s,a) update hota hai r + gamma × max Q(s',a') ki taraf. Deep Q-network table ki jagah neural network use karta hai. Epsilon-greedy exploration aur exploitation ko balance karta hai; experience replay (s,a,r,s') tuples store karke mini-batches sample karta hai.</p>
+<p><strong>Sidebar — neural networks for approximation:</strong> sirf kuch hi hidden units se neural network lagbhag kisi bhi function ko approximate kar sakta hai.</p>
+<p><strong>Q-learning vs supervised learning:</strong> teen farq — Q-learning sequential hai, use labels nahi chahiye, aur fixed dataset ki jagah interaction se seekhta hai.</p>
+<h3 id="c2-3">CartPole Experiment</h3>
+<p>CartPole ek Gym environment hai: 2 actions (left/right), 4-dimensional state (cart position/velocity, pole angle/angular velocity), har step par reward 1, aur solved mana jata hai jab 100 episodes ka average 475 ho. Figure 2-1 CartPole game dikhata hai.</p>
+<figure class="fig"><svg viewBox="0 0 640 260" width="100%" role="img" aria-label="CartPole diagram"><rect x="0" y="0" width="640" height="260" fill="#1b1b1f"/><line x1="40" y1="210" x2="600" y2="210" stroke="#9ee939" stroke-width="3"/><rect x="270" y="185" width="90" height="25" rx="4" fill="#84cc16"/><circle cx="282" cy="210" r="8" fill="#e3e2e6"/><circle cx="348" cy="210" r="8" fill="#e3e2e6"/><line x1="315" y1="185" x2="380" y2="80" stroke="#7bd0ff" stroke-width="5"/><circle cx="380" cy="80" r="10" fill="#7bd0ff"/><text x="315" y="245" fill="#e3e2e6" font-size="15">Cart — left / right</text><text x="400" y="75" fill="#e3e2e6" font-size="15">Pole — angle + angular velocity</text><text x="40" y="30" fill="#8b947d" font-size="14">State: 4-dim — cart position, cart velocity, pole angle, pole angular velocity</text></svg><figcaption>Figure 2-1 — CartPole game (SVG recreation): cart track par left/right move karta hai, pole upar balance hota hai; har step reward 1 milta hai.</figcaption></figure>
+<p><strong>Random agent:</strong> 15 episodes ka average 18.67 steps (values: 18, 28, 17, 25, 16, 41, 21, 19, 22, 9, 11, 13, 15, 14, 11).</p>
+<p><strong>DQL agent:</strong> network — 4 inputs, do 24-unit ReLU hidden layers, 2 linear outputs, MSE loss, Adam lr 0.0001, gamma 0.9, epsilon 1.0 jo 0.9975 se decay karke 0.1 floor par aata hai, memory 2,000, batch 32, seeds 100. learn(1500) episode 1500 par reward 224 aur max 500 ke saath khatam hota hai, lagbhag 1m52s CPU / 1m46s wall time me, epsilon 0.09997. test(15) deta hai: 500, 373, 326, 500, 348, 303, 500, 330, 392, 304, 250, 389, 249, 204, 500 — mean 344.5, 15 me se 5 baar max 500 — matlab 475 solve threshold par reliably nahi pahuncha.</p>
+<div class="tbl-wrap"><table><thead><tr><th>CartPole test(15) — episode</th><th>Steps</th></tr></thead><tbody><tr><td>1–5</td><td>500, 373, 326, 500, 348</td></tr><tr><td>6–10</td><td>303, 500, 330, 392, 304</td></tr><tr><td>11–15</td><td>250, 389, 249, 204, 500</td></tr><tr><td>Mean / Max 500 kitni baar</td><td>344.5 / 5 baar (solve threshold 475 — reliably nahi)</td></tr></tbody></table></div>
+<p>Conclusion: DQL kitab ke dynamic financial problems ka workhorse hai. References: 8. Footnotes: 5.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/reinforcement-learning-for/9781098169169/">Reinforcement Learning for Finance — O'Reilly Learning</a></div>
+
+</section>
+<section class="section" id="sec-c3" data-doc data-title="Ch. 3 — Financial Q-Learning">
+
+<div class="sec-meta"><span class="num-chip">04</span><span class="sec-group">Part I — Buniyad</span></div>
+<h1>Ch. 3 — Financial Q-Learning</h1>
+
+<p class="lead">Ab DQL ko asli financial data par lagao — lekin pehle samjho ki games aur finance ki analogy kahan toot-ti hai.</p>
+<h3 id="c3-1">Finance Environment</h3>
+<p>Data book ki companion data files se aata hai, 12 symbols cover karte hue:</p>
+<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Symbol</th></tr></thead><tbody><tr><td>1–4</td><td>AAPL.O, MSFT.O, INTC.O, AMZN.O</td></tr><tr><td>5–8</td><td>GS.N, .SPX, .VIX, SPY</td></tr><tr><td>9–12</td><td>EUR=, XAU=, GDX, GLD</td></tr></tbody></table></div>
+<p>Environment log returns aur direction banata hai (1 agar return &gt; 0 ho, warna 0), features ko Gaussian standardization se normalize karta hai, aur last 4 normalized values ko state banata hai. Sahi direction prediction par reward 1 milta hai, warna 0. Episode tab khatam hota hai jab data khatam ho jaye ya accuracy min_accuracy (default 0.485) se neeche gir jaye — feature window ke 15 steps ke baad. Accuracy = total reward / (bar − n_features).</p>
+<p>Code steps: read_csv, log returns nikalo, directions derive karo, standardize karo, feature window par reset karo, phir step me action ko true direction se compare karke ek bar aage badho. EUR= examples: price state [2.74844931, 2.64643904, 2.69560062, 2.68085214], returns state [−1.19130476, −1.21344494, 0.61099805, −0.16094865]. Dataset me 2,607 rows hain.</p>
+<h3 id="c3-2">DQL Agent — Static Data Par</h3>
+<p>DQL agent wahi network hai jo Ch. 2 me tha, bas gamma finance ke liye 0.5 kar diya gaya hai. learn(250) episode 250 par reward 12 aur max 2,603 steps ke saath khatam hota hai, lagbhag 18.6s CPU / 18.2s wall time me. test(5) har run me bilkul same hota hai — 2,603 steps, accuracy 0.525 — kyunki dataset static aur deterministic hai.</p>
+<p class="note">Discrepancy (e): test outputs me step count ko "total reward" label diya gaya hai — jaise "total reward=2603 | accuracy=0.525". 2603 steps survived hain, jabki 0.525 correct-prediction share hai. Yahi mislabel Ch. 4 aur Ch. 6 ke test outputs me bhi hai.</p>
+<h3 id="c3-3">Analogy Kahan Fail Hoti Hai</h3>
+<p><strong>(i) Limited data:</strong> sirf ek hi historical path hai, isliye agent effectively ek hi chess game khel raha hai. <strong>(ii) No impact:</strong> actions next state ko change nahi karte — games se ulta — isliye standard RL loop aadha toota hua hai. Sidebar me causal layers ke teen levels hain (association, intervention, counterfactual) aur note hai ki kitab ke applications assume karte hain ki actions ka next state par direct effect nahi hota.</p>
+<p>Conclusion: DQL real financial data par 50% baseline ko modestly beat karna seekh leta hai, lekin data limits hi asli bottleneck hain. References: 4. Footnotes: 2.</p>
+<p class="note">Discrepancy (n): Ch. 3 me RandomAgent.play(15) sirf 12 trewards deta hai — 15 me se 3 episodes 99 steps ke andar terminate hi nahi hue.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/reinforcement-learning-for/9781098169169/">Reinforcement Learning for Finance — O'Reilly Learning</a></div>
+
+</section>
+<section class="section" id="sec-c4" data-doc data-title="Ch. 4 — Simulated Data">
+
+<div class="sec-meta"><span class="num-chip">05</span><span class="sec-group">Part II — Data Augmentation</span></div>
+<h1>Ch. 4 — Simulated Data</h1>
+
+<p class="lead">Ek hi historical path ki problem ka solution: data augment karo — pehle noise se, phir Monte Carlo simulation se.</p>
+<h3 id="c4-1">Noisy Time Series Data</h3>
+<p>Real data me white noise add karne se unlimited near-identical series ban jati hain. Sidebar information vs noise ka farq samjhata hai. NoisyData book ki companion data file load karta hai, Gaussian noise add karta hai (default noise_std 0.001; examples me 0.005, series mean se scaled), har reset par re-randomize karta hai, aur min-max normalization par switch karta hai. EUR= price states har reset par alag hote hain — jaise [0.793, 0.811, 0.788, 0.806] vs [0.806, 0.778, 0.801, 0.769] — aur returns states bhi. Figure 4-1 noisy half-year series dikhata hai.</p>
+<figure class="fig"><svg viewBox="0 0 640 220" width="100%" role="img" aria-label="Noisy series chart"><rect x="0" y="0" width="640" height="220" fill="#1b1b1f"/><polyline points="40,150 90,140 140,155 190,130 240,145 290,120 340,135 390,110 440,125 490,100 540,115 600,90" fill="none" stroke="#9ee939" stroke-width="2.5"/><polyline points="40,160 90,130 140,165 190,120 240,155 290,110 340,145 390,100 440,135 490,90 540,125 600,80" fill="none" stroke="#7bd0ff" stroke-width="1.5" stroke-dasharray="4 3"/><text x="40" y="25" fill="#e3e2e6" font-size="14">Hari line: real series — Neeli dashed: noisy series (noise_std 0.005)</text></svg><figcaption>Figure 4-1 — Noisy half-year series (SVG recreation): real series par white noise add karke unlimited near-identical series banti hain.</figcaption></figure>
+<p><strong>Results:</strong> noisy data par learn(250) episode 250 par reward 8 aur max 1,441 steps ke saath khatam hota hai, lagbhag 27.3s CPU / 26.9s wall time me. test(5) accuracies: 0.601, 0.590, 0.597, 0.593, 0.617 (mean lagbhag 0.600) — static data ke 0.525 se behtar.</p>
+<h3 id="c4-2">Simulated Series — Mean-Reverting SDE</h3>
+<p>Mean-reverting SDE: dx = kappa×(theta − x)×dt + sigma×x×dZ, Euler-Maruyama discretization se. Sidebar model parameter choice par hai. Simulation class ke defaults: min_accuracy 0.525, x0 100, kappa 1, theta 100, sigma 0.2, Gaussian normalization. Figure 4-2 teen simulated processes dikhata hai 2024-01-01 se 2025-01-01 tak (252 periods, x0=1): baseline (theta 1.1, sigma 0), trending (theta 2, sigma 0.1), mean-reverting (theta 1, sigma 0.1). Footnote batata hai ki teeno bilkul ek hi point se start nahi karte.</p>
+<figure class="fig"><svg viewBox="0 0 640 220" width="100%" role="img" aria-label="Three simulated processes"><rect x="0" y="0" width="640" height="220" fill="#1b1b1f"/><polyline points="40,140 140,140 240,140 340,140 440,140 540,140 600,140" fill="none" stroke="#e3e2e6" stroke-width="2.5"/><polyline points="40,150 140,140 240,125 340,110 440,95 540,80 600,65" fill="none" stroke="#9ee939" stroke-width="2.5"/><polyline points="40,150 140,120 240,150 340,125 440,150 540,130 600,145" fill="none" stroke="#7bd0ff" stroke-width="2.5"/><text x="40" y="25" fill="#e3e2e6" font-size="14">Safed: baseline (theta 1.1, sigma 0) — Hari: trending (theta 2, sigma 0.1) — Neeli: mean-reverting (theta 1, sigma 0.1)</text></svg><figcaption>Figure 4-2 — Teen simulated processes (SVG recreation): baseline (flat), trending (upar), mean-reverting (wapas aata hua).</figcaption></figure>
+<p class="note">Discrepancy (l): Ch. 4 mean-reverting SDE ko proportional volatility (sigma × x_t × dZ) ke saath print karta hai; uska apna footnote kehta hai ki proportional volatility ke saath ye doosra model ban jata hai (naam yahan nahi diya gaya).</p>
+<h3 id="c4-3">Trending vs Mean-Reverting</h3>
+<p>Figure 4-3 me 2024–2028 ke liye das trending processes hain (504 periods, kappa 2, theta 2, sigma 0.15): learn(500) episode 500 par reward 265 aur max 286 steps ke saath khatam hota hai, lagbhag 40.1s wall time me; test(5) accuracies 0.547, 0.515, 0.561, 0.533, 0.549 (mean 0.541).</p>
+<figure class="fig"><svg viewBox="0 0 640 220" width="100%" role="img" aria-label="Ten trending processes"><rect x="0" y="0" width="640" height="220" fill="#1b1b1f"/><polyline points="40,170 140,150 240,135 340,115 440,95 540,75 600,60" fill="none" stroke="#9ee939" stroke-width="2"/><polyline points="40,175 140,160 240,140 340,125 440,105 540,90 600,70" fill="none" stroke="#7bd0ff" stroke-width="2"/><polyline points="40,165 140,145 240,130 340,105 440,90 540,65 600,50" fill="none" stroke="#e3e2e6" stroke-width="2"/><text x="40" y="25" fill="#e3e2e6" font-size="14">504 periods, kappa 2, theta 2, sigma 0.15 — 10 processes, yahan 3 dikhaye gaye hain</text></svg><figcaption>Figure 4-3 — Das trending processes 2024–2028 (SVG recreation, 3 representative lines): sab upar ki taraf trend karte hain.</figcaption></figure>
+<p>Mean-reverting case (min_accuracy 0.6, kappa 1.25, theta 1, sigma 0.15): learn(500) episode 500 par reward 12 aur max 70 steps ke saath khatam hota hai, 16.3s wall time me; test(5) accuracies 0.487, 0.495, 0.511, 0.487, 0.449 (mean 0.486) — trending data se seekhna mushkil hai.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Data type</th><th>learn() end</th><th>test(5) mean accuracy</th></tr></thead><tbody><tr><td>Static (Ch. 3)</td><td>reward 12, max 2,603 steps</td><td>0.525</td></tr><tr><td>Noisy</td><td>reward 8, max 1,441 steps</td><td>~0.600</td></tr><tr><td>Trending (simulated)</td><td>reward 265, max 286 steps</td><td>0.541</td></tr><tr><td>Mean-reverting (simulated)</td><td>reward 12, max 70 steps</td><td>0.486</td></tr></tbody></table></div>
+<p>Conclusion: noise aur Monte Carlo simulation agent ko unlimited training data dete hain; parameters yahan ad hoc choose kiye gaye hain aur practice me calibrate karne honge. References: 7. Footnotes: 3. Appendix me poora DQLAgent Python class listing hai (gamma 0.5, lr default 0.001, 24 hidden units) — steps me describe kiya gaya hai, verbatim reproduce nahi kiya gaya.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/reinforcement-learning-for/9781098169169/">Reinforcement Learning for Finance — O'Reilly Learning</a></div>
+
+</section>
+<section class="section" id="sec-c5" data-doc data-title="Ch. 5 — Generated Data">
+
+<div class="sec-meta"><span class="num-chip">06</span><span class="sec-group">Part II — Data Augmentation</span></div>
+<h1>Ch. 5 — Generated Data</h1>
+
+<p class="lead">Simulation se aage: GANs aisa data generate karte hain jo real data se statistically alag nahi pehchana ja sakta.</p>
+<h3 id="c5-1">Simple GAN Example — x-cubed</h3>
+<p>Target f(x) = x^3, −2 se 2 tak 500 points, standardized. Generator (1 input, do 32-unit ReLU layers, 1 linear output) aur discriminator (wahi shape, sigmoid output, binary cross-entropy, Adam) adversarially train hote hain 5,001 epochs, batch 32, lagbhag 1m47s CPU / 1m49s wall time me. Figure 5-1 target function dikhata hai, Figure 5-2 generator architecture, Figure 5-3 paanch synthetic series vs real series.</p>
+<figure class="fig"><svg viewBox="0 0 640 220" width="100%" role="img" aria-label="Cubic function chart"><rect x="0" y="0" width="640" height="220" fill="#1b1b1f"/><line x1="40" y1="110" x2="600" y2="110" stroke="#424936" stroke-width="1"/><line x1="320" y1="20" x2="320" y2="200" stroke="#424936" stroke-width="1"/><path d="M 80 200 Q 200 170 320 110 Q 440 50 560 20" fill="none" stroke="#9ee939" stroke-width="2.5"/><text x="40" y="25" fill="#e3e2e6" font-size="14">f(x) = x-cubed — 500 points, −2 se 2 tak</text></svg><figcaption>Figure 5-1 — Target f(x) = x-cubed (SVG recreation): −2 se 2 tak cubic curve, standardized.</figcaption></figure>
+<p>Describe table: real mean −0.000, std 3.045, min −8, max 8; paanch synthetic sets ki means −0.110 se −0.311, stds 2.768–3.016, mins −12.046 tak, maxes 11.951 tak. Sorted mean squared error — synthetic set 00 vs real — 0.22622928664937703 hai.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Set</th><th>Mean</th><th>Std</th><th>Min</th><th>Max</th></tr></thead><tbody><tr><td>Real</td><td>-0.000</td><td>3.045</td><td>-8</td><td>8</td></tr><tr><td>Synthetic (5 sets, range)</td><td>-0.110 se -0.311</td><td>2.768–3.016</td><td>-12.046 tak</td><td>11.951 tak</td></tr></tbody></table></div>
+<h3 id="c5-2">Financial Example — GLD Returns</h3>
+<p>GLD log returns, last 504 days (NA drop karne ke baad 503), 24 hidden units, 5,001 epochs lagbhag 1m44s CPU / 1m45s wall time me, 25 synthetic sets generate hue. Figure 5-4 real vs synthetic returns compare karta hai, Figure 5-5 histograms (50 bins), Figure 5-6 CDFs, Figure 5-7 cumulative gross returns (25 synthetic dashed neeli, unka mean hara, real laal).</p>
+<figure class="fig"><svg viewBox="0 0 640 220" width="100%" role="img" aria-label="Cumulative gross returns"><rect x="0" y="0" width="640" height="220" fill="#1b1b1f"/><polyline points="40,160 140,150 240,140 340,130 440,120 540,110 600,105" fill="none" stroke="#7bd0ff" stroke-width="1" stroke-dasharray="4 3"/><polyline points="40,165 140,155 240,145 340,135 440,125 540,115 600,108" fill="none" stroke="#7bd0ff" stroke-width="1" stroke-dasharray="4 3"/><polyline points="40,162 140,152 240,142 340,132 440,122 540,112 600,106" fill="none" stroke="#9ee939" stroke-width="2.5"/><polyline points="40,158 140,148 240,138 340,128 440,118 540,108 600,100" fill="none" stroke="#e3e2e6" stroke-width="2.5"/><text x="40" y="25" fill="#e3e2e6" font-size="14">Neeli dashed: 25 synthetic sets — Hari: unka mean — Safed: real GLD returns</text></svg><figcaption>Figure 5-7 — Cumulative gross returns (SVG recreation): 25 synthetic dashed lines, unka mean, aur real returns.</figcaption></figure>
+<p>Describe table: real count 503, mean 0.0002, std 0.0090, min −0.0302, max 0.0316; synthetic means −0.0001 se 0.0007, stds 0.0082–0.0088, mins −0.0385 se −0.0246, maxes 0.0263–0.0321.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Set</th><th>Count</th><th>Mean</th><th>Std</th><th>Min</th><th>Max</th></tr></thead><tbody><tr><td>Real GLD</td><td>503</td><td>0.0002</td><td>0.0090</td><td>-0.0302</td><td>0.0316</td></tr><tr><td>Synthetic (25 sets, range)</td><td>503</td><td>-0.0001 se 0.0007</td><td>0.0082–0.0088</td><td>-0.0385 se -0.0246</td><td>0.0263–0.0321</td></tr></tbody></table></div>
+<h3 id="c5-3">KS Test — Real vs Synthetic</h3>
+<p>KS test (1933 ka statistical test) scipy kstest se har synthetic set ko real se compare karta hai; 25 me se sabhi ke p-values 0.05 se upar hain, fraction 1.0 — Figure 5-8 me 0.05 par vertical line ke saath dikhaya gaya hai. Sidebar GANs ki power par hai: wo parsimonious model ki jagah poori data distribution seekh lete hain.</p>
+<p>Conclusion: GANs realistic financial series generate karte hain jin par agent indefinitely train kar sakta hai — Monte Carlo simulation ka complement. References: 5. Footnotes: 3.</p>
+<p class="note">Discrepancies (f, g): Ch. 5 ke code cells out of order number hue hain — In[44] In[43] se pehle aata hai aur In[42] hai hi nahi. Aur intro me test ka naam "…-Smirnow" spell hua hai jabki section heading me "…-Smirnov" — dono spellings Trust Check me hain.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/reinforcement-learning-for/9781098169169/">Reinforcement Learning for Finance — O'Reilly Learning</a></div>
+
+</section>
+<section class="section" id="sec-c6" data-doc data-title="Ch. 6 — Algorithmic Trading">
+
+<div class="sec-meta"><span class="num-chip">07</span><span class="sec-group">Part III — Financial Applications</span></div>
+<h1>Ch. 6 — Algorithmic Trading</h1>
+
+<p class="lead">Ab prediction se trading tak: agent ko long/short positions lene do aur dekho ki trained agent random agent se kitna behtar karta hai.</p>
+<h3 id="c6-1">Prediction Game Dobara</h3>
+<p>Ch. 3 ka prediction game GLD par dobara khela gaya hai (min_accuracy 47.5, n_features 8; learn(500) episode 500 par reward 8 aur max 12 steps ke saath khatam hota hai) aur ek simulated down-trending series par 2025–2027 (504 periods, theta 0.75; learn(250) episode 250 par reward 16, max 279; test(5) accuracies 0.517, 0.581, 0.523, 0.519, 0.515, mean 0.531). Figure 6-1 simulated series dikhata hai, Figure 6-2 prediction accuracies.</p>
+<p class="note">Discrepancy (h): Ch. 6 Finance ko min_accuracy=47.5 pass karta hai, jabki Finance default 0.485 hai aur Ch. 3 me 0.485 use hua tha — percent scale vs fraction scale.</p>
+<h3 id="c6-2">Trading Environment</h3>
+<p>Features: symbol, log return, plus SMA, DEL, MIN, MAX, MOM (window 10, lags 5). Leverage 1, min_accuracy 0.5, min_performance 0.85. Agent long ya short jata hai, sahi direction par reward 1 milta hai, aur performance signed returns ke exp se compound hoti hai. Episode data khatam hone par, low accuracy par, ya performance 0.85 se neeche girne par khatam hota hai. Sidebar financial features add karne par hai. GLD data info table: 494 entries, 2024-01-15 se 2026-01-01, 8 columns, 34.7 KB. Example state 5 lags × 3 features dikhata hai (prices lagbhag 115.9–121.8, returns lagbhag 0.01–0.019, DEL lagbhag 6.6–6.9).</p>
+<div class="tbl-wrap"><table><thead><tr><th>GLD data info</th><th>Value</th></tr></thead><tbody><tr><td>Entries</td><td>494</td></tr><tr><td>Date range</td><td>2024-01-15 se 2026-01-01</td></tr><tr><td>Columns</td><td>8</td></tr><tr><td>Size</td><td>34.7 KB</td></tr></tbody></table></div>
+<p><strong>Trading agent:</strong> network 24 inputs leta hai (lags × features), ReLU hidden layer, Flatten, 24-unit ReLU, 2 linear outputs, MSE, Adam lr 0.0001.</p>
+<h3 id="c6-3">Trained vs Random Agent</h3>
+<p>Random agent test(100): pehli line 486 steps, accuracy 0.447, performance 0.662; mean performance 0.7349 — Figure 6-4 me mostly 1 se neeche. Trained agent learn(500): episode 500 par reward 280, max 295, lagbhag 58.3s CPU / 56.2s wall time; test(50): pehli line 486 steps, accuracy 0.549, performance 1.582; mean performance 1.6505 — Figure 6-5 me trained (laal) random (neeli) se right-shifted hai.</p>
+<figure class="fig"><svg viewBox="0 0 640 220" width="100%" role="img" aria-label="Trained vs random performance"><rect x="0" y="0" width="640" height="220" fill="#1b1b1f"/><ellipse cx="230" cy="140" rx="120" ry="55" fill="none" stroke="#7bd0ff" stroke-width="2.5"/><ellipse cx="420" cy="140" rx="120" ry="55" fill="none" stroke="#9ee939" stroke-width="2.5"/><line x1="320" y1="60" x2="320" y2="200" stroke="#424936" stroke-width="1" stroke-dasharray="4 3"/><text x="150" y="140" fill="#7bd0ff" font-size="15">Random — mean 0.7349</text><text x="350" y="140" fill="#9ee939" font-size="15">Trained — mean 1.6505</text><text x="40" y="25" fill="#e3e2e6" font-size="14">Performance distribution — 1.0 line beech me hai</text></svg><figcaption>Figure 6-5 — Trained vs random performance (SVG recreation): trained agent ki distribution random se right-shifted hai, mean 1.6505 vs 0.7349.</figcaption></figure>
+<div class="tbl-wrap"><table><thead><tr><th>Agent</th><th>test()</th><th>Mean performance</th></tr></thead><tbody><tr><td>Random</td><td>test(100) — pehli line 486 steps, accuracy 0.447, performance 0.662</td><td>0.7349</td></tr><tr><td>Trained DQL</td><td>test(50) — pehli line 486 steps, accuracy 0.549, performance 1.582</td><td>1.6505</td></tr></tbody></table></div>
+<p>Conclusion: trained DQL trading agent is setup par random agent ki mean performance ko lagbhag double kar deta hai. References: 4. Footnote: indicators ke liye pandas-ta library. Appendices me poore Finance Environment, DQLAgent class (gamma 0.5) aur Simulation Environment ke listings hain — steps me describe kiye gaye hain, verbatim reproduce nahi kiye gaye.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/reinforcement-learning-for/9781098169169/">Reinforcement Learning for Finance — O'Reilly Learning</a></div>
+
+</section>
+<section class="section" id="sec-c7" data-doc data-title="Ch. 7 — Dynamic Hedging">
+
+<div class="sec-meta"><span class="num-chip">08</span><span class="sec-group">Part III — Financial Applications</span></div>
+<h1>Ch. 7 — Dynamic Hedging</h1>
+
+<p class="lead">Options ko hedge karna — agent ko option-pricing formula diye bina, sirf market data se hedge karna sikhao.</p>
+<h3 id="c7-1">Delta Hedging aur Option Pricing</h3>
+<p>1973 ke option-pricing model ke hisaab se call value 10.450583572185565 hai jab S0=100, K=100, T=1, r=0.05, sigma=0.2 ho. Payoff max(S_T − K, 0) hai; delta = N(d1), [0,1] ke beech. Geometric Brownian motion SDE risk-neutral drift r ke saath stock ko drive karta hai. Sidebars continuous vs discrete time aur discrete time me replication par hain. Figure 7-1 delta vs stock price plot karta hai (S 40 se 181 tak), Figure 7-2 simulated GBM path dikhata hai (seed 1000, 100 steps), Figure 7-3 replicating portfolio, Figure 7-4 replication errors ka histogram (mean absolute error −0.0009828178536543022, MSE 0.003755015460265298).</p>
+<figure class="fig"><svg viewBox="0 0 640 220" width="100%" role="img" aria-label="Delta vs stock price"><rect x="0" y="0" width="640" height="220" fill="#1b1b1f"/><path d="M 60 190 Q 200 185 300 110 Q 400 35 580 25" fill="none" stroke="#9ee939" stroke-width="2.5"/><line x1="320" y1="20" x2="320" y2="200" stroke="#424936" stroke-width="1" stroke-dasharray="4 3"/><text x="40" y="25" fill="#e3e2e6" font-size="14">Delta = N(d1) — S 40 se 181, K=100 par delta 0.5 ke paas</text><text x="300" y="212" fill="#8b947d" font-size="13">K = 100 (dashed line)</text></svg><figcaption>Figure 7-1 — Delta vs stock price (SVG recreation): delta 0 se 1 tak badhta hai jab stock price strike ke aas-paas se upar jata hai.</figcaption></figure>
+<figure class="fig"><svg viewBox="0 0 640 220" width="100%" role="img" aria-label="GBM path"><rect x="0" y="0" width="640" height="220" fill="#1b1b1f"/><polyline points="40,150 90,145 140,155 190,140 240,150 290,135 340,145 390,130 440,140 490,125 540,135 600,120" fill="none" stroke="#7bd0ff" stroke-width="2.5"/><text x="40" y="25" fill="#e3e2e6" font-size="14">GBM path — risk-neutral drift r, seed 1000, 100 steps</text></svg><figcaption>Figure 7-2 — Simulated GBM path (SVG recreation): seed 1000, 100 steps, S0=100 se shuru.</figcaption></figure>
+<h3 id="c7-2">Hedging Environment</h3>
+<p>State 8-dimensional hai: [St, Bt, ttm, Ct, K, r, stock, bond]. Action hedge ratio hai [0,1) me. Parameters: S0=100, K [90, 95, 100, 105, 110] me, r [0, 0.01, 0.05] me, sigma [0.1, 0.15, 0.2] me, 504 steps. Reward negative squared hedging error hai: −(phi − C)^2. Portfolios table stock, bond, portfolio value, option value aur P&amp;L $ aur % me dikhata hai (pehla random run: stock 0.2678, bond −22.4876, phi 3.8871, C 3.7649, P&amp;L 0.1222 / 3.24%). Ek random hedging episode (seed 750, K=110, r=0, sigma=0.2) ka total absolute P&amp;L 133.4348359335141 hai.</p>
+<h3 id="c7-3">Hedging Agent ke Results</h3>
+<p>Hedging agent: 128 hidden units, lr 0.0001, single linear output. Optimal action scipy Powell optimization se milta hai, (0,1) bounded, 0.5 se start. learn(250) episode 250 par reward −15.000 aur max −7.8044 ke saath khatam hota hai, lagbhag 14m53s CPU / 14m54s wall time me, epsilon abhi bhi 0.5348427211156283. test(10) penalties: −10.61, −9.11, −1.26, −4.90, −2.79, −7.03, −7.55, −3.15, −17.08, −19.22 (mean −8.28). Last-run P&amp;L describe table: count 503, mean −0.013716, std 0.183946, min −0.883232, median −0.000380, max 0.639175. Figure 7-5 option values, Figure 7-6 hedge ratios, Figure 7-7 P&amp;L, Figure 7-8 test run ke pehle 100 steps (CALL, K=110.0, r=0, sigma=0.2), Figure 7-9 P&amp;L histogram dikhate hain.</p>
+<div class="tbl-wrap"><table><thead><tr><th>test(10) run</th><th>Penalty</th></tr></thead><tbody><tr><td>1–5</td><td>-10.61, -9.11, -1.26, -4.90, -2.79</td></tr><tr><td>6–10</td><td>-7.03, -7.55, -3.15, -17.08, -19.22</td></tr><tr><td>Mean</td><td>-8.28</td></tr></tbody></table></div>
+<p>Conclusion: agent BSM formula diye bina, sirf market data se hedge karna seekh leta hai. References: 7. Footnote: dividends na dene wali tech companies ka example. Appendix me poora 1973 option-pricing formula code hai (bsm73.py) — steps me describe kiya gaya hai, verbatim reproduce nahi kiya gaya.</p>
+<p class="note">Discrepancy (i): Ch. 7 kehta hai hedging agent ko BSM73 model ke baare me "kuch nahi pata", phir bhi uski state me Ct hai — BSM73 formula se compute ki gayi option value. Discrepancy (j): epsilon value 0.5348427211156283 250 episodes ke baad Ch. 7 aur Ch. 8 dono me same hai — dono values Trust Check me hain.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/reinforcement-learning-for/9781098169169/">Reinforcement Learning for Finance — O'Reilly Learning</a></div>
+
+</section>
+<section class="section" id="sec-c8" data-doc data-title="Ch. 8 — Dynamic Asset Allocation">
+
+<div class="sec-meta"><span class="num-chip">09</span><span class="sec-group">Part III — Financial Applications</span></div>
+<h1>Ch. 8 — Dynamic Asset Allocation</h1>
+
+<p class="lead">Portfolio allocation — static 60/40 se aage: agent har din allocation badalta hai aur Sharpe ratio se seekhta hai.</p>
+<h3 id="c8-1">Two-Fund Separation</h3>
+<p>1952 ke efficient-frontier paper aur capital market line: r=0.025, beta=0.2, sigma=0.375 ke saath market return 0.1 hai. Figure 8-1 CML dikhata hai. Sidebar 60/40 portfolios par hai.</p>
+<figure class="fig"><svg viewBox="0 0 640 220" width="100%" role="img" aria-label="Capital market line"><rect x="0" y="0" width="640" height="220" fill="#1b1b1f"/><path d="M 60 190 Q 200 150 320 110 Q 440 70 580 40" fill="none" stroke="#7bd0ff" stroke-width="2.5"/><line x1="60" y1="190" x2="580" y2="45" stroke="#9ee939" stroke-width="2.5"/><circle cx="320" cy="105" r="7" fill="#9ee939"/><text x="40" y="25" fill="#e3e2e6" font-size="14">Neeli curve: efficient frontier — Hari line: CML (r=0.025 se tangent)</text></svg><figcaption>Figure 8-1 — Capital market line (SVG recreation): efficient frontier aur CML — risk-free rate se tangent line.</figcaption></figure>
+<h3 id="c8-2">Two-Asset Case</h3>
+<p>Two-fund simulation: S0=1, T=1, r=0.05, mu=0.3, sigma=0.35, 252 steps, amount 1. State [Xt, Yt, xt, yt]. InvestingAgent: 128 hidden units, lr 0.00025, 4 features, Nelder-Mead action search (0,1) bounded. learn(64) episode 64 par reward 0.272 aur max 0.326 ke saath khatam hota hai, lagbhag 29.9s CPU / 29.5s wall time me, epsilon 0.85197. Final test run (r=0.05, mu=0.15, sigma=0.10) me annualized returns: Xt 0.110, Yt 0.050, portfolio 0.081; stds 0.102, 0.000, 0.060; Sharpe ratios Xt 1.079, portfolio 1.365. Allocation xt average 0.5845 (std 0.01069). Groupby tables: xt mean mu 0.05/0.10/0.15 par lagbhag 0.561/0.547/0.561 aur sigma 0.1/0.2/0.3 par 0.593/0.540/0.484. Figure 8-5 allocation dikhata hai, Figure 8-6 positive-feedback pattern (allocation risky price ke saath badhta hai).</p>
+<div class="tbl-wrap"><table><thead><tr><th>Final test run (r=0.05, mu=0.15, sigma=0.10)</th><th>Xt (risky)</th><th>Yt (risk-free)</th><th>Portfolio</th></tr></thead><tbody><tr><td>Annualized return</td><td>0.110</td><td>0.050</td><td>0.081</td></tr><tr><td>Std</td><td>0.102</td><td>0.000</td><td>0.060</td></tr><tr><td>Sharpe ratio</td><td>1.079</td><td>—</td><td>1.365</td></tr></tbody></table></div>
+<h3 id="c8-3">Three-Asset Case aur EW Comparison</h3>
+<p>Three-asset case: .SPX/.VIX data, 252 days, correlation −0.457 (head rows 2018-05-10 se 2018-05-16). State 5-dimensional hai [Xt, Yt, Xt−Yt, xt, yt]. Reward Sharpe ratio minus squared allocation change hai. learn(250) episode 250 par reward −42.749 aur max −38.6463 ke saath khatam hota hai, lagbhag 8m36s CPU / 9m27s wall time me, epsilon 0.53484. test(10) allocation xt describe: count 5,030, mean 0.433, std 0.084, min 0.000, median 0.428, max 0.676. Ek specific run Xt 1.065, Yt 0.983, portfolio 2.022 par khatam hota hai (2016-11-18); annualized returns Xt 0.032, Yt −0.009, portfolio 0.424; stds 0.146, 1.338, 0.670; Sharpe 0.221, −0.006, 0.633. 10 test runs me portfolio dono single assets ko beat karta hai — mean finals Xt 1.233, Yt 1.077, portfolio 2.187.</p>
+<p>Equally weighted portfolio comparison aur three-asset code: .SPX/.VIX/XAU=, 504 days. learn(64) episode 64 par reward 2.201 aur max 7.745 ke saath khatam hota hai, 1m19s wall time me, epsilon 0.85197. test(10) mean allocations xt 0.572, yt 0.341, zt 0.087; mean finals Xt 1.184, Yt 1.304, Zt 1.220, portfolio 2.927. Ek run (n=66) me allocations 0.518/0.376/0.106, returns Xt 0.505, Yt 0.053, Zt 0.485, portfolio 2.670; stds 0.261, 1.475, 0.167, 0.529; Sharpe Xt 1.931, Yt 0.036, Zt 2.899, portfolio 5.044.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Sharpe ratio — 10 runs ka mean</th><th>Xt</th><th>Yt</th><th>Zt</th><th>Portfolio</th></tr></thead><tbody><tr><td>DQL dynamic allocation</td><td>0.918</td><td>0.198</td><td>1.524</td><td>4.225 (10/10 runs me sabse behtar)</td></tr><tr><td>Equally weighted (1/3 each)</td><td>—</td><td>—</td><td>—</td><td>1.770 (sirf 6/10 runs me sabse behtar)</td></tr></tbody></table></div>
+<p>Sidebar simplistic modeling par hai: transaction costs aur market impact reward me ignore kiye gaye hain, sirf ek penalty term ke alawa. Conclusion: dynamic DQL allocation static aur equally weighted portfolios se value add karta hai. References: 8. Footnotes: 3.</p>
+<p class="note">Discrepancy (j): epsilon value 0.8519730927255319 64 episodes ke baad Ch. 8 ke two-fund aur three-asset runs dono me same hai — aur 0.5348427211156283 Ch. 7 aur Ch. 8 dono me same hai. Dono values Trust Check me hain.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/reinforcement-learning-for/9781098169169/">Reinforcement Learning for Finance — O'Reilly Learning</a></div>
+
+</section>
+<section class="section" id="sec-c9" data-doc data-title="Ch. 9 — Optimal Execution">
+
+<div class="sec-meta"><span class="num-chip">10</span><span class="sec-group">Part III — Financial Applications</span></div>
+<h1>Ch. 9 — Optimal Execution</h1>
+
+<p class="lead">Optimal execution — kitab ka ekmatra application jahan actions ka next state par asar hota hai (market impact).</p>
+<h3 id="c9-1">Optimal Execution Model</h3>
+<p>1999/2001 ke optimal-execution framework ke hisaab se: T=10 days, N=10 trades, S0=1, sigma=0.15, X=1 share bechna hai, gamma=0.1, eta=0.1, lambda high 0.2 / low 0.0001. kappa = sqrt(lambda×sigma^2/eta). Optimal trades x*_t = X×sinh(kappa×(T−t))/sinh(kappa×T). High lambda trades lagbhag 0.197, 0.161, 0.132, 0.109, 0.091, 0.077, 0.067, 0.059, 0.054, 0.052 (front-loaded); low lambda trades har din 0.1 (flat). Costs: high lambda temporary 0.0122, permanent 0.0561, risk 0.0165, total 0.0848; low lambda temporary 0.0100, permanent 0.0550, risk 0.0000, total 0.0650. Sidebars parameter values aur risk aversion ki importance par hain. Figure 9-1 optimal trajectories dikhata hai.</p>
+<figure class="fig"><svg viewBox="0 0 640 220" width="100%" role="img" aria-label="Optimal execution trajectories"><rect x="0" y="0" width="640" height="220" fill="#1b1b1f"/><polyline points="40,60 90,75 140,90 190,105 240,120 290,135 340,150 390,165 440,180 540,195" fill="none" stroke="#9ee939" stroke-width="2.5"/><polyline points="40,60 90,76 140,92 190,108 240,124 290,140 340,156 390,172 440,188 540,196" fill="none" stroke="#7bd0ff" stroke-width="2.5"/><text x="40" y="25" fill="#e3e2e6" font-size="14">Hari: high lambda (front-loaded) — Neeli: low lambda (flat, har din 0.1)</text></svg><figcaption>Figure 9-1 — Optimal trajectories (SVG recreation): high lambda front-loaded (pehle zyada becho), low lambda flat (har din 0.1).</figcaption></figure>
+<div class="tbl-wrap"><table><thead><tr><th>Lambda</th><th>Optimal trades (10 days)</th><th>Temporary</th><th>Permanent</th><th>Risk</th><th>Total cost</th></tr></thead><tbody><tr><td>High (0.2)</td><td>0.197, 0.161, 0.132, 0.109, 0.091, 0.077, 0.067, 0.059, 0.054, 0.052</td><td>0.0122</td><td>0.0561</td><td>0.0165</td><td>0.0848</td></tr><tr><td>Low (0.0001)</td><td>Har din 0.1 (flat)</td><td>0.0100</td><td>0.0550</td><td>0.0000</td><td>0.0650</td></tr></tbody></table></div>
+<h3 id="c9-2">Execution Environment</h3>
+<p>ExecutionEnvironment ka step temporary/permanent costs, risk aur total cost deta hai. Equal 10% trades par total execution cost 0.065 hoti hai (reward −0.065). State [S_t, X_t, t] hai; action remaining position ka fraction hai jo bechna hai; reward negative execution cost hai, aur end par kuch bacha ho to 10 × remaining shares ka penalty lagta hai.</p>
+<p><strong>Random agent:</strong> Dirichlet(1) random trades ka sum 1.0000000000000002 hota hai. Low lambda random costs 0.072, 0.078, 0.081, 0.071, 0.099 (sab optimal 0.065 se upar); high lambda random costs 0.105, 0.103, 0.097, 0.097, 0.093 (sab optimal 0.0848 se upar).</p>
+<p class="note">Discrepancy (k): Ch. 9 me ExecutionEnvironment.step apna DataFrame swapped labels ke saath banata hai: {'pc': tc, 'tc': pc} — permanent cost ko 'pc' aur temporary cost ko 'tc' ke bajaye ulta.</p>
+<h3 id="c9-3">Actor-Critic Agent ke Results</h3>
+<p>Execution agent actor-critic hai (DQL nahi) — actor sigmoid output ke saath, critic linear output ke saath, training me 24 phir 64 hidden units, lr 0.0001, discount eta=1.0, epsilon 1.0 jo 0.9975 se decay karke 0.1 floor par aata hai, pehle 250 episodes explore-only, action generators 'equal'/'decreasing'/'random'. Replay critic ko reward + eta×critic(next state) par train karta hai aur actor ko seedha action par (advantage weighting comment out hai). Sidebar DQL se algorithmic differences par hai.</p>
+<p>Results: learn(2500) low lambda episode 2500 par reward −0.270 aur max −0.065 ke saath khatam hota hai, lagbhag 2m22s CPU / 2m10s wall time me; uska test(1) reward −0.912 hai aur trades ka sum sirf 0.914 hai (under-liquidation plus leftover penalty). learn(2500) high lambda episode 2500 par reward −0.280 aur max −0.085 ke saath khatam hota hai, 2m11s wall time me; uska test(1) reward −0.199 hai, trades sum 0.988. Figure 9-3 learned vs optimal trajectories dikhata hai — dono lambdas ke liye close hain.</p>
+<p>Conclusion: actor-critic agent near-optimal execution trajectories recover karta hai. DQL chapters se alag, ye ekmatra application hai jahan actions ka next state par asar hota hai (market impact). Sidebar loosely vs tightly connected actions par hai. References: 5. Footnotes: 4.</p>
+<p class="note">Discrepancy (o): Ch. 9 ke low-lambda test me sirf 0.914 position liquidate hoti hai, isliye test reward −0.912 hai — optimal total execution cost 0.0650 ke muqable bahut kharab. Ye under-liquidation + leftover penalty ki wajah se hai.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/reinforcement-learning-for/9781098169169/">Reinforcement Learning for Finance — O'Reilly Learning</a></div>
+
+</section>
+<section class="section" id="sec-c10" data-doc data-title="Ch. 10 — Concluding Remarks">
+
+<div class="sec-meta"><span class="num-chip">11</span><span class="sec-group">Samapan</span></div>
+<h1>Ch. 10 — Concluding Remarks</h1>
+
+<p class="lead">Aakhri chapter — poori kitab ka nichod, ek hi section me.</p>
+<h3 id="c10-1">Poori Kitab ka Summary</h3>
+<p>1990 ke ek epigraph ke hisaab se time aur uncertainty finance ke central elements hain. RL modern ML/AI me central hai; kitab ne theory deliberately minimal rakhi aur DQL implementations par focus kiya. Part I ne basics diye, Part II ne data enrichment, Part III ne applications. Applications ke environments me GAN-generated data use nahi hota (wo noisy/simulated data use karte hain), aur Ch. 9 exception hai jahan actions ka market impact hota hai.</p>
+<h3 id="c10-2">Kya Seekha — Takeaways</h3>
+<p>Dynamic optimization ki finance me lambi history hai (continuous-time kaam), aur RL/DQL existing tools ko replace nahi karte — enrich karte hain. References: 2 (1990 ka epigraph aur 2018 ki ek RL textbook). Koi figures, tables ya code nahi.</p>
+<p><strong>Poori kitab ke 5 bade seekh:</strong></p>
+<ul>
+<li>RL interaction se seekhta hai — agent ko underlying probabilities jaane ki zaroorat nahi.</li>
+<li>Finance me data hi bottleneck hai — ek hi historical path, aur actions ka next state par koi asar nahi (Ch. 9 ko chhodkar).</li>
+<li>Data augmentation (noise, simulation, GANs) se accuracy 0.525 se ~0.600 tak badhti hai.</li>
+<li>Trained DQL trading agent random agent ki performance ko lagbhag double kar deta hai (1.6505 vs 0.7349).</li>
+<li>Dynamic allocation equally weighted portfolio ko Sharpe ratio me harata hai (4.225 vs 1.770) — lekin transaction costs ignore kiye gaye hain, ye hamesha yaad rakho.</li>
+</ul>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/reinforcement-learning-for/9781098169169/">Reinforcement Learning for Finance — O'Reilly Learning</a></div>
+
+</section>
+<section class="section" id="sec-end" data-doc data-title="End Matter — Index aur About the Author">
+
+<div class="sec-meta"><span class="num-chip">12</span><span class="sec-group">Samapan</span></div>
+<h1>End Matter — Index aur About the Author</h1>
+
+<h3 id="end-1">Index</h3>
+<p>Index alphabetical entries deta hai — Symbols, A–W (J, X, Y, Z headings nahi hain) — aur sections se link karta hai, pages se nahi. Reader me print page numbers nahi hain, isliye index yahan sample entries ke roop me hai:</p>
+<ul>
+<li><strong>Actor-critic</strong> — Ch. 9</li>
+<li><strong>Bellman equation</strong> — Ch. 2</li>
+<li><strong>CartPole</strong> — Ch. 2</li>
+<li><strong>Delta hedging</strong> — Ch. 7</li>
+<li><strong>Epsilon-greedy</strong> — Ch. 2</li>
+<li><strong>GANs</strong> — Ch. 5</li>
+<li><strong>KS test</strong> — Ch. 5</li>
+<li><strong>Mean-reverting SDE</strong> — Ch. 4</li>
+<li><strong>Optimal execution</strong> — Ch. 9</li>
+<li><strong>Sharpe ratio</strong> — Ch. 8</li>
+<li><strong>Two-fund separation</strong> — Ch. 8</li>
+<li><strong>Experience replay</strong> — Ch. 2</li>
+</ul>
+<h3 id="end-2">About the Author</h3>
+<p>Author ek quantitative finance training company ke founder aur CEO hain, ek certificate program direct karte hain, ek analytics library banayi hai, aur London/New York me meetups aur bootcamps chalate hain. US, Europe aur Asia me keynotes dete hain. Unki doosri kitabein (sirf titles): Derivatives Analytics with Python (Wiley 2015), Listed Volatility and Variance Derivatives (Wiley 2017), Python for Finance (O'Reilly 2018), Python for Algorithmic Trading (O'Reilly 2020), Artificial Intelligence in Finance (O'Reilly 2020), Financial Theory with Python (O'Reilly 2021). Author ka naam is page par kahin nahi diya gaya hai.</p>
+<p class="note">Reader me na alag printed Contents page hai (contents sirf reader ke TOC panel me dikhte hain) aur na EULA page hai ("End User License" ki in-book search 0 results deti hai). About the Author spine ka aakhri item hai.</p>
+<div class="source-box"><span class="source-lbl">Source:</span> <a href="https://learning.oreilly.com/library/view/reinforcement-learning-for/9781098169169/">Reinforcement Learning for Finance — O'Reilly Learning</a></div>
+
+</section>
+<section class="section" id="sec-labs" data-title="Labs — Khud Aazmao">
+
+<div class="sec-meta"><span class="num-chip">13</span><span class="sec-group">End Matter</span></div>
+<h1>Labs — Khud Aazmao</h1>
+
+<p class="lead">8 interactive labs — kitab ke concepts par based. Har lab me khud try karo, seekho. Labs concept interactives hain — kitab ke 471 code cells aur 6 module listings ke verbatim code nahi hain.</p>
+<div class="lab" id="lab-1"><div class="lab-head"><span class="lab-badge">LAB 1</span><span>Coin Strategy Simulator</span></div>
+<p>Strategy chuno — coin aur die dono par kitab ke averages dekho.</p>
+<div class="lab-controls">
+<label>Strategy<select class="lab-select" id="l1-strat"><option value="rand">Random guessing</option><option value="prob">Probability matching</option><option value="most">Most-common choice</option></select></label>
+</div><button class="run-check" type="button" onclick="lab1Coin()">Dikhao</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l1-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 1 — Coin: random 49.968, probability matching 66.78, most-common 78.828 (optimum 80).</p></div>
+<div class="lab" id="lab-2"><div class="lab-head"><span class="lab-badge">LAB 2</span><span>Bayesian Updating</span></div>
+<p>Die ke 6 faces ke counts daalo — flat prior (1,1,1,1,1,1) se posterior shares dekho.</p>
+<div class="lab-controls">
+<label>Face 1 <input class="lab-input" type="number" id="l2-c1" value="1"></label>
+<label>Face 2 <input class="lab-input" type="number" id="l2-c2" value="2"></label>
+<label>Face 3 <input class="lab-input" type="number" id="l2-c3" value="3"></label>
+<label>Face 4 <input class="lab-input" type="number" id="l2-c4" value="4"></label>
+<label>Face 5 <input class="lab-input" type="number" id="l2-c5" value="5"></label>
+<label>Face 6 <input class="lab-input" type="number" id="l2-c6" value="6"></label>
+</div><button class="run-check" type="button" onclick="lab2Bayes()">Update karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l2-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 1 — Kitab ke example me counts (1,2,3,4,5,6) se mass face 6 par concentrate hota hai.</p></div>
+<div class="lab" id="lab-3"><div class="lab-head"><span class="lab-badge">LAB 3</span><span>Epsilon Decay Calculator</span></div>
+<p>Episodes daalo — epsilon kitna bachta hai, dekho (decay 0.9975, floor 0.1).</p>
+<div class="lab-controls">
+<label>Episodes <input class="lab-input" type="number" id="l3-ep" value="250"></label>
+</div><button class="run-check" type="button" onclick="lab3Epsilon()">Calculate karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l3-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 2 — learn(1500) ke end par epsilon 0.09997 chhapa hai (floor 0.1 ke aas-paas).</p></div>
+<div class="lab" id="lab-4"><div class="lab-head"><span class="lab-badge">LAB 4</span><span>Q-Learning Update</span></div>
+<p>Values daalo — Q(s,a) ka naya value nikalo: Q + alpha × (r + gamma × max Q(s',a') − Q).</p>
+<div class="lab-controls">
+<label>Q(s,a) <input class="lab-input" type="number" id="l4-q" value="0.5" step="0.1"></label>
+<label>Reward r <input class="lab-input" type="number" id="l4-r" value="1" step="0.1"></label>
+<label>Gamma <input class="lab-input" type="number" id="l4-g" value="0.9" step="0.05"></label>
+<label>max Q(s',a') <input class="lab-input" type="number" id="l4-mq" value="0.8" step="0.1"></label>
+<label>Alpha <input class="lab-input" type="number" id="l4-a" value="0.1" step="0.05"></label>
+</div><button class="run-check" type="button" onclick="lab4QLearn()">Update karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l4-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 2 — Q-learning update: Q(s,a) target ki taraf badhta hai.</p></div>
+<div class="lab" id="lab-5"><div class="lab-head"><span class="lab-badge">LAB 5</span><span>Accuracy aur Episode End</span></div>
+<p>Correct predictions aur total steps daalo — accuracy nikalo aur dekho episode survive karta hai ya min_accuracy 0.485 se neeche girkar khatam ho jata hai.</p>
+<div class="lab-controls">
+<label>Correct predictions <input class="lab-input" type="number" id="l5-c" value="1367"></label>
+<label>Total steps <input class="lab-input" type="number" id="l5-s" value="2603"></label>
+</div><button class="run-check" type="button" onclick="lab5Accuracy()">Check karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l5-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 3 — Defaults Ch. 3 ke test se hain: 2,603 steps, accuracy 0.525.</p></div>
+<div class="lab" id="lab-6"><div class="lab-head"><span class="lab-badge">LAB 6</span><span>GAN Data Explorer</span></div>
+<p>Dataset chuno — real aur synthetic ke describe values dekho aur KS test ka result padho.</p>
+<div class="lab-controls">
+<label>Dataset<select class="lab-select" id="l6-set"><option value="real3">Real — target f(x) = x-cubed</option><option value="syn00">Synthetic set 00 — x-cubed</option><option value="realgld">Real — GLD log returns</option><option value="syngld">Synthetic — GLD log returns (25 sets)</option></select></label>
+</div><button class="run-check" type="button" onclick="lab6GAN()">Dikhao</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l6-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 5 — KS test: 25 synthetic sets me se sabhi ke p-values 0.05 se upar, fraction 1.0.</p></div>
+<div class="lab" id="lab-7"><div class="lab-head"><span class="lab-badge">LAB 7</span><span>Option Pricing Calculator</span></div>
+<p>Option ke parameters daalo — 1973 ke option-pricing model se call value aur delta nikalo.</p>
+<div class="lab-controls">
+<label>S (stock price) <input class="lab-input" type="number" id="l7-s" value="100"></label>
+<label>K (strike) <input class="lab-input" type="number" id="l7-k" value="100"></label>
+<label>T (years) <input class="lab-input" type="number" id="l7-t" value="1" step="0.1"></label>
+<label>r (rate) <input class="lab-input" type="number" id="l7-r" value="0.05" step="0.01"></label>
+<label>Sigma <input class="lab-input" type="number" id="l7-v" value="0.2" step="0.05"></label>
+</div><button class="run-check" type="button" onclick="lab7BSM()">Calculate karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l7-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 7 — Kitab ke parameters (S0=100, K=100, T=1, r=0.05, sigma=0.2) par call value 10.450583572185565 chhapa hai.</p></div>
+<div class="lab" id="lab-8"><div class="lab-head"><span class="lab-badge">LAB 8</span><span>Quiz — Poori Kitab</span></div>
+<p>8 sawaal — har ek ka sahi jawaab chuno, phir score dekho.</p>
+<div class="lab-controls">
+<label>1. RL ka matlab kya hai?<select class="lab-select" id="l8-q1"><option value="">Chuno…</option><option value="a">Fixed dataset se labels seekhna</option><option value="b">Interaction aur trial-and-error se rewards ke through seekhna</option><option value="c">Sirf supervised prediction karna</option></select></label>
+<label>2. CartPole kab "solved" mana jata hai?<select class="lab-select" id="l8-q2"><option value="">Chuno…</option><option value="a">Ek episode me 500 steps</option><option value="b">100 episodes ka average 475</option><option value="c">15 episodes ka average 18.67</option></select></label>
+<label>3. Finance environment me min_accuracy default kya hai?<select class="lab-select" id="l8-q3"><option value="">Chuno…</option><option value="a">0.485</option><option value="b">0.525</option><option value="c">47.5</option></select></label>
+<label>4. Noisy data par test accuracy static data se kaisi thi?<select class="lab-select" id="l8-q4"><option value="">Chuno…</option><option value="a">Kam — 0.486</option><option value="b">Behtar — lagbhag 0.600 vs 0.525</option><option value="c">Bilkul same — 0.525</option></select></label>
+<label>5. GAN me discriminator kya karta hai?<select class="lab-select" id="l8-q5"><option value="">Chuno…</option><option value="a">Real vs fake judge karta hai</option><option value="b">Synthetic data banata hai</option><option value="c">Data store karta hai</option></select></label>
+<label>6. Trained trading agent ki mean performance kitni thi?<select class="lab-select" id="l8-q6"><option value="">Chuno…</option><option value="a">0.7349</option><option value="b">0.525</option><option value="c">1.6505</option></select></label>
+<label>7. Three-asset case me DQL portfolio ka mean Sharpe kitna tha?<select class="lab-select" id="l8-q7"><option value="">Chuno…</option><option value="a">1.770</option><option value="b">4.225</option><option value="c">0.633</option></select></label>
+<label>8. Ch. 9 me agent DQL ki jagah kya use karta hai?<select class="lab-select" id="l8-q8"><option value="">Chuno…</option><option value="a">Actor-critic</option><option value="b">Random agent</option><option value="c">Monte Carlo only</option></select></label>
+</div><button class="run-check" type="button" onclick="lab8Quiz()">Score dekho</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l8-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Poori kitab — 8 sawaal, 8 marks.</p></div>
+
+
+</section>
+<section class="section" id="sec-faqs" data-title="FAQs — 36 Sawaal-Jawaab">
+
+<div class="sec-meta"><span class="num-chip">14</span><span class="sec-group">End Matter</span></div>
+<h1>FAQs — 36 Sawaal-Jawaab</h1>
+<p class="lead">Poori kitab ke 36 sawaal — har chapter se. Kisi sawaal par click karo, jawaab khulega. Seekho aur revise karo.</p>
+<details class="faq"><summary class="faq-q"><span class="faq-num">1</span> RL kya hai?</summary><div class="faq-a"><p>Reinforcement learning matlab interaction aur trial-and-error se seekhna — agent actions leta hai, environment rewards aur next states deta hai, aur policy states ko actions se map karti hai. Ye supervised learning se alag hai: na fixed dataset, na labels.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">2</span> Q-learning kya hai?</summary><div class="faq-a"><p>Q-learning me Q(s,a) update hota hai r + gamma × max Q(s’,a’) ki taraf. 1989/1992 ke paper se aaya hai. Theory me Q-values ki table hoti hai, practice me deep neural network use hota hai.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">3</span> DQN kya hai?</summary><div class="faq-a"><p>Deep Q-network — Q-table ki jagah neural network. Ch. 2 me network: 4 inputs, do 24-unit ReLU hidden layers, 2 linear outputs, MSE loss, Adam lr 0.0001.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">4</span> Epsilon-greedy kya hai?</summary><div class="faq-a"><p>Epsilon probability se agent random action explore karta hai, baaki time best action exploit karta hai. Ch. 2 me epsilon 1.0 se start hokar 0.9975 se decay karke 0.1 floor par aata hai.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">5</span> Experience replay kya hai?</summary><div class="faq-a"><p>(s,a,r,s’) tuples store karke mini-batches sample karna — training stable hoti hai. Ch. 2 me memory 2,000 aur batch 32 hai.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">6</span> CartPole solve threshold kya hai?</summary><div class="faq-a"><p>100 episodes ka average 475 steps. Kitab ka DQL agent test(15) me mean 344.5 deta hai — 15 me se 5 baar max 500, lekin reliably 475 par nahi pahuncha.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">7</span> Finance environment me state kya hoti hai?</summary><div class="faq-a"><p>Last 4 normalized values (log returns ki direction se) — Gaussian standardization ke baad. 12 symbols ka data use hota hai, dataset me 2,607 rows hain.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">8</span> min_accuracy 0.485 ka matlab kya hai?</summary><div class="faq-a"><p>Finance environment me episode tab khatam hota hai jab accuracy 0.485 se neeche gir jaye (feature window ke 15 steps ke baad) ya data khatam ho jaye. Accuracy = total reward / (bar − n_features).</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">9</span> Static data par test har baar same kyun hota hai?</summary><div class="faq-a"><p>Kyunki dataset static aur deterministic hai — test(5) har run me 2,603 steps aur accuracy 0.525 deta hai. Yahi finance me DQL ki sabse badi limit hai: sirf ek hi historical path hai.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">10</span> "Total reward=2603" ka label galat kyun hai?</summary><div class="faq-a"><p>Kyunki 2603 steps survived hain, reward nahi — 0.525 correct-prediction share hai. Ye mislabel Ch. 3, Ch. 4 aur Ch. 6 ke test outputs me hai. Trust Check me discrepancy (e) dekho.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">11</span> Noisy data se accuracy kyun badhi?</summary><div class="faq-a"><p>White noise se unlimited near-identical series banti hain — agent zyada data par train karta hai. Noisy data par test mean lagbhag 0.600 hai, static data ke 0.525 se behtar.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">12</span> Mean-reverting SDE kya hai?</summary><div class="faq-a"><p>dx = kappa×(theta − x)×dt + sigma×x×dZ — Euler-Maruyama se simulate hota hai. Simulation class defaults: min_accuracy 0.525, x0 100, kappa 1, theta 100, sigma 0.2.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">13</span> Trending vs mean-reverting — kaunsa mushkil hai?</summary><div class="faq-a"><p>Mean-reverting mushkil hai: test mean 0.486 (trending 0.541). Mean-reverting case me learn(500) sirf max 70 steps tak pahuncha, trending me max 286 steps.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">14</span> GAN kya karta hai?</summary><div class="faq-a"><p>Generator synthetic data banata hai, discriminator real vs fake judge karta hai — dono adversarially train hote hain. Result: aisa data jo target series se statistically indistinguishable ho.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">15</span> Generator aur discriminator ka role kya hai?</summary><div class="faq-a"><p>Simple example me generator (1 input, do 32-unit ReLU layers, 1 linear output) aur discriminator (wahi shape, sigmoid output, binary cross-entropy, Adam) 5,001 epochs train hote hain.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">16</span> KS test kya batata hai?</summary><div class="faq-a"><p>1933 ka statistical test — scipy kstest har synthetic set ko real se compare karta hai. GLD case me 25 me se sabhi ke p-values 0.05 se upar — fraction 1.0, matlab synthetic data statistically real jaisa hai.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">17</span> Ch. 5 me code cell numbers out of order kyun hain?</summary><div class="faq-a"><p>Kitab me In[44] In[43] se pehle aata hai aur In[42] hai hi nahi. Ye print ki galti hai — Trust Check me discrepancy (f) dekho.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">18</span> Trading environment ke features kaun se hain?</summary><div class="faq-a"><p>Symbol, log return, plus SMA, DEL, MIN, MAX, MOM (window 10, lags 5). Leverage 1, min_accuracy 0.5, min_performance 0.85.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">19</span> min_performance 0.85 kya hai?</summary><div class="faq-a"><p>Trading episode tab khatam hota hai jab performance 0.85 se neeche gir jaye. Performance signed returns ke exp se compound hoti hai.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">20</span> Trained agent random agent se kitna behtar tha?</summary><div class="faq-a"><p>Mean performance: trained 1.6505 vs random 0.7349 — lagbhag double. Trained agent test(50) me pehli line 486 steps, accuracy 0.549, performance 1.582 deta hai.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">21</span> Delta hedging kya hai?</summary><div class="faq-a"><p>Option ki delta ke barabar stock hold karke portfolio ko price moves se neutral rakhna. Delta = N(d1), [0,1] ke beech. Kitab ke example me call value 10.4506 hai (S0=100, K=100, T=1, r=0.05, sigma=0.2).</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">22</span> Hedging agent ko option-pricing formula nahi diya, phir bhi kaise seekha?</summary><div class="faq-a"><p>Agent ko sirf market-observable data diya gaya — state me stock, bond, time-to-maturity aur option value hain. Lekin dhyaan do: state me Ct hai, jo option-pricing formula se compute ki gayi value hai — ye discrepancy (i) hai.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">23</span> Hedging agent ki training 14m53s kyun lagi?</summary><div class="faq-a"><p>Kyunki har step par optimal action scipy Powell optimization se nikalna padta hai — 250 episodes, 504 steps each. Isi liye ye kitab ka sabse slow training run hai.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">24</span> Two-fund separation kya hai?</summary><div class="faq-a"><p>1952 ke efficient-frontier paper ka idea: risk-free asset aur market portfolio ka combination capital market line banata hai. r=0.025, beta=0.2, sigma=0.375 par market return 0.1 hai.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">25</span> Sharpe ratio kya hai?</summary><div class="faq-a"><p>Return per unit risk — (return − risk-free rate) / std. Two-asset case me portfolio ka Sharpe 1.365 hai, risky asset ka 1.079.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">26</span> Three-asset case me portfolio ne kya kiya?</summary><div class="faq-a"><p>10 test runs me portfolio dono single assets ko beat karta hai — mean finals Xt 1.233, Yt 1.077, portfolio 2.187. Ek specific run me portfolio 2.022 par khatam hua.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">27</span> Equally weighted vs DQL — kaun jeeta?</summary><div class="faq-a"><p>DQL jeeta: mean Sharpe 4.225 vs equally weighted 1.770. DQL 10/10 runs me sabse behtar tha, equally weighted sirf 6/10 me.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">28</span> Optimal execution framework kya hai?</summary><div class="faq-a"><p>1999/2001 ka framework: T=10 days, N=10 trades, lambda risk aversion hai. High lambda (0.2) front-loaded trades deta hai, low lambda (0.0001) flat 0.1 har din. Optimal total costs: high 0.0848, low 0.0650.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">29</span> High vs low lambda me trades kaise alag hain?</summary><div class="faq-a"><p>High lambda: 0.197, 0.161, 0.132… pehle zyada becho (risk se bachna). Low lambda: har din 0.1 — flat, kyunki risk ki parwah kam hai.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">30</span> Actor-critic DQL se kaise alag hai?</summary><div class="faq-a"><p>Actor action choose karta hai (sigmoid output), critic uski value estimate karta hai (linear output). Ch. 9 me 24 phir 64 hidden units, lr 0.0001, discount 1.0, pehle 250 episodes explore-only.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">31</span> Low-lambda test me reward −0.912 kyun aaya?</summary><div class="faq-a"><p>Kyunki agent ne sirf 0.914 position liquidate ki — baaki bachi position par 10× penalty laga. Optimal cost 0.0650 ke muqable ye bahut kharab hai. Trust Check me discrepancy (o) dekho.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">32</span> Ch. 9 me actions ka market impact kyun special hai?</summary><div class="faq-a"><p>Kyunki ye kitab ka ekmatra application hai jahan actions next state ko affect karte hain — bechne se price move hota hai. Baaki chapters me actions ka next state par koi asar nahi hota.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">33</span> Kitab ke 15 discrepancies kaunse hain?</summary><div class="faq-a"><p>Publication year, ISBN, reading time, Ch. 1 ka $78.50 vs 78.828, "total reward" mislabel, Ch. 5 cell order aur spelling, min_accuracy 47.5 vs 0.485, hedging agent aur BSM formula, duplicate epsilon values, swapped DataFrame labels, SDE model ka naam, page numbers ki kami, play(15) ke 12 trewards, aur low-lambda under-liquidation. Sab Trust Check me dono taraf se hain.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">34</span> ISBN ka confusion kya hai?</summary><div class="faq-a"><p>URL number 9781098169169 hai, lekin copyright page par chhapa ISBN 978-1-098-16914-5 hai (…9169 vs …9145). Koi eBook ISBN print nahi hai. URL number ko ISBN samajhna galat hoga.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">35</span> DQL agent finance me gamma 0.9 se 0.5 kyun karta hai?</summary><div class="faq-a"><p>Ch. 2 me CartPole ke liye gamma 0.9 hai, lekin Ch. 3 me finance ke liye gamma 0.5 kar diya gaya hai. Notes me sirf itna diya hai ki gamma finance ke liye lower kiya gaya — iski wajah detail me nahi likhi gayi.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">36</span> Ye kitab kiske liye hai aur kiske liye nahi?</summary><div class="faq-a"><p>Python, basic statistics, finance aur basic ML jaanne walon ke liye hai. Advanced RL experts ke liye nahi hai — ye applied introduction hai, theory minimal rakhi gayi hai.</p></div></details>
+
+</section>
+<section class="section" id="sec-trust" data-title="Trust Check">
+
+<div class="sec-meta"><span class="num-chip">15</span><span class="sec-group">End Matter</span></div>
+<h1>Trust Check</h1>
+
+<p class="lead">Trust Check — is page ne kitab ko kitna cover kiya, ye khud check karo. Neeche ke numbers live page se gine gaye hain, aur self-check button poora page scan karke PASS/FAIL batata hai. Seekho ki kya cover hua aur kya genuinely bahar hai.</p>
+<div class="tc-cards">
+<div class="tc-card"><div class="tc-num" id="tc-sections">12</div><div class="tc-lbl">Sections</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sidebar">57</div><div class="tc-lbl">Sidebar entries</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sources">12</div><div class="tc-lbl">Source boxes</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-pages">214</div><div class="tc-lbl">Book pages</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-faqs">36</div><div class="tc-lbl">FAQs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-labs">8</div><div class="tc-lbl">Labs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-figs">11</div><div class="tc-lbl">Figures</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-tables">15</div><div class="tc-lbl">Tables</div></div>
+</div>
+<button class="run-check" type="button" id="run-check-btn">Run self-check — abhi check karo</button>
+<div class="check-result" id="check-result" style="display:none"></div>
+<h3>Cross-check — Contents vs is page ke sections</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Book — Contents entry</th><th>SPA section</th><th>SPA title</th><th>Status</th></tr></thead><tbody><tr><td>Front Matter</td><td>01</td><td>Front Matter</td><td>MATCH</td></tr><tr><td>Ch. 1 — Learning Through Interaction</td><td>02</td><td>Ch. 1 — Learning Through Interaction</td><td>MATCH</td></tr><tr><td>Ch. 2 — Deep Q-Learning</td><td>03</td><td>Ch. 2 — Deep Q-Learning</td><td>MATCH</td></tr><tr><td>Ch. 3 — Financial Q-Learning</td><td>04</td><td>Ch. 3 — Financial Q-Learning</td><td>MATCH</td></tr><tr><td>Ch. 4 — Simulated Data</td><td>05</td><td>Ch. 4 — Simulated Data</td><td>MATCH</td></tr><tr><td>Ch. 5 — Generated Data</td><td>06</td><td>Ch. 5 — Generated Data</td><td>MATCH</td></tr><tr><td>Ch. 6 — Algorithmic Trading</td><td>07</td><td>Ch. 6 — Algorithmic Trading</td><td>MATCH</td></tr><tr><td>Ch. 7 — Dynamic Hedging</td><td>08</td><td>Ch. 7 — Dynamic Hedging</td><td>MATCH</td></tr><tr><td>Ch. 8 — Dynamic Asset Allocation</td><td>09</td><td>Ch. 8 — Dynamic Asset Allocation</td><td>MATCH</td></tr><tr><td>Ch. 9 — Optimal Execution</td><td>10</td><td>Ch. 9 — Optimal Execution</td><td>MATCH</td></tr><tr><td>Ch. 10 — Concluding Remarks</td><td>11</td><td>Ch. 10 — Concluding Remarks</td><td>MATCH</td></tr><tr><td>Index + About the Author</td><td>12</td><td>End Matter — Index aur About the Author</td><td>MATCH</td></tr></tbody></table></div>
+<h3>Discrepancies — dono taraf se, kabhi reconcile nahi kiye</h3>
+<p>Kitab ke andar jo mismatches mile, wo yahan dono values ke saath diye gaye hain. Koi bhi value "correct" karke nahi dikhayi gayi — jo chhapa hai, wahi hai.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Kahan</th><th>Pehla hisaab</th><th>Doosra hisaab</th></tr></thead><tbody id="disc-body">
+<tr><td>Publication year</td><td>Book page: "Published Oct 2024"</td><td>Copyright page: "Copyright © 2025" / First Edition October 2024</td></tr><tr><td>ISBN</td><td>URL number: 9781098169169</td><td>Copyright page ISBN: 978-1-098-16914-5 [LSI]; koi eBook ISBN print nahi hai</td></tr><tr><td>Reading time</td><td>Book page: 5h 4m</td><td>Reader: 0% par "Approx. 5 hours left", 2–3% complete par "Approx. 4 hours left"</td></tr><tr><td>Ch. 1 — coin average</td><td>Prose: most-common strategy average $78.50</td><td>Code output Out[20]: 78.828</td></tr><tr><td>Ch. 3 / 4 / 6 — "total reward" label</td><td>Test output: "total reward=2603 | accuracy=0.525"</td><td>2603 steps survived hain; 0.525 correct-prediction share hai</td></tr><tr><td>Ch. 5 — cell numbers</td><td>In[44] In[43] se pehle aata hai</td><td>In[42] hai hi nahi</td></tr><tr><td>Ch. 5 — test ki spelling</td><td>Intro: "…-Smirnow"</td><td>Section heading: "…-Smirnov"</td></tr><tr><td>Ch. 6 — min_accuracy scale</td><td>Ch. 6 Finance ko min_accuracy=47.5 pass karta hai</td><td>Finance default 0.485 hai; Ch. 3 me 0.485 use hua tha (percent vs fraction)</td></tr><tr><td>Ch. 7 — hedging agent aur BSM formula</td><td>Chapter kehta hai agent ko BSM73 model ke baare me "kuch nahi pata"</td><td>Uski state me Ct hai — BSM73 formula se compute ki gayi option value</td></tr><tr><td>Ch. 7 vs Ch. 8 — epsilon</td><td>Ch. 7: 250 episodes ke baad epsilon 0.5348427211156283</td><td>Ch. 8: 250 episodes ke baad epsilon phir wahi 0.5348427211156283</td></tr><tr><td>Ch. 8 — epsilon (doosra)</td><td>Ch. 8 two-fund: 64 episodes ke baad epsilon 0.8519730927255319</td><td>Ch. 8 three-asset: 64 episodes ke baad epsilon phir wahi 0.8519730927255319</td></tr><tr><td>Ch. 9 — DataFrame labels</td><td>ExecutionEnvironment.step DataFrame banata hai {'pc': tc, 'tc': pc}</td><td>Labels swapped hain — permanent cost ko "pc" aur temporary ko "tc" hona chahiye tha</td></tr><tr><td>Ch. 4 — SDE model</td><td>Ch. 4 mean-reverting SDE proportional volatility (sigma × x_t × dZ) ke saath print karta hai</td><td>Uska apna footnote kehta hai proportional volatility ke saath ye doosra model ban jata hai</td></tr><tr><td>Reader — page numbers</td><td>Book page: 214 pages print length</td><td>Reader me chapters ke print page numbers nahi hain; Index sections se link karta hai, pages se nahi</td></tr><tr><td>Ch. 3 — RandomAgent.play(15)</td><td>15 episodes chahiye the</td><td>Sirf 12 trewards mile — 3 episodes 99 steps me terminate nahi hue</td></tr><tr><td>Ch. 9 — low-lambda test</td><td>Optimal total execution cost 0.0650 hai</td><td>Test reward −0.912 hai — sirf 0.914 position liquidate hui, baaki par 10× penalty</td></tr>
+</tbody></table></div>
+<h3>Out of scope — jo genuinely is page me nahi hai</h3>
+<ul>
+<li><strong>Figures:</strong> kitab me 41 figures hain — sirf 11 SVG/CSS recreations banaye gaye hain. Baaki figures prose me cover hain, kuch bhi invent nahi kiya gaya.</li>
+<li><strong>Tables:</strong> kitab me 17 tabular outputs hain — unme se 12 full tables banaye gaye hain (Home facts table aur 2 Trust Check tables alag se hain). Baaki tables ke values prose me hain.</li>
+<li><strong>Code:</strong> kitab me 471 numbered code cells aur 6 full module listings hain — verbatim reproduce nahi kiye gaye. Code descriptions se reconstruct kiya gaya hai aur steps me describe kiya gaya hai; labs concept interactives hain, book code nahi.</li>
+<li><strong>References:</strong> 67 chapter references reproduce nahi kiye gaye — sirf counts diye gaye hain (Ch. 1: 17, Ch. 2: 8, Ch. 3: 4, Ch. 4: 7, Ch. 5: 5, Ch. 6: 4, Ch. 7: 7, Ch. 8: 8, Ch. 9: 5, Ch. 10: 2).</li>
+<li><strong>Index:</strong> sample entries hi diye gaye hain, poori A–Z list nahi.</li>
+<li><strong>Contents page aur EULA:</strong> reader me na alag printed Contents page hai, na EULA page — dono ka sirf pointer diya gaya hai.</li>
+<li><strong>Names:</strong> author ka naam, dedication ke naam, acknowledgments ke naam, copyright-page staff ke naam aur cited researchers ke naam — kisi ka bhi naam is page par nahi hai. Discrepancy rows me bhi naam wali cheezein generically describe ki gayi hain.</li>
+<li><strong>URLs:</strong> sirf ek hi Source URL hai (O'Reilly book page). Companion data files, code site aur errata short link reproduce nahi kiye gaye.</li>
+<li><strong>Home facts table:</strong> phone width par table apne container ke andar sideways scroll karta hai — page-level overflow 0 hai.</li>
+</ul>
+
+
+</section>
+</div></main>
+<script>
+var L1_COIN = {
+  'rand': 'Random guessing — coin par average 49.968 (100 rounds, $1 bets). Optimum 50 ke bahut paas, kyunki coin 80% heads hone par bhi random guess aadha jeetta hai.',
+  'prob': 'Probability matching — coin par average 66.78 (expected 68). Aap wahi outcome zyada chunte ho jo zyada frequent hai.',
+  'most': 'Most-common choice — coin par average 78.828 (optimum 80). Har baar sabse frequent outcome chuno — ye sabse behtar simple strategy hai.'
+};
+var L1_DIE = {
+  'rand': 'Die par random choice: average 101.22 (100 rounds, $6 bets).',
+  'prob': 'Die par probability matching: average 176.296 (expected 180).',
+  'most': 'Die par most-common choice: average 297.204 (maximum 300).'
+};
+function lab1Coin(){
+  var v = document.getElementById('l1-strat').value;
+  document.getElementById('l1-out').textContent = L1_COIN[v] + '\n' + L1_DIE[v] + '\nSeekho: interaction se agent underlying probabilities jaane bina bhi seekh leta hai — bas reward dekhkar.';
+}
+function lab2Bayes(){
+  var counts = [];
+  var sum = 0;
+  for(var i = 1; i <= 6; i++){
+    var c = Number(document.getElementById('l2-c' + i).value) || 0;
+    counts.push(c + 1);
+    sum += c + 1;
+  }
+  var out = 'Flat prior (1,1,1,1,1,1) + tumhare counts → posterior shares:\n';
+  for(var j = 0; j < 6; j++){
+    out += 'Face ' + (j + 1) + ': ' + (counts[j] / sum).toFixed(3) + '\n';
+  }
+  out += 'Sabse zyada count wala face sabse zyada posterior mass leta hai — kitab ke example me counts (1,2,3,4,5,6) se mass face 6 par concentrate hota hai.';
+  document.getElementById('l2-out').textContent = out;
+}
+function lab3Epsilon(){
+  var n = Number(document.getElementById('l3-ep').value) || 0;
+  var eps = Math.max(0.1, 1.0 * Math.pow(0.9975, n));
+  var out = 'Episodes: ' + n + '\nEpsilon = max(0.1, 1.0 x 0.9975^' + n + ') = ' + eps.toFixed(5) + '\n';
+  if(eps > 0.5){ out += 'Abhi exploration zyada hai — agent random actions bhi try karta hai.'; }
+  else if(eps > 0.11){ out += 'Exploration kam ho raha hai — agent zyada tar best action leta hai.'; }
+  else { out += 'Floor 0.1 par — agent phir bhi 10% random explore karta hai. Kitab me learn(1500) ke end par epsilon 0.09997 chhapa hai (floor ke aas-paas).'; }
+  document.getElementById('l3-out').textContent = out;
+}
+function lab4QLearn(){
+  var q = Number(document.getElementById('l4-q').value);
+  var r = Number(document.getElementById('l4-r').value);
+  var g = Number(document.getElementById('l4-g').value);
+  var mq = Number(document.getElementById('l4-mq').value);
+  var a = Number(document.getElementById('l4-a').value);
+  var target = r + g * mq;
+  var nq = q + a * (target - q);
+  document.getElementById('l4-out').textContent = 'Target = r + gamma x max Q(s\u2019,a\u2019) = ' + r + ' + ' + g + ' x ' + mq + ' = ' + target.toFixed(4) + '\nNew Q(s,a) = ' + q + ' + ' + a + ' x (' + target.toFixed(4) + ' - ' + q + ') = ' + nq.toFixed(4) + '\nSeekho: har step par Q-value target ki taraf thoda badhta hai — yehi Q-learning update hai.';
+}
+function lab5Accuracy(){
+  var correct = Number(document.getElementById('l5-c').value);
+  var steps = Number(document.getElementById('l5-s').value);
+  var acc = steps ? correct / steps : 0;
+  var out = 'Accuracy = ' + correct + ' / ' + steps + ' = ' + acc.toFixed(3) + '\nmin_accuracy = 0.485\n';
+  if(acc >= 0.485){ out += 'Episode SURVIVE karta hai — accuracy threshold se upar hai.'; }
+  else { out += 'Episode KHATAM — accuracy 0.485 se neeche gir gayi (15 steps ke baad).'; }
+  out += '\nDHYAAN DO: kitab ke test outputs me steps ko "total reward" label diya gaya hai — jaise "total reward=2603 | accuracy=0.525". 2603 steps hain, reward nahi (Trust Check, discrepancy e).';
+  document.getElementById('l5-out').textContent = out;
+}
+var L6_SETS = {
+  'real3': 'REAL (target f(x) = x^3, 500 points): mean -0.000, std 3.045, min -8, max 8.',
+  'syn00': 'SYNTHETIC set 00: sorted MSE vs real = 0.22622928664937703. Paanch synthetic sets ki means -0.110 se -0.311, stds 2.768-3.016, mins -12.046 tak, maxes 11.951 tak.',
+  'realgld': 'REAL GLD log returns (503 days): count 503, mean 0.0002, std 0.0090, min -0.0302, max 0.0316.',
+  'syngld': 'SYNTHETIC GLD sets (25 sets): means -0.0001 se 0.0007, stds 0.0082-0.0088, mins -0.0385 se -0.0246, maxes 0.0263-0.0321.'
+};
+function lab6GAN(){
+  var v = document.getElementById('l6-set').value;
+  var out = L6_SETS[v];
+  out += '\nKS test: 25 synthetic sets me se sabhi ke p-values 0.05 se upar — fraction 1.0. Matlab synthetic data statistically real jaisa hai.';
+  document.getElementById('l6-out').textContent = out;
+}
+function normCdf(x){
+  var t = 1 / (1 + 0.2316419 * Math.abs(x));
+  var d = 0.3989423 * Math.exp(-x * x / 2);
+  var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return x > 0 ? 1 - p : p;
+}
+function lab7BSM(){
+  var S = Number(document.getElementById('l7-s').value);
+  var K = Number(document.getElementById('l7-k').value);
+  var T = Number(document.getElementById('l7-t').value);
+  var r = Number(document.getElementById('l7-r').value);
+  var sg = Number(document.getElementById('l7-v').value);
+  var d1 = (Math.log(S / K) + (r + 0.5 * sg * sg) * T) / (sg * Math.sqrt(T));
+  var d2 = d1 - sg * Math.sqrt(T);
+  var C = S * normCdf(d1) - K * Math.exp(-r * T) * normCdf(d2);
+  var delta = normCdf(d1);
+  var out = 'd1 = ' + d1.toFixed(4) + ', d2 = ' + d2.toFixed(4) + '\nCall value C = ' + C.toFixed(4) + '\nDelta = N(d1) = ' + delta.toFixed(4) + ' (0 aur 1 ke beech)\n';
+  if(Math.abs(S - 100) < 0.01 && Math.abs(K - 100) < 0.01 && Math.abs(T - 1) < 0.01 && Math.abs(r - 0.05) < 0.001 && Math.abs(sg - 0.2) < 0.001){
+    out += 'MATCH — kitab ke parameters par C = 10.450583572185565 chhapa hai; calculator 10.4506 deta hai (chhota rounding farq normal-CDF approximation se).';
+  } else {
+    out += 'Kitab ke example se milao: S0=100, K=100, T=1, r=0.05, sigma=0.2 par C = 10.4506 hota hai.';
+  }
+  document.getElementById('l7-out').textContent = out;
+}
+var L8_ANS = {'l8-q1': 'b', 'l8-q2': 'b', 'l8-q3': 'a', 'l8-q4': 'b', 'l8-q5': 'a', 'l8-q6': 'c', 'l8-q7': 'b', 'l8-q8': 'a'};
+function lab8Quiz(){
+  var score = 0, done = 0;
+  Object.keys(L8_ANS).forEach(function(id){
+    var el = document.getElementById(id);
+    if(el && el.value){ done++; if(el.value === L8_ANS[id]){ score++; } }
+  });
+  var verdict = score === 8 ? 'PERFECT — poori kitab yaad hai!' : score >= 6 ? 'Badhiya — thoda aur revise karo.' : score >= 4 ? 'Theek hai — chapters dobara padho.' : 'Shuruaat se dobara padho — sidebar se chapter chuno.';
+  document.getElementById('l8-out').textContent = 'Score: ' + score + ' / 8 (jawab diye: ' + done + ')\n' + verdict;
+}
+
+</script>
+
+<script>
+var sections = Array.prototype.slice.call(document.querySelectorAll(".section"));
+var links = Array.prototype.slice.call(document.querySelectorAll(".sb-link"));
+var byId = {};
+sections.forEach(function(s){ byId[s.id.replace("sec-","")] = s; });
+var order = sections.map(function(s){ return s.id.replace("sec-",""); });
+var sidebar = document.getElementById("sidebar");
+var scrim = document.getElementById("scrim");
+function closeDrawer(){ sidebar.classList.remove("open"); scrim.classList.remove("on"); }
+document.getElementById("menu-btn").addEventListener("click", function(){
+  var open = sidebar.classList.toggle("open"); scrim.classList.toggle("on", open);
+});
+scrim.addEventListener("click", closeDrawer);
+function show(slug, anchor){
+  if(!byId[slug]) slug = "home";
+  sections.forEach(function(s){ s.hidden = s.id !== "sec-" + slug; });
+  links.forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === slug); });
+  var act = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+  if(act && window.innerWidth > 900){ act.scrollIntoView({block:"nearest"}); }
+  var idx = order.indexOf(slug);
+  document.getElementById("progress-bar").style.width = (order.length > 1 ? (idx/(order.length-1))*100 : 0) + "%";
+  var tb = document.getElementById("tb-current");
+  if(tb){ var sec = byId[slug]; tb.textContent = sec ? (sec.getAttribute("data-title") || "Reinforcement Learning for Finance") : "Reinforcement Learning for Finance"; }
+  window.scrollTo(0,0);
+  closeDrawer();
+  if(anchor){
+    var t = document.getElementById(anchor);
+    if(t){ setTimeout(function(){ t.scrollIntoView({block:"start"}); }, 80); }
+  }
+}
+function route(){
+  var h = location.hash.replace(/^#\/?/, "");
+  var parts = h.split("/");
+  var slug = parts[0] || "home";
+  var anchor = parts[1] || null;
+  if(!anchor){
+    var link = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+    anchor = link ? link.getAttribute("data-anchor") : null;
+  }
+  show(slug, anchor);
+}
+window.addEventListener("hashchange", route);
+var search = document.getElementById("sb-search-input");
+search.addEventListener("input", function(){
+  var q = search.value.trim().toLowerCase();
+  links.forEach(function(a){
+    var hay = a.getAttribute("data-search") || "";
+    a.classList.toggle("hidden", q !== "" && hay.indexOf(q) === -1);
+  });
+  document.querySelectorAll(".sb-group").forEach(function(g){
+    var any = g.querySelector(".sb-link:not(.hidden)");
+    g.style.display = any ? "" : "none";
+  });
+});
+document.addEventListener("keydown", function(e){
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); search.focus(); if(window.innerWidth<=900){ sidebar.classList.add("open"); scrim.classList.add("on"); } }
+});
+function count(sel){ return document.querySelectorAll(sel).length; }
+function refreshCounts(){
+  var set = function(id, v){ var el = document.getElementById(id); if(el) el.textContent = v; };
+  set('tc-sections', count('section[data-doc]'));
+  set('tc-sidebar', count('.sb-link[data-nav]'));
+  set('tc-sources', count('.source-box'));
+  set('tc-figs', count('.fig'));
+  set('tc-tables', count('table'));
+  set('tc-labs', count('.lab'));
+  set('tc-faqs', count('.faq'));
+}
+var EXP = {"sections": 12, "sidebar": 57, "sources": 12, "figs": 11, "tables": 15, "labs": 8, "faqs": 36};
+function runTrustCheck(){
+  var checks = [];
+  checks.push(['Doc sections: ' + count('section[data-doc]') + ' / ' + EXP.sections, count('section[data-doc]') === EXP.sections]);
+  checks.push(['Sidebar entries: ' + count('.sb-link[data-nav]') + ' / ' + EXP.sidebar, count('.sb-link[data-nav]') === EXP.sidebar]);
+  checks.push(['Source boxes: ' + count('.source-box') + ' / ' + EXP.sources, count('.source-box') === EXP.sources]);
+  checks.push(['Figures (class fig): ' + count('.fig') + ' / ' + EXP.figs, count('.fig') === EXP.figs]);
+  checks.push(['Tables: ' + count('table') + ' / ' + EXP.tables, count('table') === EXP.tables]);
+  checks.push(['Labs: ' + count('.lab') + ' / 8', count('.lab') === 8]);
+  checks.push(['FAQs: ' + count('.faq') + ' / 36', count('.faq') === 36]);
+  checks.push(['Figures par lazy-load attribute nahi (' + count('.fig[loading]') + ' mile)', count('.fig[loading]') === 0]);
+  var ph = false;
+  document.querySelectorAll('.faq-q').forEach(function(el){
+    var t = (el.textContent || '').trim();
+    if (/^(q|a)$/i.test(t) || /^(placeholder|lorem|todo)/i.test(t)) { ph = true; }
+  });
+  checks.push(['Placeholder FAQs nahi hain', !ph]);
+  var badAnchor = false;
+  document.querySelectorAll('.sb-link[data-nav]').forEach(function(a){
+    var slug = a.getAttribute('data-nav');
+    if(!document.getElementById('sec-' + slug)) { badAnchor = true; }
+    var an = a.getAttribute('data-anchor');
+    if(an && !document.getElementById(an)) { badAnchor = true; }
+  });
+  checks.push(['Saare sidebar links resolve hote hain', !badAnchor]);
+  var bt = document.body.textContent || '';
+  checks.push(['Hinglish text maujood hai (poora page scan)', bt.indexOf('hai') > -1 && bt.indexOf('seekho') > -1 && bt.indexOf('karo') > -1]);
+  checks.push(['Main element maujood hai', !!document.getElementById('main')]);
+  var urls = {};
+  document.querySelectorAll('.source-box a').forEach(function(a){ urls[a.getAttribute('href')] = true; });
+  var nUrls = Object.keys(urls).length;
+  checks.push(['Source URL sirf 1 hai (distinct: ' + nUrls + ')', nUrls === 1]);
+  var pass = 0;
+  var items = '';
+  checks.forEach(function(c){ if(c[1]) { pass++; items += '<li>\u2713 ' + c[0] + '</li>'; } else { items += '<li>\u2717 ' + c[0] + '</li>'; } });
+  var box = document.getElementById('check-result');
+  box.style.display = '';
+  var ok = pass === checks.length;
+  box.className = 'check-result ' + (ok ? 'pass' : 'fail');
+  box.innerHTML = '<strong>' + (ok ? '\u2713 PASS' : '\u2717 FAIL') + ' — ' + pass + '/' + checks.length + ' checks pass</strong><ul>' + items + '</ul>';
+  return ok;
+}
+var runBtn = document.getElementById('run-check-btn');
+if(runBtn){ runBtn.addEventListener('click', runTrustCheck); }
+refreshCounts();
+route();
+
+</script></body></html>

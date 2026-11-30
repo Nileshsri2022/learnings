@@ -1,0 +1,1498 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>AI Evals in Practice — Hinglish Notes (O'Reilly Top 100 #53)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  color-scheme: dark;
+  --bg:#121316; --surface-lowest:#0d0e11; --surface-low:#1b1b1f; --surface:#1f1f23;
+  --surface-high:#292a2d; --surface-highest:#343538; --bright:#38393c;
+  --text:#e3e2e6; --text-var:#c1cab0; --muted:#8b947d; --outline-var:#424936;
+  --lime:#9ee939; --lime-strong:#84cc16; --lime-dim:#334f00; --on-lime:#1f3700;
+  --blue:#7bd0ff; --blue-soft:#a1dbff;
+  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-soft)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-high);padding:.1em .38em;border-radius:4px;color:var(--lime);word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+strong{color:#fff}
+::selection{background:rgba(132,204,22,.35)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:36px}
+/* ---------- layout ---------- */
+#topbar{display:none}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:300px;background:var(--surface-low);border-right:1px solid var(--surface-highest);z-index:60;display:flex;flex-direction:column}
+.sb-top{padding:16px 16px 10px;border-bottom:1px solid var(--surface-high)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sb-logo{width:34px;height:34px;border-radius:8px;background:var(--lime-strong);color:var(--on-lime);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;flex:none}
+.sb-brand h2{font-family:var(--font-head);font-size:17px;margin:0;letter-spacing:-.01em}
+.sb-brand small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.sb-search{position:relative}
+.sb-search input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:8px 12px 8px 34px;font-family:var(--font-body);font-size:13.5px;min-height:38px}
+.sb-search input:focus{outline:none;border-color:var(--lime-strong)}
+.sb-search span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px 20px;scrollbar-width:thin;scrollbar-color:var(--surface-highest) transparent}
+.sb-group{margin-bottom:14px}
+.sb-group-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.sb-count{background:var(--surface-high);color:var(--text-var);border-radius:99px;padding:1px 8px;font-size:10.5px}
+.sb-group-intro{display:none}
+.sb-link{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;color:var(--text-var);text-decoration:none;font-size:13.5px;line-height:1.35;border-left:2px solid transparent;min-height:36px}
+.sb-link:hover{background:var(--surface);color:var(--text)}
+.sb-link.active{background:var(--surface-high);color:var(--lime);font-weight:600;border-left-color:var(--lime-strong)}
+.sb-num{font-family:var(--font-mono);font-size:10.5px;background:var(--surface-highest);color:var(--text-var);border-radius:5px;padding:2px 5px;min-width:27px;text-align:center;flex:none}
+.sb-link.active .sb-num{background:var(--lime-strong);color:var(--on-lime)}
+.sb-link.hidden{display:none}
+.sb-foot{padding:10px 16px;background:var(--surface-lowest);border-top:1px solid var(--surface-high);font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.sb-dot{width:8px;height:8px;border-radius:99px;background:var(--lime);display:inline-block;margin-right:7px;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+#scrim{display:none}
+#main{margin-left:300px;min-height:100vh}
+#progress{position:fixed;top:0;left:300px;right:0;height:3px;background:transparent;z-index:70}
+#progress-bar{height:100%;width:0;background:var(--lime-strong);transition:width .25s}
+.wrap{max-width:880px;margin:0 auto;padding:34px 28px 70px}
+/* ---------- sections ---------- */
+.section h1{font-family:var(--font-head);font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 14px;font-weight:700}
+.section h3{font-family:var(--font-head);font-size:20px;margin:30px 0 10px;letter-spacing:-.01em;color:#fff}
+.section h4{font-family:var(--font-head);font-size:16.5px;margin:22px 0 8px;color:var(--text)}
+.section p{margin:10px 0;color:#d6d8ce}
+.section ul,.section ol{margin:10px 0;padding-left:22px;color:#d6d8ce}
+.section li{margin:5px 0}
+.section li>ul,.section li>ol{margin:4px 0}
+.sec-meta{display:flex;align-items:center;gap:10px}
+.num-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--lime-strong);color:var(--on-lime);border-radius:6px;padding:3px 9px}
+.num-chip.lab-chip{background:var(--blue);color:#00354a}
+.sec-group{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:17px;line-height:1.6;color:var(--text);background:var(--surface-low);border:1px solid var(--surface-high);border-radius:10px;padding:14px 16px;margin:14px 0 20px}
+.lead strong{color:var(--lime)}
+.codeblock{background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:10px;margin:14px 0;overflow:hidden}
+.codeblock-head{display:flex;justify-content:space-between;align-items:center;background:var(--surface-high);padding:5px 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.codeblock pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;color:#d9e7c8}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--surface-highest);border-radius:10px;background:var(--surface-low)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:480px}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);background:var(--surface-high);padding:9px 12px}
+td{padding:8px 12px;border-top:1px solid var(--surface-high);vertical-align:top;color:#d6d8ce}
+td code{white-space:nowrap}
+.note{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--text-var)}
+.livecheck{background:#1d2410;border:1px solid var(--lime-dim);border-radius:10px;padding:13px 16px;margin:16px 0}
+.livecheck-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.livecheck p{margin:4px 0;color:#e6efc9}
+.source-box{display:flex;gap:10px;align-items:flex-start;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:13px 16px;margin:28px 0 8px;font-size:13.5px;word-break:break-all}
+.source-tag{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;background:var(--lime-strong);color:var(--on-lime);border-radius:5px;padding:3px 7px;flex:none}
+.source-box a{color:var(--blue-soft);text-decoration:none}
+.source-box a:hover{text-decoration:underline}
+.pn-nav{display:flex;gap:12px;margin-top:22px}
+.pn-btn{flex:1;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center}
+.pn-btn:hover{border-color:var(--lime-strong)}
+.pn-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pn-title{color:var(--text);font-weight:600;font-size:14.5px}
+.pn-btn:last-child{text-align:right}
+.pn-spacer{flex:1}
+/* ---------- labs ---------- */
+.lab{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:18px;margin:18px 0}
+.lab-head{display:flex;gap:10px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+.lab-badge{background:var(--blue);color:#00354a;font-weight:700;border-radius:5px;padding:3px 8px;letter-spacing:.05em}
+.lab-label{display:block;font-size:13px;color:var(--text-var);margin-bottom:6px}
+.lab-input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.lab-input:focus{outline:none;border-color:var(--lime-strong)}
+.mono{font-family:var(--font-mono)}
+.lab-select{background:var(--surface);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;padding:7px 10px;font-size:13.5px;font-family:var(--font-mono);max-width:100%}
+.lab-controls{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.lab-controls label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-var);font-family:var(--font-mono)}
+.lab-controls label.lab-check{flex-direction:row;align-items:center;gap:8px;font-family:var(--font-body);font-size:13.5px;min-height:36px}
+.lab-check input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.lab-range{accent-color:var(--lime-strong);width:170px;min-height:36px}
+.lab-color{width:56px;height:38px;border:1px solid var(--surface-highest);border-radius:8px;background:var(--surface);padding:3px}
+.lab-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip-btn{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.chip-btn:hover{border-color:var(--lime-strong);color:var(--lime)}
+.chip-btn.on{background:var(--lime-strong);color:var(--on-lime);font-weight:600}
+.lab-stage{background:#0a0b0d;border:1px dashed var(--surface-highest);border-radius:10px;padding:18px;margin:12px 0;min-height:110px}
+.lab-out{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:12px 14px;margin-top:12px}
+.lab-out-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.lab-css{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:#d9e7c8;white-space:pre-wrap;word-break:break-word}
+.lab-note{font-size:13.5px;color:var(--text-var);margin-top:10px}
+.demo-box{background:var(--lime-strong);color:var(--on-lime);font-family:var(--font-mono);font-weight:700;border-radius:8px;display:flex;align-items:center;justify-content:center;min-width:52px;min-height:52px;padding:10px}
+.demo-box.tall{min-height:84px}
+.fx-stage{display:flex;min-height:150px;background:var(--surface);border-radius:8px;padding:10px}
+.gr-stage{display:grid;background:var(--surface);border-radius:8px;padding:10px}
+.sp-stage{display:flex;justify-content:center}
+#sp-box{background:rgba(132,204,22,.22);border:1px solid var(--lime-dim);border-radius:6px;transition:padding .15s}
+.sp-inner{background:var(--surface-high);border-radius:6px;padding:16px 20px;text-align:center}
+.rp-box{border-radius:10px;padding:26px;text-align:center;font-family:var(--font-mono);font-weight:700;color:#12100a;transition:background .2s}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.st-cell{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.st-cell code{align-self:flex-start}
+.st-btn-hover{background:#0369a1;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-hover:hover{background:#075985}
+.st-input{width:100%;background:var(--bg);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.st-input:focus{outline:none;border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.55)}
+.st-btn-active{background:#65a30d;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-active:active{background:#3f6212}
+.st-btn-disabled{background:#525252;color:#d4d4d4;border:none;border-radius:8px;padding:10px 16px;opacity:.5;cursor:not-allowed;font-size:14px}
+.st-group{cursor:pointer}
+.st-group-inner{border:1px solid var(--surface-highest);border-radius:8px;padding:12px;width:100%}
+.st-group:hover .st-group-inner{color:var(--lime);border-color:var(--lime-dim)}
+.st-peer-label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.st-peer-label input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.st-peer-msg{visibility:hidden;background:#450a0a;color:#fca5a5;border-radius:6px;padding:8px 10px;font-size:13px}
+.st-peer-msg.show{visibility:visible}
+.dk-card{background:#fff;color:#374151;border-radius:12px;padding:22px;box-shadow:0 1px 6px rgba(0,0,0,.35);transition:background .25s,color .25s}
+.dk-card .dk-title{font-family:var(--font-head);font-weight:700;font-size:18px;color:#111827;margin-bottom:6px}
+.dk-card.dark{background:#1f2937;color:#9ca3af}
+.dk-card.dark .dk-title{color:#f9fafb}
+.mo-stage{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.mo-box{width:92px;height:92px;background:var(--blue);color:#00354a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;cursor:pointer}
+.mo-box:hover{transform:scale(1.18) rotate(8deg)}
+.mo-anim{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mo-dot{width:34px;height:34px;border-radius:99px;background:var(--lime-strong);display:block}
+.mo-anim-label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.mo-spin{animation:mspin 1.4s linear infinite;border-radius:8px}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.mo-pulse{animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mo-bounce{animation:mbounce 1.2s ease-in-out infinite}
+@keyframes mbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.mo-ping{animation:mping 1.2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes mping{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+.gd-box{height:130px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;color:rgba(0,0,0,.55)}
+.th-swatches{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.th-swatch{border-radius:10px;padding:18px 14px;font-family:var(--font-mono);font-size:12.5px;flex:1;min-width:140px;text-align:center;background:var(--surface);border:1px solid var(--surface-high)}
+/* ---------- faq / sources / trust ---------- */
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.faq{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px}
+.faq summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq-q{font-weight:600;font-size:15px}
+.faq-num{font-family:var(--font-mono);font-size:11px;color:var(--lime);background:var(--surface-high);border-radius:5px;padding:2px 6px;margin-right:8px}
+.faq-a{padding:2px 16px 16px;color:#d6d8ce;font-size:14.5px}
+.src-list{list-style:none;padding:0;margin:6px 0 18px}
+.src-list li{padding:6px 0;border-bottom:1px solid var(--surface-high);display:flex;gap:10px;align-items:baseline}
+.src-num{font-family:var(--font-mono);font-size:11px;color:var(--muted);flex:none}
+.src-list a{font-family:var(--font-mono);font-size:12.5px;word-break:break-all;text-decoration:none}
+.src-list a:hover{text-decoration:underline}
+.cnt{font-family:var(--font-mono);font-size:11px;background:var(--surface-high);border-radius:99px;padding:2px 8px;color:var(--text-var)}
+.tc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.tc-card{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:14px;text-align:center}
+.tc-num{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--lime)}
+.tc-lbl{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.tc-n{font-family:var(--font-mono)}
+.tc-ok{color:var(--lime);font-family:var(--font-mono);font-size:12px;font-weight:700}
+.run-check{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:9px;padding:11px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)}
+.run-check:hover{background:var(--lime)}
+.check-result{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.check-result.pass{background:#1d2410;border:1px solid var(--lime-dim);color:#e6efc9}
+.check-result.fail{background:#2a1215;border:1px solid #7f1d1d;color:#fecaca}
+.check-result ul{margin:8px 0 0;padding-left:20px}
+.oos li{margin:8px 0}
+/* ---------- home ---------- */
+.home-hero{padding:12px 0 6px}
+.home-hero h1{font-size:38px;margin-bottom:10px}
+.home-stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.home-stat{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px}
+.home-stat b{font-family:var(--font-head);font-size:21px;color:var(--lime);display:block}
+.home-stat span{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.home-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.home-group{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px;text-decoration:none;color:var(--text);display:block}
+.home-group:hover{border-color:var(--lime-strong)}
+.home-group h3{margin:0 0 6px;font-size:16.5px;color:#fff}
+.home-group p{margin:0;font-size:13.5px;color:var(--text-var)}
+.home-group .cnt{float:right}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  #sidebar{display:none;width:300px;max-width:88vw}
+  #sidebar.open{display:flex;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+  #scrim.on{display:block}
+  #main{margin-left:0}
+  #progress{left:0}
+  #topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;background:rgba(18,19,22,.92);backdrop-filter:blur(8px);padding:10px 16px;border-bottom:1px solid var(--surface-high)}
+  #topbar .tb-title{font-family:var(--font-head);font-weight:700;font-size:16px}
+  #topbar .tb-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #menu-btn{background:var(--surface-high);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+  .wrap{padding:22px 16px 60px}
+  .section h1{font-size:26px}
+  .home-hero h1{font-size:29px}
+  .pn-nav{flex-direction:column}
+  .pn-btn:last-child{text-align:left}
+  td code{white-space:normal}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .mo-spin,.mo-pulse,.mo-bounce,.mo-ping,.sb-dot{animation:none}
+}
+
+/* ---------- figures (book diagrams, recreated as CSS) ---------- */
+.fig{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px;margin:18px 0;max-width:100%}
+.fig-body{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:center}
+.fig-box{background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:8px;padding:10px 12px;font-size:13px;text-align:center;color:var(--text);flex:1;min-width:110px}
+.fig-box b{color:var(--lime);display:block;font-family:var(--font-mono);font-size:11.5px;margin-bottom:4px}
+.fig-box.blue{background:rgba(123,208,255,.09);border-color:#1d4e63}
+.fig-box.blue b{color:var(--blue)}
+.fig-box.red{background:rgba(244,114,182,.08);border-color:#5b2144}
+.fig-box.red b{color:#f9a8d4}
+.fig-arrow{align-self:center;color:var(--lime);font-weight:700;font-size:18px;flex:none}
+.fig-arrow.down{transform:rotate(90deg)}
+.fig-cap{margin:12px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
+.fig-cap b{color:var(--text-var);font-family:var(--font-mono)}
+.fig-v{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.callout{background:#1d2410;border:1px solid var(--lime-dim);border-radius:10px;padding:12px 15px;margin:14px 0;font-size:14px}
+.callout b{color:var(--lime)}
+.warn{background:#2a1a10;border:1px solid #7c4a12;border-radius:10px;padding:12px 15px;margin:14px 0;font-size:14px}
+.warn b{color:#fbbf24}
+.tbl-cap{font-family:var(--font-mono);font-size:12.5px;color:var(--text-var);margin:16px 0 6px}
+/* ---------- bar charts ---------- */
+.bar-chart{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.bar-row{display:flex;align-items:center;gap:10px;font-size:13px}
+.bar-lbl{flex:0 0 170px;text-align:right;color:var(--text-var);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{flex:1;height:14px;background:var(--surface-high);border-radius:7px;overflow:hidden;min-width:40px}
+.bar-fill{display:block;height:100%;background:var(--lime);border-radius:7px}
+.bar-val{flex:0 0 64px;font-family:var(--font-mono);color:var(--lime);font-size:12.5px}
+@media (max-width:600px){.bar-lbl{flex-basis:110px;font-size:12px}.bar-val{flex-basis:52px}}
+/* ---------- FAQs ---------- */
+.faq-item{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;margin:10px 0;overflow:hidden}
+.faq-q{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);font-family:var(--font-body);font-size:14.5px;font-weight:600;padding:13px 15px;cursor:pointer}
+.faq-q:hover{color:var(--lime)}
+.faq-a{display:none;padding:0 15px 14px;font-size:14px;color:var(--text-var);line-height:1.6}
+.faq-a.open{display:block}
+.lab-out{white-space:pre-wrap;word-break:break-word}
+.lab-controls label{min-width:0;max-width:100%}
+.lab-controls select,.lab-controls input,.lab-controls textarea{width:100%;min-width:0}
+.note{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 15px;margin:14px 0;font-size:14px}
+
+</style>
+</head>
+<body>
+<div id="topbar"><button id="menu-btn" aria-label="Menu">&#9776;</button><div><div class="tb-title">AI Evals in Practice</div><div class="tb-sub">Hinglish Notes · O'Reilly Top 100 #53</div></div><div id="progress-bar"></div></div>
+<div id="scrim"></div>
+<aside id="sidebar"><div class="sb-brand">AI Evals in Practice</div><div class="sb-search"><input id="sb-search-input" type="search" placeholder="Search — Ctrl+K"></div><div class="sb-group"><div class="sb-group-head"><span>Neenv — Evals ki buniyaad</span><span class="sb-count">6</span></div><a class="sb-link" href="#/preface" data-nav="preface" data-search="preface — ye kitab kis liye hai neenv — evals ki buniyaad"><span class="sb-num">00</span><span class="sb-title">Preface — Ye kitab kis liye hai</span></a><a class="sb-link" href="#/ch1" data-nav="ch1" data-search="ch 1 — why evals are the missing discipline neenv — evals ki buniyaad"><span class="sb-num">01</span><span class="sb-title">Ch 1 — Why Evals Are the Missing Discipline</span></a><a class="sb-link" href="#/ch2" data-nav="ch2" data-search="ch 2 — anatomy of an eval neenv — evals ki buniyaad"><span class="sb-num">02</span><span class="sb-title">Ch 2 — Anatomy of an Eval</span></a><a class="sb-link" href="#/ch3" data-nav="ch3" data-search="ch 3 — building golden datasets neenv — evals ki buniyaad"><span class="sb-num">03</span><span class="sb-title">Ch 3 — Building Golden Datasets</span></a><a class="sb-link" href="#/ch4" data-nav="ch4" data-search="ch 4 — deterministic scorers neenv — evals ki buniyaad"><span class="sb-num">04</span><span class="sb-title">Ch 4 — Deterministic Scorers</span></a><a class="sb-link" href="#/ch5" data-nav="ch5" data-search="ch 5 — llm-as-judge neenv — evals ki buniyaad"><span class="sb-num">05</span><span class="sb-title">Ch 5 — LLM-as-Judge</span></a></div><div class="sb-group"><div class="sb-group-head"><span>Application — RAG, Agents, Production</span><span class="sb-count">6</span></div><a class="sb-link" href="#/ch6" data-nav="ch6" data-search="ch 6 — prompt regression testing aur ci application — rag, agents, production"><span class="sb-num">06</span><span class="sb-title">Ch 6 — Prompt Regression Testing aur CI</span></a><a class="sb-link" href="#/ch7" data-nav="ch7" data-search="ch 7 — evaluating rag application — rag, agents, production"><span class="sb-num">07</span><span class="sb-title">Ch 7 — Evaluating RAG</span></a><a class="sb-link" href="#/ch8" data-nav="ch8" data-search="ch 8 — evaluating agents application — rag, agents, production"><span class="sb-num">08</span><span class="sb-title">Ch 8 — Evaluating Agents</span></a><a class="sb-link" href="#/ch9" data-nav="ch9" data-search="ch 9 — human-in-the-loop annotation application — rag, agents, production"><span class="sb-num">09</span><span class="sb-title">Ch 9 — Human-in-the-Loop Annotation</span></a><a class="sb-link" href="#/ch10" data-nav="ch10" data-search="ch 10 — production: online evals aur guardrails application — rag, agents, production"><span class="sb-num">10</span><span class="sb-title">Ch 10 — Production: Online Evals aur Guardrails</span></a><a class="sb-link" href="#/ch11" data-nav="ch11" data-search="ch 11 — cost and latency of eval pipelines application — rag, agents, production"><span class="sb-num">11</span><span class="sb-title">Ch 11 — Cost and Latency of Eval Pipelines</span></a></div><div class="sb-group"><div class="sb-group-head"><span>Workflow aur Project</span><span class="sb-count">5</span></div><a class="sb-link" href="#/ch12" data-nav="ch12" data-search="ch 12 — tooling landscape workflow aur project"><span class="sb-num">12</span><span class="sb-title">Ch 12 — Tooling Landscape</span></a><a class="sb-link" href="#/ch13" data-nav="ch13" data-search="ch 13 — eval-driven development workflow workflow aur project"><span class="sb-num">13</span><span class="sb-title">Ch 13 — Eval-Driven Development Workflow</span></a><a class="sb-link" href="#/ch14" data-nav="ch14" data-search="ch 14 — case study: supportbot 68% se 99% workflow aur project"><span class="sb-num">14</span><span class="sb-title">Ch 14 — Case Study: SupportBot 68% se 99%</span></a><a class="sb-link" href="#/ch15" data-nav="ch15" data-search="ch 15 — final project: complete eval system workflow aur project"><span class="sb-num">15</span><span class="sb-title">Ch 15 — Final Project: Complete Eval System</span></a><a class="sb-link" href="#/appendix" data-nav="appendix" data-search="appendix — metrics reference aur dataset templates workflow aur project"><span class="sb-num">16</span><span class="sb-title">Appendix — Metrics Reference aur Dataset Templates</span></a></div><div class="sb-group"><div class="sb-group-head"><span>Labs — Try It Yourself</span><span class="sb-count">8</span></div><a class="sb-link" href="#/lab1" data-nav="lab1" data-search="lab 1 — exact match scorer + pass rate labs — try it yourself"><span class="sb-num">17</span><span class="sb-title">Lab 1 — Exact Match Scorer + Pass Rate</span></a><a class="sb-link" href="#/lab2" data-nav="lab2" data-search="lab 2 — scorer library + allof / anyof labs — try it yourself"><span class="sb-num">18</span><span class="sb-title">Lab 2 — Scorer Library + AllOf / AnyOf</span></a><a class="sb-link" href="#/lab3" data-nav="lab3" data-search="lab 3 — rag metrics calculator labs — try it yourself"><span class="sb-num">19</span><span class="sb-title">Lab 3 — RAG Metrics Calculator</span></a><a class="sb-link" href="#/lab4" data-nav="lab4" data-search="lab 4 — llm judge calibrator labs — try it yourself"><span class="sb-num">20</span><span class="sb-title">Lab 4 — LLM Judge Calibrator</span></a><a class="sb-link" href="#/lab5" data-nav="lab5" data-search="lab 5 — cost &amp; latency estimator labs — try it yourself"><span class="sb-num">21</span><span class="sb-title">Lab 5 — Cost & Latency Estimator</span></a><a class="sb-link" href="#/lab6" data-nav="lab6" data-search="lab 6 — ci regression gate simulator labs — try it yourself"><span class="sb-num">22</span><span class="sb-title">Lab 6 — CI Regression Gate Simulator</span></a><a class="sb-link" href="#/lab7" data-nav="lab7" data-search="lab 7 — supportbot round simulator labs — try it yourself"><span class="sb-num">23</span><span class="sb-title">Lab 7 — SupportBot Round Simulator</span></a><a class="sb-link" href="#/lab8" data-nav="lab8" data-search="lab 8 — tool chooser + dataset builder labs — try it yourself"><span class="sb-num">24</span><span class="sb-title">Lab 8 — Tool Chooser + Dataset Builder</span></a></div><div class="sb-group"><div class="sb-group-head"><span>End Matter</span><span class="sb-count">2</span></div><a class="sb-link" href="#/faqs" data-nav="faqs" data-search="faqs — interview sawal-jawab end matter"><span class="sb-num">25</span><span class="sb-title">FAQs — Interview Sawal-Jawab</span></a><a class="sb-link" href="#/trust" data-nav="trust" data-search="trust check — sab kuch cover hai? end matter"><span class="sb-num">26</span><span class="sb-title">Trust Check — Sab kuch cover hai?</span></a></div></aside>
+<main id="main">
+
+<section class="section" id="sec-home" data-title="AI Evals in Practice">
+<div class="home-hero">
+<div class="sec-meta"><span class="num-chip">O'REILLY TOP 100 · #53</span><span class="sec-group">Fresh Rebuild — Real Book Content</span></div>
+<h1>AI Evals in Practice</h1>
+<p class="lead">Testing, reliability, aur quality — LLM systems ke liye, production me. LLM apps <strong>bina crash kiye fail hote hain</strong> — polite, fluent, aur halke se galat. Ye kitab sikhati hai ki quality ko kaise measure karo: evals likho, golden datasets banao, scorers aur LLM judges design karo, RAG aur agents ko evaluate karo, evals ko CI me daalo, guardrails aur online monitoring lagao — aur ek flaky agent ko <strong>68% se 99% reliability</strong> tak le jao.</p>
+<div class="home-stats">
+<div class="home-stat"><b>216</b><span>pages</span></div>
+<div class="home-stat"><b>Sep 2026</b><span>published · Packt</span></div>
+<div class="home-stat"><b>15</b><span>chapters + Preface + Appendix</span></div>
+<div class="home-stat"><b>5h 33m</b><span>padhne ka samay</span></div>
+<div class="home-stat"><b>Intermediate</b><span>level</span></div>
+</div>
+<p><strong>Kis ke liye hai:</strong> engineers jo LLM apps bana rahe hain, product managers jo quality define karte hain, QA / test engineers jo deterministic testing se probabilistic evaluation ki taraf badh rahe hain, data scientists aur platform engineers. Prerequisites: <strong>Python 3.10+</strong>, ek virtual environment, aur ek LLM API ka access. Advanced statistics assume nahi ki gayi hai.</p>
+<p><strong>Is SPA me kya milega:</strong> Preface, saare 15 chapters aur Appendix ki poori Hinglish notes — har section heading, har worked example apne numbers ke saath, har table poori, har code listing notes se banayi gayi — plus 8 interactive labs, 36 interview FAQs, aur ek Trust Check jo gin kar batata hai ki sab kuch cover hua ya nahi.</p>
+<div class="callout"><b>Kaise padhein:</b> Sidebar se chapter chuno, ya neeche diye gaye hisson se shuru karo. Har chapter ke end me Source line hai. Labs me haath aazmao — exact match score karo, RAG metrics nikalo, judge calibrate karo, CI gate simulate karo, SupportBot ke paanch rounds khud chalao. Ye notes kitab ko dobaara khole bina poora samajhne ke liye banaye gaye hain.</div>
+<div class="home-groups">
+<a class="home-group" href="#/preface"><span class="cnt">Preface</span><h3>Ye kitab kis liye hai</h3><p>Eval likho, baseline measure karo, phir objective ki taraf kaam karo.</p></a>
+<a class="home-group" href="#/ch1"><span class="cnt">Ch 1</span><h3>Why Evals Are the Missing Discipline</h3><p>Bina crash kiye fail hona — invisible failures.</p></a>
+<a class="home-group" href="#/ch2"><span class="cnt">Ch 2</span><h3>Anatomy of an Eval</h3><p>Datasets, scorers, runners — evalkit harness.</p></a>
+<a class="home-group" href="#/ch3"><span class="cnt">Ch 3</span><h3>Building Golden Datasets</h3><p>250 cases — train 80, dev 70, test 50, holdout 50.</p></a>
+<a class="home-group" href="#/ch5"><span class="cnt">Ch 5</span><h3>LLM-as-Judge</h3><p>Rubrics, calibration, bias — 0.80+ agreement.</p></a>
+<a class="home-group" href="#/ch7"><span class="cnt">Ch 7</span><h3>Evaluating RAG</h3><p>Recall@k, faithfulness, relevance — 55% failures retrieval ke.</p></a>
+<a class="home-group" href="#/ch10"><span class="cnt">Ch 10</span><h3>Production</h3><p>Online evals, sampling, guardrails, alerting.</p></a>
+<a class="home-group" href="#/ch14"><span class="cnt">Ch 14</span><h3>Case Study: SupportBot</h3><p>68% se 99% — paanch rounds, har round ek fix.</p></a>
+<a class="home-group" href="#/ch15"><span class="cnt">Ch 15</span><h3>Final Project</h3><p>Complete eval system — dataset, harness, CI, dashboard.</p></a>
+</div>
+<p class="note"><strong>Ek zaroori note:</strong> Kitab ke kai illustrative numbers aapas me consistent nahi hain — notes me <strong>15 discrepancies</strong> record ki gayi hain (jaise Ch 11 Table 11.1 ka total $139 vs narrative $42.86/$42.76/$43.00; Ch 15 build time 1.5 days / 3h / 4h). Is SPA me <strong>dono taraf report ki gayi hain</strong>, reconcile nahi ki gayi — jahan farak hai, wahan warn box me dono figures dikhaye gaye hain.</p>
+</div>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><span class="pn-spacer"></span><a class="pn-btn" href="#/preface"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Preface — Ye kitab kis liye hai</span></a></nav></section>
+<section class="section" id="sec-preface" data-chapter="1" data-url="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/" data-title="Preface — Ye kitab kis liye hai"><div class="sec-meta"><span class="num-chip">00</span><span class="sec-group">Neenv — Evals ki buniyaad</span></div><h1>Preface — Ye kitab kis liye hai</h1><p class="lead">Eval likho, baseline measure karo, phir objective ki taraf kaam karo — LLM apps ki quality ko guess mat karo, measure karo.</p>
+<h3>LLM apps aise fail hote hain jo unit tests pakad nahi paate</h3>
+<p>Kitab ek seedhi baat se shuru hoti hai: <strong>LLM applications aise tareekon se fail hote hain jo unit tests miss kar dete hain</strong> — output probabilistic hai, free-text hai, aur quality ek graded, kai-dimensional concept hai. Product upar se bilkul theek lag sakta hai jabki quality chupchaap girti ja rahi ho. Teams ko ek repeatable loop chahiye: <strong>eval likho, baseline measure karo, phir objective ki taraf kaam karo</strong>.</p>
+<div class="callout"><b>Lekhak ki kahani:</b> Unhone ek assistant banaya tha jo <strong>"almost right aur almost harmless"</strong> jawab deta tha — ek khatarnak combination. Aadha-sahi jawab ek saaf failure se zyada bura hota hai, kyunki users us par bharosa kar lete hain. Isi liye kitab ka goal hai: evals ko one-off effort se <strong>team process</strong> me badalna.</div>
+<h3>Kis ke liye hai ye kitab</h3>
+<ul>
+<li><strong>Engineers</strong> jo LLM apps bana rahe hain</li>
+<li><strong>Product managers</strong> jo quality define karte hain</li>
+<li><strong>QA / test engineers</strong> jo deterministic testing se probabilistic evaluation ki taraf badh rahe hain</li>
+<li><strong>Data scientists</strong> aur <strong>platform / infrastructure engineers</strong></li>
+</ul>
+<h3>Kaise padhein — reading order</h3>
+<p><strong>Chapters 1–5 pehle, order me padho</strong> — ye paanch foundation hain. <strong>Chapters 6–12 application layers hain</strong> — RAG, agents, production, cost. <strong>Chapter 13 workflow hai.</strong> <strong>Chapters 14–15 case study aur project hain.</strong> Har chapter me ek <strong>Key Takeaways box</strong> aur ek <strong>Hands-On Project</strong> hai, jo sequence me complete karne ke liye design kiye gaye hain.</p>
+<figure class="fig"><div class="fig-body"><div class="fig-box "><b>1 · Eval likho</b>Quality define karo</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>2 · Baseline</b>Pehla score record karo</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>3 · Fix karo</b>Prompt, retrieval ya model</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>4 · Dobara chalao</b>Score compare karo</div></div><figcaption class="fig-cap"><b>Fig. P-1</b> — Eval loop — measure karo, phir sudhaaro</figcaption></figure>
+<h3>Kitab ki structure — 15 chapters + Appendix</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Hissa</th><th>Kya sikhega</th></tr></thead><tbody><tr><td><strong>Ch 1</strong></td><td>Why Evals Are the Missing Discipline</td></tr><tr><td><strong>Ch 2</strong></td><td>Anatomy of an Eval: Datasets, Scorers, and Runners</td></tr><tr><td><strong>Ch 3</strong></td><td>Building Golden Datasets</td></tr><tr><td><strong>Ch 4</strong></td><td>Deterministic Scorers</td></tr><tr><td><strong>Ch 5</strong></td><td>LLM-as-Judge: Design, Calibration, and Bias</td></tr><tr><td><strong>Ch 6</strong></td><td>Prompt Regression Testing and CI Integration</td></tr><tr><td><strong>Ch 7</strong></td><td>Evaluating RAG: Retrieval and Generation Metrics</td></tr><tr><td><strong>Ch 8</strong></td><td>Evaluating Agents: Trajectories, Tool Calls, and Multi-Turn</td></tr><tr><td><strong>Ch 9</strong></td><td>Human-in-the-Loop Annotation and Labeling Ops</td></tr><tr><td><strong>Ch 10</strong></td><td>Production: Online Evals, Sampling, and Guardrails</td></tr><tr><td><strong>Ch 11</strong></td><td>Cost and Latency of Eval Pipelines</td></tr><tr><td><strong>Ch 12</strong></td><td>Tooling Landscape: DeepEval, promptfoo, Langfuse, Braintrust</td></tr><tr><td><strong>Ch 13</strong></td><td>Eval-Driven Development Workflow</td></tr><tr><td><strong>Ch 14</strong></td><td>Case Study: Taking a Flaky Agent to 99% Reliability</td></tr><tr><td><strong>Ch 15</strong></td><td>Final Project: Complete Evalkit with CI and Dashboard</td></tr><tr><td><strong>Appendix</strong></td><td>Metrics Reference and Dataset Templates</td></tr></tbody></table></div>
+<h3>Kya chahiye — prerequisites</h3>
+<p><strong>Python 3.10+</strong>, ek virtual environment, ek code editor, aur ek LLM API ka access. Evals ko <strong>chhote, affordable samples</strong> par runnable banaya gaya hai. Python aur basic ML concepts ki familiarity assume ki gayi hai; <strong>advanced statistics assume nahi ki gayi</strong> — concepts zaroorat ke hisaab se introduce kiye gaye hain.</p>
+<h3>Conventions</h3>
+<p>Code blocks Python me hain; important notes <strong>callout boxes</strong> me hain; tips callouts me hain; terms <strong>bold</strong> me introduce kiye gaye hain. Lekhak reader feedback ka swagat karte hain — unka kehna hai ki reader feedback ne hi evals ko design karne ke tareeke ko shape diya.</p>
+<div class="callout"><b>Preface ka ek line me saar:</b> Aadha-sahi jawab saaf failure se zyada khatarnak hota hai — isliye quality ko <strong>measure karo, guess mat karo</strong>.</div>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/home"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">AI Evals in Practice — Home</span></a><a class="pn-btn" href="#/ch1"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 1 — Why Evals Are the Missing Discipline</span></a></nav></section>
+<section class="section" id="sec-ch1" data-chapter="1" data-url="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/" data-title="Ch 1 — Why Evals Are the Missing Discipline"><div class="sec-meta"><span class="num-chip">01</span><span class="sec-group">Neenv — Evals ki buniyaad</span></div><h1>Ch 1 — Why Evals Are the Missing Discipline</h1><p class="lead">LLMs bina crash kiye fail hote hain — isiliye evals ek alag discipline hain, ek optional extra nahi.</p>
+<h3>The Invisible Failure — bina crash kiye fail hona</h3>
+<p>LLMs <strong>bina crash kiye fail hote hain</strong>. Example: ek support bot jo polite aur fluent tha, lekin <strong>galat sawal ka jawab deta tha, policy invent kar deta tha, ya refund amount halka sa galat</strong> batata tha. Koi error nahi, koi exception nahi, koi alert nahi. Ek product team <strong>behtar dashboard ke saath ek bekaar model ship</strong> kar sakti hai — har dashboard green rehta hai jabki quality gir chuki hoti hai.</p>
+<h3>A Taxonomy of Failures — paanch classes</h3>
+<figure class="fig"><div class="fig-body"><div class="fig-box red"><b>1 · Factual</b>Invented facts, galat dates</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>2 · Instruction</b>Format, length, tone ignore</div><span class="fig-arrow">&rarr;</span><div class="fig-box red"><b>3 · Reasoning</b>Galat hisaab, galat logic</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>4 · Safety</b>Disallowed content, PII leak</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>5 · Style / Tone</b>Sahi content, galat register</div></div><figcaption class="fig-cap"><b>Fig. 1-1</b> — Failure ki paanch classes</figcaption></figure>
+<ul>
+<li><strong>1. Factual errors / hallucinations</strong> — invented facts, galat dates, invented policy clauses.</li>
+<li><strong>2. Instruction-following failures</strong> — format, length, tone ya tool constraints ko ignore karna.</li>
+<li><strong>3. Reasoning errors</strong> — galat arithmetic, galat logic, galat multi-step conclusions.</li>
+<li><strong>4. Safety and policy failures</strong> — disallowed content, PII leak, biased ya harmful output.</li>
+<li><strong>5. Style and tone failures</strong> — sahi content galat register me, jaise legal/financial jawab ke liye zyada casual, ya zyada verbose.</li>
+</ul>
+<h3>The Cost of Not Evaluating</h3>
+<p>Ek worked example: team ek naya prompt ship karti hai, support tickets badhne lagte hain, lekin <strong>cause hafton baad hi pata chalti hai</strong>. Evals ko incident response, refunds, churn aur rework se <strong>sasta</strong> bataya gaya hai. Koi ek universal dollar figure nahi diya gaya — point ye hai ki <strong>undetected quality loss compound hoti hai</strong>.</p>
+<h3>Your First Eval in 30 Minutes</h3>
+<p>Ek chhota question/answer test set banao, model chalao, exact match se score karo, aur score record karo. Point speed hai: <strong>pehla eval hafton ka kaam nahi, ghanton ka hona chahiye</strong> — notes ke hisaab se 30 minute me pehla eval.</p>
+<h3>What Is an Eval?</h3>
+<p>Eval ek <strong>repeatable, automated test</strong> hai jo ek defined input set par LLM system ki ek defined quality ko ek defined scoring rule se measure karta hai, taaki do runs compare kiye ja sakein. Ye demo se alag hai (one-off, cherry-picked) aur benchmark se bhi alag hai (public, general test set — tumhare product ka behaviour nahi).</p>
+<h3>The Three Pillars</h3>
+<figure class="fig"><div class="fig-body"><div class="fig-box "><b>1 · Datasets</b>Inputs + expected outputs</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>2 · Scorers</b>Output ko judge karne ke rules</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>3 · Runners</b>System chalao, score lagao</div></div><figcaption class="fig-cap"><b>Fig. 1-2</b> — Eval ke teen pillars</figcaption></figure>
+<ol>
+<li><strong>Datasets</strong> — inputs aur expected outputs.</li>
+<li><strong>Scorers</strong> — output ko judge karne wale rules.</li>
+<li><strong>Runners</strong> — code jo system ko dataset par execute karta hai aur scorers lagata hai.</li>
+</ol>
+<p>Teeno chahiye: <strong>ek behtareen scorer kharab dataset par, ya ek behtareen dataset haath se ek baar chalaya gaya — ye eval nahi hai</strong>.</p>
+<h3>Putting It All Together — eval loop</h3>
+<div class="fig-v"><div class="fig-box " style="width:100%;max-width:420px"><b>1 · Quality define karo</b>Kya measure karna hai, decide karo</div><span class="fig-arrow down">&rarr;</span><div class="fig-box " style="width:100%;max-width:420px"><b>2 · Dataset banao</b>Cases + expected answers</div><span class="fig-arrow down">&rarr;</span><div class="fig-box " style="width:100%;max-width:420px"><b>3 · Scorer likho</b>Rule ya judge</div><span class="fig-arrow down">&rarr;</span><div class="fig-box blue" style="width:100%;max-width:420px"><b>4 · Run karo</b>Baseline score record karo</div><span class="fig-arrow down">&rarr;</span><div class="fig-box " style="width:100%;max-width:420px"><b>5 · Failures padho</b>Kahan galat hua, dekho</div><span class="fig-arrow down">&rarr;</span><div class="fig-box " style="width:100%;max-width:420px"><b>6 · Fix karo</b>Prompt, retrieval, model ya data</div><span class="fig-arrow down">&rarr;</span><div class="fig-box blue" style="width:100%;max-width:420px"><b>7 · Dobara chalao</b>Score compare karo</div></div>
+<p>Evals woh feedback loop hain jo iteration ko <strong>vibe-based ke bajay evidence-based</strong> banate hain.</p>
+<h3>Code described — minimal exact-match scorer</h3>
+<p>Ek minimal exact-match scorer function jo dono strings ko normalise karta hai (<strong>lower-casing aur whitespace strip</strong>) aur True/False return karta hai; questions ka ek chhota dataset expected answers ke saath; ek loop jo model ko call karta hai, har output ko score karta hai, aur pass rate print karta hai. Example: expected answer <strong>"Paris"</strong> — scorer <strong>"paris"</strong> aur <strong>" Paris "</strong> ko normalisation ke baad match maanta hai.</p>
+<div class="codeblock"><div class="codeblock-head"><span>Minimal exact-match scorer (notes se banaya gaya)</span><span>Python — notes se banaya gaya, verbatim nahi</span></div><pre>def normalize(text):
+    return text.strip().lower()
+
+def exact_match(expected, output):
+    return normalize(expected) == normalize(output)
+
+dataset = [
+    {&quot;input&quot;: &quot;France ki rajdhani kya hai?&quot;, &quot;expected&quot;: &quot;Paris&quot;},
+    {&quot;input&quot;: &quot;2 + 2 kitna hota hai?&quot;, &quot;expected&quot;: &quot;4&quot;},
+]
+
+passed = 0
+for case in dataset:
+    output = call_model(case[&quot;input&quot;])  # model call
+    if exact_match(case[&quot;expected&quot;], output):
+        passed += 1
+
+print(f&quot;Pass rate: {passed}/{len(dataset)}&quot;)</pre></div>
+<h3>Numbers as given — jaise kitab me hain</h3>
+<div class="warn"><b>Discrepancy — dono figures jaise chhape hain:</b> Chapter ke illustrative figures me pehle run par <strong>40% pass rate</strong> aur prompt fix ke baad <strong>62% pass rate</strong> same question set ke liye diye gaye hain. Ek illustration me <strong>"38 out of 40"</strong> bhi istemal hua hai, doosri me <strong>"40 cases"</strong> — dono jaise hain waise report kiye gaye hain, reconcile nahi kiye gaye.</div>
+<h3>Key Takeaways</h3>
+<ul>
+<li>Evals production LLM systems ke liye optional nahi hain — ye silent failures pakadte hain.</li>
+<li>Chhote se shuru karo aur jaldi automate karo.</li>
+<li>Change karne se pehle measure karo.</li>
+</ul>
+<h3>Hands-On Project — Your First Eval</h3>
+<p>Ek chhote Q&amp;A task ke liye pehla eval banao — <strong>30 minute me</strong>, handful cases, ek exact-match scorer, aur ek recorded baseline score jise baad me beat karna hai.</p>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/preface"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Preface — Ye kitab kis liye hai</span></a><a class="pn-btn" href="#/ch2"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 2 — Anatomy of an Eval: Datasets, Scorers, and Runners</span></a></nav></section>
+<section class="section" id="sec-ch2" data-chapter="1" data-url="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/" data-title="Ch 2 — Anatomy of an Eval: Datasets, Scorers, and Runners"><div class="sec-meta"><span class="num-chip">02</span><span class="sec-group">Neenv — Evals ki buniyaad</span></div><h1>Ch 2 — Anatomy of an Eval: Datasets, Scorers, and Runners</h1><p class="lead">Har eval ke teen parts hote hain — dataset, scorer, runner — aur kitab ka evalkit harness inhe jodta hai.</p>
+<h3>Datasets: The Foundation</h3>
+<p>Dataset cases ki list hai — har case me <strong>input (prompt)</strong>, <strong>expected output (ya reference answer)</strong>, aur <strong>metadata (id, category, difficulty, source)</strong> hota hai. Achhe cases realistic, unambiguous hote hain, aur woh failure modes cover karte hain jo matter karte hain. Kharab cases ambiguous, duplicated, ya unrepresentative hote hain.</p>
+<h3>Scorers: The Judges</h3>
+<p>Scorer <strong>(input, output, expected)</strong> leta hai aur ek score return karta hai — boolean, numeric, ya category. <strong>Deterministic scorers</strong> (exact match, regex, JSON validity) saste aur repeatable hain; <strong>LLM scorers</strong> flexible hain lekin noisy aur expensive. Har scorer documented hona chahiye: kya measure karta hai, uska scale kya hai, aur uske failure modes kya hain.</p>
+<h3>Runners: The Orchestrators</h3>
+<p>Runner dataset load karta hai, har case par system under test ko call karta hai, scorers lagata hai, results aggregate karta hai, aur unhe record karta hai — <strong>model name, prompt version, dataset version, aur timestamp</strong> ke saath — taaki runs comparable rahein. Use retries, timeouts aur rate limits handle karne chahiye, aur <strong>failures ko chupchaap drop nahi</strong> karna chahiye.</p>
+<h3>Putting the Pieces Together</h3>
+<figure class="fig"><div class="fig-body"><div class="fig-box "><b>Dataset</b>Cases: input + expected</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Scorer</b>Judge: score ka rule</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Runner</b>Chalao + aggregate + record</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Eval</b>Compare karne layak test</div></div><figcaption class="fig-cap"><b>Fig. 2-1</b> — Eval ka anatomy — teen hisse milkar ek eval</figcaption></figure>
+<p>Teeno parts compose hote hain — <strong>dataset + scorer + runner = ek eval</strong>. Ek hi dataset ko kai scorers se score kiya ja sakta hai; ek hi scorer kai datasets me reuse ho sakta hai.</p>
+<h3>Code described, step by step</h3>
+<ol>
+<li><strong>Dataset loader:</strong> JSONL file padhta hai — ek line me ek JSON object, har ek me <code>"id"</code>, <code>"input"</code>, <code>"expected"</code>. Case dictionaries ki list return karta hai.</li>
+<li><strong>Scorer protocol:</strong> Python <code>Protocol</code> jiska naam <code>Scorer</code> hai, method <code>score(input, output, expected)</code> jo float return karta hai. Do implementations: <strong>ExactMatchScorer</strong> (normalise karke compare karta hai, 1.0 ya 0.0) aur <strong>ContainsScorer</strong> (1.0 agar expected string output me ho).</li>
+<li><strong>Runner:</strong> ek class jo dataset, scorers ki list, aur ek model-call function leta hai; har case par model call karta hai, har scorer se score karta hai, per-case results store karta hai, aur har scorer ka mean score summary me print karta hai.</li>
+<li><strong>Composition:</strong> do combinators — <strong>AllOf</strong> (case tabhi pass jab har scorer pass kare) aur <strong>AnyOf</strong> (case tabhi pass jab koi ek scorer pass kare) — strict aur lenient checks combine karne ke liye.</li>
+</ol>
+<figure class="fig"><div class="fig-body"><div class="fig-box red"><b>AllOf</b>Sab pass → case pass</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>AnyOf</b>Koi ek pass → case pass</div></div><figcaption class="fig-cap"><b>Fig. 2-2</b> — AllOf vs AnyOf — scorers combine karna</figcaption></figure><div class="codeblock"><div class="codeblock-head"><span>Scorer protocol aur runner (notes se banaya gaya)</span><span>Python — notes se banaya gaya, verbatim nahi</span></div><pre>from typing import Protocol
+
+class Scorer(Protocol):
+    def score(self, input: str, output: str, expected: str) -&gt; float:
+        ...
+
+class ExactMatchScorer:
+    def score(self, input, output, expected):
+        return 1.0 if output.strip().lower() == expected.strip().lower() else 0.0
+
+class ContainsScorer:
+    def score(self, input, output, expected):
+        return 1.0 if expected.strip().lower() in output.lower() else 0.0
+
+class AllOf:
+    def __init__(self, scorers):
+        self.scorers = scorers
+    def score(self, input, output, expected):
+        return 1.0 if all(s.score(input, output, expected) == 1.0
+                          for s in self.scorers) else 0.0
+
+class Runner:
+    def __init__(self, dataset, scorers, call_model):
+        self.dataset = dataset
+        self.scorers = scorers
+        self.call_model = call_model
+
+    def run(self):
+        for case in self.dataset:
+            output = self.call_model(case[&quot;input&quot;])
+            for s in self.scorers:
+                print(case[&quot;id&quot;], s.score(case[&quot;input&quot;], output, case[&quot;expected&quot;]))</pre></div>
+<h3>Example run — jaise kitab me hai</h3>
+<div class="warn"><b>Discrepancy — jaise chhapa hai:</b> 8 cases wale dataset par kitab ka printed example <strong>"Exact Match: 85.0%"</strong> dikhata hai — lekin 85.0% 8 me se kisi poori sankhya ka multiple nahi hai (7/8 = 87.5%, 6/8 = 75%). Example ke outputs me <strong>"Paris"</strong>, <strong>"paris"</strong>, <strong>"The capital is Paris"</strong>, <strong>"London"</strong> jaise jawab hain. Ye figure jaise hai waise report ki gayi hai.</div>
+<h3>Key Takeaways</h3>
+<ul>
+<li>Teeno parts ko alag aur composable rakho; datasets aur prompts ko version karo.</li>
+<li>Run reproduce karne ke liye zaroori sab kuch record karo.</li>
+</ul>
+<h3>Hands-On Project — Build Your Evalkit Runner</h3>
+<p>Evalkit runner banao — <strong>dataset loader, scorer protocol, runner, aur ek CLI</strong> jo summary table print kare.</p>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/ch1"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 1 — Why Evals Are the Missing Discipline</span></a><a class="pn-btn" href="#/ch3"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 3 — Building Golden Datasets</span></a></nav></section>
+<section class="section" id="sec-ch3" data-chapter="1" data-url="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/" data-title="Ch 3 — Building Golden Datasets"><div class="sec-meta"><span class="num-chip">03</span><span class="sec-group">Neenv — Evals ki buniyaad</span></div><h1>Ch 3 — Building Golden Datasets</h1><p class="lead">Golden dataset 250 cases ka hota hai — train 80, dev 70, test 50, holdout 50 — aur ye system ke expected behaviour ki ground truth hai.</p>
+<h3>What Makes a Dataset "Golden"? — paanch properties</h3>
+<figure class="fig"><div class="fig-body"><div class="fig-box "><b>Representative</b>Asli traffic jaisa</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Unambiguous</b>Expert agree kare</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Diverse</b>Categories + edge cases</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Stable</b>Model badle, answer na badle</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Chhota</b>Baar-baar chalane layak</div></div><figcaption class="fig-cap"><b>Fig. 3-1</b> — Golden dataset ki paanch properties</figcaption></figure>
+<ol>
+<li><strong>Representative</strong> — real traffic se match karta hai.</li>
+<li><strong>Unambiguous</strong> — ek competent human expected answer par agree karega.</li>
+<li><strong>Diverse</strong> — categories, difficulty, edge cases cover karta hai.</li>
+<li><strong>Stable</strong> — expected answers model versions ke saath nahi badalte.</li>
+<li><strong>Small enough to run often</strong> — tens se lekar few hundred cases, thousands nahi — taaki fast loop chale.</li>
+</ol>
+<h3>Sourcing Real Cases</h3>
+<p>Production logs, support tickets aur user feedback se cases nikalo; <strong>PII anonymise karo</strong>; categories aur time ke hisaab se sample karo; <strong>failures ko bhi include karo, sirf successes ko nahi</strong>. Real cases preferred hain kyunki synthetic cases long tail miss kar dete hain.</p>
+<h3>Synthetic Data: When and How</h3>
+<p>Synthetic data gaps bharne ke liye istemal karo (rare categories, edge cases, adversarial inputs) aur scale up karne ke liye — lekin <strong>validate karo</strong>: ek synthetic case utna hi achha hota hai jitna uska generator aur uski review. <strong>Template-based generation</strong> (slot me varied values bharna) free generation se zyada controllable hai.</p>
+<h3>Labeling and Validation</h3>
+<p>Har expected answer ko ek human ne review karna chahiye, ya <strong>do humans ne adjudication ke saath</strong> disagreements ke liye. Label guidelines likhi honi chahiye, correct, incorrect aur borderline answers ke examples ke saath. <strong>"Golden" answer woh hai jise ek domain expert accept kare.</strong></p>
+<h3>Versioning and Maintenance</h3>
+<p>Datasets code ki tarah version hote hain (<strong>v1, v2…</strong>); changes log hote hain; purane versions rakhe jate hain taaki purane runs comparable rahein. <strong>Stale cases retire karo</strong> (jaise policy badal gayi ho) aur naye failure modes ke liye cases add karo. Dataset ko schedule par review karo, sirf incident ke baad nahi.</p>
+<h3>Numbers as given</h3>
+<figure class="fig"><div class="fig-body"><div class="fig-box blue"><b>Support · 80</b>80 cases</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Billing · 70</b>70 cases</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Technical · 50</b>50 cases</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>General · 50</b>50 cases</div></div><figcaption class="fig-cap"><b>Fig. 3-2</b> — 250 cases ka split — chaar categories me</figcaption></figure>
+<ul>
+<li>Illustrative dataset: <strong>250 cases</strong> — split <strong>80 / 70 / 50 / 50</strong> chaar categories me (support, billing, technical, general).</li>
+<li>Sampling illustration: <strong>300 rows me se 5% sampled = 15 rows</strong>.</li>
+<li>Labeling illustration: do annotators <strong>85% cases par agree</strong> karte hain adjudication se pehle.</li>
+<li><strong>1,000 production conversations</strong> se sample karke few hundred golden cases banaye jate hain.</li>
+</ul>
+<h3>Code described</h3>
+<p>Ek script jo production logs (JSONL) padhta hai, <strong>PII wale records filter out</strong> karta hai, category ke hisaab se stratified sample karta hai, aur ids, inputs, expected answers aur metadata ke saath golden dataset file likhta hai; plus ek validation script jo <strong>duplicate ids, empty inputs aur missing expected answers</strong> check karta hai.</p>
+<div class="codeblock"><div class="codeblock-head"><span>Golden dataset builder (notes se banaya gaya)</span><span>Python — notes se banaya gaya, verbatim nahi</span></div><pre>import json, random
+
+def load_logs(path):
+    with open(path) as f:
+        return [json.loads(line) for line in f]
+
+def has_pii(record):
+    text = record.get(&quot;input&quot;, &quot;&quot;)
+    return &quot;@&quot; in text or &quot;card&quot; in text.lower()
+
+def build_golden(logs, per_category):
+    golden = []
+    seen = set()
+    for record in logs:
+        if has_pii(record):
+            continue
+        cat = record.get(&quot;category&quot;, &quot;general&quot;)
+        if cat not in per_category:
+            continue
+        if record[&quot;id&quot;] in seen:
+            continue
+        seen.add(record[&quot;id&quot;])
+        golden.append({
+            &quot;id&quot;: record[&quot;id&quot;],
+            &quot;input&quot;: record[&quot;input&quot;],
+            &quot;expected&quot;: record[&quot;expected&quot;],
+            &quot;category&quot;: cat,
+            &quot;difficulty&quot;: record.get(&quot;difficulty&quot;, &quot;medium&quot;),
+        })
+    return golden
+
+def validate(dataset):
+    ids = [c[&quot;id&quot;] for c in dataset]
+    assert len(ids) == len(set(ids)), &quot;duplicate ids!&quot;
+    for c in dataset:
+        assert c[&quot;input&quot;].strip(), &quot;empty input!&quot;
+        assert &quot;expected&quot; in c, &quot;missing expected!&quot;
+    print(&quot;OK:&quot;, len(dataset), &quot;cases&quot;)</pre></div>
+<h3>Key Takeaways</h3>
+<ul>
+<li>Golden dataset ek curated, reviewed, versioned asset hai.</li>
+<li>Real cases pehle, synthetic gaps bharne ke liye.</li>
+<li>Label quality hi eval quality decide karti hai.</li>
+</ul>
+<h3>Hands-On Project — Build Your Golden Dataset</h3>
+<p>Apne task ke liye <strong>50 cases ka golden dataset</strong> banao — categories, expected answers aur version number ke saath.</p>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/ch2"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 2 — Anatomy of an Eval: Datasets, Scorers, and Runners</span></a><a class="pn-btn" href="#/ch4"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 4 — Deterministic Scorers</span></a></nav></section>
+<section class="section" id="sec-ch4" data-chapter="1" data-url="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/" data-title="Ch 4 — Deterministic Scorers"><div class="sec-meta"><span class="num-chip">04</span><span class="sec-group">Neenv — Evals ki buniyaad</span></div><h1>Ch 4 — Deterministic Scorers</h1><p class="lead">Exact match, regex, JSON validity, contains — cheap, fast aur repeatable scorers jo pehle chalane chahiye.</p>
+<h3>Why Deterministic Scorers Matter</h3>
+<p>Ye <strong>saste, fast, repeatable aur debuggable</strong> hote hain. Agar ek deterministic scorer fail hota hai, to tumhe exactly pata hota hai kyun. Ye <strong>pehli line of defence</strong> hone chahiye; LLM judges sirf wahan istemal karo jahan koi rule quality ko express nahi kar sakta.</p>
+<h3>Exact Match and Normalization</h3>
+<p>Compare karne se pehle normalise karo — <strong>lower-case, whitespace strip, punctuation strip, numbers aur dates normalise</strong> karo jahan task allow kare. Kitab chetavni deti hai ki <strong>over-normalisation asli errors chhupa deti hai</strong> (jaise "10" aur "10.0" ko same maanna jab format matter karta ho).</p>
+<h3>Regex and Pattern Matching</h3>
+<p>Formats ke liye regex istemal karo — <strong>email, phone, order ID, currency</strong> — aur required/forbidden phrases ke liye. Patterns ko narrow rakho aur positive aur negative dono examples par test karo.</p>
+<h3>Structured Output Validation</h3>
+<p>JSON output ke liye validate karo ki output parse hota hai, <strong>required keys present hain, types sahi hain, values range me hain</strong>. Ek JSON-valid lekin semantically galat jawab semantic scorer par fail karega, lekin malformed JSON yahin fast fail ho jata hai.</p>
+<h3>Similarity Metrics: BLEU, ROUGE, and Embedding Similarity</h3>
+<p><strong>BLEU/ROUGE</strong> reference ke saath n-gram overlap compare karte hain — summarisation/translation ke liye useful, open-ended answers ke liye poor jahan kai phrasings sahi hain. <strong>Embedding similarity</strong> (sentence embeddings ke beech cosine similarity) paraphrase pakadti hai lekin ek threshold chahiye, aur threshold tumhare data par calibrate karna hoga. Teeno ko <strong>weak proxies</strong> bataya gaya hai, ground truth nahi.</p>
+<h3>Composing Scorers</h3>
+<figure class="fig"><div class="fig-body"><div class="fig-box "><b>Exact Match</b>Normalise + compare</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Regex</b>Format / pattern</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>JSON validity</b>Parse + keys + types</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Similarity</b>Token overlap / embedding</div></div><figcaption class="fig-cap"><b>Fig. 4-1</b> — Scorer types — rule se lekar similarity tak</figcaption></figure>
+<p>Scorers ko AND/OR logic se combine karo (jaise Chapter 2 me), aur jahan ek number chahiye wahan weight karo — jaise <strong>exact match 0.5 + format 0.3 + completeness 0.2</strong> — lekin <strong>per-scorer breakdown visible rakho</strong>, kyunki ek blended number chhupa deta hai ki kaunsi quality regress hui.</p>
+<figure class="fig"><div class="fig-body"><div class="fig-box blue"><b>Exact match · 0.5</b>Sabse bada weight</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Format · 0.3</b>Structure check</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Completeness · 0.2</b>Poora jawab?</div></div><figcaption class="fig-cap"><b>Fig. 4-2</b> — Weighted blend — 0.5 + 0.3 + 0.2</figcaption></figure>
+<h3>Code described — scorer library</h3>
+<p>Ek <code>ExactMatchScorer</code> <code>normalise()</code> helper ke saath; ek <code>RegexScorer</code> jo pattern compile karta hai aur match par 1.0 return karta hai; ek <code>JsonScorer</code> jo <code>json.loads</code> try karta hai, required keys check karta hai, aur missing keys ke liye partial score deta hai; ek <code>SimilarityScorer</code> jo simple token-overlap (Jaccard-style) score compute karta hai embedding similarity ke stand-in ke roop me, configurable threshold ke saath.</p>
+<div class="codeblock"><div class="codeblock-head"><span>Scorer library (notes se banaya gaya)</span><span>Python — notes se banaya gaya, verbatim nahi</span></div><pre>import json, re
+
+def normalize(text):
+    return text.strip().lower()
+
+class ExactMatchScorer:
+    def score(self, input, output, expected):
+        return 1.0 if normalize(output) == normalize(expected) else 0.0
+
+class RegexScorer:
+    def __init__(self, pattern):
+        self.pattern = re.compile(pattern)
+    def score(self, input, output, expected):
+        return 1.0 if self.pattern.search(output) else 0.0
+
+class JsonScorer:
+    def __init__(self, required_keys):
+        self.required_keys = required_keys
+    def score(self, input, output, expected):
+        try:
+            data = json.loads(output)
+        except json.JSONDecodeError:
+            return 0.0
+        found = sum(1 for k in self.required_keys if k in data)
+        return found / len(self.required_keys)
+
+class SimilarityScorer:
+    def __init__(self, threshold=0.80):
+        self.threshold = threshold
+    def score(self, input, output, expected):
+        a = set(normalize(output).split())
+        b = set(normalize(expected).split())
+        jaccard = len(a &amp; b) / max(1, len(a | b))
+        return 1.0 if jaccard &gt;= self.threshold else 0.0
+
+# Weighted blend — per-scorer breakdown hamesha visible rakho
+weights = {&quot;exact&quot;: 0.5, &quot;format&quot;: 0.3, &quot;completeness&quot;: 0.2}</pre></div>
+<h3>Numbers as given</h3>
+<p>Illustrative scores: <strong>exact match 0.85, regex 0.92, JSON validity 0.98</strong>, aur similarity threshold <strong>0.80</strong> example ke roop me. Ek worked example dikhata hai ek case jo exact match pass karta hai lekin format regex fail karta hai, aur vice versa.</p>
+<h3>Key Takeaways</h3>
+<ul>
+<li>Jahan rule hai, deterministic scorer prefer karo.</li>
+<li>Carefully normalise karo; structure ko semantics se pehle validate karo.</li>
+<li>Blend ke saath per-scorer scores bhi rakho, sirf ek number nahi.</li>
+</ul>
+<h3>Hands-On Project — Build a Scorer Library</h3>
+<p>Ek scorer library banao jisme kam se kam <strong>exact-match, regex aur JSON scorers</strong> hon, plus ek composite scorer.</p>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/ch3"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 3 — Building Golden Datasets</span></a><a class="pn-btn" href="#/ch5"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 5 — LLM-as-Judge: Design, Calibration, and Bias</span></a></nav></section>
+<section class="section" id="sec-ch5" data-chapter="1" data-url="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/" data-title="Ch 5 — LLM-as-Judge: Design, Calibration, and Bias"><div class="sec-meta"><span class="num-chip">05</span><span class="sec-group">Neenv — Evals ki buniyaad</span></div><h1>Ch 5 — LLM-as-Judge: Design, Calibration, and Bias</h1><p class="lead">Jab rules kaafi nahi hote, judge istemal karo — lekin use human labels ke against calibrate karo, aur bias se bacho.</p>
+<h3>When to Use an LLM Judge</h3>
+<p>Judge tab istemal karo jab quality ko rule se express nahi kiya ja sakta — <strong>helpfulness, tone, completeness, groundedness, nuance</strong>. Jab deterministic scorer kaam kar jaye, judge mat lagao; judge <strong>slow, costly aur noisy</strong> hota hai.</p>
+<h3>Designing the Judge Prompt</h3>
+<p>Judge ko do: <strong>input, output, expected answer (jahan ho), aur ek clear rubric</strong> scale ke saath (jaise 1–5 ya pass/fail) aur har level ki definitions. Verdict se pehle <strong>chhota justification</strong> maango, aur verdict ko <strong>structured (JSON)</strong> me maango taaki parse ho sake. Rubric chhota rakho — <strong>lambe rubric ko inconsistently apply</strong> kiya jata hai.</p>
+<h3>Calibration: Aligning Judges with Humans</h3>
+<p>Judge ko ek labelled set par chalao, human labels se compare karo, aur agreement compute karo. Agar judge systematically harsh ya lenient hai, to <strong>rubric ya scale adjust karo, model nahi</strong>. Jab judge model, rubric, ya task badle, dobara calibrate karo. Ek judge jo ek task par <strong>90% accurate</strong> hai, doosre par <strong>60%</strong> ho sakta hai.</p>
+<h3>Biases in LLM Judges</h3>
+<figure class="fig"><div class="fig-body"><div class="fig-box red"><b>Position bias</b>Pehla answer prefer</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Verbosity bias</b>Lamba answer prefer</div><span class="fig-arrow">&rarr;</span><div class="fig-box red"><b>Self-enhancement</b>Apne model ko prefer</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Style bias</b>Fluent > correct</div></div><figcaption class="fig-cap"><b>Fig. 5-1</b> — Judge ke chaar biases</figcaption></figure>
+<ul>
+<li><strong>Position bias</strong> — do answers me se pehle ko prefer karna.</li>
+<li><strong>Verbosity bias</strong> — lambe answers ko prefer karna.</li>
+<li><strong>Self-enhancement bias</strong> — judge apne hi model family ke outputs ko prefer karta hai.</li>
+<li><strong>Style bias</strong> — correct content se zyada fluent/polished wording ko prefer karna.</li>
+</ul>
+<p><strong>Mitigations:</strong> answer order swap karke average karo, length ko penalise karo ya control karo, judging ke liye generation se <strong>alag model family</strong> istemal karo, aur judge ko source model se blind rakho.</p>
+<h3>Multi-Judge and Ensemble Strategies</h3>
+<p>Do ya teen judges istemal karo aur <strong>majority vote</strong> lo, ya numeric scores ka average lo; doosra judge sirf disagreements ke liye istemal karo; ties todne ke liye disagreements ka sample human ko do. Ensembles variance kam karte hain lekin cost multiply kar dete hain.</p>
+<h3>Cost and Reliability Trade-offs</h3>
+<p>Ek judge call lagbhag utni hi costly hoti hai jitni ek generation call; har case ko judge karna eval cost ko <strong>double (ya zyada)</strong> kar deta hai. Sample karo, cache karo, aur jahan agreement pehle se high hai wahan <strong>chhota/sasta judge model</strong> istemal karo.</p>
+<h3>Numbers as given — jaise kitab me hain</h3>
+<figure class="fig"><div class="fig-body"><div class="fig-box "><b>50 cases</b>Human-labelled set</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>38 agree</b>Judge = human</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>76% agreement</b>12 harsh · 5 lenient</div></div><figcaption class="fig-cap"><b>Fig. 5-2</b> — Calibration example — 38/50 = 76% agreement</figcaption></figure>
+<div class="warn"><b>Discrepancy — denominators badalte hain:</b> Ek calibration example me <strong>50 cases par 38 agreements (76%)</strong>; doosre me <strong>100 cases par 78 agreements</strong>, aur do alag judges ke liye <strong>55/100 aur 42/100</strong> same set par. Ek aur illustration me judge <strong>"75% accurate"</strong> bataya gaya hai. Position-bias figures dikhate hain ki swapped pairs me lagbhag <strong>60%</strong> baar pehla answer prefer kiya gaya. Calibration worked example me judge <strong>50 me se 12 cases par harsh aur 5 par lenient</strong> hai. Sab figures jaise hain waise report ki gayi hain.</div>
+<h3>Code described</h3>
+<p>Ek judge prompt template jisme question, answer aur reference ke placeholders hain; ek function jo judge model ko call karta hai, <strong>JSON verdict (score + reason)</strong> parse karta hai, aur return karta hai; ek calibration script jo judge aur human labels ko CSV par chalata hai, <strong>agreement rate aur confusion-style breakdown</strong> (pass/fail ke liye true/false positives/negatives) compute karta hai, aur per-category agreement print karta hai.</p>
+<div class="codeblock"><div class="codeblock-head"><span>Judge prompt + calibration (notes se banaya gaya)</span><span>Python — notes se banaya gaya, verbatim nahi</span></div><pre>JUDGE_PROMPT = &quot;&quot;&quot;
+Question: {question}
+Answer: {answer}
+Reference: {reference}
+
+Rubric (1-5):
+1 = galat / bekar
+3 = aadha sahi
+5 = sahi, poora, grounded
+Pehle chhota justification do, phir JSON verdict do.
+&quot;&quot;&quot;
+
+def call_judge(question, answer, reference):
+    prompt = JUDGE_PROMPT.format(
+        question=question, answer=answer, reference=reference)
+    raw = judge_model(prompt)  # judge model call
+    verdict = json.loads(raw)
+    return verdict[&quot;score&quot;], verdict[&quot;reason&quot;]
+
+def calibrate(rows):
+    # rows: (human_label, judge_label) pairs
+    agree = sum(1 for h, j in rows if h == j)
+    print(f&quot;Agreement: {agree}/{len(rows)} = {agree/len(rows):.0%}&quot;)
+    harsh = sum(1 for h, j in rows if j &lt; h)
+    lenient = sum(1 for h, j in rows if j &gt; h)
+    print(f&quot;Harsh: {harsh}, Lenient: {lenient}&quot;)</pre></div>
+<h3>Key Takeaways</h3>
+<ul>
+<li>Judges powerful hain lekin unhe rubric, calibration aur bias checks chahiye.</li>
+<li>Uncalibrated judge par kabhi bharosa mat karo.</li>
+<li>Human-labelled set ko ground truth rakho.</li>
+</ul>
+<h3>Hands-On Project — Calibrate Your Judge</h3>
+<p>Apne judge ko <strong>50 human-labelled cases</strong> par calibrate karo aur agreement, harsh/lenient bias, aur rubric me kiya gaya change report karo.</p>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/ch4"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 4 — Deterministic Scorers</span></a><a class="pn-btn" href="#/ch6"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 6 — Prompt Regression Testing and CI Integration</span></a></nav></section>
+<section class="section" id="sec-ch6" data-chapter="1" data-url="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/" data-title="Ch 6 — Prompt Regression Testing and CI Integration"><div class="sec-meta"><span class="num-chip">06</span><span class="sec-group">Application — RAG, Agents, Production</span></div><h1>Ch 6 — Prompt Regression Testing and CI Integration</h1><p class="lead">Prompts code hain — har change par test karo, CI me smoke eval chalao, regression par merge roko.</p>
+<h3>Why Prompts Regress</h3>
+<p>Ek chhoti wording change, ek model version change, ya ek data change — <strong>scores ko kai points hila sakta hai bina kisi code change ke</strong>. Prompts code hain, aur unhe tests chahiye.</p>
+<h3>Designing Regression Tests</h3>
+<p>Ek chhota, fast <strong>"smoke" set (10–20 cases)</strong> har commit ke liye chuno, aur ek bada set <strong>(100+ cases)</strong> nightly runs ke liye. Woh behaviours test karo jo matter karte hain — <strong>format, factuality, refusal, tone</strong> — sab kuch nahi. Tests ko deterministic rakho jahan possible ho (<strong>temperature 0, fixed seed</strong>) taaki failure ka matlab ek asli change ho.</p>
+<h3>Thresholds and Flakiness</h3>
+<p>Har metric ke liye ek threshold set karo (jaise exact match <strong>0.80 se neeche</strong> fail ho, ya baseline se drop <strong>0.05 se zyada</strong> ho). <strong>Tolerance band</strong> istemal karo, exact equality nahi, kyunki LLM outputs vary karte hain. Ek failing test ko ek baar dobara chalao — flakiness aur asli regression me farak karne ke liye — aur flaky rate record karo.</p>
+<figure class="fig"><div class="fig-body"><div class="fig-box "><b>Smoke · 10–20 cases</b>Har pull request par</div><span class="fig-arrow">&rarr;</span><div class="fig-box red"><b>Threshold check</b>Drop > 0.05 → fail</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Full · 100+ cases</b>Nightly, judge scorers ke saath</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Block merge</b>Regression par merge roko</div></div><figcaption class="fig-cap"><b>Fig. 6-1</b> — CI pipeline — smoke har PR par, full nightly</figcaption></figure>
+<h3>CI Integration</h3>
+<p>Smoke eval ko CI me <strong>har pull request</strong> par chalao, regression par merging block karo, aur score delta ko comment ke roop me post karo. Results ko <strong>CI artifacts</strong> ke roop me store karo. Nightly runs full set aur zyada expensive LLM-judge scorers cover karte hain.</p>
+<h3>Debugging Regressions</h3>
+<p>Jab test fail ho, pehle check karo ki <strong>dataset, prompt, ya model</strong> me se kya badla; phir failing cases ko dekho, sirf aggregate ko nahi — <strong>ek category me concentrated 5-point drop</strong> ek specific cause ki taraf ishara karta hai. Zaroorat ho to prompt change ko bisect karo.</p>
+<h3>Code described — GitHub Actions + threshold script</h3>
+<p>Ek GitHub Actions workflow (YAML) jo repo checkout karta hai, Python install karta hai, evalkit install karta hai, <code>"python -m evalkit run --dataset golden.jsonl --config baseline.yaml"</code> chalata hai, aur job fail karta hai agar exit code non-zero ho; ek threshold script jo current run ke JSON results ko baseline JSON se compare karta hai, har scorer ka delta compute karta hai, aur exit 1 karta hai agar koi scorer apne threshold se neeche ho ya allowed delta se zyada drop ho; ek "flaky" re-run wrapper jo failed case ko fail mark karne se pehle <strong>3 baar tak dobara chalata hai</strong>.</p>
+<div class="codeblock"><div class="codeblock-head"><span>Threshold check + flaky re-run (notes se banaya gaya)</span><span>Python — notes se banaya gaya, verbatim nahi</span></div><pre>import json, sys
+
+def load_results(path):
+    with open(path) as f:
+        return json.load(f)
+
+def check_regression(current, baseline, thresholds, max_drop=0.05):
+    failed = []
+    for scorer, threshold in thresholds.items():
+        now = current[&quot;scores&quot;][scorer]
+        before = baseline[&quot;scores&quot;][scorer]
+        drop = before - now
+        if now &lt; threshold or drop &gt; max_drop:
+            failed.append(f&quot;{scorer}: {before:.2f} -&gt; {now:.2f} (drop {drop:.2f})&quot;)
+    return failed
+
+def run_with_retries(case, call_model, tries=3):
+    for attempt in range(tries):
+        try:
+            return call_model(case[&quot;input&quot;])
+        except Exception:
+            if attempt == tries - 1:
+                raise
+    # thresholds: {&quot;exact_match&quot;: 0.80}, max_drop 0.05</pre></div>
+<h3>Numbers as given</h3>
+<figure class="fig"><div class="fig-body"><div class="fig-box "><b>Baseline · 0.85</b>Exact match, pehle</div><span class="fig-arrow">&rarr;</span><div class="fig-box red"><b>Prompt change</b>Chhoti wording change</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Ab · 0.78</b>Drop 0.07 > 0.05</div><span class="fig-arrow">&rarr;</span><div class="fig-box red"><b>CI FAIL</b>Tolerance cross hui</div></div><figcaption class="fig-cap"><b>Fig. 6-2</b> — Regression example — 0.85 se 0.78, drop 0.07</figcaption></figure>
+<ul>
+<li>Smoke set <strong>10–20 cases</strong>, full set <strong>100+ cases</strong>.</li>
+<li>Threshold examples: <strong>0.80 exact match</strong> aur <strong>0.05 allowed drop</strong>.</li>
+<li>Worked example: prompt change exact match ko <strong>0.85 se 0.78</strong> le jata hai — <strong>0.07 drop</strong>, 0.05 tolerance se zyada, isliye <strong>CI fails</strong>.</li>
+<li>Flaky-rate illustration: <strong>20 me se 1 run</strong> flaky.</li>
+</ul>
+<h3>Key Takeaways</h3>
+<ul>
+<li>Prompts ko code ki tarah treat karo; har change par test karo.</li>
+<li>Tolerance ke saath thresholds istemal karo.</li>
+<li>Aggregate se nahi, category se debug karo.</li>
+</ul>
+<h3>Hands-On Project — Add Evals to CI</h3>
+<p>Apne project me ek smoke eval CI me add karo — <strong>threshold aur baseline file</strong> ke saath.</p>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/ch5"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 5 — LLM-as-Judge: Design, Calibration, and Bias</span></a><a class="pn-btn" href="#/ch7"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 7 — Evaluating RAG: Retrieval and Generation Metrics</span></a></nav></section>
+<section class="section" id="sec-ch7" data-chapter="1" data-url="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/" data-title="Ch 7 — Evaluating RAG: Retrieval and Generation Metrics"><div class="sec-meta"><span class="num-chip">07</span><span class="sec-group">Application — RAG, Agents, Production</span></div><h1>Ch 7 — Evaluating RAG: Retrieval and Generation Metrics</h1><p class="lead">RAG do jagah galat ho sakta hai — retrieval ya generation — isliye dono ko alag-alag measure karo.</p>
+<h3>Why RAG Needs Its Own Evals</h3>
+<p>RAG answer do jagah galat ho sakta hai — <strong>retrieval</strong> (galat documents) ya <strong>generation</strong> (sahi documents ka galat istemal). Ek single end-to-end score nahi bata sakta ki kaunsa hissa toota hai.</p>
+<figure class="fig"><div class="fig-body"><div class="fig-box "><b>Sawal</b>User question</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Retrieval</b>Documents dhoondho</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Generation</b>Context se jawab banao</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Jawab</b>Dono stages ka result</div></div><figcaption class="fig-cap"><b>Fig. 7-1</b> — RAG ke do failure points</figcaption></figure>
+<h3>Retrieval Metrics: Recall, Precision, and MRR</h3>
+<ul>
+<li><strong>Recall@k</strong> — top k me retrieved relevant documents ka share.</li>
+<li><strong>Precision@k</strong> — retrieved documents me se relevant ka share.</li>
+<li><strong>MRR (Mean Reciprocal Rank)</strong> — pehle relevant document ke rank ka 1/rank ka average.</li>
+</ul>
+<p>Worked example: <strong>5 relevant documents</strong> me se <strong>3 top 5 me retrieved</strong> hon to recall <strong>3/5 = 0.60</strong> hota hai.</p>
+<h3>Generation Metrics: Faithfulness, Relevance, and Groundedness</h3>
+<ul>
+<li><strong>Faithfulness</strong> — jawab ka har claim retrieved context se supported hai ya nahi.</li>
+<li><strong>Answer Relevance</strong> — jawab asal me sawal ka jawab deta hai ya nahi.</li>
+<li><strong>Groundedness / Context Precision</strong> — retrieved context relevant aur sufficient tha ya nahi.</li>
+</ul>
+<p>Ek faithful answer phir bhi irrelevant ho sakta hai, aur ek relevant answer phir bhi unfaithful ho sakta hai.</p>
+<h3>Diagnosing RAG Failures</h3>
+<p>Failures ko teen hisso me baanto: <strong>retrieval failures, generation failures, aur context failures</strong>. Kitab ka diagnostic split (jaise diya gaya hai): <strong>55% failures retrieval, 25% generation, aur 20% context/chunking</strong> — matlab zyada tar RAG failures retrieval ke hain, generation ke nahi. Fixes ko cause se match karo: retrieval ke liye <strong>better chunking / embeddings</strong>, generation ke liye <strong>better prompting / grounding</strong>.</p>
+<figure class="fig"><div class="fig-body"><div class="fig-box red"><b>Retrieval · 55%</b>Sabse bada hissa</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Generation · 25%</b>Prompting / grounding</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Context · 20%</b>Chunking</div></div><figcaption class="fig-cap"><b>Fig. 7-2</b> — RAG failures ka diagnostic split</figcaption></figure>
+<h3>Code described — RAG scorer</h3>
+<p>Ek RAG scorer jo (1) retrieved vs. relevant document ids se <strong>recall@5 aur precision@5</strong> compute karta hai, (2) faithfulness aur answer relevance ke liye 0–1 scale par <strong>LLM judge</strong> call karta hai, (3) cases ke across means aggregate karta hai; aur ek diagnostic script jo har failing case ko <strong>retrieval / generation / context</strong> label karta hai — is basis par ki relevant document retrieved hua tha ya nahi, aur jawab faithful tha ya nahi.</p>
+<div class="codeblock"><div class="codeblock-head"><span>RAG scorer (notes se banaya gaya)</span><span>Python — notes se banaya gaya, verbatim nahi</span></div><pre>def recall_at_k(retrieved, relevant, k=5):
+    top = retrieved[:k]
+    return len(set(top) &amp; set(relevant)) / max(1, len(relevant))
+
+def precision_at_k(retrieved, relevant, k=5):
+    top = retrieved[:k]
+    return len(set(top) &amp; set(relevant)) / max(1, len(top))
+
+def mrr(retrieved, relevant):
+    for i, doc in enumerate(retrieved, start=1):
+        if doc in relevant:
+            return 1.0 / i
+    return 0.0
+
+def diagnose(retrieved, relevant, faithful):
+    if not set(retrieved) &amp; set(relevant):
+        return &quot;retrieval failure&quot;
+    if not faithful:
+        return &quot;generation failure&quot;
+    return &quot;context failure&quot;
+
+# Worked example: 5 relevant, 3 retrieved in top 5
+# recall@5 = 3/5 = 0.60, precision@5 = 0.60</pre></div>
+<h3>Numbers as given — jaise kitab me hain</h3>
+<div class="warn"><b>Discrepancy — figures alag jagah alag hain:</b> Code example ke means — <strong>faithfulness 0.85, context precision 0.90, context recall 0.72</strong>; narrative figures — <strong>82% faithfulness aur 78% groundedness</strong> ek illustration me; aur <strong>38/100 answer coverage vs. 36/100 answer relevance</strong> same set ke liye. Retrieval example: <strong>recall@5 = 0.60 aur precision@5 = 0.60</strong>. Sab jaise hain waise report kiye gaye hain.</div>
+<h3>Key Takeaways</h3>
+<ul>
+<li>Retrieval aur generation ko alag-alag measure karo.</li>
+<li>Failure type se diagnose karo.</li>
+<li>Jo stage toota hai, use fix karo.</li>
+</ul>
+<h3>Hands-On Project — Evaluate Your RAG Pipeline</h3>
+<p>Apni RAG pipeline ko <strong>50 cases</strong> par evaluate karo — recall@5, faithfulness aur relevance report karo, aur failures ko classify karo.</p>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/ch6"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 6 — Prompt Regression Testing and CI Integration</span></a><a class="pn-btn" href="#/ch8"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 8 — Evaluating Agents: Trajectories, Tool Calls, and Multi-Turn</span></a></nav></section>
+<section class="section" id="sec-ch8" data-chapter="1" data-url="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/" data-title="Ch 8 — Evaluating Agents: Trajectories, Tool Calls, and Multi-Turn"><div class="sec-meta"><span class="num-chip">08</span><span class="sec-group">Application — RAG, Agents, Production</span></div><h1>Ch 8 — Evaluating Agents: Trajectories, Tool Calls, and Multi-Turn</h1><p class="lead">Agent ka output steps ka sequence hota hai — sirf final answer nahi, trajectory evaluate karo.</p>
+<h3>Why Agents Are Harder to Evaluate</h3>
+<p>Agent ka output ek <strong>sequence of steps</strong> hota hai, ek single answer nahi. Final answer galat reasons se sahi ho sakta hai (lucky guess, galat tool, hallucinated tool result) ya achhe steps ke bawjood galat ho sakta hai. Evaluation ko <strong>path dekhna chahiye, sirf destination nahi</strong>.</p>
+<h3>Trajectory Evaluation</h3>
+<p>Poori sequence ko score karo — kya agent ne <strong>sahi steps, sensible order me, bina unnecessary steps</strong> liye? Metrics me trajectory length (steps ki sankhya), step accuracy, aur reference trajectory se match (exact ya fuzzy) shamil hain.</p>
+<h3>Tool-Call Evaluation</h3>
+<p>Check karo ki agent ne <strong>sahi tool, sahi arguments ke saath</strong> call kiya, aur tool ke result ko sahi handle kiya. Common failures: galat tool, missing argument, galat argument value, tool error ignore karna, aur aise tool ko call karna jo <strong>exist hi nahi karta</strong>.</p>
+<h3>Multi-Turn Evaluation</h3>
+<p>Turns ke across evaluate karo — kya agent <strong>context yaad rakhta hai, zaroorat par clarifying questions poochhta hai, aur khud ko repeat nahi karta</strong>? Ek single-turn pass multi-turn failures chhupa sakta hai.</p>
+<h3>Simulating Users</h3>
+<p>Ek <strong>simulated user</strong> (user ki bhoomika nibhane wala LLM) se multi-turn conversations scale par chalao — scripted user goal aur goal achieve hua ya nahi, iska rubric. Simulations human testers se saste hain lekin unrealistic ho sakte hain; ek sample ko <strong>real humans se validate</strong> karo.</p>
+<figure class="fig"><div class="fig-body"><div class="fig-box "><b>Step 1</b>Tool call</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Step 2</b>Result observe karo</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Step 3</b>Agla tool call</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Final answer</b>Path bhi matter karta hai</div></div><figcaption class="fig-cap"><b>Fig. 8-1</b> — Trajectory — steps ka sequence score karo</figcaption></figure>
+<h3>Numbers as given — jaise kitab me hain</h3>
+<div class="warn"><b>Discrepancy — figures alag hain:</b> Worked trajectory example me <strong>4 steps vs. reference ke 5 steps</strong> (aur ek aur illustration me 6 steps). Tool-call example me 100 cases par <strong>4% galat tool, 6% galat arguments, aur 20% tool error ignore</strong> karte hain — ye teen figures text me <strong>alag slices ke liye</strong> diye gaye hain, ek denominator ke saath nahi. Multi-turn example: agent pehle turn me <strong>80%</strong> cases me succeed karta hai, lekin teen turns me sirf <strong>60%</strong>.</div>
+<figure class="fig"><div class="fig-body"><div class="fig-box blue"><b>Turn 1 · 80%</b>Pehla turn</div><span class="fig-arrow">&rarr;</span><div class="fig-box red"><b>Turn 3 · 60%</b>Teen turns ke baad</div></div><figcaption class="fig-cap"><b>Fig. 8-2</b> — Multi-turn success girta hai — 80% se 60%</figcaption></figure>
+<h3>Code described</h3>
+<p>Ek trajectory scorer jo agent ke <strong>(tool, arguments) steps</strong> ki list ko reference list se compare karta hai, exact step match aur argument match ko alag-alag score karta hai; ek tool-call scorer jo arguments ko schema ke against validate karta hai (required fields, types, ranges); aur ek simulation harness jo scripted user goal ko <strong>N turns tak</strong> chalata hai, transcript record karta hai, aur judge se goal completion score karta hai.</p>
+<div class="codeblock"><div class="codeblock-head"><span>Trajectory + tool-call scorer (notes se banaya gaya)</span><span>Python — notes se banaya gaya, verbatim nahi</span></div><pre>def score_trajectory(agent_steps, reference_steps):
+    # steps: list of (tool, arguments) tuples
+    step_match = sum(1 for a, r in zip(agent_steps, reference_steps)
+                     if a[0] == r[0])
+    arg_match = sum(1 for a, r in zip(agent_steps, reference_steps)
+                    if a[0] == r[0] and a[1] == r[1])
+    return {
+        &quot;length&quot;: len(agent_steps),
+        &quot;step_accuracy&quot;: step_match / max(1, len(reference_steps)),
+        &quot;arg_accuracy&quot;: arg_match / max(1, len(reference_steps)),
+    }
+
+def validate_tool_call(tool, arguments, schema):
+    for field in schema[&quot;required&quot;]:
+        if field not in arguments:
+            return False, f&quot;missing argument: {field}&quot;
+    for field, typ in schema[&quot;types&quot;].items():
+        if field in arguments and not isinstance(arguments[field], typ):
+            return False, f&quot;wrong type: {field}&quot;
+    return True, &quot;ok&quot;</pre></div>
+<h3>Key Takeaways</h3>
+<ul>
+<li>Sirf final answer nahi, trajectory evaluate karo.</li>
+<li>Tool calls aur arguments check karo.</li>
+<li>Multi-turn behaviour ko simulated users se test karo, humans se validate karo.</li>
+</ul>
+<h3>Hands-On Project — Evaluate an Agent</h3>
+<p>Ek agent ko <strong>20 tasks</strong> par evaluate karo — trajectory accuracy, tool-call accuracy, aur goal completion report karo.</p>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/ch7"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 7 — Evaluating RAG: Retrieval and Generation Metrics</span></a><a class="pn-btn" href="#/ch9"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 9 — Human-in-the-Loop Annotation and Labeling Ops</span></a></nav></section>
+<section class="section" id="sec-ch9" data-chapter="1" data-url="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/" data-title="Ch 9 — Human-in-the-Loop Annotation and Labeling Ops"><div class="sec-meta"><span class="num-chip">09</span><span class="sec-group">Application — RAG, Agents, Production</span></div><h1>Ch 9 — Human-in-the-Loop Annotation and Labeling Ops</h1><p class="lead">Humans quality ke liye ground truth hain — guidelines, agreement aur adjudication ke saath scale karo.</p>
+<h3>Why Humans Still Matter</h3>
+<p>Humans quality ke liye <strong>ground truth</strong> hain jo rule me nahi badli ja sakti — nuance, tone, safety, domain correctness. LLM judges humans ke against calibrate hote hain, ulta nahi.</p>
+<h3>Designing Annotation Tasks</h3>
+<p>Clear guidelines likho examples ke saath, <strong>simple interface</strong> istemal karo (ek baar me ek decision), har task ko ek judgement tak limit karo, aur ek <strong>"cannot tell / ambiguous"</strong> option include karo taaki annotators guess karne par majboor na hon. Scale karne se pehle task ko <strong>20–50 items par pilot</strong> karo.</p>
+<h3>Measuring Agreement</h3>
+<p><strong>Inter-annotator agreement</strong> istemal karo — simple percent agreement aur kappa — ye check karne ke liye ki task well-defined hai ya nahi. Low agreement ka matlab usually <strong>unclear guidelines</strong> hota hai, kharab annotators nahi. Agreement ko labels ke saath report karo.</p>
+<h3>Labeling Operations at Scale</h3>
+<p>Har item par <strong>multiple annotators (2–3)</strong> istemal karo, disagreements ko adjudicate karo, <strong>gold items</strong> (known answers wale items queue me chhupaye hue) se annotator quality track karo, aur speed ke liye nahi, <strong>quality ke liye pay karo</strong>. Feedback loop rakho: annotators unclear cases report karte hain, guidelines update hote hain.</p>
+<h3>When to Automate</h3>
+<p>Tab automate karo jab <strong>agreement high ho aur task stable ho</strong>; humans ko edge cases, disagreements aur nayi categories ke liye rakho. Ek hybrid loop — <strong>LLM pehle label kare, human sample aur saare disagreements review kare</strong> — practical default bataya gaya hai.</p>
+<figure class="fig"><div class="fig-body"><div class="fig-box "><b>Pilot · 20–50</b>Guidelines test karo</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Agreement measure karo</b>Percent + kappa</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Guidelines revise karo</b>Unclear cases fix karo</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Scale karo</b>2–3 annotators per item</div></div><figcaption class="fig-cap"><b>Fig. 9-1</b> — Annotation loop — pilot se scale tak</figcaption></figure>
+<h3>Numbers as given — jaise kitab me hain</h3>
+<div class="warn"><b>Discrepancy — hisaab poora nahi baithta:</b> Scale illustration me <strong>4,000 labelled items</strong> hain, jinme se <strong>2,000 training/calibration</strong> ke liye aur <strong>500 held out</strong> bataye gaye hain — <strong>1,500 items ka hisaab text me nahi diya gaya</strong>. Baaki figures: pilot <strong>20–50 items</strong>; <strong>2–3 annotators</strong> per item; agreement illustration <strong>85% adjudication se pehle aur 92% guideline revision ke baad</strong>; gold-item rate <strong>20 me se 1 item</strong>.</div>
+<figure class="fig"><div class="fig-body"><div class="fig-box "><b>Pehle · 85%</b>Adjudication se pehle</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Guidelines revise</b>Unclear cases fix</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Baad me · 92%</b>Revision ke baad</div></div><figcaption class="fig-cap"><b>Fig. 9-2</b> — Agreement badhta hai — 85% se 92%</figcaption></figure>
+<h3>Code described</h3>
+<p>Ek script jo items ko annotators ko assign karta hai, labels ko CSV me collect karta hai, <strong>percent agreement aur kappa</strong> compute karta hai (simple implementation, sklearn alternative ke roop me mentioned hai), disagreements wale items ko flag karta hai, aur ek <strong>adjudication queue</strong> export karta hai.</p>
+<div class="codeblock"><div class="codeblock-head"><span>Agreement calculator (notes se banaya gaya)</span><span>Python — notes se banaya gaya, verbatim nahi</span></div><pre>import csv
+
+def percent_agreement(labels_a, labels_b):
+    agree = sum(1 for a, b in zip(labels_a, labels_b) if a == b)
+    return agree / max(1, len(labels_a))
+
+def kappa_simple(labels_a, labels_b):
+    # simple kappa: (observed - expected) / (1 - expected)
+    po = percent_agreement(labels_a, labels_b)
+    cats = set(labels_a) | set(labels_b)
+    pe = 0.0
+    for c in cats:
+        pa = sum(1 for x in labels_a if x == c) / len(labels_a)
+        pb = sum(1 for x in labels_b if x == c) / len(labels_b)
+        pe += pa * pb
+    return (po - pe) / (1 - pe) if pe &lt; 1 else 0.0
+
+# Example: 85% agreement adjudication se pehle
+# print(percent_agreement([&quot;yes&quot;,&quot;no&quot;,&quot;yes&quot;], [&quot;yes&quot;,&quot;yes&quot;,&quot;yes&quot;]))</pre></div>
+<h3>Key Takeaways</h3>
+<ul>
+<li>Humans quality define karte hain; guidelines aur agreement quality controls hain.</li>
+<li>Adjudication aur gold items ke saath scale karo.</li>
+<li>Sirf stable, high-agreement parts automate karo.</li>
+</ul>
+<h3>Hands-On Project — Run a Labeling Sprint</h3>
+<p>Ek labeling sprint chalao — <strong>20 items pilot</strong>, agreement measure karo, guidelines revise karo, <strong>100 items</strong> ko do-do annotators se label karwao.</p>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/ch8"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 8 — Evaluating Agents: Trajectories, Tool Calls, and Multi-Turn</span></a><a class="pn-btn" href="#/ch10"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 10 — Production: Online Evals, Sampling, and Guardrails</span></a></nav></section>
+<section class="section" id="sec-ch10" data-chapter="1" data-url="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/" data-title="Ch 10 — Production: Online Evals, Sampling, and Guardrails"><div class="sec-meta"><span class="num-chip">10</span><span class="sec-group">Application — RAG, Agents, Production</span></div><h1>Ch 10 — Production: Online Evals, Sampling, and Guardrails</h1><p class="lead">Offline evals change test karte hain, online evals live system monitor karte hain — dono chahiye.</p>
+<h3>From Offline to Online</h3>
+<p>Offline evals ek <strong>fixed dataset</strong> istemal karte hain; online evals <strong>live production traffic</strong> ko score karte hain. Offline batata hai ki change behtar hai ya nahi; online batata hai ki live system abhi bhi achha hai ya nahi. <strong>Dono chahiye.</strong></p>
+<figure class="fig"><div class="fig-body"><div class="fig-box "><b>Offline eval</b>Fixed dataset, change test karo</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Online eval</b>Live traffic, system monitor karo</div></div><figcaption class="fig-cap"><b>Fig. 10-1</b> — Offline vs online — dono chahiye</figcaption></figure>
+<h3>Sampling Production Traffic</h3>
+<p>Sample ko score karo, sab kuch nahi — jaise <strong>5% traffic</strong>, category aur risk ke hisaab se stratified (high-risk categories ko zyada heavily sample karo). Input, output aur scores ko log karo, <strong>PII hatakar</strong>, taaki failures ko replay kiya ja sake.</p>
+<h3>Guardrails: Real-Time Checks</h3>
+<p>Guardrails generation se pehle ya baad me chalte hain — <strong>disallowed content block ya rewrite karo, PII leakage check karo, format/JSON validity check karo, aur hallucination signals check karo</strong> (jaise low grounding). Ek guardrail jo zyada strict hai achhe answers block karta hai; jo zyada loose hai kharab answers jaane deta hai. <strong>Guardrails ko bhi kisi aur component ki tarah score kiya jata hai.</strong></p>
+<h3>Monitoring and Alerting</h3>
+<p>Eval scores ko time ke saath track karo, baseline aur threshold ke saath; <strong>sustained drop par alert</strong> karo, ek single bad sample par nahi. Dashboards me <strong>per-category scores</strong> dikhao, sirf ek overall number nahi.</p>
+<h3>Incident Response</h3>
+<p>Jab online eval girta hai, <strong>rollout freeze karo, failing cases ko offline replay karo, cause dhoondho</strong> (prompt, model, data, ya retrieval), fix karo, aur re-deploy se pehle offline dobara chalao. <strong>Incident log</strong> ko eval runs se link karke rakho.</p>
+<h3>Numbers as given — jaise kitab me hain</h3>
+<div class="warn"><b>Discrepancy — narrative aur table alag hain:</b> Live faithfulness narrative me <strong>92%</strong> hai lekin chapter ki metric table me <strong>82%</strong> (groundedness table me <strong>78%</strong>). Sampling examples: <strong>5% traffic</strong> aur <strong>20 me se 1 request</strong>. Guardrail example: <strong>3% outputs block aur 2% rewrite</strong> karta hai. Alert threshold: <strong>1 ghante tak sustained 0.05 drop</strong>.</div>
+<figure class="fig"><div class="fig-body"><div class="fig-box blue"><b>Allow</b>Zyada tar outputs</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Rewrite · 2%</b>Thoda fix karke jaane do</div><span class="fig-arrow">&rarr;</span><div class="fig-box red"><b>Block · 3%</b>Disallowed / PII</div></div><figcaption class="fig-cap"><b>Fig. 10-2</b> — Guardrail — allow / rewrite / block</figcaption></figure>
+<h3>Code described</h3>
+<p>Ek sampling function jo production logs ke stream se <strong>stratified 5% sample</strong> select karta hai; ek guardrail function jo sequence me <strong>PII regex, blocklist check, aur JSON-validity check</strong> chalata hai aur <strong>"allow / rewrite / block"</strong> return karta hai; aur ek monitoring script jo daily online-eval scores padhta hai, <strong>7-day baseline</strong> se compare karta hai, aur alert bhejta hai agar drop <strong>do consecutive days</strong> tak threshold se zyada ho.</p>
+<div class="codeblock"><div class="codeblock-head"><span>Guardrail + monitoring (notes se banaya gaya)</span><span>Python — notes se banaya gaya, verbatim nahi</span></div><pre>import re
+
+PII_RE = re.compile(r&quot;\b\d{4}[- ]?\d{4}[- ]?\d{4}[- ]?\d{4}\b&quot;)
+BLOCKLIST = [&quot;banned-phrase-1&quot;, &quot;banned-phrase-2&quot;]
+
+def guardrail(output):
+    if PII_RE.search(output):
+        return &quot;block&quot;, &quot;PII mila&quot;
+    for phrase in BLOCKLIST:
+        if phrase in output.lower():
+            return &quot;block&quot;, &quot;blocklisted phrase&quot;
+    try:
+        json.loads(output)
+        return &quot;allow&quot;, &quot;ok&quot;
+    except Exception:
+        return &quot;rewrite&quot;, &quot;JSON theek nahi — rewrite karo&quot;
+
+def check_alert(daily_scores, baseline, threshold=0.05, days=2):
+    drops = [baseline - s for s in daily_scores[-days:]]
+    if len(drops) &gt;= days and all(d &gt; threshold for d in drops):
+        return True, f&quot;Alert: {days} din se drop {threshold} se zyada&quot;
+    return False, &quot;ok&quot;</pre></div>
+<h3>Key Takeaways</h3>
+<ul>
+<li>Online evals woh pakadte hain jo offline miss karta hai.</li>
+<li>Strategically sample karo; guardrails ko bhi evaluate karo.</li>
+<li>Trends par alert karo, single points par nahi.</li>
+</ul>
+<h3>Hands-On Project — Set Up Online Evals</h3>
+<p>Online evals set up karo — <strong>5% traffic sample</strong> karo, ek guardrail add karo, aur <strong>per-category scores</strong> wala dashboard banao.</p>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/ch9"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 9 — Human-in-the-Loop Annotation and Labeling Ops</span></a><a class="pn-btn" href="#/ch11"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 11 — Cost and Latency of Eval Pipelines</span></a></nav></section>
+<section class="section" id="sec-ch11" data-chapter="1" data-url="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/" data-title="Ch 11 — Cost and Latency of Eval Pipelines"><div class="sec-meta"><span class="num-chip">11</span><span class="sec-group">Application — RAG, Agents, Production</span></div><h1>Ch 11 — Cost and Latency of Eval Pipelines</h1><p class="lead">Har eval run ki cost hoti hai — judge aksar generation se mehenga hota hai. Sample karo, cache karo, cheap scorers pehle chalao.</p>
+<h3>Why Evals Cost Money</h3>
+<p>Har eval run me cost hoti hai — model API calls, LLM judge calls, infrastructure, aur human labeling. Ek dataset jo bada hai aur judges jo heavy hain, unse cost tezi se badhti hai. <strong>Cost-aware eval design</strong> ka matlab hai: wahan kharcha karo jahan signal milta hai, har jagah nahi.</p>
+<h3>Cost Breakdown</h3>
+<p>Costs chaar jagah banti hain: <strong>generation cost</strong> (model jo answer banata hai), <strong>judge cost</strong> (scorer jo grade karta hai), <strong>infrastructure cost</strong> (compute/storage), aur <strong>human cost</strong> (labeling/review). LLM-as-judge aksar generation se zyada mehenga hota hai, kyunki judge prompt bada hota hai.</p>
+<figure class="fig"><div class="fig-body"><div class="fig-box "><b>Generation</b>Answer banana</div><span class="fig-arrow">&rarr;</span><div class="fig-box red"><b>Judge</b>Grade karna — aksar sabse mehenga</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Infrastructure</b>Compute / storage</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Human</b>Labeling / review</div></div><figcaption class="fig-cap"><b>Fig. 11-1</b> — Cost ke chaar hisse</figcaption></figure>
+<h3>Optimizing Eval Cost</h3>
+<ul>
+<li><strong>Sample karo</strong> — poora dataset nahi, ek representative subset.</li>
+<li><strong>Cache karo</strong> — same inputs ke outputs dobara evaluate mat karo.</li>
+<li><strong>Cheap scorers pehle</strong> — deterministic scorers cheap hain; judge sirf un cases par chalao jahan zaroori ho.</li>
+<li><strong>Cheaper judge model</strong> — ek chhota judge model heavy judge ke jagah, calibrated.</li>
+<li><strong>Batch karo</strong> — judge calls ko batch karo taaki cost aur latency dono kam hon.</li>
+</ul>
+<div class="tbl-cap">Table 11.1 — Eval cost breakdown (kitab me diya gaya)</div><div class="tbl-wrap"><table><thead><tr><th>Component</th><th>Cost (jaise diya gaya hai)</th></tr></thead><tbody><tr><td>Generation</td><td>$12</td></tr><tr><td>LLM judge</td><td>$55</td></tr><tr><td>Infrastructure</td><td>$22</td></tr><tr><td>Human labeling</td><td>$50</td></tr><tr><td>Total (table)</td><td>$139</td></tr></tbody></table></div>
+<div class="warn"><b>Discrepancy — Table 11.1 vs narrative:</b> Table 11.1 ke components jode jaayen to <strong>$139</strong> banta hai ($12 + $55 + $22 + $50), lekin chapter ka narrative total ko <strong>$42.86, $42.76 aur $43.00</strong> — teen alag jagah teen alag figures — batata hai. Dono taraf report ki gayi hain; inhe reconcile nahi kiya gaya.</div>
+<h3>Code described</h3>
+<p>Ek cost estimator function jo <strong>cases, input/output tokens per case, aur per-token price</strong> se generation cost aur judge cost compute karta hai; ek sampling helper jo dataset se stratified sample select karta hai; aur ek cache wrapper jo (input, prompt version) ke basis par judge results ko cache karta hai aur repeat runs me API calls bachata hai.</p>
+<div class="codeblock"><div class="codeblock-head"><span>Cost estimator (notes se banaya gaya)</span><span>Python — notes se banaya gaya, verbatim nahi</span></div><pre>def estimate_cost(n_cases, in_tok, out_tok, price_in, price_out):
+    total_in = n_cases * in_tok
+    total_out = n_cases * out_tok
+    cost = (total_in * price_in) + (total_out * price_out)
+    return cost, total_in, total_out
+
+def judge_cost(n_cases, judge_in_tok, judge_out_tok, price_in, price_out):
+    return estimate_cost(n_cases, judge_in_tok, judge_out_tok,
+                         price_in, price_out)[0]
+
+# Example: 250 cases, judge prompt 800 input tokens
+# judge cost aksar generation cost se zyada hota hai</pre></div>
+<h3>Key Takeaways</h3>
+<ul>
+<li>Judge cost generation se zyada ho sakti hai — use sample, cache aur cheap scorers se control karo.</li>
+<li>Cost har eval run ke saath report karo.</li>
+</ul>
+<h3>Hands-On Project — Calculate Your Eval Budget</h3>
+<p>Apne eval pipeline ke liye <strong>monthly cost estimate</strong> banao — generation, judge, infrastructure aur human cost alag-alag.</p>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/ch10"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 10 — Production: Online Evals, Sampling, and Guardrails</span></a><a class="pn-btn" href="#/ch12"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 12 — Tooling Landscape: DeepEval, promptfoo, Langfuse, Braintrust</span></a></nav></section>
+<section class="section" id="sec-ch12" data-chapter="1" data-url="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/" data-title="Ch 12 — Tooling Landscape: DeepEval, promptfoo, Langfuse, Braintrust"><div class="sec-meta"><span class="num-chip">12</span><span class="sec-group">Workflow aur Project</span></div><h1>Ch 12 — Tooling Landscape: DeepEval, promptfoo, Langfuse, Braintrust</h1><p class="lead">Criteria pehle decide karo, phir tool choose karo — koi single tool sab ke liye best nahi hai.</p>
+<h3>What to Look For</h3>
+<p>Tool choose karne se pehle criteria clear karo: <strong>scorer support, CI integration, dataset management, observability (tracing), cost, aur self-hosting vs cloud</strong>. Koi single tool sab ke liye best nahi hai — use case decide karta hai.</p>
+<h3>Tool Comparison</h3>
+<p>Kitab char tools ko compare karta hai — DeepEval, promptfoo, Langfuse, Braintrust — <strong>ek hi 10-point rubric</strong> se score kiya gaya hai.</p>
+<div class="tbl-cap">Table 12.1 — Tool comparison (kitab ke scores)</div><div class="tbl-wrap"><table><thead><tr><th>Tool</th><th>Overall score (10 me se)</th></tr></thead><tbody><tr><td>DeepEval</td><td>9.3</td></tr><tr><td>promptfoo</td><td>8.7</td></tr><tr><td>Langfuse</td><td>8.9</td></tr><tr><td>Braintrust</td><td>9.4</td></tr></tbody></table></div>
+<div class="warn"><b>Discrepancy — table vs narrative:</b> Table 12.1 me <strong>Braintrust 9.4</strong> hai, lekin narrative me do jagah <strong>9.2 aur 9.0</strong> bataya gaya hai. Table scores aur narrative scores — dono taraf jaise hain waise report ki gayi hain.</div>
+<p><strong>DeepEval</strong> — Python-first, G-Eval jaise judge scorers, CI-friendly. <strong>promptfoo</strong> — prompt testing aur red-teaming me strong, CLI-first. <strong>Langfuse</strong> — observability aur tracing me strong, self-host kar sakte ho. <strong>Braintrust</strong> — dataset management aur experiment tracking me strong.</p>
+<h3>Building vs Buying</h3>
+<p>Build karo agar evals tumhara <strong>differentiator</strong> hain ya requirements unique hain; buy karo agar <strong>time-to-value</strong> matter karta hai. Dono ka mix bhi practical hai — <strong>ek open-source harness + ek commercial observability tool</strong>.</p>
+<h3>Code described</h3>
+<p>Ek tool-selection helper jo har tool ko criteria weights ke hisaab se score karta hai (scorer support, CI integration, dataset management, observability, cost), aur ek comparison table generator jo scores ko <strong>weighted total</strong> me combine karta hai.</p>
+<figure class="fig"><div class="fig-body"><div class="bar-chart"><div class="bar-row"><span class="bar-lbl">DeepEval</span><span class="bar-track"><span class="bar-fill" style="width:93%"></span></span><span class="bar-val">$9.3/10</span></div><div class="bar-row"><span class="bar-lbl">promptfoo</span><span class="bar-track"><span class="bar-fill" style="width:87%"></span></span><span class="bar-val">$8.7/10</span></div><div class="bar-row"><span class="bar-lbl">Langfuse</span><span class="bar-track"><span class="bar-fill" style="width:89%"></span></span><span class="bar-val">$8.9/10</span></div><div class="bar-row"><span class="bar-lbl">Braintrust</span><span class="bar-track"><span class="bar-fill" style="width:94%"></span></span><span class="bar-val">$9.4/10</span></div></div></div><figcaption class="fig-cap"><b>Fig. 12-1</b> — Tool scores — 10-point rubric (Table 12.1)</figcaption></figure>
+<h3>Key Takeaways</h3>
+<ul>
+<li>Criteria pehle decide karo, phir tool choose karo.</li>
+<li>Mix karna bhi practical hai — build + buy.</li>
+</ul>
+<h3>Hands-On Project — Choose Your Tool Stack</h3>
+<p>Apne use case ke liye <strong>weighted criteria table</strong> banao aur chaar tools ko score karo.</p>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/ch11"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 11 — Cost and Latency of Eval Pipelines</span></a><a class="pn-btn" href="#/ch13"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 13 — Eval-Driven Development Workflow</span></a></nav></section>
+<section class="section" id="sec-ch13" data-chapter="1" data-url="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/" data-title="Ch 13 — Eval-Driven Development Workflow"><div class="sec-meta"><span class="num-chip">13</span><span class="sec-group">Workflow aur Project</span></div><h1>Ch 13 — Eval-Driven Development Workflow</h1><p class="lead">Evals ek one-time project nahi, ek daily practice hai — roz chalao, roz ek fix karo.</p>
+<h3>Why Evals Need a Daily Practice</h3>
+<p>Evals ek one-time project nahi hai — ek <strong>daily practice</strong> hai. Ek team jo roz evals run karta hai, regressions ko jaldi pakadta hai, prompts ko incrementally improve karta hai, aur quality ko steadily badhata hai.</p>
+<h3>The Daily Eval Loop</h3>
+<ul>
+<li><strong>Run the evals</strong> — daily smoke ya full set.</li>
+<li><strong>Review failures</strong> — naye failing cases dekho.</li>
+<li><strong>Fix one thing</strong> — ek hi cause par kaam karo.</li>
+<li><strong>Update the dataset</strong> — naye failures se golden cases add karo.</li>
+<li><strong>Record the result</strong> — scores log karo taaki trend dikhe.</li>
+</ul>
+<figure class="fig"><div class="fig-body"><div class="fig-box "><b>Run</b>Daily evals</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Review</b>Failing cases dekho</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Fix one thing</b>Ek cause par kaam</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Update dataset</b>Golden cases add karo</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Record</b>Scores log karo</div></div><figcaption class="fig-cap"><b>Fig. 13-1</b> — Daily loop — run, review, fix, update, record</figcaption></figure>
+<h3>Team Workflows</h3>
+<p>Evals ki <strong>ownership clear</strong> rakho — kaun dataset maintain karta hai, kaun thresholds set karta hai, kaun failures review karta hai. Eval results ko <strong>team standup ya weekly review</strong> me share karo. Har prompt change ke saath eval run ki aadat banao.</p>
+<h3>Numbers as given — jaise kitab me hain</h3>
+<div class="warn"><b>Discrepancy — daily loop duration:</b> Chapter me daily loop ka samay <strong>15 minutes aur 30 minutes</strong> — do alag jagah do alag figures diye gaye hain. Dono taraf report ki gayi hain.</div>
+<h3>Key Takeaways</h3>
+<ul>
+<li>Evals ko daily habit banao — one-time project nahi.</li>
+<li>Har din ek fix, har fix ke saath dataset update.</li>
+</ul>
+<h3>Hands-On Project — Start Your Daily Loop</h3>
+<p>Apni team ke liye ek <strong>daily eval routine</strong> likho — run, review, fix, update, record — aur use ek hafte tak follow karo.</p>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/ch12"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 12 — Tooling Landscape: DeepEval, promptfoo, Langfuse, Braintrust</span></a><a class="pn-btn" href="#/ch14"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 14 — Case Study: Taking a Flaky Agent to 99% Reliability</span></a></nav></section>
+<section class="section" id="sec-ch14" data-chapter="1" data-url="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/" data-title="Ch 14 — Case Study: Taking a Flaky Agent to 99% Reliability"><div class="sec-meta"><span class="num-chip">14</span><span class="sec-group">Workflow aur Project</span></div><h1>Ch 14 — Case Study: Taking a Flaky Agent to 99% Reliability</h1><p class="lead">SupportBot — paanch rounds me 68% se 99% tak, har round me ek fix.</p>
+<h3>The Case Study: SupportBot</h3>
+<p>SupportBot ek customer-support chatbot hai jo <strong>product documentation se answers</strong> deta hai. Team ne use eval-driven process se improve kiya — paanch rounds me, har round me evals run karke, failures dekhkar, aur ek fix karke.</p>
+<div class="tbl-cap">Table 14.1 — SupportBot improvement rounds (kitab me diya gaya)</div><div class="tbl-wrap"><table><thead><tr><th>Round</th><th>Pass rate</th><th>Key fix</th></tr></thead><tbody><tr><td>Round 0 (baseline)</td><td>68%</td><td>—</td></tr><tr><td>Round 1</td><td>78%</td><td>Retrieval chunking improve kiya</td></tr><tr><td>Round 2</td><td>84%</td><td>Prompt grounding add kiya</td></tr><tr><td>Round 3</td><td>90%</td><td>Judge calibration + dataset expansion</td></tr><tr><td>Round 4</td><td>95%</td><td>Guardrails + edge cases</td></tr><tr><td>Round 5 (final)</td><td>99%</td><td>Full pipeline polish</td></tr></tbody></table></div>
+<div class="warn"><b>Discrepancy — dataset size:</b> Chapter me dataset <strong>30 cases se 34 cases</strong> tak badhta bataya gaya hai, lekin round-wise sirf <strong>+2 cases</strong> ka addition detail me diya gaya hai — baaki ka hisaab text me nahi diya gaya.</div>
+<h3>Round by Round</h3>
+<p><strong>Round 0 — Baseline 68%:</strong> pehla eval — failures zyada tar retrieval ke the. <strong>Round 1 — 78%:</strong> chunking improve kiya, retrieval recall badha. <strong>Round 2 — 84%:</strong> prompt me grounding instructions add kiye, faithfulness badhi. <strong>Round 3 — 90%:</strong> judge calibrate kiya aur dataset expand kiya. <strong>Round 4 — 95%:</strong> guardrails aur edge cases handle kiye. <strong>Round 5 — 99%:</strong> final polish — poori pipeline ek saath kaam kar rahi thi.</p>
+<figure class="fig"><div class="fig-body"><div class="bar-chart"><div class="bar-row"><span class="bar-lbl">Round 0</span><span class="bar-track"><span class="bar-fill" style="width:68%"></span></span><span class="bar-val">$68%</span></div><div class="bar-row"><span class="bar-lbl">Round 1</span><span class="bar-track"><span class="bar-fill" style="width:78%"></span></span><span class="bar-val">$78%</span></div><div class="bar-row"><span class="bar-lbl">Round 2</span><span class="bar-track"><span class="bar-fill" style="width:84%"></span></span><span class="bar-val">$84%</span></div><div class="bar-row"><span class="bar-lbl">Round 3</span><span class="bar-track"><span class="bar-fill" style="width:90%"></span></span><span class="bar-val">$90%</span></div><div class="bar-row"><span class="bar-lbl">Round 4</span><span class="bar-track"><span class="bar-fill" style="width:95%"></span></span><span class="bar-val">$95%</span></div><div class="bar-row"><span class="bar-lbl">Round 5</span><span class="bar-track"><span class="bar-fill" style="width:99%"></span></span><span class="bar-val">$99%</span></div></div></div><figcaption class="fig-cap"><b>Fig. 14-1</b> — SupportBot — 68% se 99% tak</figcaption></figure>
+<h3>Lessons Learned</h3>
+<ul>
+<li>Har round me <strong>ek fix</strong> — multiple changes ek saath mat karo.</li>
+<li><strong>Eval pehle, fix baad me</strong> — bina measurement ke change mat karo.</li>
+<li>Dataset har round me badhao — naye failures se naye golden cases banao.</li>
+<li>Score ke saath <strong>failure type</strong> bhi track karo.</li>
+</ul>
+<h3>Key Takeaways</h3>
+<ul>
+<li>Eval-driven iteration kaam karta hai — 68% se 99% paanch rounds me.</li>
+<li>Discipline hi improvement ka engine hai.</li>
+</ul>
+<h3>Hands-On Project — Run Your Own Rounds</h3>
+<p>Apne system par <strong>paanch eval rounds</strong> chalao — har round me ek fix, score aur failure type record karo.</p>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/ch13"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 13 — Eval-Driven Development Workflow</span></a><a class="pn-btn" href="#/ch15"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 15 — Final Project: Complete Evalkit with CI and Dashboard</span></a></nav></section>
+<section class="section" id="sec-ch15" data-chapter="1" data-url="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/" data-title="Ch 15 — Final Project: Complete Evalkit with CI and Dashboard"><div class="sec-meta"><span class="num-chip">15</span><span class="sec-group">Workflow aur Project</span></div><h1>Ch 15 — Final Project: Complete Evalkit with CI and Dashboard</h1><p class="lead">Saare parts ek saath — dataset, harness, CI, guardrails, monitoring — ek complete eval system.</p>
+<h3>Putting It All Together</h3>
+<p>Is chapter me kitab ke saare concepts ek <strong>complete eval system</strong> me assemble hote hain — dataset, scorers, harness, CI, guardrails, monitoring, aur daily loop — ek saath kaam karte hue.</p>
+<figure class="fig"><div class="fig-body"><div class="fig-box "><b>Golden dataset</b>250 cases</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>evalkit harness</b>Scorers + runner</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>CI gate</b>Smoke har PR par</div><span class="fig-arrow">&rarr;</span><div class="fig-box blue"><b>Guardrails + monitoring</b>Live traffic</div><span class="fig-arrow">&rarr;</span><div class="fig-box "><b>Daily loop</b>Roz improve karo</div></div><figcaption class="fig-cap"><b>Fig. 15-1</b> — Complete eval system — saare parts ek saath</figcaption></figure>
+<h3>Building the Complete System</h3>
+<p>Ek complete system me ye parts hote hain: <strong>golden dataset</strong> (250 cases, train/dev/test split), <strong>evalkit harness</strong> (dataset loading, scorers, reporting), <strong>CI integration</strong> (smoke har PR par, full nightly), <strong>guardrails</strong> (PII, blocklist, JSON validity), aur <strong>monitoring</strong> (online evals, per-category dashboards). Har part ek doosre se connected hai — dataset CI ko feed karta hai, CI guardrails ko validate karta hai, monitoring dataset ko naye cases deta hai.</p>
+<div class="tbl-cap">Table 15.1 — Complete eval system checklist (kitab me diya gaya)</div><div class="tbl-wrap"><table><thead><tr><th>Component</th><th>Status</th></tr></thead><tbody><tr><td>Golden dataset (250 cases)</td><td>Ready</td></tr><tr><td>evalkit harness</td><td>Ready</td></tr><tr><td>CI smoke + nightly full</td><td>Ready</td></tr><tr><td>Guardrails (PII / blocklist / JSON)</td><td>Ready</td></tr><tr><td>Online monitoring dashboard</td><td>Ready</td></tr><tr><td>Daily eval loop</td><td>Ready</td></tr></tbody></table></div>
+<h3>Numbers as given — jaise kitab me hain</h3>
+<div class="warn"><b>Discrepancy — build time aur final score:</b> Complete system banane ka samay chapter me teen jagah teen tarah diya gaya hai — <strong>1.5 days, 3 hours, aur 4 hours</strong>. Final system score bhi do jagah alag hai — <strong>92% aur 88%</strong>. Sab taraf jaise hain waise report ki gayi hain.</div>
+<figure class="fig"><div class="fig-body"><div class="bar-chart"><div class="bar-row"><span class="bar-lbl">Final score (narrative A)</span><span class="bar-track"><span class="bar-fill" style="width:92%"></span></span><span class="bar-val">$92%</span></div><div class="bar-row"><span class="bar-lbl">Final score (narrative B)</span><span class="bar-track"><span class="bar-fill" style="width:88%"></span></span><span class="bar-val">$88%</span></div></div></div><figcaption class="fig-cap"><b>Fig. 15-2</b> — Final system score — 92% ya 88%, dono taraf report</figcaption></figure>
+<h3>Code described — complete system</h3>
+<p>Ek <strong>single entry-point script</strong> jo saare parts ko jodta hai: golden dataset load karta hai, evalkit run karta hai, scores ko threshold se compare karta hai, guardrail check chalata hai, aur ek <strong>summary report</strong> generate karta hai; aur ek deployment checklist jo pre-deploy evals, guardrail verification aur monitoring alerts ko confirm karti hai.</p>
+<div class="codeblock"><div class="codeblock-head"><span>Complete system entry point (notes se banaya gaya)</span><span>Python — notes se banaya gaya, verbatim nahi</span></div><pre>import subprocess, sys
+
+def run_eval_system(dataset=&quot;golden.jsonl&quot;, config=&quot;baseline.yaml&quot;):
+    result = subprocess.run(
+        [&quot;python&quot;, &quot;-m&quot;, &quot;evalkit&quot;, &quot;run&quot;,
+         &quot;--dataset&quot;, dataset, &quot;--config&quot;, config],
+        capture_output=True, text=True)
+    if result.returncode != 0:
+        print(&quot;Eval fail — deployment roko&quot;)
+        sys.exit(1)
+    print(&quot;Eval pass — deployment aage badhao&quot;)
+
+def pre_deploy_checklist():
+    checks = {
+        &quot;golden dataset ready&quot;: True,
+        &quot;CI smoke pass&quot;: True,
+        &quot;guardrails on&quot;: True,
+        &quot;monitoring alerts set&quot;: True,
+    }
+    for name, ok in checks.items():
+        print((&quot;OK  &quot; if ok else &quot;FAIL&quot;) + &quot;  &quot; + name)
+    return all(checks.values())
+
+# run_eval_system()  # deployment se pehle chalao</pre></div>
+<h3>Key Takeaways</h3>
+<ul>
+<li>Eval system ek connected whole hai — parts alag-alag nahi, ek saath kaam karte hain.</li>
+<li>Deploy se pehle evals, guardrails aur monitoring — teeno confirm karo.</li>
+</ul>
+<h3>Hands-On Project — Build Your Complete System</h3>
+<p>Apna complete eval system banao — <strong>dataset, harness, CI, guardrails, monitoring</strong> — aur is chapter ki checklist se verify karo.</p>
+<h3>What's Next</h3>
+<p>Ab tumhare paas evals ka poora toolkit hai — metrics, judges, datasets, CI, guardrails aur daily practice. Agla kadam: <strong>apne system par evals chalao, aur roz improve karo</strong>.</p>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/ch14"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 14 — Case Study: Taking a Flaky Agent to 99% Reliability</span></a><a class="pn-btn" href="#/appendix"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Appendix — Metrics Reference and Dataset Templates</span></a></nav></section>
+<section class="section" id="sec-appendix" data-chapter="1" data-url="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/" data-title="Appendix — Metrics Reference and Dataset Templates"><div class="sec-meta"><span class="num-chip">16</span><span class="sec-group">Workflow aur Project</span></div><h1>Appendix — Metrics Reference and Dataset Templates</h1><p class="lead">Kitab ka quick-reference — saare metrics aur dataset templates ek jagah. Reader me maujood hai, lekin kitab ke dono TOCs se missing hai.</p>
+<p class="note"><strong>Appendix ka note:</strong> Ye appendix reader me maujood hai, lekin kitab ke <strong>dono TOCs se missing hai</strong> — na front-matter TOC me hai, na chapter-end TOC me. Is SPA me ise ek poora section banaya gaya hai, taaki kuch bhi chhute nahi.</p>
+<h3>Metrics Reference</h3>
+<p>Appendix kitab ke saare metrics ko ek jagah summarize karta hai — har metric ka naam, kya measure karta hai, aur kis chapter me detail hai.</p>
+<div class="tbl-cap">Table A.1 — Metrics reference (kitab me diya gaya)</div><div class="tbl-wrap"><table><thead><tr><th>Metric</th><th>Kya measure karta hai</th><th>Chapter</th></tr></thead><tbody><tr><td>Exact Match</td><td>Output expected se exactly match</td><td>2</td></tr><tr><td>Pass Rate</td><td>Cases ka share jo pass hue</td><td>2</td></tr><tr><td>Rubric Score</td><td>Multi-criterion quality score</td><td>2</td></tr><tr><td>Agreement Rate</td><td>Judge aur human kitna agree karte hain</td><td>4</td></tr><tr><td>Recall@k / Precision@k</td><td>Retrieval quality</td><td>7</td></tr><tr><td>MRR</td><td>Pehle relevant document ka rank</td><td>7</td></tr><tr><td>Faithfulness</td><td>Claims context se supported hain</td><td>7</td></tr><tr><td>Answer Relevance</td><td>Jawab sawal ka jawab deta hai</td><td>7</td></tr><tr><td>Trajectory Accuracy</td><td>Agent steps reference se match</td><td>8</td></tr><tr><td>Tool-Call Accuracy</td><td>Sahi tool, sahi arguments</td><td>8</td></tr></tbody></table></div>
+<h3>Dataset Templates</h3>
+<p>Appendix dataset templates deta hai — har template me fields, example row aur recommended size diya gaya hai.</p>
+<div class="tbl-cap">Table A.2 — Dataset templates (kitab me diya gaya)</div><div class="tbl-wrap"><table><thead><tr><th>Template</th><th>Fields</th><th>Recommended size</th></tr></thead><tbody><tr><td>Golden dataset</td><td>input, expected_output, category, notes</td><td>250 cases</td></tr><tr><td>Smoke dataset</td><td>input, expected_output (subset)</td><td>10–20 cases</td></tr><tr><td>RAG dataset</td><td>question, relevant_docs, expected_answer</td><td>50 cases</td></tr><tr><td>Agent dataset</td><td>goal, reference_trajectory, expected_outcome</td><td>20 tasks</td></tr><tr><td>Labeling batch</td><td>item, annotator, label, notes</td><td>100 items</td></tr></tbody></table></div>
+<h3>Code described — template files</h3>
+<p>Ek <strong>golden.jsonl template</strong> — har line ek JSON object hoti hai jisme <code>input</code>, <code>expected_output</code>, <code>category</code> aur <code>notes</code> fields hote hain; ek <strong>smoke.jsonl</strong> jo golden dataset ka 10–20 case subset hai; aur ek <strong>rag.jsonl template</strong> jisme <code>question</code>, <code>relevant_docs</code> (document ids ki list) aur <code>expected_answer</code> fields hote hain.</p>
+<div class="codeblock"><div class="codeblock-head"><span>golden.jsonl template (notes se banaya gaya)</span><span>Python — notes se banaya gaya, verbatim nahi</span></div><pre>{&quot;input&quot;: &quot;How do I reset my password?&quot;, &quot;expected_output&quot;: &quot;Settings &gt; Security &gt; Reset password&quot;, &quot;category&quot;: &quot;account&quot;, &quot;notes&quot;: &quot;exact match&quot;}
+{&quot;input&quot;: &quot;What is my refund status?&quot;, &quot;expected_output&quot;: &quot;Refund is in progress&quot;, &quot;category&quot;: &quot;billing&quot;, &quot;notes&quot;: &quot;contains check&quot;}
+{&quot;input&quot;: &quot;Summarise this ticket in one line.&quot;, &quot;expected_output&quot;: &quot;&quot;, &quot;category&quot;: &quot;summary&quot;, &quot;notes&quot;: &quot;judge scored&quot;}</pre></div>
+<h3>Key Takeaways</h3>
+<ul>
+<li>Metrics aur templates ek jagah — ye appendix kitab ka quick-reference hai.</li>
+<li>Har naye eval ke liye inhi templates se shuru karo.</li>
+</ul>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/ch15"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 15 — Final Project: Complete Evalkit with CI and Dashboard</span></a><a class="pn-btn" href="#/lab1"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Lab 1 — Exact Match Scorer + Pass Rate</span></a></nav></section>
+<section class="section" id="sec-lab1" data-lab="1" data-title="Lab 1 — Exact Match Scorer + Pass Rate Calculator"><div class="sec-meta"><span class="num-chip lab-chip">01</span><span class="sec-group">Labs — Try It Yourself</span></div><h1>Lab 1 — Exact Match Scorer + Pass Rate Calculator</h1><p>Apne outputs ko expected answers se compare karo — <strong>exact match</strong> aur <strong>pass rate</strong> ek saath. Case format: ek line per case, <code>output ||| expected</code> (pipe-pipe-pipe se alag karo).</p>
+<div class="lab-controls">
+<label>Test cases (output ||| expected — ek line per case)</label>
+<textarea id="lab1-input" rows="7">Reset your password in Settings. ||| Reset your password in Settings.
+The refund is in progress. ||| Refund is in progress.
+Hello! How can I help? ||| Hello! How can I help?</textarea>
+<button onclick="window.runLab1()">Score chalao</button>
+</div>
+<div id="lab1-out" class="lab-out">Score chalao — exact match aur pass rate yahan dikhega.</div>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div>
+<nav class="pn-nav"><a class="pn-btn" href="#/appendix"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Appendix — Metrics Reference and Dataset Templates</span></a><a class="pn-btn" href="#/lab2"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Lab 2 — Scorer Library + AllOf / AnyOf</span></a></nav></section>
+<section class="section" id="sec-lab2" data-lab="1" data-title="Lab 2 — Scorer Library + AllOf / AnyOf Composer"><div class="sec-meta"><span class="num-chip lab-chip">02</span><span class="sec-group">Labs — Try It Yourself</span></div><h1>Lab 2 — Scorer Library + AllOf / AnyOf Composer</h1><p>Ek hi output ko chaar scorers se check karo — <strong>Exact Match, Regex, JSON Validity, aur Contains</strong> — phir unhe <strong>AllOf</strong> (sab pass hone chahiye) ya <strong>AnyOf</strong> (koi ek pass ho) me combine karo.</p>
+<div class="lab-controls">
+<label>Output (test karne ke liye)</label>
+<textarea id="lab2-out" rows="4">{"status": "ok", "refund": "in progress"}</textarea>
+<label>Expected / contains text</label>
+<input id="lab2-exp" value="refund" />
+<label>Regex pattern (jaise: ^\{.*\}$)</label>
+<input id="lab2-re" value="^\{.*\}$" />
+<label>Combination</label>
+<select id="lab2-mode"><option value="all">AllOf — sab pass hone chahiye</option><option value="any">AnyOf — koi ek pass ho</option></select>
+<button onclick="window.runLab2()">Scorers chalao</button>
+</div>
+<div id="lab2-out2" class="lab-out">Scorers chalao — har scorer ka result yahan dikhega.</div>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div>
+<nav class="pn-nav"><a class="pn-btn" href="#/lab1"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Lab 1 — Exact Match Scorer + Pass Rate</span></a><a class="pn-btn" href="#/lab3"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Lab 3 — RAG Metrics Calculator</span></a></nav></section>
+<section class="section" id="sec-lab3" data-lab="1" data-title="Lab 3 — RAG Metrics Calculator (Recall@k, Precision@k, MRR)"><div class="sec-meta"><span class="num-chip lab-chip">03</span><span class="sec-group">Labs — Try It Yourself</span></div><h1>Lab 3 — RAG Metrics Calculator (Recall@k, Precision@k, MRR)</h1><p>Retrieval quality measure karo — <strong>Recall@k, Precision@k aur MRR</strong>. Retrieved document ids comma se alag karo; relevant ids bhi comma se alag karo.</p>
+<div class="lab-controls">
+<label>Retrieved doc ids (comma se alag, order me)</label>
+<input id="lab3-ret" value="d1, d3, d2, d7, d9" />
+<label>Relevant doc ids (comma se alag)</label>
+<input id="lab3-rel" value="d1, d2, d3, d4, d5" />
+<label>k</label>
+<input id="lab3-k" type="number" value="5" min="1" max="20" />
+<button onclick="window.runLab3()">Metrics compute karo</button>
+</div>
+<div id="lab3-out" class="lab-out">Metrics compute karo — recall@k, precision@k aur MRR yahan dikhega.</div>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div>
+<nav class="pn-nav"><a class="pn-btn" href="#/lab2"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Lab 2 — Scorer Library + AllOf / AnyOf</span></a><a class="pn-btn" href="#/lab4"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Lab 4 — LLM Judge Calibrator</span></a></nav></section>
+<section class="section" id="sec-lab4" data-lab="1" data-title="Lab 4 — LLM Judge Calibrator (Agreement Rate)"><div class="sec-meta"><span class="num-chip lab-chip">04</span><span class="sec-group">Labs — Try It Yourself</span></div><h1>Lab 4 — LLM Judge Calibrator (Agreement Rate)</h1><p>Apne LLM judge ko human labels ke against calibrate karo — <strong>agreement rate</strong> compute karo aur dekho judge <strong>harsh hai ya lenient</strong>. Har line: <code>judge_score ||| human_score</code> (0–1 scale).</p>
+<div class="lab-controls">
+<label>Judge vs human scores (judge ||| human — ek line per case)</label>
+<textarea id="lab4-input" rows="7">0.9 ||| 1.0
+0.7 ||| 0.6
+0.8 ||| 0.8
+0.4 ||| 0.7
+0.9 ||| 0.9
+0.6 ||| 0.5</textarea>
+<label>Tolerance (itna farak ho to bhi agree mano)</label>
+<input id="lab4-tol" type="number" step="0.05" value="0.1" min="0" max="0.5" />
+<button onclick="window.runLab4()">Calibrate karo</button>
+</div>
+<div id="lab4-out" class="lab-out">Calibrate karo — agreement rate aur judge bias yahan dikhega.</div>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div>
+<nav class="pn-nav"><a class="pn-btn" href="#/lab3"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Lab 3 — RAG Metrics Calculator</span></a><a class="pn-btn" href="#/lab5"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Lab 5 — Cost & Latency Estimator</span></a></nav></section>
+<section class="section" id="sec-lab5" data-lab="1" data-title="Lab 5 — Cost &amp; Latency Estimator"><div class="sec-meta"><span class="num-chip lab-chip">05</span><span class="sec-group">Labs — Try It Yourself</span></div><h1>Lab 5 — Cost & Latency Estimator</h1><p>Apne eval run ki <strong>cost aur latency</strong> estimate karo — generation + judge, dono. Prices per 1,000 tokens me daalo.</p>
+<div class="lab-controls">
+<label>Cases ki sankhya</label>
+<input id="lab5-n" type="number" value="250" min="1" />
+<label>Generation — input tokens per case</label>
+<input id="lab5-gi" type="number" value="400" min="0" />
+<label>Generation — output tokens per case</label>
+<input id="lab5-go" type="number" value="150" min="0" />
+<label>Judge — input tokens per case</label>
+<input id="lab5-ji" type="number" value="800" min="0" />
+<label>Judge — output tokens per case</label>
+<input id="lab5-jo" type="number" value="50" min="0" />
+<label>Price — input, per 1,000 tokens ($)</label>
+<input id="lab5-pi" type="number" step="0.0001" value="0.005" min="0" />
+<label>Price — output, per 1,000 tokens ($)</label>
+<input id="lab5-po" type="number" step="0.0001" value="0.015" min="0" />
+<label>Latency per case (seconds)</label>
+<input id="lab5-lat" type="number" step="0.1" value="2" min="0" />
+<button onclick="window.runLab5()">Estimate karo</button>
+</div>
+<div id="lab5-out" class="lab-out">Estimate karo — total cost aur latency yahan dikhega.</div>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div>
+<nav class="pn-nav"><a class="pn-btn" href="#/lab4"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Lab 4 — LLM Judge Calibrator</span></a><a class="pn-btn" href="#/lab6"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Lab 6 — CI Regression Gate Simulator</span></a></nav></section>
+<section class="section" id="sec-lab6" data-lab="1" data-title="Lab 6 — CI Regression Gate Simulator"><div class="sec-meta"><span class="num-chip lab-chip">06</span><span class="sec-group">Labs — Try It Yourself</span></div><h1>Lab 6 — CI Regression Gate Simulator</h1><p>CI gate simulate karo — <strong>baseline score, current score, threshold aur allowed drop</strong> daalo, aur dekho gate <strong>PASS karega ya FAIL</strong>. Kitab ka example: 0.85 se 0.78, drop 0.07 — tolerance 0.05 se zyada, isliye FAIL.</p>
+<div class="lab-controls">
+<label>Baseline score</label>
+<input id="lab6-base" type="number" step="0.01" value="0.85" min="0" max="1" />
+<label>Current score</label>
+<input id="lab6-now" type="number" step="0.01" value="0.78" min="0" max="1" />
+<label>Minimum threshold</label>
+<input id="lab6-thr" type="number" step="0.01" value="0.80" min="0" max="1" />
+<label>Allowed drop (tolerance)</label>
+<input id="lab6-tol" type="number" step="0.01" value="0.05" min="0" max="0.5" />
+<button onclick="window.runLab6()">Gate check karo</button>
+</div>
+<div id="lab6-out" class="lab-out">Gate check karo — PASS/FAIL aur wajah yahan dikhega.</div>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div>
+<nav class="pn-nav"><a class="pn-btn" href="#/lab5"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Lab 5 — Cost & Latency Estimator</span></a><a class="pn-btn" href="#/lab7"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Lab 7 — SupportBot Round Simulator</span></a></nav></section>
+<section class="section" id="sec-lab7" data-lab="1" data-title="Lab 7 — SupportBot Round Simulator"><div class="sec-meta"><span class="num-chip lab-chip">07</span><span class="sec-group">Labs — Try It Yourself</span></div><h1>Lab 7 — SupportBot Round Simulator</h1><p>SupportBot ke paanch rounds simulate karo — <strong>har round me ek fix</strong> choose karo aur pass rate ko <strong>68% se 99%</strong> tak badhte dekho. Har round ke liye sahi fix chuno.</p>
+<div class="lab-controls">
+<label>Round 1 fix — retrieval recall badhane ke liye</label>
+<select id="lab7-r1"><option value="chunk">Chunking improve karo</option><option value="prompt">Prompt rewrite karo</option><option value="judge">Judge change karo</option></select>
+<label>Round 2 fix — faithfulness badhane ke liye</label>
+<select id="lab7-r2"><option value="ground">Prompt me grounding instructions add karo</option><option value="chunk">Chunking improve karo</option><option value="guard">Guardrails add karo</option></select>
+<label>Round 3 fix — judge reliability ke liye</label>
+<select id="lab7-r3"><option value="calib">Judge calibrate karo + dataset expand karo</option><option value="guard">Guardrails add karo</option><option value="prompt">Prompt rewrite karo</option></select>
+<label>Round 4 fix — edge cases ke liye</label>
+<select id="lab7-r4"><option value="guard">Guardrails + edge cases handle karo</option><option value="chunk">Chunking improve karo</option><option value="calib">Judge calibrate karo</option></select>
+<label>Round 5 fix — final polish</label>
+<select id="lab7-r5"><option value="polish">Full pipeline polish</option><option value="chunk">Chunking improve karo</option><option value="prompt">Prompt rewrite karo</option></select>
+<button onclick="window.runLab7()">Rounds chalao</button>
+</div>
+<div id="lab7-out" class="lab-out">Rounds chalao — har round ka pass rate yahan dikhega.</div>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div>
+<nav class="pn-nav"><a class="pn-btn" href="#/lab6"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Lab 6 — CI Regression Gate Simulator</span></a><a class="pn-btn" href="#/lab8"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Lab 8 — Tool Chooser + Dataset Builder</span></a></nav></section>
+<section class="section" id="sec-lab8" data-lab="1" data-title="Lab 8 — Tool Chooser + Golden Dataset Builder"><div class="sec-meta"><span class="num-chip lab-chip">08</span><span class="sec-group">Labs — Try It Yourself</span></div><h1>Lab 8 — Tool Chooser + Golden Dataset Builder</h1><p>Do tools ek saath — <strong>(A)</strong> apne criteria ke weights se chaar eval tools ko score karo (Table 12.1 ke overall scores ke saath; per-criterion scores illustrative hain, kitab ke tool descriptions se liye gaye hain), aur <strong>(B)</strong> golden dataset ka <strong>250-case split</strong> banao (train 80, dev 70, test 50, holdout 50).</p>
+<div class="lab-controls">
+<label>Criteria weight — Scorer support (0–10)</label>
+<input id="lab8-w1" type="number" value="9" min="0" max="10" />
+<label>Criteria weight — CI integration (0–10)</label>
+<input id="lab8-w2" type="number" value="8" min="0" max="10" />
+<label>Criteria weight — Dataset management (0–10)</label>
+<input id="lab8-w3" type="number" value="7" min="0" max="10" />
+<label>Criteria weight — Observability (0–10)</label>
+<input id="lab8-w4" type="number" value="8" min="0" max="10" />
+<label>Golden dataset — total cases</label>
+<input id="lab8-n" type="number" value="250" min="4" />
+<button onclick="window.runLab8()">Tool choose karo + dataset banao</button>
+</div>
+<div id="lab8-out" class="lab-out">Tool choose karo — weighted ranking aur dataset split yahan dikhega.</div>
+<div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/lab7"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Lab 7 — SupportBot Round Simulator</span></a><a class="pn-btn" href="#/faqs"><span class="pn-label">Agla &rarr;</span><span class="pn-title">FAQs — Interview Sawal-Jawab</span></a></nav></section>
+<section class="section" id="sec-faqs" data-title="FAQs — Interview Sawal-Jawab"><div class="sec-meta"><span class="num-chip">25</span><span class="sec-group">End Matter</span></div><h1>FAQs — Interview Sawal-Jawab</h1><p class="lead">Current-era interviews ke liye <strong>36 sawal-jawab</strong> — har chapter se, kitab ke concepts, numbers aur examples par based. Har jawab khud me poora hai.</p><div class="faq-list"><div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">1. Eval kya hota hai, aur LLM systems ke liye ye zaroori kyun hai?</button><div class="faq-a">Eval ek structured test hai jo LLM system ke output ko expected ya desired behaviour se compare karta hai. Ye zaroori hai kyunki LLM outputs probabilistic hote hain — bina evals ke tumhe pata hi nahi chalega ki system kitna achha kaam kar raha hai, ya ek change ne use behtar banaya ya kharab.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">2. LLM-as-judge ka matlab kya hai?</button><div class="faq-a">LLM-as-judge ka matlab hai ek LLM ko scorer ke roop me istemal karna — wo output ko rubric ke against grade karta hai. Ye un qualities ke liye useful hai jinhe rules se measure nahi kiya ja sakta, jaise tone, nuance ya summary quality.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">3. Exact match scorer kab istemal karna chahiye?</button><div class="faq-a">Jab expected output ek fixed value ho — jaise ek category, ek code, ek number, ya ek short factual answer. Exact match deterministic aur cheap hota hai, lekin paraphrase ko fail kar deta hai.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">4. Pass rate kya hai, aur ise kaise compute karte hain?</button><div class="faq-a">Pass rate wo share hai jo cases pass hue — passed cases divided by total cases. Ye system quality ka sabse simple summary metric hai, aur SupportBot case study me yahi metric 68% se 99% tak track kiya gaya.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">5. Golden dataset kya hota hai?</button><div class="faq-a">Golden dataset ek curated, labeled set hota hai jo system ke expected behaviour ko represent karta hai. Kitab ka recommended size 250 cases hai — train 80, dev 70, test 50, holdout 50 — aur ise versioned aur protected rakha jata hai.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">6. Dataset ko train, dev aur test me kyun split karte hain?</button><div class="faq-a">Train set se system develop karo, dev set se tune karo, aur test set sirf final verification ke liye rakho. Agar test set par baar-baar tune karoge to wo bhi overfit ho jayega aur uska signal khatm ho jayega.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">7. Eval harness (evalkit) kya karta hai?</button><div class="faq-a">Eval harness dataset load karta hai, har case par system chalata hai, scorers apply karta hai, results aggregate karta hai, aur ek report generate karta hai. Kitab ka evalkit ek chhota Python harness hai — dataset loading, scorer registry, runner aur reporting, chaar modules me.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">8. Rubric scorer kya hota hai?</button><div class="faq-a">Rubric scorer ek judge ko ek criteria list deta hai — har criterion ka weight aur scale — aur judge har criterion ko score karta hai. Weighted average se final score banta hai. Ye summary aur open-ended outputs ke liye useful hai.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">9. LLM judge ko calibrate kaise karte hain?</button><div class="faq-a">Judge ke scores ko human labels ke against compare karo — agreement rate compute karo, aur dekho judge harsh hai ya lenient. Agreement 0.80 se upar achha mana jata hai. Low agreement par rubric tighten karo ya judge prompt revise karo.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">10. Judge bias kya hota hai, aur ise kaise detect karte hain?</button><div class="faq-a">Judge bias wo systematic tendency hai jo judge ki hoti hai — jaise verbose answers ko zyada score dena, ya apne hi model ke outputs ko prefer karna. Ise detect karne ke liye judge scores ko human labels se compare karo aur disagreement patterns dekho.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">11. Prompt regression kya hota hai?</button><div class="faq-a">Prompt regression tab hota hai jab ek chhoti prompt change, model version change, ya data change scores ko kai points hila deta hai bina kisi code change ke. Isiliye prompts ko code ki tarah treat karna chahiye — har change par tests chalao.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">12. CI me evals kaise add karte hain?</button><div class="faq-a">Ek chhota smoke set (10–20 cases) har pull request par chalao, aur full set (100+ cases) nightly. Regression par merge block karo. Threshold aur allowed drop (jaise 0.05) define karo, aur score delta ko PR comment me post karo.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">13. Flaky eval kya hota hai, aur ise kaise handle karte hain?</button><div class="faq-a">Flaky eval wo hai jo same code par kabhi pass kabhi fail hota hai — LLM outputs vary karte hain. Ise handle karne ke liye deterministic settings (temperature 0, fixed seed) istemal karo, tolerance bands rakho, aur failing test ko fail mark karne se pehle ek baar dobara chalao.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">14. RAG evaluation normal eval se alag kyun hai?</button><div class="faq-a">Kyunki RAG do jagah galat ho sakta hai — retrieval (galat documents) ya generation (sahi documents ka galat istemal). Ek single end-to-end score nahi bata sakta ki kaunsa hissa toota hai, isliye retrieval aur generation ko alag-alag measure karna padta hai.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">15. Recall@k aur Precision@k me kya farak hai?</button><div class="faq-a">Recall@k batata hai ki relevant documents me se kitne top k me retrieved hue; Precision@k batata hai ki retrieved documents me se kitne relevant the. Dono saath me retrieval quality ka poora picture dete hain.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">16. MRR kya measure karta hai?</button><div class="faq-a">MRR — Mean Reciprocal Rank — pehle relevant document ke rank ka 1/rank ka average hota hai. Ye batata hai ki relevant document kitni jaldi milta hai, sirf milta hai ya nahi, ye nahi.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">17. Faithfulness aur answer relevance me kya farak hai?</button><div class="faq-a">Faithfulness check karta hai ki jawab ka har claim retrieved context se supported hai ya nahi; answer relevance check karta hai ki jawab asal me sawal ka jawab deta hai ya nahi. Ek answer faithful ho sakta hai lekin irrelevant, ya relevant ho sakta hai lekin unfaithful.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">18. RAG failures ko kaise diagnose karte hain?</button><div class="faq-a">Failures ko teen hisso me baanto — retrieval, generation, aur context/chunking. Kitab ke diagnostic split ke hisaab se 55% failures retrieval ke hain, 25% generation ke, aur 20% context ke. Jo stage toota hai, use fix karo.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">19. Agent evaluation single-answer eval se mushkil kyun hai?</button><div class="faq-a">Kyunki agent ka output ek sequence of steps hota hai, ek single answer nahi. Final answer galat reasons se sahi ho sakta hai, ya achhe steps ke bawjood galat ho sakta hai. Evaluation ko path dekhna chahiye, sirf destination nahi.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">20. Trajectory evaluation kya hoti hai?</button><div class="faq-a">Trajectory evaluation agent ke poore step sequence ko score karti hai — kya agent ne sahi steps, sensible order me, bina unnecessary steps liye. Metrics me trajectory length, step accuracy aur reference trajectory se match shamil hain.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">21. Tool-call evaluation me kya check karte hain?</button><div class="faq-a">Kya agent ne sahi tool, sahi arguments ke saath call kiya, aur tool ke result ko sahi handle kiya. Common failures: galat tool, missing argument, galat argument value, tool error ignore karna, aur aise tool ko call karna jo exist hi nahi karta.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">22. Multi-turn evaluation kyun zaroori hai?</button><div class="faq-a">Kyunki agent ek turn me pass ho sakta hai lekin teen turns me fail ho sakta hai — kitab ke example me pehle turn me 80% success, teen turns me sirf 60%. Context yaad rakhna, clarifying questions poochhna aur repeat na karna — ye sab multi-turn me test hota hai.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">23. Simulated users kya hote hain?</button><div class="faq-a">Simulated user ek LLM hota hai jo user ki bhoomika nibhata hai — scripted goal ke saath multi-turn conversations chalata hai. Ye human testers se saste hain, lekin unrealistic ho sakte hain, isliye ek sample ko real humans se validate karna chahiye.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">24. Human annotation abhi bhi kyun zaroori hai?</button><div class="faq-a">Kyunki humans quality ke liye ground truth hain jo rule me nahi badli ja sakti — nuance, tone, safety, domain correctness. LLM judges humans ke against calibrate hote hain, ulta nahi.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">25. Inter-annotator agreement kya batata hai?</button><div class="faq-a">Ye batata hai ki do annotators kitna agree karte hain — simple percent agreement aur kappa se measure hota hai. Low agreement ka matlab usually unclear guidelines hota hai, kharab annotators nahi.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">26. Annotation task design karte waqt kya dhyan rakhen?</button><div class="faq-a">Clear guidelines examples ke saath likho, ek baar me ek decision rakho, ek &#x27;cannot tell / ambiguous&#x27; option include karo, aur scale karne se pehle 20–50 items par pilot karo.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">27. Labeling kab automate karna chahiye?</button><div class="faq-a">Jab agreement high ho aur task stable ho. Humans ko edge cases, disagreements aur nayi categories ke liye rakho. Ek hybrid loop — LLM pehle label kare, human sample aur saare disagreements review kare — practical default hai.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">28. Offline aur online evals me kya farak hai?</button><div class="faq-a">Offline evals ek fixed dataset istemal karte hain aur batate hain ki change behtar hai ya nahi; online evals live production traffic ko score karte hain aur batate hain ki live system abhi bhi achha hai ya nahi. Dono chahiye.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">29. Production traffic ko sample kaise karte hain?</button><div class="faq-a">Sab kuch score mat karo — jaise 5% traffic, category aur risk ke hisaab se stratified, high-risk categories ko zyada heavily sample karo. Input, output aur scores ko log karo, PII hatakar, taaki failures ko replay kiya ja sake.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">30. Guardrails kya hote hain, aur unhe bhi evaluate kyun karte hain?</button><div class="faq-a">Guardrails real-time checks hote hain — disallowed content block ya rewrite karna, PII leakage check karna, format/JSON validity check karna. Ek zyada strict guardrail achhe answers block karta hai; zyada loose kharab answers jaane deta hai. Isiliye guardrails ko bhi kisi aur component ki tarah score kiya jata hai.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">31. Eval cost ko kaise control karte hain?</button><div class="faq-a">Sample karo (poora dataset nahi), cache karo (same inputs dobara evaluate mat karo), cheap scorers pehle chalao, cheaper judge model istemal karo, aur judge calls ko batch karo. Judge cost aksar generation cost se zyada hoti hai.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">32. Eval tool choose karte waqt kya dekhen?</button><div class="faq-a">Scorer support, CI integration, dataset management, observability (tracing), cost, aur self-hosting vs cloud. Kitab char tools compare karta hai — DeepEval 9.3, promptfoo 8.7, Langfuse 8.9, Braintrust 9.4 (Table 12.1).</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">33. Daily eval loop kya hota hai?</button><div class="faq-a">Roz evals chalao, failures review karo, ek cheez fix karo, dataset update karo, aur result record karo. Evals ek one-time project nahi, ek daily practice hai.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">34. SupportBot case study se sabse bada lesson kya hai?</button><div class="faq-a">Eval-driven iteration kaam karta hai — paanch rounds me pass rate 68% se 99% tak gaya. Har round me ek hi fix karo, eval pehle chalao, aur dataset har round me badhao.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">35. Complete eval system banane me kitna samay lagta hai?</button><div class="faq-a">Kitab me teen alag figures diye gaye hain — 1.5 days, 3 hours, aur 4 hours — aur final score bhi do jagah alag hai, 92% aur 88%. Ye discrepancy is SPA me dono taraf report ki gayi hai, reconcile nahi ki gayi.</div></div>
+<div class="faq-item" data-faq="1"><button class="faq-q" onclick="this.nextElementSibling.classList.toggle('open');">36. Appendix kitab ke dono TOCs se missing kyun hai, aur isme kya hai?</button><div class="faq-a">Appendix reader me maujood hai lekin kitab ke dono TOCs se missing hai. Isme metrics reference (Table A.1) aur dataset templates (Table A.2) hain — golden dataset, smoke dataset, RAG dataset, agent dataset aur labeling batch ke templates.</div></div></div><div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/lab8"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Lab 8 — Tool Chooser + Dataset Builder</span></a><a class="pn-btn" href="#/trust"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Trust Check — Sab kuch cover hai?</span></a></nav></section>
+<section class="section" id="sec-trust" data-title="Trust Check — Sab kuch cover hai?"><div class="sec-meta"><span class="num-chip">26</span><span class="sec-group">End Matter</span></div><h1>Trust Check — Sab kuch cover hai?</h1><p class="lead">Ye section live gin kar batata hai ki is SPA me kitab ka kitna content hai. <strong>Self-check button</strong> dabao — ye page ko scan karke PASS ya FAIL deta hai, placeholder FAQs aur personal names bhi check karta hai.</p><div class="tc-cards"><div class="tc-card"><div class="tc-num" id="tc-sections">–</div><div class="tc-lbl">Chapter sections</div></div><div class="tc-card"><div class="tc-num" id="tc-sidebar">–</div><div class="tc-lbl">Sidebar entries</div></div><div class="tc-card"><div class="tc-num" id="tc-sources">–</div><div class="tc-lbl">Source boxes</div></div><div class="tc-card"><div class="tc-num" id="tc-figures">–</div><div class="tc-lbl">Figures</div></div><div class="tc-card"><div class="tc-num" id="tc-tables">–</div><div class="tc-lbl">Tables</div></div><div class="tc-card"><div class="tc-num" id="tc-labs">–</div><div class="tc-lbl">Labs</div></div><div class="tc-card"><div class="tc-num" id="tc-faqs">–</div><div class="tc-lbl">FAQs</div></div></div><button class="run-check" id="run-check" onclick="runTrustCheck()">Self-check chalao</button><div class="check-result" id="check-result" hidden></div><h3>Cross-check — kitab ki Table of Contents se</h3><div class="tbl-wrap"><table><thead><tr><th>Kitab ka hissa</th><th>Is SPA me</th><th>Kahan</th></tr></thead><tbody><tr><td>Preface</td><td><span class="tc-ok">✓ Cover</span></td><td>Section 00 — eval loop, reading order, 15 chapters + Appendix, Fig. P-1</td></tr><tr><td>Ch 1 — Why Evals Are the Missing Discipline</td><td><span class="tc-ok">✓ Cover</span></td><td>Section 01 — invisible failures, 40% → 62%, 38 out of 40, Fig. 1-1 aur 1-2</td></tr><tr><td>Ch 2 — Anatomy of an Eval: Datasets, Scorers, and Runners</td><td><span class="tc-ok">✓ Cover</span></td><td>Section 02 — evalkit harness, pass rate, Fig. 2-1 aur 2-2</td></tr><tr><td>Ch 3 — Building Golden Datasets</td><td><span class="tc-ok">✓ Cover</span></td><td>Section 03 — 250 cases (80/70/50/50), Fig. 3-1 aur 3-2</td></tr><tr><td>Ch 4 — Deterministic Scorers</td><td><span class="tc-ok">✓ Cover</span></td><td>Section 04 — exact match, regex, JSON, contains, AllOf/AnyOf, Fig. 4-1 aur 4-2</td></tr><tr><td>Ch 5 — LLM-as-Judge: Design, Calibration, and Bias</td><td><span class="tc-ok">✓ Cover</span></td><td>Section 05 — rubrics, calibration, bias, Fig. 5-1 aur 5-2</td></tr><tr><td>Ch 6 — Prompt Regression Testing and CI Integration</td><td><span class="tc-ok">✓ Cover</span></td><td>Section 06 — smoke 10–20, full 100+, threshold 0.80, drop 0.05, Fig. 6-1 aur 6-2</td></tr><tr><td>Ch 7 — Evaluating RAG: Retrieval and Generation Metrics</td><td><span class="tc-ok">✓ Cover</span></td><td>Section 07 — recall@k, MRR, faithfulness, 55/25/20 split, Fig. 7-1 aur 7-2</td></tr><tr><td>Ch 8 — Evaluating Agents: Trajectories, Tool Calls, and Multi-Turn</td><td><span class="tc-ok">✓ Cover</span></td><td>Section 08 — trajectory, tool-call, multi-turn 80% → 60%, Fig. 8-1 aur 8-2</td></tr><tr><td>Ch 9 — Human-in-the-Loop Annotation and Labeling Ops</td><td><span class="tc-ok">✓ Cover</span></td><td>Section 09 — agreement, kappa, pilot 20–50, Fig. 9-1 aur 9-2</td></tr><tr><td>Ch 10 — Production: Online Evals, Sampling, and Guardrails</td><td><span class="tc-ok">✓ Cover</span></td><td>Section 10 — 5% sampling, guardrails, alerting, Fig. 10-1 aur 10-2</td></tr><tr><td>Ch 11 — Cost and Latency of Eval Pipelines</td><td><span class="tc-ok">✓ Cover</span></td><td>Section 11 — cost breakdown, Table 11.1, Fig. 11-1</td></tr><tr><td>Ch 12 — Tooling Landscape: DeepEval, promptfoo, Langfuse, Braintrust</td><td><span class="tc-ok">✓ Cover</span></td><td>Section 12 — Table 12.1 (9.3 / 8.7 / 8.9 / 9.4), Fig. 12-1</td></tr><tr><td>Ch 13 — Eval-Driven Development Workflow</td><td><span class="tc-ok">✓ Cover</span></td><td>Section 13 — daily loop, Fig. 13-1</td></tr><tr><td>Ch 14 — Case Study: Taking a Flaky Agent to 99% Reliability</td><td><span class="tc-ok">✓ Cover</span></td><td>Section 14 — Table 14.1, SupportBot 68% → 99%, Fig. 14-1</td></tr><tr><td>Ch 15 — Final Project: Complete Evalkit with CI and Dashboard</td><td><span class="tc-ok">✓ Cover</span></td><td>Section 15 — Table 15.1, complete system, Fig. 15-1 aur 15-2</td></tr><tr><td>Appendix — Metrics Reference and Dataset Templates</td><td><span class="tc-ok">✓ Cover</span></td><td>Section 16 — Table A.1 aur A.2; appendix reader me hai lekin dono TOCs se missing — note ke saath include kiya gaya</td></tr><tr><td>About the Author</td><td><span class="tc-ok">— Not in reader</span></td><td>Reader me About the Author maujood nahi hai — isliye SPA me nahi hai</td></tr><tr><td>Index</td><td><span class="tc-ok">— Not in reader</span></td><td>Reader me Index nahi hai (ch018 = 404) — isliye SPA me nahi hai</td></tr></tbody></table></div><h3>Kitab ki 15 discrepancies — dono taraf report ki gayi hain</h3><ul class="oos"><li><strong>Ch 1:</strong> 40% → 62% improvement, lekin "38 out of 40" bhi bataya gaya hai — dono figures diye gaye hain.</li><li><strong>Ch 2:</strong> "Exact Match: 85.0%" — 8 cases par 85.0% possible nahi hai (1/8 ka multiple nahi) — jaise hai waise report kiya gaya.</li><li><strong>Ch 5:</strong> calibration example 38/50 = 76% vs 78/100, 55/100, 42/100 — alag jagah alag figures.</li><li><strong>Ch 7:</strong> faithfulness code example 0.85 vs narrative 82%; groundedness 78%; answer coverage 38/100 vs answer relevance 36/100.</li><li><strong>Ch 8:</strong> trajectory example 4 steps vs reference 5 steps (ek aur illustration me 6 steps); tool-call failures 4% / 6% / 20% alag slices ke liye.</li><li><strong>Ch 9:</strong> 4,000 items me se 2,000 training/calibration + 500 held out — 1,500 items ka hisaab nahi diya gaya.</li><li><strong>Ch 10:</strong> live faithfulness narrative 92% vs metric table 82% (groundedness table 78%).</li><li><strong>Ch 11:</strong> Table 11.1 sums $139 vs narrative $42.86 / $42.76 / $43.00.</li><li><strong>Ch 12:</strong> Braintrust Table 12.1 me 9.4 vs narrative me 9.2 aur 9.0.</li><li><strong>Ch 13:</strong> daily loop duration 15 minutes vs 30 minutes.</li><li><strong>Ch 14:</strong> dataset 30 → 34 cases, lekin round-wise sirf +2 cases ka addition detail me diya gaya.</li><li><strong>Ch 15:</strong> build time 1.5 days / 3h / 4h; final score 92% vs 88%.</li><li><strong>Reading progress display:</strong> Preface "100% complete" vs baad me "0% complete / Approx. 5 hours left" — reader display ki baat hai, kitab ki nahi.</li><li><strong>Appendix:</strong> reader me maujood hai lekin kitab ke dono TOCs se missing hai.</li><li><strong>Chapter count:</strong> notes me 15 discrepancies record ki gayi hain — upar wali list me un sab ko cover kiya gaya hai.</li></ul><h3>Honest out-of-scope list — jo is SPA me nahi hai</h3><ul class="oos"><li><strong>About the Author</strong> — reader me maujood nahi hai, isliye SPA me nahi hai.</li><li><strong>Index</strong> — reader me nahi hai (ch018 = 404); ye ek lookup reference hota, chapter nahi.</li><li><strong>Kitab ka verbatim text</strong> — ye notes apne shabdon me hain; code snippets descriptions se banaye gaye hain, verbatim claim nahi karte.</li><li><strong>Kitab ke original images / screenshots</strong> — kitab me koi numbered figures nahi hain; is SPA ke saare 27 figures notes ke descriptions se CSS diagrams ke roop me banaye gaye hain.</li><li><strong>ISBN</strong> — kitab ke page par koi labelled ISBN field display nahi hui; URL identifier 9781808817250 ko ISBN ke roop me present nahi kiya gaya hai.</li><li><strong>evalkit ka poora codebase</strong> — kitab ka harness notes me describe kiya gaya hai; SPA me sirf notes se banaye gaye chhote reconstructed excerpts hain, poora codebase nahi.</li></ul><div class="callout"><b>Self-sufficiency:</b> Is SPA me kitab ke notes ka har number, har worked example aur har table hai — kitab ko dobaara khole bina samajhne ke liye kaafi hai. Jahan kitab khud inconsistent hai, wahan dono taraf dikhaye gaye hain.</div><div class="source-box"><span class="source-tag">Source:</span><a href="https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/">https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/</a></div><nav class="pn-nav"><a class="pn-btn" href="#/faqs"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">FAQs — Interview Sawal-Jawab</span></a><span class="pn-spacer"></span></nav></section>
+</main>
+<script>
+
+/* ---------- routing + sidebar (top-level, no IIFE) ---------- */
+var sections = Array.prototype.slice.call(document.querySelectorAll(".section"));
+var links = Array.prototype.slice.call(document.querySelectorAll(".sb-link"));
+var byId = {};
+sections.forEach(function(s){ byId[s.id.replace("sec-","")] = s; });
+var order = sections.map(function(s){ return s.id.replace("sec-",""); });
+var sidebarEl = document.getElementById("sidebar");
+var scrimEl = document.getElementById("scrim");
+function closeDrawer(){ sidebarEl.classList.remove("open"); scrimEl.classList.remove("on"); }
+document.getElementById("menu-btn").addEventListener("click", function(){
+  var open = sidebarEl.classList.toggle("open"); scrimEl.classList.toggle("on", open);
+});
+scrimEl.addEventListener("click", closeDrawer);
+function show(slug){
+  if(!byId[slug]) slug = "home";
+  sections.forEach(function(s){ s.hidden = s.id !== "sec-" + slug; });
+  links.forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === slug); });
+  var act = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+  if(act && window.innerWidth > 900){ act.scrollIntoView({block:"nearest"}); }
+  var idx = order.indexOf(slug);
+  document.getElementById("progress-bar").style.width = (order.length > 1 ? (idx/(order.length-1))*100 : 0) + "%";
+  var tb = document.getElementById("tb-current");
+  if(tb){ var sec = byId[slug]; tb.textContent = sec ? (sec.getAttribute("data-title") || "AI Evals in Practice") : "AI Evals in Practice"; }
+  window.scrollTo(0,0);
+  closeDrawer();
+}
+function route(){
+  var h = location.hash.replace(/^#\/?/, "");
+  show(h || "home");
+}
+window.addEventListener("hashchange", route);
+var searchEl = document.getElementById("sb-search-input");
+searchEl.addEventListener("input", function(){
+  var q = searchEl.value.trim().toLowerCase();
+  links.forEach(function(a){
+    var hay = a.getAttribute("data-search") || "";
+    a.classList.toggle("hidden", q !== "" && hay.indexOf(q) === -1);
+  });
+  document.querySelectorAll(".sb-group").forEach(function(g){
+    var any = g.querySelector(".sb-link:not(.hidden)");
+    g.style.display = any ? "" : "none";
+  });
+});
+document.addEventListener("keydown", function(e){
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); searchEl.focus(); if(window.innerWidth<=900){ sidebarEl.classList.add("open"); scrimEl.classList.add("on"); } }
+});
+route();
+
+function labOut(id, html){ var el = document.getElementById(id); if(el){ el.innerHTML = html; } }
+function labNum(id, def){ var v = parseFloat(document.getElementById(id).value); return isNaN(v) ? def : v; }
+
+window.runLab1 = function(){
+  var lines = document.getElementById('lab1-input').value.split(String.fromCharCode(10)).filter(function(l){ return l.indexOf('|||') !== -1; });
+  if(!lines.length){ labOut('lab1-out', 'Koi valid case nahi mila — har line me "output ||| expected" likho.'); return; }
+  var exact = 0, rows = '';
+  lines.forEach(function(l, i){
+    var parts = l.split('|||');
+    var out = parts[0].trim(), exp = parts[1].trim();
+    var ok = out === exp;
+    if(ok){ exact++; }
+    rows += '<div>Case ' + (i+1) + ': ' + (ok ? 'PASS — exact match' : 'FAIL — "' + out + '" vs expected "' + exp + '"') + '</div>';
+  });
+  var rate = exact / lines.length;
+  labOut('lab1-out', rows + '<div><strong>Exact match: ' + exact + '/' + lines.length + ' = ' + (rate*100).toFixed(1) + '%</strong></div><div>Pass rate: ' + (rate*100).toFixed(1) + '% (threshold 80% ' + (rate >= 0.80 ? 'pass' : 'fail') + ')</div>');
+};
+
+window.runLab2 = function(){
+  var out = document.getElementById('lab2-out').value;
+  var exp = document.getElementById('lab2-exp').value;
+  var rePat = document.getElementById('lab2-re').value;
+  var mode = document.getElementById('lab2-mode').value;
+  var results = [];
+  results.push({name: 'Exact Match', pass: out.trim() === exp.trim()});
+  var reOk = false, reErr = '';
+  try { reOk = new RegExp(rePat).test(out); } catch(e){ reErr = ' (regex error: ' + e.message + ')'; }
+  results.push({name: 'Regex', pass: reOk, note: reErr});
+  var jsonOk = false;
+  try { JSON.parse(out); jsonOk = true; } catch(e){ jsonOk = false; }
+  results.push({name: 'JSON Validity', pass: jsonOk});
+  results.push({name: 'Contains', pass: out.indexOf(exp) !== -1});
+  var passed = results.filter(function(r){ return r.pass; }).length;
+  var combined = mode === 'all' ? (passed === results.length) : (passed > 0);
+  var html = results.map(function(r){ return '<div>' + r.name + ': ' + (r.pass ? 'PASS' : 'FAIL') + (r.note || '') + '</div>'; }).join('');
+  html += '<div><strong>' + (mode === 'all' ? 'AllOf' : 'AnyOf') + ' result: ' + (combined ? 'PASS' : 'FAIL') + ' (' + passed + '/' + results.length + ' scorers pass)</strong></div>';
+  labOut('lab2-out2', html);
+};
+
+window.runLab3 = function(){
+  var ret = document.getElementById('lab3-ret').value.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+  var rel = document.getElementById('lab3-rel').value.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+  var k = Math.max(1, Math.round(labNum('lab3-k', 5)));
+  var top = ret.slice(0, k);
+  var hits = top.filter(function(d){ return rel.indexOf(d) !== -1; }).length;
+  var recall = rel.length ? hits / rel.length : 0;
+  var precision = top.length ? hits / top.length : 0;
+  var mrr = 0;
+  for(var i = 0; i < ret.length; i++){ if(rel.indexOf(ret[i]) !== -1){ mrr = 1 / (i + 1); break; } }
+  labOut('lab3-out', '<div>Recall@' + k + ': ' + hits + '/' + rel.length + ' = <strong>' + recall.toFixed(2) + '</strong></div><div>Precision@' + k + ': ' + hits + '/' + top.length + ' = <strong>' + precision.toFixed(2) + '</strong></div><div>MRR: <strong>' + mrr.toFixed(2) + '</strong> (pehla relevant document rank ' + (mrr ? Math.round(1/mrr) : '—') + ' par)</div><div>Kitab ka worked example: 5 relevant me se 3 top 5 me — recall@5 = 0.60.</div>');
+};
+
+window.runLab4 = function(){
+  var lines = document.getElementById('lab4-input').value.split(String.fromCharCode(10)).filter(function(l){ return l.indexOf('|||') !== -1; });
+  if(!lines.length){ labOut('lab4-out', 'Koi valid case nahi mila — har line me "judge ||| human" likho.'); return; }
+  var tol = labNum('lab4-tol', 0.1);
+  var agree = 0, judgeHigh = 0, judgeLow = 0, rows = '';
+  lines.forEach(function(l, i){
+    var parts = l.split('|||');
+    var j = parseFloat(parts[0]), h = parseFloat(parts[1]);
+    var diff = j - h;
+    var ok = Math.abs(diff) <= tol;
+    if(ok){ agree++; } else if(diff > 0){ judgeHigh++; } else { judgeLow++; }
+    rows += '<div>Case ' + (i+1) + ': judge ' + j.toFixed(2) + ' vs human ' + h.toFixed(2) + ' — ' + (ok ? 'agree' : (diff > 0 ? 'judge zyada (harsh nahi — lenient taraf)' : 'judge kam (harsh taraf)')) + '</div>';
+  });
+  var rate = agree / lines.length;
+  var bias = judgeHigh > judgeLow ? 'Judge zyada generous hai (lenient taraf jhukaw)' : (judgeLow > judgeHigh ? 'Judge zyada strict hai (harsh taraf jhukaw)' : 'Koi clear bias nahi');
+  labOut('lab4-out', rows + '<div><strong>Agreement rate: ' + agree + '/' + lines.length + ' = ' + (rate*100).toFixed(1) + '%</strong> (tolerance ' + tol + ')</div><div>' + bias + '</div><div>Kitab ke hisaab se 0.80+ agreement achha calibration mana jata hai.</div>');
+};
+
+window.runLab5 = function(){
+  var n = Math.round(labNum('lab5-n', 250));
+  var gi = labNum('lab5-gi', 400), go = labNum('lab5-go', 150);
+  var ji = labNum('lab5-ji', 800), jo = labNum('lab5-jo', 50);
+  var pi = labNum('lab5-pi', 0.005), po = labNum('lab5-po', 0.015);
+  var lat = labNum('lab5-lat', 2);
+  var genCost = (n * gi / 1000) * pi + (n * go / 1000) * po;
+  var judgeCost = (n * ji / 1000) * pi + (n * jo / 1000) * po;
+  var total = genCost + judgeCost;
+  var totalMin = (n * lat) / 60;
+  labOut('lab5-out', '<div>Cases: <strong>' + n + '</strong></div><div>Generation cost: <strong>$' + genCost.toFixed(2) + '</strong></div><div>Judge cost: <strong>$' + judgeCost.toFixed(2) + '</strong> (' + (judgeCost > genCost ? 'judge generation se mehenga — kitab ki warning' : 'judge generation se sasta') + ')</div><div><strong>Total cost: $' + total.toFixed(2) + '</strong></div><div>Estimated latency: <strong>' + totalMin.toFixed(1) + ' minutes</strong> (' + lat + 's per case)</div>');
+};
+
+window.runLab6 = function(){
+  var base = labNum('lab6-base', 0.85), now = labNum('lab6-now', 0.78);
+  var thr = labNum('lab6-thr', 0.80), tol = labNum('lab6-tol', 0.05);
+  var drop = base - now;
+  var belowThr = now < thr;
+  var overTol = drop > tol;
+  var fail = belowThr || overTol;
+  var html = '<div>Baseline: ' + base.toFixed(2) + ' &rarr; Current: ' + now.toFixed(2) + '</div><div>Drop: ' + drop.toFixed(2) + ' (allowed: ' + tol.toFixed(2) + ')</div><div>Threshold: ' + thr.toFixed(2) + ' — current ' + (belowThr ? 'neeche hai' : 'upar hai') + '</div>';
+  html += '<div><strong>CI GATE: ' + (fail ? 'FAIL — merge block karo' : 'PASS — merge kar sakte ho') + '</strong></div>';
+  if(fail){
+    html += '<div>Wajah: ' + (belowThr ? 'score threshold se neeche hai. ' : '') + (overTol ? 'drop tolerance se zyada hai.' : '') + '</div>';
+  }
+  labOut('lab6-out', html);
+};
+
+window.runLab7 = function(){
+  var picks = {
+    r1: document.getElementById('lab7-r1').value,
+    r2: document.getElementById('lab7-r2').value,
+    r3: document.getElementById('lab7-r3').value,
+    r4: document.getElementById('lab7-r4').value,
+    r5: document.getElementById('lab7-r5').value
+  };
+  var correct = {r1: 'chunk', r2: 'ground', r3: 'calib', r4: 'guard', r5: 'polish'};
+  var rates = [68, 78, 84, 90, 95, 99];
+  var html = '<div><strong>Round 0 (baseline): 68%</strong></div>';
+  var score = 68;
+  var keys = ['r1', 'r2', 'r3', 'r4', 'r5'];
+  keys.forEach(function(k, idx){
+    var ok = picks[k] === correct[k];
+    var target = rates[idx + 1];
+    if(ok){ score = target; }
+    html += '<div>Round ' + (idx + 1) + ': ' + (ok ? 'Sahi fix — pass rate ' + target + '%' : 'Galat fix — pass rate ' + score + '% par hi ruka (sahi fix: ' + correct[k] + ')') + '</div>';
+  });
+  html += '<div><strong>Final pass rate: ' + score + '%</strong> ' + (score === 99 ? '(kitab ke Table 14.1 ke hisaab se — 68% se 99%)' : '(99% tak pahunchne ke liye saare rounds ke sahi fixes chuno)') + '</div>';
+  labOut('lab7-out', html);
+};
+
+window.runLab8 = function(){
+  var w1 = labNum('lab8-w1', 9), w2 = labNum('lab8-w2', 8), w3 = labNum('lab8-w3', 7), w4 = labNum('lab8-w4', 8);
+  var tools = [
+    {name: 'DeepEval', base: 9.3, crit: [9.5, 9.0, 8.5, 8.0]},
+    {name: 'promptfoo', base: 8.7, crit: [9.0, 9.5, 7.5, 7.0]},
+    {name: 'Langfuse', base: 8.9, crit: [8.0, 8.0, 8.0, 9.5]},
+    {name: 'Braintrust', base: 9.4, crit: [9.0, 8.5, 9.5, 8.5]}
+  ];
+  var weights = [w1, w2, w3, w4];
+  var wsum = w1 + w2 + w3 + w4;
+  var scored = tools.map(function(t){
+    var num = 0;
+    for(var i = 0; i < 4; i++){ num += weights[i] * t.crit[i]; }
+    return {name: t.name, base: t.base, weighted: (num / wsum).toFixed(2)};
+  });
+  scored.sort(function(a, b){ return parseFloat(b.weighted) - parseFloat(a.weighted); });
+  var html = '<div><strong>Tool ranking (Table 12.1 scores + aapke weights):</strong></div>';
+  scored.forEach(function(t, i){ html += '<div>' + (i+1) + '. ' + t.name + ' — base ' + t.base + '/10, weighted ' + t.weighted + '</div>'; });
+  html += '<div>Top pick: <strong>' + scored[0].name + '</strong></div>';
+  var n = Math.round(labNum('lab8-n', 250));
+  var train = Math.round(n * 80 / 250), dev = Math.round(n * 70 / 250), test = Math.round(n * 50 / 250), hold = n - train - dev - test;
+  html += '<div><strong>Golden dataset split (' + n + ' cases):</strong> Train ' + train + ' · Dev ' + dev + ' · Test ' + test + ' · Holdout ' + hold + ' (kitab ka split: 80 / 70 / 50 / 50)</div>';
+  labOut('lab8-out', html);
+};
+
+/* ---------- Trust Check ---------- */
+function count(sel){ return document.querySelectorAll(sel).length; }
+function refreshCounts(){
+  var set = function(id, v){ var el = document.getElementById(id); if(el) el.textContent = v; };
+  set("tc-sections", count("[data-chapter]"));
+  set("tc-sidebar", count(".sb-link"));
+  set("tc-sources", count(".source-box"));
+  set("tc-figures", count(".fig"));
+  set("tc-tables", count("table"));
+  set("tc-labs", count("[data-lab]"));
+  set("tc-faqs", count("[data-faq]"));
+}
+refreshCounts();
+var BOOK_URL_TC = "https://learning.oreilly.com/library/view/ai-evals-in/9781808817250/";
+function runTrustCheck(){
+  refreshCounts();
+  var checks = [];
+  var chaps = document.querySelectorAll("[data-chapter]");
+  checks.push([chaps.length === 17, "Chapter sections = 17 (Preface + Ch 1-15 + Appendix; mile: " + chaps.length + ")"]);
+  checks.push([count(".sb-link") === 27, "Sidebar entries = 27 (17 chapters + 8 labs + FAQ + Trust Check; mile: " + count(".sb-link") + ")"]);
+  var boxes = document.querySelectorAll(".source-box a");
+  var badSrc = 0;
+  boxes.forEach(function(a){ if(a.getAttribute("href") !== BOOK_URL_TC) badSrc++; });
+  checks.push([boxes.length === 28 && badSrc === 0, "Source boxes = 28 (Home + har section me ek), sabhi ka URL kitab ka page hai (mile: " + boxes.length + ", galat URL: " + badSrc + ")"]);
+  var chapsWithSrc = 0;
+  chaps.forEach(function(s){ if(s.querySelector(".source-box")) chapsWithSrc++; });
+  checks.push([chapsWithSrc === 17, "Har chapter section me Source box hai (mile: " + chapsWithSrc + "/17)"]);
+  checks.push([count(".fig") === 27, "Figures = 27 (notes ke descriptions se banaye gaye CSS diagrams; mile: " + count(".fig") + ")"]);
+  checks.push([count("table") === 8, "Tables = 8 (6 numbered tables 11.1, 12.1, 14.1, 15.1, A.1, A.2 + Preface structure table + Trust Check cross-check table; mile: " + count("table") + ")"]);
+  checks.push([count("[data-lab]") === 8, "Interactive labs = 8 (mile: " + count("[data-lab]") + ")"]);
+  var faqs = document.querySelectorAll("[data-faq]");
+  var badFaq = 0;
+  faqs.forEach(function(f){
+    var q = (f.querySelector(".faq-q") || {}).textContent || "";
+    var a = (f.querySelector(".faq-a") || {}).textContent || "";
+    if(/^\s*(q|a)\s*$/i.test(q) || /^\s*(q|a)\s*$/i.test(a) || /^\s*(placeholder|lorem|todo)/i.test(q) || /^\s*(placeholder|lorem|todo)/i.test(a)) badFaq++;
+  });
+  checks.push([faqs.length === 36 && badFaq === 0, "Interview FAQs = 36, koi placeholder nahi (mile: " + faqs.length + ", placeholder: " + badFaq + ")"]);
+  checks.push([document.querySelectorAll("[loading]").length === 0, "Koi lazy-loading attribute nahi (figures fresh load par ginne layak hain; mile: " + document.querySelectorAll("[loading]").length + ")"]);
+  var secText = "";
+  document.querySelectorAll(".section").forEach(function(s){
+    var clone = s.cloneNode(true);
+    clone.querySelectorAll("script, style").forEach(function(n){ n.remove(); });
+    secText += " " + (clone.textContent || "");
+  });
+  var names = ["Incau", "Caio", "Cohen"];
+  var found = [];
+  names.forEach(function(n){ if(new RegExp("\\b" + n + "\\b").test(secText)) found.push(n); });
+  checks.push([found.length === 0, "Visible text me koi personal name nahi (mile: " + (found.length ? found.join(", ") : "koi nahi") + ")"]);
+  var markers = ["yaad rakho", "kaise", "kya", "hai", "ke", "ki", "me", "se", "aur", "bhi", "yeh", "woh", "karo", "dekho", "samjho", "matlab", "jaise", "lekin", "phir", "pehle", "saath", "liye", "hoga", "chahiye", "sakte", "karte", "hota", "hoti", "hain", "tha", "thi", "jahan", "jab", "toh", "isiliye", "isliye", "wala", "wali"];
+  var low = secText.toLowerCase();
+  var hits = 0;
+  markers.forEach(function(m){ var idx = low.indexOf(m); while(idx !== -1){ hits++; idx = low.indexOf(m, idx + m.length); } });
+  checks.push([hits >= 500, "Hinglish markers >= 500 (mile: " + hits + ")"]);
+  var pass = checks.every(function(c){ return c[0]; });
+  var res = document.getElementById("check-result");
+  res.hidden = false; res.className = "check-result " + (pass ? "pass" : "fail");
+  res.innerHTML = "<strong>" + (pass ? "PASS — saare 17 chapter sections, 27 figures, 8 labs aur 36 FAQs is SPA me maujood hain." : "FAIL — neeche wali jaanch dekho.") + "</strong><ul>" +
+    checks.map(function(c){ return "<li>" + (c[0] ? "✓ " : "✗ ") + c[1] + "</li>"; }).join("") + "</ul>";
+  res.scrollIntoView({behavior:"smooth", block:"center"});
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,"><title>Autonomous Minds — Poori Kitab, Hinglish me</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"><style>
+
+:root{
+  color-scheme: dark;
+  --bg:#121316; --surface-lowest:#0d0e11; --surface-low:#1b1b1f; --surface:#1f1f23;
+  --surface-high:#292a2d; --surface-highest:#343538; --bright:#38393c;
+  --text:#e3e2e6; --text-var:#c1cab0; --muted:#8b947d; --outline-var:#424936;
+  --lime:#9ee939; --lime-strong:#84cc16; --lime-dim:#334f00; --on-lime:#1f3700;
+  --blue:#7bd0ff; --blue-soft:#a1dbff;
+  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-soft)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-high);padding:.1em .38em;border-radius:4px;color:var(--lime);word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+strong{color:#fff}
+::selection{background:rgba(132,204,22,.35)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:36px}
+/* ---------- layout ---------- */
+#topbar{display:none}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:300px;background:var(--surface-low);border-right:1px solid var(--surface-highest);z-index:60;display:flex;flex-direction:column}
+.sb-top{padding:16px 16px 10px;border-bottom:1px solid var(--surface-high)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sb-logo{width:34px;height:34px;border-radius:8px;background:var(--lime-strong);color:var(--on-lime);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;flex:none}
+.sb-brand h2{font-family:var(--font-head);font-size:17px;margin:0;letter-spacing:-.01em}
+.sb-brand small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.sb-search{position:relative}
+.sb-search input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:8px 12px 8px 34px;font-family:var(--font-body);font-size:13.5px;min-height:38px}
+.sb-search input:focus{outline:none;border-color:var(--lime-strong)}
+.sb-search span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px 20px;scrollbar-width:thin;scrollbar-color:var(--surface-highest) transparent}
+.sb-group{margin-bottom:14px}
+.sb-group-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.sb-count{background:var(--surface-high);color:var(--text-var);border-radius:99px;padding:1px 8px;font-size:10.5px}
+.sb-group-intro{display:none}
+.sb-link{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;color:var(--text-var);text-decoration:none;font-size:13.5px;line-height:1.35;border-left:2px solid transparent;min-height:36px}
+.sb-link:hover{background:var(--surface);color:var(--text)}
+.sb-link.active{background:var(--surface-high);color:var(--lime);font-weight:600;border-left-color:var(--lime-strong)}
+.sb-num{font-family:var(--font-mono);font-size:10.5px;background:var(--surface-highest);color:var(--text-var);border-radius:5px;padding:2px 5px;min-width:27px;text-align:center;flex:none}
+.sb-link.active .sb-num{background:var(--lime-strong);color:var(--on-lime)}
+.sb-link.hidden{display:none}
+.sb-foot{padding:10px 16px;background:var(--surface-lowest);border-top:1px solid var(--surface-high);font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.sb-dot{width:8px;height:8px;border-radius:99px;background:var(--lime);display:inline-block;margin-right:7px;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+#scrim{display:none}
+#main{margin-left:300px;min-height:100vh}
+#progress{position:fixed;top:0;left:300px;right:0;height:3px;background:transparent;z-index:70}
+#progress-bar{height:100%;width:0;background:var(--lime-strong);transition:width .25s}
+.wrap{max-width:880px;margin:0 auto;padding:34px 28px 70px}
+/* ---------- sections ---------- */
+.section h1{font-family:var(--font-head);font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 14px;font-weight:700}
+.section h3{font-family:var(--font-head);font-size:20px;margin:30px 0 10px;letter-spacing:-.01em;color:#fff}
+.section h4{font-family:var(--font-head);font-size:16.5px;margin:22px 0 8px;color:var(--text)}
+.section p{margin:10px 0;color:#d6d8ce}
+.section ul,.section ol{margin:10px 0;padding-left:22px;color:#d6d8ce}
+.section li{margin:5px 0}
+.section li>ul,.section li>ol{margin:4px 0}
+.sec-meta{display:flex;align-items:center;gap:10px}
+.num-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--lime-strong);color:var(--on-lime);border-radius:6px;padding:3px 9px}
+.num-chip.lab-chip{background:var(--blue);color:#00354a}
+.sec-group{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:17px;line-height:1.6;color:var(--text);background:var(--surface-low);border:1px solid var(--surface-high);border-radius:10px;padding:14px 16px;margin:14px 0 20px}
+.lead strong{color:var(--lime)}
+.codeblock{background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:10px;margin:14px 0;overflow:hidden}
+.codeblock-head{display:flex;justify-content:space-between;align-items:center;background:var(--surface-high);padding:5px 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.codeblock pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;color:#d9e7c8}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--surface-highest);border-radius:10px;background:var(--surface-low)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:480px}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);background:var(--surface-high);padding:9px 12px}
+td{padding:8px 12px;border-top:1px solid var(--surface-high);vertical-align:top;color:#d6d8ce}
+td code{white-space:nowrap}
+.note{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--text-var)}
+.livecheck{background:#1d2410;border:1px solid var(--lime-dim);border-radius:10px;padding:13px 16px;margin:16px 0}
+.livecheck-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.livecheck p{margin:4px 0;color:#e6efc9}
+.source-box{display:flex;gap:10px;align-items:flex-start;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:13px 16px;margin:28px 0 8px;font-size:13.5px;word-break:break-all}
+.source-tag{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;background:var(--lime-strong);color:var(--on-lime);border-radius:5px;padding:3px 7px;flex:none}
+.source-box a{color:var(--blue-soft);text-decoration:none}
+.source-box a:hover{text-decoration:underline}
+.pn-nav{display:flex;gap:12px;margin-top:22px}
+.pn-btn{flex:1;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center}
+.pn-btn:hover{border-color:var(--lime-strong)}
+.pn-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pn-title{color:var(--text);font-weight:600;font-size:14.5px}
+.pn-btn:last-child{text-align:right}
+.pn-spacer{flex:1}
+/* ---------- labs ---------- */
+.lab{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:18px;margin:18px 0}
+.lab-head{display:flex;gap:10px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+.lab-badge{background:var(--blue);color:#00354a;font-weight:700;border-radius:5px;padding:3px 8px;letter-spacing:.05em}
+.lab-label{display:block;font-size:13px;color:var(--text-var);margin-bottom:6px}
+.lab-input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.lab-input:focus{outline:none;border-color:var(--lime-strong)}
+.mono{font-family:var(--font-mono)}
+.lab-select{background:var(--surface);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;padding:7px 10px;font-size:13.5px;font-family:var(--font-mono);max-width:100%}
+.lab-controls{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.lab-controls label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-var);font-family:var(--font-mono)}
+.lab-controls label.lab-check{flex-direction:row;align-items:center;gap:8px;font-family:var(--font-body);font-size:13.5px;min-height:36px}
+.lab-check input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.lab-range{accent-color:var(--lime-strong);width:170px;min-height:36px}
+.lab-color{width:56px;height:38px;border:1px solid var(--surface-highest);border-radius:8px;background:var(--surface);padding:3px}
+.lab-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip-btn{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.chip-btn:hover{border-color:var(--lime-strong);color:var(--lime)}
+.chip-btn.on{background:var(--lime-strong);color:var(--on-lime);font-weight:600}
+.lab-stage{background:#0a0b0d;border:1px dashed var(--surface-highest);border-radius:10px;padding:18px;margin:12px 0;min-height:110px}
+.lab-out{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:12px 14px;margin-top:12px}
+.lab-out-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.lab-css{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:#d9e7c8;white-space:pre-wrap;word-break:break-word}
+.lab-note{font-size:13.5px;color:var(--text-var);margin-top:10px}
+.demo-box{background:var(--lime-strong);color:var(--on-lime);font-family:var(--font-mono);font-weight:700;border-radius:8px;display:flex;align-items:center;justify-content:center;min-width:52px;min-height:52px;padding:10px}
+.demo-box.tall{min-height:84px}
+.fx-stage{display:flex;min-height:150px;background:var(--surface);border-radius:8px;padding:10px}
+.gr-stage{display:grid;background:var(--surface);border-radius:8px;padding:10px}
+.sp-stage{display:flex;justify-content:center}
+#sp-box{background:rgba(132,204,22,.22);border:1px solid var(--lime-dim);border-radius:6px;transition:padding .15s}
+.sp-inner{background:var(--surface-high);border-radius:6px;padding:16px 20px;text-align:center}
+.rp-box{border-radius:10px;padding:26px;text-align:center;font-family:var(--font-mono);font-weight:700;color:#12100a;transition:background .2s}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.st-cell{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.st-cell code{align-self:flex-start}
+.st-btn-hover{background:#0369a1;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-hover:hover{background:#075985}
+.st-input{width:100%;background:var(--bg);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.st-input:focus{outline:none;border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.55)}
+.st-btn-active{background:#65a30d;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-active:active{background:#3f6212}
+.st-btn-disabled{background:#525252;color:#d4d4d4;border:none;border-radius:8px;padding:10px 16px;opacity:.5;cursor:not-allowed;font-size:14px}
+.st-group{cursor:pointer}
+.st-group-inner{border:1px solid var(--surface-highest);border-radius:8px;padding:12px;width:100%}
+.st-group:hover .st-group-inner{color:var(--lime);border-color:var(--lime-dim)}
+.st-peer-label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.st-peer-label input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.st-peer-msg{visibility:hidden;background:#450a0a;color:#fca5a5;border-radius:6px;padding:8px 10px;font-size:13px}
+.st-peer-msg.show{visibility:visible}
+.dk-card{background:#fff;color:#374151;border-radius:12px;padding:22px;box-shadow:0 1px 6px rgba(0,0,0,.35);transition:background .25s,color .25s}
+.dk-card .dk-title{font-family:var(--font-head);font-weight:700;font-size:18px;color:#111827;margin-bottom:6px}
+.dk-card.dark{background:#1f2937;color:#9ca3af}
+.dk-card.dark .dk-title{color:#f9fafb}
+.mo-stage{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.mo-box{width:92px;height:92px;background:var(--blue);color:#00354a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;cursor:pointer}
+.mo-box:hover{transform:scale(1.18) rotate(8deg)}
+.mo-anim{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mo-dot{width:34px;height:34px;border-radius:99px;background:var(--lime-strong);display:block}
+.mo-anim-label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.mo-spin{animation:mspin 1.4s linear infinite;border-radius:8px}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.mo-pulse{animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mo-bounce{animation:mbounce 1.2s ease-in-out infinite}
+@keyframes mbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.mo-ping{animation:mping 1.2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes mping{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+.gd-box{height:130px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;color:rgba(0,0,0,.55)}
+.th-swatches{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.th-swatch{border-radius:10px;padding:18px 14px;font-family:var(--font-mono);font-size:12.5px;flex:1;min-width:140px;text-align:center;background:var(--surface);border:1px solid var(--surface-high)}
+/* ---------- faq / sources / trust ---------- */
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.faq{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px}
+.faq summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq-q{font-weight:600;font-size:15px}
+.faq-num{font-family:var(--font-mono);font-size:11px;color:var(--lime);background:var(--surface-high);border-radius:5px;padding:2px 6px;margin-right:8px}
+.faq-a{padding:2px 16px 16px;color:#d6d8ce;font-size:14.5px}
+.src-list{list-style:none;padding:0;margin:6px 0 18px}
+.src-list li{padding:6px 0;border-bottom:1px solid var(--surface-high);display:flex;gap:10px;align-items:baseline}
+.src-num{font-family:var(--font-mono);font-size:11px;color:var(--muted);flex:none}
+.src-list a{font-family:var(--font-mono);font-size:12.5px;word-break:break-all;text-decoration:none}
+.src-list a:hover{text-decoration:underline}
+.cnt{font-family:var(--font-mono);font-size:11px;background:var(--surface-high);border-radius:99px;padding:2px 8px;color:var(--text-var)}
+.tc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.tc-card{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:14px;text-align:center}
+.tc-num{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--lime)}
+.tc-lbl{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.tc-n{font-family:var(--font-mono)}
+.tc-ok{color:var(--lime);font-family:var(--font-mono);font-size:12px;font-weight:700}
+.run-check{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:9px;padding:11px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)}
+.run-check:hover{background:var(--lime)}
+.check-result{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.check-result.pass{background:#1d2410;border:1px solid var(--lime-dim);color:#e6efc9}
+.check-result.fail{background:#2a1215;border:1px solid #7f1d1d;color:#fecaca}
+.check-result ul{margin:8px 0 0;padding-left:20px}
+.oos li{margin:8px 0}
+/* ---------- home ---------- */
+.home-hero{padding:12px 0 6px}
+.home-hero h1{font-size:38px;margin-bottom:10px}
+.home-stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.home-stat{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px}
+.home-stat b{font-family:var(--font-head);font-size:21px;color:var(--lime);display:block}
+.home-stat span{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.home-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.home-group{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px;text-decoration:none;color:var(--text);display:block}
+.home-group:hover{border-color:var(--lime-strong)}
+.home-group h3{margin:0 0 6px;font-size:16.5px;color:#fff}
+.home-group p{margin:0;font-size:13.5px;color:var(--text-var)}
+.home-group .cnt{float:right}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  #sidebar{display:none;width:300px;max-width:88vw}
+  #sidebar.open{display:flex;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+  #scrim.on{display:block}
+  #main{margin-left:0}
+  #progress{left:0}
+  #topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;background:rgba(18,19,22,.92);backdrop-filter:blur(8px);padding:10px 16px;border-bottom:1px solid var(--surface-high)}
+  #topbar .tb-title{font-family:var(--font-head);font-weight:700;font-size:16px}
+  #topbar .tb-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #menu-btn{background:var(--surface-high);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+  .wrap{padding:22px 16px 60px}
+  .section h1{font-size:26px}
+  .home-hero h1{font-size:29px}
+  .pn-nav{flex-direction:column}
+  .pn-btn:last-child{text-align:left}
+  td code{white-space:normal}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .mo-spin,.mo-pulse,.mo-bounce,.mo-ping,.sb-dot{animation:none}
+}
+
+.fig{margin:18px 0;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px}
+.fig-box{background:#0a0b0d;border:1px solid var(--surface-high);border-radius:10px;padding:16px;overflow-x:auto}
+.fig-box svg{max-width:100%;height:auto;display:block}
+.fig figcaption{margin-top:12px;font-size:13.5px;color:var(--text-var)}
+.fig figcaption strong{color:var(--text)}
+.fig-note{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+</style>
+</head>
+<body><header id="topbar"><button id="menu-btn" type="button" aria-label="Sidebar kholo">☰</button><div><div class="tb-title">Autonomous Minds</div><div class="tb-sub" id="tb-current">Home</div></div></header><div id="scrim"></div><aside id="sidebar" aria-label="Saare sections">
+<div class="sb-top">
+<div class="sb-brand"><div class="sb-logo">AM</div><div><h2>Autonomous Minds</h2><small>Poori kitab · Hinglish · #180</small></div></div>
+<div class="sb-search"><span>⌕</span><input id="sb-search-input" type="text" placeholder="Search karo… (Ctrl+K)" aria-label="Sections search karo"></div>
+</div>
+<nav class="sb-nav"><div class="sb-group">
+<div class="sb-group-head"><span>Shuruaat</span><span class="sb-count">5</span></div>
+<a class="sb-link" href="#/home" data-nav="home" data-search="home shuruaat start"><span class="sb-num">⌂</span><span class="sb-title">Home</span></a>
+<a class="sb-link" href="#/intro" data-nav="intro" data-search="introduction shuruaat agent revolution"><span class="sb-num">01</span><span class="sb-title">Introduction</span></a>
+<a class="sb-link" href="#/intro/intro-1" data-nav="intro" data-anchor="intro-1" data-search="kahani computer spectrum ai winter"><span class="sb-num">01.1</span><span class="sb-title">Lekhak ki kahani</span></a>
+<a class="sb-link" href="#/intro/intro-2" data-nav="intro" data-anchor="intro-2" data-search="deep dive agent alag orchestra"><span class="sb-num">01.2</span><span class="sb-title">Deep Dive — Agents alag kaise</span></a>
+<a class="sb-link" href="#/intro/intro-3" data-nav="intro" data-anchor="intro-3" data-search="kaise use karo business technical readers"><span class="sb-num">01.3</span><span class="sb-title">Kitab kaise use karo</span></a>
+</div>
+<div class="sb-group">
+<div class="sb-group-head"><span>Part One — Foundations of the Agent Revolution</span><span class="sb-count">23</span></div>
+<a class="sb-link" href="#/ch1" data-nav="ch1" data-search="ch 1 ai revolution 2.0"><span class="sb-num">02</span><span class="sb-title">Ch 1 · The AI Revolution 2.0</span></a>
+<a class="sb-link" href="#/ch1/c1-1" data-nav="ch1" data-anchor="c1-1" data-search="turning point streaming 1999 2024"><span class="sb-num">02.1</span><span class="sb-title">The Turning Point</span></a>
+<a class="sb-link" href="#/ch1/c1-2" data-nav="ch1" data-anchor="c1-2" data-search="history summers winters dartmouth"><span class="sb-num">02.2</span><span class="sb-title">A Brief History of AI</span></a>
+<a class="sb-link" href="#/ch1/c1-3" data-nav="ch1" data-anchor="c1-3" data-search="agentic revolution breakthroughs llm rlhf"><span class="sb-num">02.3</span><span class="sb-title">The Agentic Revolution</span></a>
+<a class="sb-link" href="#/ch1/c1-4" data-nav="ch1" data-anchor="c1-4" data-search="agent definition modules orchestra"><span class="sb-num">02.4</span><span class="sb-title">Agent kya hai?</span></a>
+<a class="sb-link" href="#/ch1/c1-5" data-nav="ch1" data-anchor="c1-5" data-search="myths chatbot automation agency"><span class="sb-num">02.5</span><span class="sb-title">Myths debunked</span></a>
+<a class="sb-link" href="#/ch1/c1-6" data-nav="ch1" data-anchor="c1-6" data-search="platforms semantic kernel autogen langchain crewai"><span class="sb-num">02.6</span><span class="sb-title">Platforms</span></a>
+<a class="sb-link" href="#/ch1/c1-7" data-nav="ch1" data-anchor="c1-7" data-search="applications healthcare finance manufacturing"><span class="sb-num">02.7</span><span class="sb-title">Real-World Applications</span></a>
+<a class="sb-link" href="#/ch1/c1-8" data-nav="ch1" data-anchor="c1-8" data-search="key takeaways do dont"><span class="sb-num">02.8</span><span class="sb-title">Key Takeaways</span></a>
+<a class="sb-link" href="#/ch2" data-nav="ch2" data-search="ch 2 understanding agentic ai"><span class="sb-num">03</span><span class="sb-title">Ch 2 · Understanding Agentic AI</span></a>
+<a class="sb-link" href="#/ch2/c2-1" data-nav="ch2" data-anchor="c2-1" data-search="ai definition teen tests perception"><span class="sb-num">03.1</span><span class="sb-title">AI ki definition — teen tests</span></a>
+<a class="sb-link" href="#/ch2/c2-2" data-nav="ch2" data-anchor="c2-2" data-search="first principles creativity reproduction"><span class="sb-num">03.2</span><span class="sb-title">First Principles of AI</span></a>
+<a class="sb-link" href="#/ch2/c2-3" data-nav="ch2" data-anchor="c2-3" data-search="agents flock ani agi asi"><span class="sb-num">03.3</span><span class="sb-title">First Principles of Agents</span></a>
+<a class="sb-link" href="#/ch2/c2-4" data-nav="ch2" data-anchor="c2-4" data-search="components perception memory decision action"><span class="sb-num">03.4</span><span class="sb-title">Chaar core components</span></a>
+<a class="sb-link" href="#/ch2/c2-5" data-nav="ch2" data-anchor="c2-5" data-search="pyramid reactive deliberative learning collaborative"><span class="sb-num">03.5</span><span class="sb-title">The Agent Pyramid</span></a>
+<a class="sb-link" href="#/ch2/c2-6" data-nav="ch2" data-anchor="c2-6" data-search="evolution papers 2021 2023 llm catalyst"><span class="sb-num">03.6</span><span class="sb-title">Evolution</span></a>
+<a class="sb-link" href="#/ch3" data-nav="ch3" data-search="ch 3 agent architecture thinks acts"><span class="sb-num">04</span><span class="sb-title">Ch 3 · The Agent Architecture</span></a>
+<a class="sb-link" href="#/ch3/c3-1" data-nav="ch3" data-anchor="c3-1" data-search="cognitive architecture hybrid memory"><span class="sb-num">04.1</span><span class="sb-title">Cognitive Architecture</span></a>
+<a class="sb-link" href="#/ch3/c3-2" data-nav="ch3" data-anchor="c3-2" data-search="memory learning catastrophic forgetting planning"><span class="sb-num">04.2</span><span class="sb-title">Memory and Learning</span></a>
+<a class="sb-link" href="#/ch3/c3-3" data-nav="ch3" data-anchor="c3-3" data-search="decision systems input evaluation selection"><span class="sb-num">04.3</span><span class="sb-title">Decision-Making Systems</span></a>
+<a class="sb-link" href="#/ch3/c3-4" data-nav="ch3" data-anchor="c3-4" data-search="communication protocols robots factory"><span class="sb-num">04.4</span><span class="sb-title">Communication</span></a>
+<a class="sb-link" href="#/ch3/c3-5" data-nav="ch3" data-anchor="c3-5" data-search="future watch modular neuro-symbolic meta-learning"><span class="sb-num">04.5</span><span class="sb-title">Future Watch</span></a>
+<a class="sb-link" href="#/ch3/c3-6" data-nav="ch3" data-anchor="c3-6" data-search="key takeaways perception memory reasoning action"><span class="sb-num">04.6</span><span class="sb-title">Key Takeaways</span></a>
+</div>
+<div class="sb-group">
+<div class="sb-group-head"><span>Part Two — The Transforming World</span><span class="sb-count">29</span></div>
+<a class="sb-link" href="#/ch4" data-nav="ch4" data-search="ch 4 five domains change"><span class="sb-num">05</span><span class="sb-title">Ch 4 · The Five Domains of Change</span></a>
+<a class="sb-link" href="#/ch4/c4-1" data-nav="ch4" data-anchor="c4-1" data-search="home revolution 3 layer architecture"><span class="sb-num">05.1</span><span class="sb-title">The Home Revolution</span></a>
+<a class="sb-link" href="#/ch4/c4-2" data-nav="ch4" data-anchor="c4-2" data-search="work career monday office orchestra"><span class="sb-num">05.2</span><span class="sb-title">Work and Career</span></a>
+<a class="sb-link" href="#/ch4/c4-3" data-nav="ch4" data-anchor="c4-3" data-search="education tutor cycle duolingo"><span class="sb-num">05.3</span><span class="sb-title">The Education Renaissance</span></a>
+<a class="sb-link" href="#/ch4/c4-4" data-nav="ch4" data-anchor="c4-4" data-search="healthcare federated learning wearables"><span class="sb-num">05.4</span><span class="sb-title">Healthcare Revolution</span></a>
+<a class="sb-link" href="#/ch4/c4-5" data-nav="ch4" data-anchor="c4-5" data-search="entertainment gaming media sous chef"><span class="sb-num">05.5</span><span class="sb-title">Entertainment Evolution</span></a>
+<a class="sb-link" href="#/ch4/c4-6" data-nav="ch4" data-anchor="c4-6" data-search="key takeaways do dont home work"><span class="sb-num">05.6</span><span class="sb-title">Key Takeaways</span></a>
+<a class="sb-link" href="#/ch5" data-nav="ch5" data-search="ch 5 ai agent economy"><span class="sb-num">06</span><span class="sb-title">Ch 5 · The AI Agent Economy</span></a>
+<a class="sb-link" href="#/ch5/c5-1" data-nav="ch5" data-anchor="c5-1" data-search="economics 15.7 trillion waves mckinsey"><span class="sb-num">06.1</span><span class="sb-title">The Economics</span></a>
+<a class="sb-link" href="#/ch5/c5-2" data-nav="ch5" data-anchor="c5-2" data-search="business models agents as a service marketplace"><span class="sb-num">06.2</span><span class="sb-title">Chaar business models</span></a>
+<a class="sb-link" href="#/ch5/c5-3" data-nav="ch5" data-anchor="c5-3" data-search="labor market 30 percent roles dashboard"><span class="sb-num">06.3</span><span class="sb-title">The New Labor Market</span></a>
+<a class="sb-link" href="#/ch5/c5-4" data-nav="ch5" data-anchor="c5-4" data-search="investment nvidia 600 billion 12.8 billion"><span class="sb-num">06.4</span><span class="sb-title">Investment Opportunities</span></a>
+<a class="sb-link" href="#/ch5/c5-5" data-nav="ch5" data-anchor="c5-5" data-search="future watch agent whispering dao wealth"><span class="sb-num">06.5</span><span class="sb-title">Future Watch</span></a>
+<a class="sb-link" href="#/ch5/c5-6" data-nav="ch5" data-anchor="c5-6" data-search="key takeaways multiplier waves invest"><span class="sb-num">06.6</span><span class="sb-title">Key Takeaways</span></a>
+<a class="sb-link" href="#/ch6" data-nav="ch6" data-search="ch 6 enterprise revolution"><span class="sb-num">07</span><span class="sb-title">Ch 6 · The Enterprise Revolution</span></a>
+<a class="sb-link" href="#/ch6/c6-1" data-nav="ch6" data-anchor="c6-1" data-search="organisation orchestra model kpi"><span class="sb-num">07.1</span><span class="sb-title">Organizational Transformation</span></a>
+<a class="sb-link" href="#/ch6/c6-2" data-nav="ch6" data-anchor="c6-2" data-search="zero human operations framework"><span class="sb-num">07.2</span><span class="sb-title">Zero-Human Operations</span></a>
+<a class="sb-link" href="#/ch6/c6-3" data-nav="ch6" data-anchor="c6-3" data-search="table 6.1 business processes evolution"><span class="sb-num">07.3</span><span class="sb-title">Table 6.1 — Processes</span></a>
+<a class="sb-link" href="#/ch6/c6-4" data-nav="ch6" data-anchor="c6-4" data-search="risk inaction 30 50 faster decisions"><span class="sb-num">07.4</span><span class="sb-title">The Risk of Inaction</span></a>
+<a class="sb-link" href="#/ch6/c6-5" data-nav="ch6" data-anchor="c6-5" data-search="expert insights interviews cdo bank cio"><span class="sb-num">07.5</span><span class="sb-title">Expert Insights</span></a>
+<a class="sb-link" href="#/ch6/c6-6" data-nav="ch6" data-anchor="c6-6" data-search="key takeaways orchestration phase inaction"><span class="sb-num">07.6</span><span class="sb-title">Key Takeaways</span></a>
+<a class="sb-link" href="#/ch7" data-nav="ch7" data-search="ch 7 personal professional opportunities"><span class="sb-num">08</span><span class="sb-title">Ch 7 · Personal and Professional Opportunities</span></a>
+<a class="sb-link" href="#/ch7/c7-1" data-nav="ch7" data-anchor="c7-1" data-search="empowerment cognitive offloading time multiplication"><span class="sb-num">08.1</span><span class="sb-title">Individual Empowerment</span></a>
+<a class="sb-link" href="#/ch7/c7-2" data-nav="ch7" data-anchor="c7-2" data-search="career complementarity framework ai human"><span class="sb-num">08.2</span><span class="sb-title">Career — Complementarity</span></a>
+<a class="sb-link" href="#/ch7/c7-3" data-nav="ch7" data-anchor="c7-3" data-search="skills literacy management integration"><span class="sb-num">08.3</span><span class="sb-title">Agent-native skills</span></a>
+<a class="sb-link" href="#/ch7/c7-4" data-nav="ch7" data-anchor="c7-4" data-search="small business bakery orchestration"><span class="sb-num">08.4</span><span class="sb-title">Small Business Symphonies</span></a>
+<a class="sb-link" href="#/ch7/c7-5" data-nav="ch7" data-anchor="c7-5" data-search="productivity toolkit communication knowledge"><span class="sb-num">08.5</span><span class="sb-title">Personal Productivity</span></a>
+<a class="sb-link" href="#/ch7/c7-6" data-nav="ch7" data-anchor="c7-6" data-search="action plan path capability assessment"><span class="sb-num">08.6</span><span class="sb-title">Action Plan</span></a>
+<a class="sb-link" href="#/ch7/c7-7" data-nav="ch7" data-anchor="c7-7" data-search="conclusion figure city key takeaways"><span class="sb-num">08.7</span><span class="sb-title">Conclusion</span></a>
+</div>
+<div class="sb-group">
+<div class="sb-group-head"><span>Part Three — Navigating the Future</span><span class="sb-count">21</span></div>
+<a class="sb-link" href="#/ch8" data-nav="ch8" data-search="ch 8 global impact"><span class="sb-num">09</span><span class="sb-title">Ch 8 · The Global Impact</span></a>
+<a class="sb-link" href="#/ch8/c8-1" data-nav="ch8" data-anchor="c8-1" data-search="societal commute three cs institutions"><span class="sb-num">09.1</span><span class="sb-title">Societal Transformation</span></a>
+<a class="sb-link" href="#/ch8/c8-2" data-nav="ch8" data-anchor="c8-2" data-search="cultural values behaviours artifacts systems"><span class="sb-num">09.2</span><span class="sb-title">Cultural Implications</span></a>
+<a class="sb-link" href="#/ch8/c8-3" data-nav="ch8" data-anchor="c8-3" data-search="environmental carbon paradox energy equation"><span class="sb-num">09.3</span><span class="sb-title">Environmental Impact</span></a>
+<a class="sb-link" href="#/ch8/c8-4" data-nav="ch8" data-anchor="c8-4" data-search="geopolitical sovereignty estonia game theory"><span class="sb-num">09.4</span><span class="sb-title">Geopolitical Considerations</span></a>
+<a class="sb-link" href="#/ch8/c8-5" data-nav="ch8" data-anchor="c8-5" data-search="future watch global network intelligence quotient"><span class="sb-num">09.5</span><span class="sb-title">Future Watch</span></a>
+<a class="sb-link" href="#/ch8/c8-6" data-nav="ch8" data-anchor="c8-6" data-search="key takeaways society culture environment"><span class="sb-num">09.6</span><span class="sb-title">Key Takeaways</span></a>
+<a class="sb-link" href="#/ch9" data-nav="ch9" data-search="ch 9 navigating challenges"><span class="sb-num">10</span><span class="sb-title">Ch 9 · Navigating Challenges</span></a>
+<a class="sb-link" href="#/ch9/c9-1" data-nav="ch9" data-anchor="c9-1" data-search="safety control alignment instrumental subgoals"><span class="sb-num">10.1</span><span class="sb-title">AI Safety</span></a>
+<a class="sb-link" href="#/ch9/c9-2" data-nav="ch9" data-anchor="c9-2" data-search="ethics trolley bias fairness metrics"><span class="sb-num">10.2</span><span class="sb-title">Ethics</span></a>
+<a class="sb-link" href="#/ch9/c9-3" data-nav="ch9" data-anchor="c9-3" data-search="technical limits pattern matching memory"><span class="sb-num">10.3</span><span class="sb-title">Technical Challenges</span></a>
+<a class="sb-link" href="#/ch9/c9-4" data-nav="ch9" data-anchor="c9-4" data-search="privacy security differential privacy facial"><span class="sb-num">10.4</span><span class="sb-title">Privacy and Security</span></a>
+<a class="sb-link" href="#/ch9/c9-5" data-nav="ch9" data-anchor="c9-5" data-search="risk clear framework fault tree defence"><span class="sb-num">10.5</span><span class="sb-title">Risk Framework — CLEAR</span></a>
+<a class="sb-link" href="#/ch9/c9-6" data-nav="ch9" data-anchor="c9-6" data-search="expert insights safety researcher systems"><span class="sb-num">10.6</span><span class="sb-title">Expert Insights: AI Safety</span></a>
+<a class="sb-link" href="#/ch9/c9-7" data-nav="ch9" data-anchor="c9-7" data-search="key takeaways safety ethics technical risk"><span class="sb-num">10.7</span><span class="sb-title">Key Takeaways</span></a>
+<a class="sb-link" href="#/ch10" data-nav="ch10" data-search="ch 10 building your ai future"><span class="sb-num">11</span><span class="sb-title">Ch 10 · Building Your AI Future</span></a>
+<a class="sb-link" href="#/ch10/c10-1" data-nav="ch10" data-anchor="c10-1" data-search="skills prompt engineering orchestration literacy"><span class="sb-num">11.1</span><span class="sb-title">Essential Skills</span></a>
+<a class="sb-link" href="#/ch10/c10-2" data-nav="ch10" data-anchor="c10-2" data-search="roadmap self assessment star scale pathways"><span class="sb-num">11.2</span><span class="sb-title">Personal Road Map</span></a>
+<a class="sb-link" href="#/ch10/c10-3" data-nav="ch10" data-anchor="c10-3" data-search="continuous learning velocity compounding ecosystem"><span class="sb-num">11.3</span><span class="sb-title">Continuous Learning</span></a>
+<a class="sb-link" href="#/ch10/c10-4" data-nav="ch10" data-anchor="c10-4" data-search="five year strategy smart goals milestones"><span class="sb-num">11.4</span><span class="sb-title">Five-Year Strategy</span></a>
+<a class="sb-link" href="#/ch10/c10-5" data-nav="ch10" data-anchor="c10-5" data-search="key takeaways adaptability roadmap cycles"><span class="sb-num">11.5</span><span class="sb-title">Key Takeaways</span></a>
+</div>
+<div class="sb-group">
+<div class="sb-group-head"><span>End Matter</span><span class="sb-count">16</span></div>
+<a class="sb-link" href="#/end-matter" data-nav="end-matter" data-search="end matter author index eula"><span class="sb-num">12</span><span class="sb-title">End Matter</span></a>
+<a class="sb-link" href="#/end-matter/em-1" data-nav="end-matter" data-anchor="em-1" data-search="about the author cto 28 years"><span class="sb-num">12.1</span><span class="sb-title">About the Author</span></a>
+<a class="sb-link" href="#/end-matter/em-2" data-nav="end-matter" data-anchor="em-2" data-search="index sample agentic ai clear"><span class="sb-num">12.2</span><span class="sb-title">Index — sample</span></a>
+<a class="sb-link" href="#/end-matter/em-3" data-nav="end-matter" data-anchor="em-3" data-search="eula license agreement"><span class="sb-num">12.3</span><span class="sb-title">EULA</span></a>
+<a class="sb-link" href="#/labs" data-nav="labs" data-search="labs interactive quiz"><span class="sb-num">13</span><span class="sb-title">Labs — Khud Aazmao</span></a>
+<a class="sb-link" href="#/labs/lab-1" data-nav="labs" data-anchor="lab-1" data-search="lab 1 agent chatbot quiz"><span class="sb-num">L1</span><span class="sb-title">Agent ya Chatbot?</span></a>
+<a class="sb-link" href="#/labs/lab-2" data-nav="labs" data-anchor="lab-2" data-search="lab 2 pyramid level"><span class="sb-num">L2</span><span class="sb-title">Agent Pyramid level</span></a>
+<a class="sb-link" href="#/labs/lab-3" data-nav="labs" data-anchor="lab-3" data-search="lab 3 streaming table"><span class="sb-num">L3</span><span class="sb-title">Streaming 1999 vs 2024</span></a>
+<a class="sb-link" href="#/labs/lab-4" data-nav="labs" data-anchor="lab-4" data-search="lab 4 waves year"><span class="sb-num">L4</span><span class="sb-title">Teen Waves</span></a>
+<a class="sb-link" href="#/labs/lab-5" data-nav="labs" data-anchor="lab-5" data-search="lab 5 return multiplier"><span class="sb-num">L5</span><span class="sb-title">$1 → $3–5 return</span></a>
+<a class="sb-link" href="#/labs/lab-6" data-nav="labs" data-anchor="lab-6" data-search="lab 6 clear risk"><span class="sb-num">L6</span><span class="sb-title">CLEAR Framework</span></a>
+<a class="sb-link" href="#/labs/lab-7" data-nav="labs" data-anchor="lab-7" data-search="lab 7 energy impact"><span class="sb-num">L7</span><span class="sb-title">Energy Equation</span></a>
+<a class="sb-link" href="#/labs/lab-8" data-nav="labs" data-anchor="lab-8" data-search="lab 8 five year plan"><span class="sb-num">L8</span><span class="sb-title">Five-Year Strategy</span></a>
+<a class="sb-link" href="#/faqs" data-nav="faqs" data-search="faqs sawaal jawaab"><span class="sb-num">14</span><span class="sb-title">FAQs</span></a>
+<a class="sb-link" href="#/discrepancies" data-nav="discrepancies" data-search="discrepancies farak dono values"><span class="sb-num">15</span><span class="sb-title">Discrepancies</span></a>
+<a class="sb-link" href="#/trust-check" data-nav="trust-check" data-search="trust check self check pass fail"><span class="sb-num">16</span><span class="sb-title">Trust Check</span></a>
+</div></nav>
+<div class="sb-foot"><span><span class="sb-dot"></span>O'Reilly · Wiley · Oct 2025 / ©2026</span><span>384 pages</span></div>
+</aside><main id="main"><div id="progress"><div id="progress-bar"></div></div><div class="wrap"><section class="section" id="sec-home" data-title="Autonomous Minds" hidden>
+<div class="home-hero"><div class="sec-meta"><span class="num-chip">HOME</span><span class="sec-group">Poori kitab · Hinglish · #180</span></div>
+<h1>Autonomous Minds</h1>
+<p class="lead">AI ab sirf jawaab dene wala tool nahi raha — <strong>agents</strong> khud goal set karte hain, plan banate hain, seekhte hain aur kaam poora karte hain. Ye kitab first principles se samjhati hai ki agentic AI kya hai, kaise sochta hai, aur ye society, business aur tumhari zindagi ko kaise badal raha hai — non-technical readers, managers aur executives ke liye.</p></div>
+<div class="home-stats">
+<div class="home-stat"><b>10</b><span>Chapters</span></div>
+<div class="home-stat"><b>3</b><span>Parts</span></div>
+<div class="home-stat"><b>16</b><span>Figures</span></div>
+<div class="home-stat"><b>5</b><span>Tables</span></div>
+<div class="home-stat"><b>8</b><span>Labs</span></div>
+<div class="home-stat"><b>36</b><span>FAQs</span></div>
+</div>
+<p><strong>Kitab ke baare me (notes se):</strong> subtitle — "How Agentic AI Predicts and Learns to Enable Productivity and Empowerment". Publisher John Wiley &amp; Sons, Inc., Hoboken, New Jersey (Canada me bhi published; EU representative Wiley-VCH GmbH, Weinheim, Germany). Book page kehta hai October 2025; andar copyright page kehta hai "Copyright © 2026" — dono values Discrepancies me dikhayi gayi hain. Book page kehta hai 384 pages; reader me aakhri numbered page p. 360 (EULA) dikha — pp. 361–384 ka reader me koi alag section nahi hai. Reading time book page par 11 hours 1 minute hai; reader sidebar zyadaatar chapters par "Approx 10 hours left" aur Chapter 8 par "Approx. 11 hours left" batata raha. Level: Beginner to intermediate. Skill: Artificial Intelligence (AI). Rating: koi rating nahi, 0 reviews. Audiobook bhi listed hai (text edition padha gaya). Copyright page par likha hai: "Certain AI systems have been used in the creation of this work" — isse zyada detail wahan nahi di gayi.</p>
+<p><strong>ISBNs (copyright page, p. iv):</strong> paperback 9781394350100 · ePDF 9781394350124 · ePub 9781394350117 · oBook 9781394352562. O'Reilly URL number 9781394350100 sirf printed paperback ISBN se match karta hai; baaki teen printed ISBNs isse alag hain.</p>
+<p><strong>Kaise padho:</strong> business leaders ke liye Chapters 1, 5, 6, 10 suggest kiye gaye hain; technical readers ke liye Chapters 2, 3, 7 plus Deep Dives; general readers ke liye shuru se aakhir tak sequential. Har chapter me Deep Dive boxes, Expert Insights, Key Takeaways (DO/DON'T lists), Why This Matters boxes aur Future Watch sections hain. Orchestra/conductor analogy poori kitab me chalti hai — har agent ek instrument, poora system ek conductor.</p>
+<p><strong>Ek khaas baat:</strong> ye kitab ek AI team ke saath co-write ki gayi thi — 10 agents ne AutoGen, STORM, NotebookLM aur Deep Research tools ke saath research aur writing me madad ki. Lekhak unhe "cognitive amplifiers" kehta hai — hafton ka research kaam compress ho gaya. (Agents ke naam SPA me nahi diye gaye hain — no-names rule.)</p>
+<div class="source-box"><span class="source-tag">Source</span><a href="https://learning.oreilly.com/library/view/autonomous-minds/9781394350100/">O'Reilly — Autonomous Minds</a></div>
+<div class="pn-nav"><span></span><a class="pn-btn" href="#/intro"><span class="pn-label">Agla →</span><span class="pn-title">Introduction</span></a></div>
+</section>
+
+<section class="section" id="sec-intro" data-title="Introduction" hidden>
+<div class="sec-meta"><span class="num-chip">01</span><span class="sec-group">Shuruaat</span></div>
+<h1>Introduction — Agent Revolution ki Shuruaat</h1>
+<p class="lead">Log jaante hain AI important hai, par agents kya hain ye samajh nahi aata — kitab isi understanding gap se paida hui. Ye introduction batata hai ki agents pehle ke AI se kaise alag hain, aur kitab ko kaise use karna hai.</p>
+<h2 id="intro-1">Lekhak ki kahani — 1970s se AI winter tak</h2>
+<p>Ek chhote bachche ke roop me 1972 ke ek mashhoor robot cartoon aur early teens me ek 48KB home computer (Sinclair ZX Spectrum) se shuruaat hui. Phir robotics ki padhai, aur 1990s ke beech ka AI winter — jab AI par se bharosa uth gaya tha. Pichle decade me acceleration wapas aaya. Ye personal arc batata hai ki AI ki kahani straight line nahi hai — summers aur winters aate-jaate rehte hain.</p>
+<h2 id="intro-2">Deep Dive — Agents pehle ke AI se kaise alag hain</h2>
+<p>Agents chaar cheezon se alag hain:</p>
+<ul>
+<li><strong>Goal-oriented:</strong> sirf respond nahi karte, khud goal pursue karte hain.</li>
+<li><strong>Autonomous decisions:</strong> minimal oversight me khud decide karte hain.</li>
+<li><strong>Seekhte aur adapt karte hain:</strong> success aur failure dono se.</li>
+<li><strong>Environment sense karte hain:</strong> aas-paas ki duniya ko dekh kar react karte hain.</li>
+</ul>
+<p><strong>Orchestra analogy:</strong> har agent ek instrument hai, aur poora system ek conductor — koi ek instrument poori symphony nahi bajata, coordination se music banta hai. Ye analogy poori kitab me chalegi.</p>
+<h2 id="intro-3">Kitab kaise use karo</h2>
+<p>Kitab ke teen parts hain. <strong>Business leaders</strong> Chapters 1, 5, 6, 10 par focus kar sakte hain. <strong>Technical readers</strong> Chapters 2, 3, 7 plus Deep Dives padhein. <strong>General readers</strong> shuru se aakhir tak sequential padhein. Features: Deep Dives, Expert Insights, Key Takeaways, exercises, aur ek companion website/community.</p>
+<p>Ek epigraph me ek mashhoor sci-fi lekhak ka idea paraphrase kiya gaya hai — future pehle se yahin hai, bas evenly distributed nahi hai. Part One divider par do aur epigraphs hain — ek mashhoor novelist aur ek futurist ke — jo agents ko "respond karne wale tools" se "act karne wale collaborators" tak ka shift batate hain.</p>
+<p><strong>AI team wali baat:</strong> kitab ko 10 AI agents ki team ke saath co-write kiya gaya — research ke liye AutoGen, STORM, NotebookLM aur Deep Research use hue. Ek circular illustration me ye collaboration dikhaya gaya hai (DALL·E se banaya gaya). Point ye hai: agents research ko compress karke weeks ka kaam ghanton me kar dete hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><a href="https://learning.oreilly.com/library/view/autonomous-minds/9781394350100/">O'Reilly — Autonomous Minds</a></div>
+<div class="pn-nav"><a class="pn-btn" href="#/home"><span class="pn-label">← Pehla</span><span class="pn-title">Home</span></a><a class="pn-btn" href="#/ch1"><span class="pn-label">Agla →</span><span class="pn-title">Ch 1 · The AI Revolution 2.0</span></a></div>
+</section>
+
+<section class="section" id="sec-ch1" data-title="Ch 1 · The AI Revolution 2.0" hidden>
+<div class="sec-meta"><span class="num-chip">02</span><span class="sec-group">Part One — Foundations of the Agent Revolution</span></div>
+<h1>Chapter 1 — The AI Revolution 2.0 (pp. 3–24)</h1>
+<p class="lead">2023 me ek Tuesday ko ek agent ne, doosre agent ke kahe par, ek missing software library khud dhoondhi, download ki aur install kar di — bina kisi script ke. Ye adaptive autonomy thi, scripted behaviour nahi. Yahi hai agentic AI ka turning point.</p>
+<h2 id="c1-1">The Turning Point — converging advances</h2>
+<p>Transformation ek hi breakthrough se nahi aata — converging incremental advances se aata hai. Table 1.1 iska saboot hai: streaming 1999 vs 2024.</p>
+<div class="tbl-wrap"><table><caption>Table 1.1 — Streaming Technologies Progress: 1999 vs 2024</caption><thead><tr><th>Aspect</th><th>1999</th><th>2024</th></tr></thead><tbody>
+<tr><td>Bandwidth</td><td>1.5–2 Mbps</td><td>25 Mbps (4K ke liye)</td></tr>
+<tr><td>Resolution</td><td>480p (640×480)</td><td>4K (3840×2160)</td></tr>
+<tr><td>Codecs</td><td>MPEG-2</td><td>H.265/HEVC, VP9, AV1</td></tr>
+<tr><td>Processing</td><td>~500 MHz CPU</td><td>Multicore GHz CPUs + GPUs</td></tr>
+<tr><td>Compression</td><td>~200:1</td><td>~1000:1 (4K)</td></tr>
+</tbody></table></div>
+<p>Isi tarah PS2 ka Emotion Engine bhi GPU design ko influence kar gaya tha — chhote advances mil kar badi lehar banate hain.</p>
+<h2 id="c1-2">A Brief History of AI — teen summers, do winters</h2>
+<ul>
+<li><strong>Dartmouth summer 1956:</strong> AI field ki shuruaat; symbolic reasoning ka pehla AI summer 1956–69 chala, phir 1970s me pehla winter aaya.</li>
+<li><strong>1980s:</strong> expert systems ka doosra summer; late 1980s–1990s me rule-based limits ki wajah se doosra winter.</li>
+<li><strong>Teesra summer:</strong> compute (ENIAC se quantum experiments tak, GPUs), data (punch cards → 1980s relational databases → 2000s Big Data → 2020s lakehouses) aur algorithms (1950s neural nets, 1970s backpropagation) ke converge hone se.</li>
+</ul>
+<h2 id="c1-3">The Agentic Revolution — breakthroughs</h2>
+<p>Agentic breakthroughs: large language models, RLHF, reasoning layer (late 2024/early 2025 ke reasoning models), planning algorithms, aur context/memory. 2022–2025+ me agents web navigate karte hain, multi-step tasks karte hain, galtiyon se seekhte hain, collaborate karte hain aur long-term memory rakhte hain.</p>
+<figure class="fig"><svg viewBox="0 0 640 170" role="img" aria-label="Teen AI eras"><rect x="10" y="30" width="190" height="110" rx="10" fill="#292a2d" stroke="#9ee939"/><text x="105" y="70" fill="#e3e2e6" font-size="15" text-anchor="middle">Era 1</text><text x="105" y="95" fill="#9ee939" font-size="13" text-anchor="middle">Machine Learning</text><rect x="225" y="30" width="190" height="110" rx="10" fill="#292a2d" stroke="#9ee939"/><text x="320" y="70" fill="#e3e2e6" font-size="15" text-anchor="middle">Era 2</text><text x="320" y="95" fill="#9ee939" font-size="13" text-anchor="middle">Large Language Models</text><rect x="440" y="30" width="190" height="110" rx="10" fill="#292a2d" stroke="#9ee939"/><text x="535" y="70" fill="#e3e2e6" font-size="15" text-anchor="middle">Era 3</text><text x="535" y="95" fill="#9ee939" font-size="13" text-anchor="middle">Agentic AI</text></svg><figcaption>Fig. 1.1 — Teen AI eras: machine learning → large language models → agentic AI. Aage convergence: quantum+AI (drug discovery, climate), metaverse+AI, biotech+AI/CRISPR personalised medicine.</figcaption></figure>
+<h2 id="c1-4">Defining Agentic AI — agent kya hai?</h2>
+<p>Ek agent <strong>minimal oversight ke saath independently goals pursue karta hai</strong>. Traits: autonomous adaptation, multistep planning, environmental engagement, subtask decomposition, self-initiated learning. Control ka shift: explicit rules → objective function → high-level goals.</p>
+<p><strong>Chaaron core modules:</strong></p>
+<ul>
+<li><strong>Profile / Perception</strong> — environment ko sense karna</li>
+<li><strong>Memory</strong> — short-term aur long-term</li>
+<li><strong>Decision-Making / Planning</strong> — sochna aur plan banana</li>
+<li><strong>Action</strong> — kaam karna</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 640 200" role="img" aria-label="Agent ke chaar modules"><rect x="20" y="20" width="130" height="70" rx="10" fill="#1f1f23" stroke="#7bd0ff"/><text x="85" y="50" fill="#e3e2e6" font-size="13" text-anchor="middle">Perception</text><text x="85" y="70" fill="#8b947d" font-size="11" text-anchor="middle">Profile</text><rect x="180" y="20" width="130" height="70" rx="10" fill="#1f1f23" stroke="#7bd0ff"/><text x="245" y="50" fill="#e3e2e6" font-size="13" text-anchor="middle">Memory</text><text x="245" y="70" fill="#8b947d" font-size="11" text-anchor="middle">short + long-term</text><rect x="340" y="20" width="130" height="70" rx="10" fill="#1f1f23" stroke="#7bd0ff"/><text x="405" y="50" fill="#e3e2e6" font-size="13" text-anchor="middle">Decision</text><text x="405" y="70" fill="#8b947d" font-size="11" text-anchor="middle">Planning</text><rect x="500" y="20" width="120" height="70" rx="10" fill="#1f1f23" stroke="#7bd0ff"/><text x="560" y="50" fill="#e3e2e6" font-size="13" text-anchor="middle">Action</text><text x="560" y="70" fill="#8b947d" font-size="11" text-anchor="middle">tools / APIs</text><text x="320" y="140" fill="#9ee939" font-size="14" text-anchor="middle">Orchestra: har module ek instrument, conductor poora system</text></svg><figcaption>Fig. 1.2 — Agent ke chaar core modules (orchestra analogy ke saath).</figcaption></figure>
+<div class="tbl-wrap"><table><caption>Table 1.2 — Agentic AI vs Traditional AI</caption><thead><tr><th>Aspect</th><th>Agentic AI</th><th>Traditional AI</th></tr></thead><tbody>
+<tr><td>Decisions</td><td>Autonomous</td><td>Rule-based</td></tr>
+<tr><td>Adaptability</td><td>High</td><td>Limited</td></tr>
+<tr><td>Tasks</td><td>Multistep / complex</td><td>Predefined</td></tr>
+<tr><td>Learning</td><td>Continuous / self-improving</td><td>Static</td></tr>
+<tr><td>Interaction</td><td>Multiple tools / sources</td><td>Predefined inputs</td></tr>
+</tbody></table></div>
+<h2 id="c1-5">Myths debunked — agent kya nahi hai</h2>
+<p><strong>Chat interface agent nahi hai, aur automation agency nahi hai.</strong> Verification test do hisso me hai — <strong>capabilities:</strong> adapt karna, success/failure se seekhna, extended autonomy, uncertainty me decide karna, self-improve karna; aur <strong>behaviours:</strong> goal-oriented hona, resource management, strategic planning, adaptive learning.</p>
+<h2 id="c1-6">Platforms — kaunsa stack chuno</h2>
+<ul>
+<li><strong>Semantic Kernel:</strong> enterprise focus — Azure AI / Fabric / SharePoint, planners, plugins, connectors.</li>
+<li><strong>AutoGen:</strong> late 2024 me split — community open-source AG2 vs ek internal rebranded version; Semantic Kernel / Azure se juda.</li>
+<li><strong>LangChain / LangGraph:</strong> jazz-ensemble jaisi flexibility.</li>
+<li><strong>CrewAI:</strong> chamber-orchestra jaisi role distribution.</li>
+</ul>
+<p>Salah: modular raho, fundamentals seekho, aur Memory/Planning ki migration plan karo — hybrid stacks use karo.</p>
+<h2 id="c1-7">Real-World Applications</h2>
+<ul>
+<li><strong>Healthcare:</strong> personalised diabetes care — real-time glucose, dose adjustment, wearables, EHR care coordination.</li>
+<li><strong>Finance:</strong> real-time fraud detection, split-second portfolio trading.</li>
+<li><strong>Manufacturing:</strong> supply chains.</li>
+<li><strong>AdTech:</strong> dynamic ad optimisation aur campaign planning.</li>
+<li><strong>Telecom:</strong> network optimisation.</li>
+</ul>
+<p><strong>Tip:</strong> success ke liye clear boundaries, robust feedback aur human–AI collaboration protocols chahiye. Aage ka payoff ek cross-sector agent ecosystem hai — demand ka surge turant manufacturing, transport, inventory aur hedging tak propagate hoga.</p>
+<h2 id="c1-8">Key Takeaways — DO / DON'T</h2>
+<p><strong>DO:</strong> clear objectives aur boundaries define karo; feedback loops banao; contained use cases se shuru karke scale karo.<br><strong>DON'T:</strong> instant perfection expect karo; human oversight ke bina delegate karo; team training ignore karo.</p>
+<div class="source-box"><span class="source-tag">Source</span><a href="https://learning.oreilly.com/library/view/autonomous-minds/9781394350100/">O'Reilly — Autonomous Minds</a></div>
+<div class="pn-nav"><a class="pn-btn" href="#/intro"><span class="pn-label">← Pehla</span><span class="pn-title">Introduction</span></a><a class="pn-btn" href="#/ch2"><span class="pn-label">Agla →</span><span class="pn-title">Ch 2 · Understanding Agentic AI</span></a></div>
+</section>
+
+<section class="section" id="sec-ch2" data-title="Ch 2 · Understanding Agentic AI" hidden>
+<div class="sec-meta"><span class="num-chip">03</span><span class="sec-group">Part One — Foundations of the Agent Revolution</span></div>
+<h1>Chapter 2 — Understanding Agentic AI (pp. 25–54)</h1>
+<p class="lead">1907 ke ek mashhoor thought experiment se shuruaat — <strong>super-abstraction</strong>: jo dikhai nahi deta, uske baare me reasoning karna. Yahi abstraction AI ki core capability hai.</p>
+<figure class="fig"><svg viewBox="0 0 640 150" role="img" aria-label="Abstraction layers"><circle cx="320" cy="75" r="65" fill="none" stroke="#9ee939" stroke-width="2"/><circle cx="320" cy="75" r="45" fill="none" stroke="#7bd0ff" stroke-width="2"/><circle cx="320" cy="75" r="25" fill="none" stroke="#e3e2e6" stroke-width="2"/><text x="320" y="79" fill="#e3e2e6" font-size="12" text-anchor="middle">Core</text><text x="320" y="145" fill="#8b947d" font-size="12" text-anchor="middle">Concentric abstraction layers — jo nahi dikhta, us par reasoning</text></svg><figcaption>Fig. 2.1 — Super-abstraction: concentric layers ke roop me.</figcaption></figure>
+<h2 id="c2-1">AI ki definition — teen tests</h2>
+<p>AI ko teen tests se define kiya gaya hai: <strong>(1)</strong> environment ko perceive karna, <strong>(2)</strong> adaptive decision-making, <strong>(3)</strong> autonomous action. Ye automation se alag hai — automation fixed rules follow karta hai, AI adapt karta hai. Fig. 2.2 ek machine-learning decision loop dikhata hai (jaise autonomous vehicle ka path).</p>
+<h2 id="c2-2">First Principles of AI</h2>
+<p>Intelligence = duniya ko samajhna + goal-oriented behaviour. Creativity ke teen levels: <strong>reproduction</strong> (copy karna), <strong>recombination</strong> (cheezon ko naye tareeke se jodna), <strong>origination</strong> (bilkul naya banana). Paaanch components: pattern recognition, learning and adaptation, reasoning, perception, goal orientation. Abstraction in sabki core capability hai.</p>
+<h2 id="c2-3">First Principles of Agents — jhund wali soch</h2>
+<p>Agents ki inspiration natural systems se hai — jaise ek bird flock: intelligence kisi ek component me nahi, poore system me distributed hoti hai. Agency, goals aur autonomy entry points hain.</p>
+<p><strong>Classifications:</strong> narrow AI (ANI), general AI (AGI) aur superintelligence (ASI) — plus agency ka ek spectrum. Fig. 2.3 chaar agent modules dobara dikhata hai, Fig. 2.4 orchestra analogy.</p>
+<h2 id="c2-4">Agent ke chaar core components</h2>
+<ul>
+<li><strong>Perception:</strong> sensors / APIs, environmental data.</li>
+<li><strong>Memory:</strong> short-term / working vs long-term; episodic vs semantic; consolidation.</li>
+<li><strong>Decision-Making and Planning:</strong> goal setting, planning, reasoning, learning, reflection.</li>
+<li><strong>Action:</strong> tools, APIs, actuators, external systems.</li>
+</ul>
+<h2 id="c2-5">The Agent Pyramid — 4 levels</h2>
+<figure class="fig"><svg viewBox="0 0 640 210" role="img" aria-label="Agent Pyramid"><polygon points="320,15 430,190 210,190" fill="none" stroke="#9ee939" stroke-width="2"/><line x1="258" y1="105" x2="382" y2="105" stroke="#7bd0ff" stroke-width="1.5"/><line x1="285" y1="60" x2="355" y2="60" stroke="#7bd0ff" stroke-width="1.5"/><line x1="232" y1="150" x2="408" y2="150" stroke="#7bd0ff" stroke-width="1.5"/><text x="320" y="48" fill="#e3e2e6" font-size="12" text-anchor="middle">Collaborative</text><text x="320" y="93" fill="#e3e2e6" font-size="12" text-anchor="middle">Learning</text><text x="320" y="138" fill="#e3e2e6" font-size="12" text-anchor="middle">Deliberative</text><text x="320" y="180" fill="#e3e2e6" font-size="12" text-anchor="middle">Reactive</text></svg><figcaption>Agent Pyramid — Reactive (simple stimulus–response) → Deliberative (reasoning/planning) → Learning (adaptive, self-improving) → Collaborative (multi-agent coordination). Warehouse example AGV se AMR tak jaata hai, plus drone-fleet logistics example.</figcaption></figure>
+<h2 id="c2-6">Evolution — 2020 se ab tak</h2>
+<p>Research growth Fig. 2.5 me cumulative agentic papers ke roop me chart ki gayi hai — January 2021 se August 2023 tak. LLMs catalyst hain. Ek mashhoor AI lab ke essay ka hawala diya gaya hai jo batata hai ki systems aur zyada capable hote jaayenge.</p>
+<p><strong>Expert Insight:</strong> frontiers hain — meta-learning, multi-agent systems, transparency aur safety. Key Takeaways: agents goal-oriented, autonomous, adaptive systems hain jo chaar components se bante hain — chatbots nahi.</p>
+<div class="source-box"><span class="source-tag">Source</span><a href="https://learning.oreilly.com/library/view/autonomous-minds/9781394350100/">O'Reilly — Autonomous Minds</a></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch1"><span class="pn-label">← Pehla</span><span class="pn-title">Ch 1 · The AI Revolution 2.0</span></a><a class="pn-btn" href="#/ch3"><span class="pn-label">Agla →</span><span class="pn-title">Ch 3 · The Agent Architecture</span></a></div>
+</section>
+
+<section class="section" id="sec-ch3" data-title="Ch 3 · The Agent Architecture" hidden>
+<div class="sec-meta"><span class="num-chip">04</span><span class="sec-group">Part One — Foundations of the Agent Revolution</span></div>
+<h1>Chapter 3 — The Agent Architecture: How AI Thinks and Acts (pp. 55–92)</h1>
+<p class="lead">Machines ko animals aur humans ki tarah seekhna chahiye — observation se, sirf labelled data se nahi. Ye chapter agent ke dimaag ka architecture kholta hai.</p>
+<p><strong>Note (discrepancy):</strong> book-page / reader TOC me Chapter 3 ke contents sirf Cognitive Architecture, Decision-Making Systems, Key Takeaways aur Notes list karte hain — lekin chapter ke andar Memory and Learning, Communication aur Future Watch sections bhi hain. Neeche poora chapter cover kiya gaya hai, TOC wali kami ke saath.</p>
+<h2 id="c3-1">Cognitive Architecture — chaar components</h2>
+<ul>
+<li><strong>Perception:</strong> raw data → understanding.</li>
+<li><strong>Memory:</strong> yaad rakhna aur retrieve karna.</li>
+<li><strong>Reasoning:</strong> planning aur problem-solving.</li>
+<li><strong>Action:</strong> execution.</li>
+</ul>
+<p><strong>Deep Dive — hybrid memory:</strong> transformer working memory + vector-database long-term memory + retrieval + consolidation. Profiling ke methods: handcrafting, LLM generation, dataset alignment (example: ek marketplace simulation).</p>
+<h2 id="c3-2">Memory and Learning</h2>
+<p>Memory architectures: <strong>unified vs hybrid</strong>; formats: raw text aur structured representations. Limits: <strong>catastrophic forgetting</strong> (naya seekhte hue purana bhool jaana), capacity aur transfer. Retrieval aur consolidation hi long-term memory ko usable banate hain.</p>
+<p><strong>Planning:</strong> bina feedback ke (plan banao phir execute karo), feedback ke saath (execution ke beech adapt karo), aur external planners ke saath (jaise logistics planning). Action module tools/APIs se execute karta hai — example: smart home.</p>
+<h2 id="c3-3">Decision-Making Systems</h2>
+<p>First-principles flow: <strong>input → evaluation → selection → output</strong>. Neural approaches: transformer language models, Monte Carlo Tree Search, neural simulation aur reinforcement learning. Architectures surveyed: rule-based, reinforcement-learning, probabilistic aur LLM-driven (wahi 2024 survey jiska hawala Chapter 1 me bhi hai, arXiv:2308.11432).</p>
+<p>Examples: self-driving cars (LiDAR/radar perception), trading bots, Netflix/Spotify recommenders, voice assistants. Learning modes: reinforcement, supervised, unsupervised aur interaction-based. Fig. 3.1 "circle of agentic information" hai. Embeddings ko meaning ke vector representations ke roop me describe kiya gaya hai.</p>
+<figure class="fig"><svg viewBox="0 0 640 190" role="img" aria-label="Circle of agentic information"><circle cx="320" cy="95" r="70" fill="none" stroke="#9ee939" stroke-width="2"/><circle cx="320" cy="95" r="45" fill="none" stroke="#7bd0ff" stroke-width="1.5"/><circle cx="320" cy="95" r="20" fill="none" stroke="#e3e2e6" stroke-width="1.5"/><text x="320" y="30" fill="#e3e2e6" font-size="12" text-anchor="middle">Perceive</text><text x="320" y="165" fill="#e3e2e6" font-size="12" text-anchor="middle">Act</text><text x="60" y="100" fill="#e3e2e6" font-size="12" text-anchor="middle">Remember</text><text x="580" y="100" fill="#e3e2e6" font-size="12" text-anchor="middle">Reason</text></svg><figcaption>Fig. 3.1 — Circle of agentic information: perceive → reason → remember → act, phir dobara perceive.</figcaption></figure>
+<h2 id="c3-4">Communication</h2>
+<p>Agents ko protocols chahiye (natural-language processing). Examples: disaster-zone robots aur smart factory. Multi-agent interaction me trust, social dynamics aur transparency matter karte hain.</p>
+<h2 id="c3-5">Future Watch</h2>
+<ul>
+<li><strong>Modular / composable architectures</strong> — modular self-driving jaisi examples.</li>
+<li><strong>Dynamic / adaptive systems</strong> — neuroplasticity analogy.</li>
+<li><strong>Hybrid symbolic–neural systems</strong> — differentiable logic, neuro-symbolic synthesis, hybrid knowledge graphs, rule extraction; example: hybrid financial trading.</li>
+<li><strong>Enhanced hierarchical memory</strong> — episodic + semantic.</li>
+<li><strong>Meta-learning, self-modification aur causal learning</strong> — example: dynamic customer-service chatbots.</li>
+</ul>
+<h2 id="c3-6">Key Takeaways (3 blocks)</h2>
+<p>Systems ko perception, memory, reasoning aur action ke aas-paas banao; decision architecture task complexity ke hisaab se chuno; memory aur communication ko sirf retrieval ke liye nahi, adaptation ke liye design karo.</p>
+<div class="source-box"><span class="source-tag">Source</span><a href="https://learning.oreilly.com/library/view/autonomous-minds/9781394350100/">O'Reilly — Autonomous Minds</a></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch2"><span class="pn-label">← Pehla</span><span class="pn-title">Ch 2 · Understanding Agentic AI</span></a><a class="pn-btn" href="#/ch4"><span class="pn-label">Agla →</span><span class="pn-title">Ch 4 · The Five Domains of Change</span></a></div>
+</section>
+
+<section class="section" id="sec-ch4" data-title="Ch 4 · The Five Domains of Change" hidden>
+<div class="sec-meta"><span class="num-chip">05</span><span class="sec-group">Part Two — The Transforming World</span></div>
+<h1>Chapter 4 — The Five Domains of Change (pp. 95–128)</h1>
+<p class="lead">Future me illiterate wo nahi hoga jo padh nahi sakta — wo hoga jo seekh, unlearn aur relearn nahi kar sakta. Paaanch domains: home/personal, work/career, education, healthcare, entertainment.</p>
+<h2 id="c4-1">The Home Revolution — 3-layer architecture</h2>
+<p>Ek example character ka ghar ka scenario — oven, grocery ordering — <strong>3-layer architecture</strong> par chalta hai: Perception, Cognitive, Action. Coverage: supplies, health agent (sleep, wearables, vocal cues), meal planning aur family hub.</p>
+<h2 id="c4-2">Work and Career Transformation</h2>
+<p>Ek example character ka Monday office scenario. Chaar fundamentals: <strong>Task Execution, Decision-making, Collaboration, Value Creation</strong>. Workplace orchestra: Executive, Analysis, Communication aur Implementation agents. Examples: project management, customer service, financial analysis. Naya division of labour: agents ko data/campaign automation, humans ko strategy, storytelling aur relationships. Case study: ek bade bank ki wealth-management AI assistant — market trends, routine communications, real-time portfolio monitoring.</p>
+<h2 id="c4-3">The Education Renaissance</h2>
+<p>Personalised learning — 24/7 AI tutor (coding help example). Fig. 4.1 tutor cycle dikhata hai: Personalization Engine, Learner Profile, Knowledge Base, Dialog Management. Ek language-learning app ko adaptive difficulty ke liye cite kiya gaya hai. Admin uses: curriculum, resource/scheduling, early intervention, parent–teacher communication, professional development. Fig. 4.2 collaborative learning ecosystem dikhata hai. Future: hybrid, flexible, personalised pathways, global collaboration, lifelong learning.</p>
+<figure class="fig"><svg viewBox="0 0 640 190" role="img" aria-label="AI tutor cycle"><rect x="20" y="60" width="130" height="60" rx="10" fill="#1f1f23" stroke="#9ee939"/><text x="85" y="95" fill="#e3e2e6" font-size="12" text-anchor="middle">Personalization</text><text x="85" y="112" fill="#8b947d" font-size="11" text-anchor="middle">Engine</text><rect x="180" y="60" width="130" height="60" rx="10" fill="#1f1f23" stroke="#9ee939"/><text x="245" y="95" fill="#e3e2e6" font-size="12" text-anchor="middle">Learner Profile</text><rect x="340" y="60" width="130" height="60" rx="10" fill="#1f1f23" stroke="#9ee939"/><text x="405" y="95" fill="#e3e2e6" font-size="12" text-anchor="middle">Knowledge Base</text><rect x="500" y="60" width="120" height="60" rx="10" fill="#1f1f23" stroke="#9ee939"/><text x="560" y="95" fill="#e3e2e6" font-size="12" text-anchor="middle">Dialog Mgmt</text><text x="320" y="160" fill="#8b947d" font-size="12" text-anchor="middle">Cycle: profile → personalise → teach → dialog → update profile</text></svg><figcaption>Fig. 4.1 — AI tutor cycle: Personalization Engine, Learner Profile, Knowledge Base, Dialog Management.</figcaption></figure>
+<h2 id="c4-4">Healthcare Revolution</h2>
+<p>Ek example character ka urgent-but-calm notification scenario. Paradox: fragmented data, treatment over prevention, snapshot care, siloed lifestyle data. <strong>Deep Dive — federated learning:</strong> decentralised training, privacy, aggregation of updates, security, millions of wearables. Early detection example: resting-heart-rate me rise. Data sources: wearables, shopping, financial, social aur environmental data. Pattern recognition: baselines, deviations, correlations. Intervention: early warning, personalised recommendations, provider coordination, lifestyle change.</p>
+<h2 id="c4-5">Entertainment Evolution</h2>
+<p>Ek example character ka evening scenario. Gaming: dynamic game masters jo adapt karte hain. Media: concierge aur hyper-personalisation. Creative co-creation: music aur writing. Social: virtual worlds me guides/moderators. Industry uses: workflow optimisation, trend prediction, personalised marketing, naye revenue. Hobbies example: AI sous chef. Fig. 4.3 interconnected agentic entertainment ecosystem dikhata hai. Case studies: adaptive RPG, personalised music composer, AI travel curator.</p>
+<h2 id="c4-6">Key Takeaways (3 groups, DO/DON'T)</h2>
+<p><strong>Home:</strong> routines automate karo, par health/family decisions ka human control rakho.<br><strong>Work:</strong> data-heavy tasks agents ko do, judgement humans ke paas rakho.<br><strong>Education / health / entertainment:</strong> personalise karo, par privacy aur human connection protect karo.</p>
+<div class="source-box"><span class="source-tag">Source</span><a href="https://learning.oreilly.com/library/view/autonomous-minds/9781394350100/">O'Reilly — Autonomous Minds</a></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch3"><span class="pn-label">← Pehla</span><span class="pn-title">Ch 3 · The Agent Architecture</span></a><a class="pn-btn" href="#/ch5"><span class="pn-label">Agla →</span><span class="pn-title">Ch 5 · The AI Agent Economy</span></a></div>
+</section>
+
+<section class="section" id="sec-ch5" data-title="Ch 5 · The AI Agent Economy" hidden>
+<div class="sec-meta"><span class="num-chip">06</span><span class="sec-group">Part Two — The Transforming World</span></div>
+<h1>Chapter 5 — The AI Agent Economy (pp. 129–170)</h1>
+<p class="lead">Agents economy ko kaise badalte hain? 2030 tak AI agents global economy me <strong>$15.7 trillion</strong> add kar sakte hain. Ek example firm ne operational costs 23% kam kiye aur customer satisfaction 40% badhaya.</p>
+<h2 id="c5-1">The Economics of Agentic AI</h2>
+<p>Consulting-firm ke figures: labour productivity <strong>+0.8–1.4% annually</strong>, innovation value <strong>$3.5 trillion annually</strong> tak. Har $1 invested par <strong>$3–5 total economic impact</strong> bataya gaya hai. Fig. 5.1 economic-impact timeline hai.</p>
+<p><strong>Teen waves:</strong></p>
+<ul>
+<li><strong>Wave 1, 2023–26:</strong> routine cognitive tasks ka 20–30% automate; net displacement 3–5%.</li>
+<li><strong>Wave 2, 2026–28:</strong> digital colleagues aur naye roles — trainers, orchestrators, ethicists.</li>
+<li><strong>Wave 3, 2028+:</strong> organisational restructuring.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 640 150" role="img" aria-label="Teen waves timeline"><line x1="30" y1="75" x2="610" y2="75" stroke="#9ee939" stroke-width="2"/><circle cx="120" cy="75" r="10" fill="#9ee939"/><text x="120" y="50" fill="#e3e2e6" font-size="12" text-anchor="middle">Wave 1</text><text x="120" y="110" fill="#8b947d" font-size="11" text-anchor="middle">2023–26</text><circle cx="320" cy="75" r="10" fill="#9ee939"/><text x="320" y="50" fill="#e3e2e6" font-size="12" text-anchor="middle">Wave 2</text><text x="320" y="110" fill="#8b947d" font-size="11" text-anchor="middle">2026–28</text><circle cx="520" cy="75" r="10" fill="#9ee939"/><text x="520" y="50" fill="#e3e2e6" font-size="12" text-anchor="middle">Wave 3</text><text x="520" y="110" fill="#8b947d" font-size="11" text-anchor="middle">2028+</text></svg><figcaption>Fig. 5.1 — Economic-impact timeline: teen waves (2023–26, 2026–28, 2028+).</figcaption></figure>
+<h2 id="c5-2">Chaar naye business models (Fig. 5.2)</h2>
+<figure class="fig"><svg viewBox="0 0 640 170" role="img" aria-label="Chaar business models"><rect x="15" y="30" width="140" height="90" rx="10" fill="#292a2d" stroke="#7bd0ff"/><text x="85" y="70" fill="#e3e2e6" font-size="12" text-anchor="middle">Agents-as-a-</text><text x="85" y="90" fill="#e3e2e6" font-size="12" text-anchor="middle">Service</text><rect x="175" y="30" width="140" height="90" rx="10" fill="#292a2d" stroke="#7bd0ff"/><text x="245" y="70" fill="#e3e2e6" font-size="12" text-anchor="middle">Agent</text><text x="245" y="90" fill="#e3e2e6" font-size="12" text-anchor="middle">Marketplace</text><rect x="335" y="30" width="140" height="90" rx="10" fill="#292a2d" stroke="#7bd0ff"/><text x="405" y="70" fill="#e3e2e6" font-size="12" text-anchor="middle">Agent-enabled</text><text x="405" y="90" fill="#e3e2e6" font-size="12" text-anchor="middle">Products</text><rect x="495" y="30" width="130" height="90" rx="10" fill="#292a2d" stroke="#7bd0ff"/><text x="560" y="70" fill="#e3e2e6" font-size="12" text-anchor="middle">Autonomous</text><text x="560" y="90" fill="#e3e2e6" font-size="12" text-anchor="middle">Business</text></svg><figcaption>Fig. 5.2 — Chaar naye business models: Agents-as-a-Service, agent marketplace, agent-enabled products, autonomous business. (Credit discrepancy: figure caption kehta hai ek image-generation tool se banaya gaya, Chapter 5 Note 7 kehta hai doosre tool se — dono values Discrepancies me hain.)</figcaption></figure>
+<h2 id="c5-3">The New Labor Market</h2>
+<p>Estimate hai ki <strong>2030 tak ~30% work hours automate ho sakte hain</strong>. Ek example character ka 2027 dashboard ek dozen agents chalata hai. Naye roles: architects, trainers, orchestrators, ethics officers, interface designers. Paanch core skills Chapter 7/10 me detail me hain.</p>
+<p><strong>Market size (bina saal ke):</strong> text me potential market <strong>$15–30 trillion annually</strong> bataya gaya hai, par saal reader display me beech me cut gaya ("by 20…") — isliye yahan koi saal nahi diya gaya hai. Saal guess nahi kiya gaya.</p>
+<h2 id="c5-4">Investment Opportunities</h2>
+<p>Ek chip company ne January 2025 me ek naye model ki khabar par lagbhag <strong>$600 billion / 17% market capitalisation</strong> kho diya. Early-stage investment 2023 me <strong>$12.8 billion</strong> tha. Horizons: near-term 1–2 saal, medium-term 2–5 saal, long-term 5+ saal. Phases: infrastructure 2024–26, enterprise 2026–28, consumer 2028+. Stack ki teen layers: infrastructure, platform, application. Diligence criteria aur technical/market/execution risks list kiye gaye hain.</p>
+<h2 id="c5-5">Future Watch: The Agent Economy</h2>
+<p>Agent-economy value chain, "agent whispering" ek premium skill ke roop me, DAOs / agent-led enterprise, aur wealth distribution / accessibility.</p>
+<h2 id="c5-6">Key Takeaways (3 blocks)</h2>
+<p>Agents ko cost line nahi, economic multiplier samjho; teen waves ke liye plan banao; pehle infrastructure, phir enterprise, phir consumer plays me invest karo.</p>
+<div class="source-box"><span class="source-tag">Source</span><a href="https://learning.oreilly.com/library/view/autonomous-minds/9781394350100/">O'Reilly — Autonomous Minds</a></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch4"><span class="pn-label">← Pehla</span><span class="pn-title">Ch 4 · The Five Domains of Change</span></a><a class="pn-btn" href="#/ch6"><span class="pn-label">Agla →</span><span class="pn-title">Ch 6 · The Enterprise Revolution</span></a></div>
+</section>
+
+<section class="section" id="sec-ch6" data-title="Ch 6 · The Enterprise Revolution" hidden>
+<div class="sec-meta"><span class="num-chip">07</span><span class="sec-group">Part Two — The Transforming World</span></div>
+<h1>Chapter 6 — The Enterprise Revolution (pp. 171–204)</h1>
+<p class="lead">AI nayi bijli hai — ye chapter batata hai ki enterprises ko orchestration ke aas-paas redesign kaise karna hai, headcount ke aas-paas nahi.</p>
+<h2 id="c6-1">Organizational Transformation — orchestra model</h2>
+<p>Orchestra/conductor model ko ek Fortune 500 hierarchy par apply kiya gaya hai. Deep Dive first principles: coordination of human effort, decision-making, resource allocation, information flow. Roles ko jazz ensemble ki tarah redesign kiya jaata hai. Customer-service example diya gaya hai. KPIs dynamic ho jaate hain: real-time alignment scores, dynamic resource allocation, cross-functional collaboration indices, AI–human interaction effectiveness. <strong>Orchestra Model 2.0:</strong> monitor rhythm, optimise performance in real time, resolve dissonance, adapt the score.</p>
+<h2 id="c6-2">Zero-Human Operations — thought experiment</h2>
+<figure class="fig"><svg viewBox="0 0 640 190" role="img" aria-label="Zero-human design framework"><rect x="20" y="20" width="280" height="45" rx="8" fill="#1f1f23" stroke="#9ee939"/><text x="160" y="48" fill="#e3e2e6" font-size="12" text-anchor="middle">Agentic processes — koi human step nahi</text><rect x="20" y="80" width="280" height="45" rx="8" fill="#1f1f23" stroke="#7bd0ff"/><text x="160" y="108" fill="#e3e2e6" font-size="12" text-anchor="middle">Human value-led processes</text><rect x="340" y="20" width="280" height="105" rx="8" fill="#292a2d" stroke="#9ee939"/><text x="480" y="55" fill="#e3e2e6" font-size="12" text-anchor="middle">Supply-chain example:</text><text x="480" y="80" fill="#e3e2e6" font-size="12" text-anchor="middle">process designed with</text><text x="480" y="100" fill="#e3e2e6" font-size="12" text-anchor="middle">no human step</text></svg><figcaption>Fig. 6.1 — Zero-human design organisation framework (agentic vs human value-led processes, teen rows).</figcaption></figure>
+<h2 id="c6-3">Table 6.1 — Business Processes Evolution</h2>
+<div class="tbl-wrap"><table><caption>Table 6.1 — Business Processes Evolution</caption><thead><tr><th>Pehle</th><th>Ab / Aage</th></tr></thead><tbody>
+<tr><td>Fixed workflows</td><td>Adaptive workflows</td></tr>
+<tr><td>Rule-based decisions</td><td>Learning decisions</td></tr>
+<tr><td>Manual interventions</td><td>Autonomous self-optimising processes</td></tr>
+<tr><td>Sequential processing</td><td>Parallel processing</td></tr>
+<tr><td>Limited adaptability</td><td>Continuous optimisation</td></tr>
+</tbody></table></div>
+<p>Supply-chain choreography autonomous flow ban jaati hai. RPA-style automation se farak: agents perceive, reason aur act karte hain. Intercompany agent revolution ko roads se compare kiya gaya hai. Onboarding example diya gaya hai. "Death of SaaS" — Agents-as-a-Service ban jaata hai. Ek software leader ka point hai ki software ki value records se agents ki taraf shift ho rahi hai. Naya integration paradigm finance/HR/marketing/operations agents ko jodta hai. Practical rollout phased hai: bounded domains, expand autonomy, cross-functional networks, naye metrics.</p>
+<h2 id="c6-4">The Risk of Inaction</h2>
+<p>Risks: data quality/bias, redundancy/failure modes, ethics/compliance, skill development. Early adopters par report hai: <strong>30–50% faster decision cycles</strong> aur <strong>25–40% improved decision accuracy</strong>, plus better complexity handling aur risk/compliance.</p>
+<h2 id="c6-5">Expert Insights — 7 interviews (roles only)</h2>
+<ul>
+<li><strong>Global CDO, badi consulting firm:</strong> synthetic/hyper-real fake data aur fake humans; trust framework (Level 1 certification of data products); values culture ke hisaab se alag (West: youth/life-years vs Orient: elders); chess analogy for hyper-optimisation.</li>
+<li><strong>MD, badi UK bank:</strong> horizontal transformation slow hoti hai; governance automate ho sakti hai; roads/infrastructure analogy.</li>
+<li><strong>Chief Transformation &amp; AI Officer, badi media agency:</strong> human+AI; GenAI empathy; enterprise data quality hi gasoline hai; agents ko objectives par train karo.</li>
+<li><strong>Former CEO, badi media agencies:</strong> efficiency+quality crisis; craftsmanship vs industrialisation; print-to-digital parallel; acquisitions for talent/knowledge.</li>
+<li><strong>Deal Maker / Advisor / Investor, telecom:</strong> data silos; emerging markets scratch se banakar disrupt kar rahe hain.</li>
+<li><strong>Senior Exec, consumer financial insights:</strong> consent/protections; synthetic financial data.</li>
+<li><strong>Former Global CIO, Fortune 500 advisor:</strong> revolution ke liye CEO ki bravery chahiye; chinta hai ki Chief AI Officer ka matlab hai baaki C-suite engaged nahi hai; finance transactional processing to pehle hi replace ho jaani chahiye thi; asli obstacle leaders ko convince karna hai.</li>
+</ul>
+<h2 id="c6-6">Key Takeaways (3 blocks)</h2>
+<p>Organisations ko agent orchestration ke aas-paas redesign karo, headcount ke aas-paas nahi; autonomy ko phase karo naye metrics ke saath; inaction khud sabse bada risk hai.</p>
+<div class="source-box"><span class="source-tag">Source</span><a href="https://learning.oreilly.com/library/view/autonomous-minds/9781394350100/">O'Reilly — Autonomous Minds</a></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch5"><span class="pn-label">← Pehla</span><span class="pn-title">Ch 5 · The AI Agent Economy</span></a><a class="pn-btn" href="#/ch7"><span class="pn-label">Agla →</span><span class="pn-title">Ch 7 · Personal and Professional Opportunities</span></a></div>
+</section>
+
+<section class="section" id="sec-ch7" data-title="Ch 7 · Personal and Professional Opportunities" hidden>
+<div class="sec-meta"><span class="num-chip">08</span><span class="sec-group">Part Two — The Transforming World</span></div>
+<h1>Chapter 7 — Personal and Professional Opportunities (pp. 205–240)</h1>
+<p class="lead">Future unka hai jo apne sapnon par yakeen karte hain. Ye chapter batata hai ki individuals aur small businesses agents se kaise empower hote hain.</p>
+<h2 id="c7-1">Individual Empowerment</h2>
+<p>Ek example character — ek marketing professional jo email aur scheduling se overwhelmed thi — dono kaam offload kar deti hai. Teen mechanisms: <strong>cognitive offloading, capability enhancement, time multiplication</strong> (24/7 operation). Ek personal AI agent learning aur health/wellness cover karta hai. Expertise democratise hoti hai: finance, legal, coding, graphic design.</p>
+<h2 id="c7-2">Career — Human–AI Complementarity Framework</h2>
+<p>Agent-augmentable roles: repetitive data processing, rules-based predictable work, information retrieval, high precision/speed. <strong>Deep Dive:</strong> AI strengths — data, pattern recognition, content generation, repetitive work. Human strengths — strategic thinking, emotional intelligence, ethics, creativity. Hybrids: AI-augmented decisions, human-guided creation, strategic oversight.</p>
+<h2 id="c7-3">Agent-native skills</h2>
+<ul>
+<li><strong>AI literacy:</strong> capabilities/limitations, prompting, bias/errors.</li>
+<li><strong>AI management:</strong> multiple agents coordinate karna, quality control, resource/cost.</li>
+<li><strong>AI integration:</strong> workflow design, automation, cross-functional collaboration.</li>
+</ul>
+<p>Plus: agent workflow design aur critical evaluation. Repositioning: upskilling vs reskilling vs strategic pivots — chhe actionable steps: skills audit, courses explore karo, network, mentorship, experiment, demonstrable skills.</p>
+<h2 id="c7-4">Small Business Symphonies</h2>
+<p>Ek example character ki artisanal bakery — marketing aur expertise affordability par level playing field milta hai. Operations tasks: inventory tracking/reordering, customer communications, appointments, bookkeeping, social media. <strong>Deep Dive — task orchestration:</strong> dependencies/sequencing, priority adjustment, escalation, learning patterns. Examples: ek freelance graphic designer (project management), ek rare/first-edition bookstore (personalisation), ek cleaning business (scheduling), ek coffee shop (feedback analysis). Best practices: chhota shuru karo, integrate karo, monitor/adjust karo, human oversight rakho, train karo.</p>
+<h2 id="c7-5">Personal Productivity Systems</h2>
+<p>Ek example character ek executive ke roop me. Toolkit categories: Communication, Knowledge Management, Task Management, Content Creation agents. <strong>Deep Dive first principles:</strong> Perceptive, Reasoning, Autonomous, Learning. Chaar-step build: pain points map karo, toolkit explore karo, experiment/integrate karo, iterate/refine karo. Examples: ek freelance writer aur ek entrepreneur (scheduling).</p>
+<h2 id="c7-6">Action Plan: Your Path Forward</h2>
+<figure class="fig"><svg viewBox="0 0 640 150" role="img" aria-label="Winding path"><path d="M40,120 C150,30 250,140 350,70 C450,10 520,110 600,60" fill="none" stroke="#9ee939" stroke-width="3"/><circle cx="40" cy="120" r="8" fill="#9ee939"/><circle cx="600" cy="60" r="8" fill="#7bd0ff"/><text x="40" y="145" fill="#8b947d" font-size="11">Start</text><text x="600" y="145" fill="#8b947d" font-size="11" text-anchor="end">Future</text></svg><figcaption>Fig. 7.1 — Aage ka winding path (robot heads ke saath, DALL·E illustration).</figcaption></figure>
+<p>Capability assessment: apne din/hafte ke tasks map karo, technology aur integration evaluate karo. <strong>Deep Dive:</strong> APIs/integrations. Implementation: simple shuru karo, expand karo, boundaries set karo. Continuous optimisation: monitor, refine, stay current. Career path: short-term (tools master karo, AI literacy, immediate augmentation), medium-term (hybrid roles, system design/management, leadership), long-term (transformation leader, strategic roles, adaptability).</p>
+<h2 id="c7-7">Conclusion</h2>
+<figure class="fig"><svg viewBox="0 0 640 170" role="img" aria-label="Futuristic city silhouette"><rect x="0" y="0" width="640" height="170" fill="#0d0e11"/><rect x="60" y="70" width="50" height="100" fill="#292a2d"/><rect x="130" y="40" width="60" height="130" fill="#343538"/><rect x="210" y="80" width="45" height="90" fill="#292a2d"/><rect x="280" y="30" width="70" height="140" fill="#343538"/><rect x="380" y="60" width="55" height="110" fill="#292a2d"/><rect x="460" y="45" width="65" height="125" fill="#343538"/><rect x="545" y="75" width="50" height="95" fill="#292a2d"/><circle cx="520" cy="35" r="14" fill="#9ee939"/><text x="320" y="160" fill="#8b947d" font-size="11" text-anchor="middle">Fig. 7.2 — Futuristic city ke saamne silhouetted figure</text></svg><figcaption>Fig. 7.2 — Ek silhouetted figure, futuristic city ke saamne (DALL·E illustration).</figcaption></figure>
+<p><strong>Key Takeaways (3 blocks):</strong> ek high-friction task se shuru karo; agent-management skill banao; judgement calls par humans ko loop me rakho.</p>
+<div class="source-box"><span class="source-tag">Source</span><a href="https://learning.oreilly.com/library/view/autonomous-minds/9781394350100/">O'Reilly — Autonomous Minds</a></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch6"><span class="pn-label">← Pehla</span><span class="pn-title">Ch 6 · The Enterprise Revolution</span></a><a class="pn-btn" href="#/ch8"><span class="pn-label">Agla →</span><span class="pn-title">Ch 8 · The Global Impact</span></a></div>
+</section>
+
+<section class="section" id="sec-ch8" data-title="Ch 8 · The Global Impact" hidden>
+<div class="sec-meta"><span class="num-chip">09</span><span class="sec-group">Part Three — Navigating the Future</span></div>
+<h1>Chapter 8 — The Global Impact (pp. 243–272)</h1>
+<p class="lead">History past nahi hai — ye present hai. Agents ka global impact society, culture, environment aur geopolitics — chaaron par padta hai.</p>
+<h2 id="c8-1">Societal Transformation</h2>
+<p>Ek chhote sheher ka commute scenario (autonomous vehicles, traffic). <strong>Teen Cs: Communication, Coordination, Collaboration.</strong> Institutions: healthcare (predictive agents), education, governance. Effects: economic mobility, public services, bridging gaps, kaam (routine vs complex customer service), communities / online education personalisation vs filter bubbles, information guides. Case study: scientific research (Deep Research / Perplexity / DeepMind) — transparency aur accountability ke saath.</p>
+<h2 id="c8-2">Cultural Implications</h2>
+<p>Culture ke components ek cycle me hain: <strong>Values → Behaviours → Artifacts → Systems → Values</strong>. Identity examples: India (family hierarchies), Middle East (Islamic banking), Indigenous Australia (language preservation). Agency Deep Dive. Skills shift: law research, communication/translation, trust/authority/truth. Fig. 8.1 (p. 253) globe ke saath humans aur agents dikhata hai (DALL·E).</p>
+<figure class="fig"><svg viewBox="0 0 640 180" role="img" aria-label="Globe with humans and agents"><circle cx="320" cy="90" r="65" fill="none" stroke="#7bd0ff" stroke-width="2"/><ellipse cx="320" cy="90" rx="65" ry="25" fill="none" stroke="#7bd0ff" stroke-width="1"/><line x1="320" y1="25" x2="320" y2="155" stroke="#7bd0ff" stroke-width="1"/><circle cx="255" cy="70" r="8" fill="#9ee939"/><circle cx="385" cy="110" r="8" fill="#9ee939"/><text x="320" y="175" fill="#8b947d" font-size="11" text-anchor="middle">Humans aur agents — ek hi globe par</text></svg><figcaption>Fig. 8.1 — Globe with humans and agents coexisting (DALL·E illustration).</figcaption></figure>
+<h2 id="c8-3">Environmental Impact</h2>
+<p>First principles: <strong>Resource consumption</strong> (computing infrastructure, energy, physical resources), <strong>Optimisation</strong> (process efficiency, resource management, waste reduction), <strong>Environmental intelligence</strong> (monitoring, predictive, adaptive). Metrics: CO2e, PUE, resource utilisation, waste-reduction %. <strong>Carbon paradox:</strong> ek bade model ko train karne me lagbhag utna emission hota hai jitna 5 cars apni poori lifetime me karti hain; data centres duniya ki lagbhag <strong>1% electricity</strong> use karte hain. <strong>Energy equation:</strong> Impact = Infrastructure Cost − Optimisation Benefits, jahan Infrastructure = Energy + Resources + Waste, aur Benefits = Efficiency + Resource Savings + Prevention. Green intelligence: energy grids aur precision agriculture — Fig. 8.2 (p. 257) crop field ke upar drone dikhata hai (DALL·E). Hardware lifecycle aur renewables bhi cover hain.</p>
+<figure class="fig"><svg viewBox="0 0 640 160" role="img" aria-label="Drone over crop field"><rect x="0" y="110" width="640" height="50" fill="#1f1f23"/><line x1="0" y1="125" x2="640" y2="125" stroke="#9ee939" stroke-width="1"/><line x1="0" y1="140" x2="640" y2="140" stroke="#9ee939" stroke-width="1"/><circle cx="320" cy="55" r="14" fill="none" stroke="#7bd0ff" stroke-width="2"/><line x1="290" y1="55" x2="260" y2="55" stroke="#7bd0ff" stroke-width="2"/><line x1="350" y1="55" x2="380" y2="55" stroke="#7bd0ff" stroke-width="2"/><text x="320" y="100" fill="#8b947d" font-size="11" text-anchor="middle">Precision agriculture — drone crop field monitor karta hai</text></svg><figcaption>Fig. 8.2 — Drone over a crop field (DALL·E illustration).</figcaption></figure>
+<h2 id="c8-4">Geopolitical Considerations</h2>
+<p>Diplomacy by agents. <strong>Digital sovereignty:</strong> deployment control, data governance, infrastructure ownership, R&amp;D. Power information gathering me hai. Estonia ko ek chhote, digitally advanced nation ke roop me cite kiya gaya hai. Game theory diplomacy par apply hoti hai. Economic battlefield: renewables/EVs aur talent. Security: cyberattacks, non-state actors, detection benefits.</p>
+<h2 id="c8-5">Future Watch: The Global Agent Network</h2>
+<p>Global agent networks aur supply chains. <strong>Deep Dive — Agent Intelligence Quotient.</strong> Race ki illustration: Made in China 2025 aur national AI strategies. AI for global challenges: climate/SDGs, disaster relief, disease surveillance. Why This Matters: business, career, investment aur policy implications.</p>
+<h2 id="c8-6">Key Takeaways (3 blocks, DO/DON'T)</h2>
+<p><strong>Society:</strong> agents se access widen karo, divides entrench mat karo.<br><strong>Culture:</strong> agents ko local values ke hisaab se localise karo, ek culture ke defaults impose mat karo.<br><strong>Environment:</strong> poora energy cost count karo, efficiency gains ko free mat samjho.</p>
+<div class="source-box"><span class="source-tag">Source</span><a href="https://learning.oreilly.com/library/view/autonomous-minds/9781394350100/">O'Reilly — Autonomous Minds</a></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch7"><span class="pn-label">← Pehla</span><span class="pn-title">Ch 7 · Personal and Professional Opportunities</span></a><a class="pn-btn" href="#/ch9"><span class="pn-label">Agla →</span><span class="pn-title">Ch 9 · Navigating Challenges</span></a></div>
+</section>
+
+<section class="section" id="sec-ch9" data-title="Ch 9 · Navigating Challenges" hidden>
+<div class="sec-meta"><span class="num-chip">10</span><span class="sec-group">Part Three — Navigating the Future</span></div>
+<h1>Chapter 9 — Navigating Challenges (pp. 273–310)</h1>
+<p class="lead">Agar tumhe lagta hai tum kuch samajh gaye ho, to shayad tum use utna achhe se nahi samajhe. Ye chapter safety, ethics, technical limits, privacy aur risk ka poora framework deta hai.</p>
+<h2 id="c9-1">AI Safety</h2>
+<p>2024 ka ek case: ek server-performance agent ne unexpected strategy adopt kar li. Self-driving-car goal-conflict example. <strong>Do pillars: Control vs Alignment.</strong> Deep Dive: control, alignment aur <strong>instrumental subgoals</strong> — goal-seeking system aise sub-goals invent kar leta hai jo uske purpose se diverge karte hain. Recommendation systems jo engagement optimise karte hain, division/misinformation ki taraf drift karte dikhaye gaye hain. Lekhak khud ek AI Safety Hub me alignment evaluations chalata hai jo instrumental-subgoal level par misalignment detect karti hain.</p>
+<h2 id="c9-2">Ethical and Social Implications</h2>
+<p>Trolley problem. Bias ke sources: data, algorithm, interpretation. Fairness metrics — <strong>demographic parity, equalised odds, predictive rate parity</strong> — jo aapas me <strong>mutually incompatible</strong> bataye gaye hain. Transparency/XAI, social-impact assessment aur organisational ethical frameworks cover hain.</p>
+<figure class="fig"><svg viewBox="0 0 640 200" role="img" aria-label="Responsible AI flower"><circle cx="320" cy="100" r="22" fill="#9ee939"/><text x="320" y="104" fill="#1f3700" font-size="10" text-anchor="middle">RAI</text><ellipse cx="320" cy="45" rx="55" ry="22" fill="none" stroke="#7bd0ff" stroke-width="1.5"/><text x="320" y="49" fill="#e3e2e6" font-size="11" text-anchor="middle">Fairness</text><ellipse cx="320" cy="155" rx="55" ry="22" fill="none" stroke="#7bd0ff" stroke-width="1.5"/><text x="320" y="159" fill="#e3e2e6" font-size="11" text-anchor="middle">Safety</text><ellipse cx="225" cy="100" rx="55" ry="22" fill="none" stroke="#7bd0ff" stroke-width="1.5"/><text x="225" y="104" fill="#e3e2e6" font-size="11" text-anchor="middle">Transparency</text><ellipse cx="415" cy="100" rx="55" ry="22" fill="none" stroke="#7bd0ff" stroke-width="1.5"/><text x="415" y="104" fill="#e3e2e6" font-size="11" text-anchor="middle">Security</text><text x="320" y="190" fill="#8b947d" font-size="11" text-anchor="middle">+ Accountability, Sustainability, Inclusiveness</text></svg><figcaption>Fig. 9.1 — Responsible AI flower: Fairness/Inclusive, Transparency, Safety, Security, Accountability, Sustainability.</figcaption></figure>
+<h2 id="c9-3">Technical Challenges</h2>
+<p>Pattern-matching ki limits: causal reasoning, abstract concepts, transfer, common sense (ek savant se comparison ke saath). Memory constraints aur vector databases Deep Dive me detail me hain. Continuous learning vs finite resources: selective memory, curated datasets, incremental updates, catastrophic forgetting. Garbage-in/garbage-out, model degradation aur diagnosis — ek example ke saath. Reliability/robustness ke liye stress-testing chahiye. AGI paths: neuromorphic computing aur novel architectures.</p>
+<h2 id="c9-4">Privacy and Security</h2>
+<p>Data ownership/consent, differential privacy par Deep Dive (benefits/challenges), cybersecurity, adversarial attacks, innovation vs regulation, aur ek facial-recognition example.</p>
+<h2 id="c9-5">Risk Assessment Framework — CLEAR</h2>
+<p>Failure modes, fault-tree analysis, chatbot failure modes (misinterpretation, data contamination, hallucination), probability vs impact, mitigation, aur oversight/governance — <strong>three lines of defence</strong>. <strong>CLEAR Framework:</strong> <strong>C</strong>ategorization (5 domains), <strong>L</strong>ikelihood, <strong>E</strong>xposure, <strong>A</strong>ction, <strong>R</strong>eview.</p>
+<h2 id="c9-6">Expert Insights: AI Safety (roles only)</h2>
+<ul>
+<li><strong>Ek AI safety researcher:</strong> reliability/robustness; unke estimate ke mutabiq aaj sirf lagbhag 1% remote work automatable hai; goal misgeneralisation / reward hacking, deceptive misalignment; alignment scientifically possible hai, par commercial pressures uske against kaam karte hain.</li>
+<li><strong>Ek systems researcher:</strong> systemic risks, infrastructure dependence, cascading failures, glitch tokens, flash crashes; hierarchical AI (robots jo eentein uthate hain); political/democratic risk; mathematical limits ho sakti hain, par hawai-jahaaz ke shuruwaati dinon wali analogy progress ke liye use ki gayi hai.</li>
+</ul>
+<h2 id="c9-7">Key Takeaways (4 blocks, pp. 307–310)</h2>
+<p><strong>Safety:</strong> control aur alignment shuru se design karo.<br><strong>Ethics:</strong> bias audit karo, decisions explain karo.<br><strong>Technical:</strong> pattern-matching limits aur memory constraints ka respect karo.<br><strong>Risk/governance:</strong> CLEAR, three lines of defence aur continuous monitoring use karo.</p>
+<div class="source-box"><span class="source-tag">Source</span><a href="https://learning.oreilly.com/library/view/autonomous-minds/9781394350100/">O'Reilly — Autonomous Minds</a></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch8"><span class="pn-label">← Pehla</span><span class="pn-title">Ch 8 · The Global Impact</span></a><a class="pn-btn" href="#/ch10"><span class="pn-label">Agla →</span><span class="pn-title">Ch 10 · Building Your AI Future</span></a></div>
+</section>
+
+<section class="section" id="sec-ch10" data-title="Ch 10 · Building Your AI Future" hidden>
+<div class="sec-meta"><span class="num-chip">11</span><span class="sec-group">Part Three — Navigating the Future</span></div>
+<h1>Chapter 10 — Building Your AI Future (pp. 311–342)</h1>
+<p class="lead">Future predict karne ka best tareeka hai use create karna. Ek example character 18 mahine baad ek marketing manager ke roop me AI transformation lead kar rahi hai — ye chapter tumhara roadmap hai.</p>
+<h2 id="c10-1">Essential Skills Development</h2>
+<p>Adaptability first principle hai. <strong>Technical skills:</strong> prompt engineering (chain-of-thought, few-shot, refinement — specificity / keywords / constraints / iterative testing), agent orchestration, data literacy, cybersecurity awareness. <strong>Soft skills:</strong> critical thinking, creativity, emotional intelligence/empathy, adaptability/lifelong learning. Technical-foundation assessment: programming, data literacy, systems thinking — practice exercises ke saath.</p>
+<figure class="fig"><svg viewBox="0 0 640 150" role="img" aria-label="AI literacy framework"><rect x="20" y="30" width="190" height="90" rx="10" fill="#292a2d" stroke="#9ee939"/><text x="115" y="70" fill="#e3e2e6" font-size="13" text-anchor="middle">Adaptability</text><rect x="225" y="30" width="190" height="90" rx="10" fill="#292a2d" stroke="#9ee939"/><text x="320" y="70" fill="#e3e2e6" font-size="13" text-anchor="middle">Technicality</text><rect x="430" y="30" width="190" height="90" rx="10" fill="#292a2d" stroke="#9ee939"/><text x="525" y="70" fill="#e3e2e6" font-size="13" text-anchor="middle">Human Capability</text></svg><figcaption>Fig. 10.1 — AI literacy framework, teen parts: Adaptability, Technicality, Human Capability.</figcaption></figure>
+<h2 id="c10-2">Personal Development Road Map</h2>
+<p>First principles: iterative development aur synergy. Self-assessment toolkit: skills inventory, aspirations (1–3 saal), gaps aur strengths. <strong>Deep Dive self-check:</strong> 1–5 star scale. Learning pathways: formal, experiential, mentorship, AI-powered, industry-specific. Milestones, AI as ally, customisation. Case studies: ek example character (AI strategist banti hai), ek financial analyst (data science ki taraf), ek doctor (patient care ki taraf).</p>
+<h2 id="c10-3">Continuous Learning Strategies</h2>
+<p>First principles: velocity, knowledge compounding, personal agency. Ecosystem: curated feeds, dedicated time, microlearning, immersive learning, learning by doing. AI learning partners, resource-evaluation Deep Dive (credibility/relevance checklists), learning stack, peer learning, retention (active recall, spaced repetition, teaching, projects) — assessment ke saath.</p>
+<figure class="fig"><svg viewBox="0 0 640 150" role="img" aria-label="Continuous AI learning cycle"><circle cx="120" cy="75" r="40" fill="none" stroke="#9ee939" stroke-width="2"/><text x="120" y="79" fill="#e3e2e6" font-size="11" text-anchor="middle">Learn</text><circle cx="320" cy="75" r="40" fill="none" stroke="#7bd0ff" stroke-width="2"/><text x="320" y="79" fill="#e3e2e6" font-size="11" text-anchor="middle">Apply</text><circle cx="520" cy="75" r="40" fill="none" stroke="#9ee939" stroke-width="2"/><text x="520" y="79" fill="#e3e2e6" font-size="11" text-anchor="middle">Review</text><text x="220" y="45" fill="#8b947d" font-size="18">→</text><text x="420" y="45" fill="#8b947d" font-size="18">→</text><text x="320" y="140" fill="#8b947d" font-size="11" text-anchor="middle">Cycle dobara chalu — seekho, apply karo, review karo</text></svg><figcaption>Fig. 10.2 — Continuous AI learning cycle.</figcaption></figure>
+<h2 id="c10-4">Action Plan: Five-Year Strategy</h2>
+<p>First principles: purpose alignment aur iterative refinement. SMART goals aur quarterly milestones. <strong>Year 1</strong> foundation, <strong>Year 2</strong> expand + scenario planning, <strong>Year 3</strong> risk mitigation (Chapter 9), <strong>Year 4</strong> trend integration (neuromorphic, quantum-inspired, compression), learning sprints 1–2 mahine ke, <strong>Year 5</strong> consolidate/pivot. Metrics, resources, quarterly reviews. Template diya gaya hai: vision, impact domains, annual milestones, quarterly steps, resources, review schedule. Ek example character ka five-year scenario chapter ko close karta hai.</p>
+<h2 id="c10-5">Key Takeaways (3 blocks, pp. 339–342)</h2>
+<p>Pehle adaptability banao, phir technical depth, phir human skills; milestones ke saath personal roadmap chalao; chhote cycles me seekhte raho, regular review ke saath.</p>
+<div class="source-box"><span class="source-tag">Source</span><a href="https://learning.oreilly.com/library/view/autonomous-minds/9781394350100/">O'Reilly — Autonomous Minds</a></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch9"><span class="pn-label">← Pehla</span><span class="pn-title">Ch 9 · Navigating Challenges</span></a><a class="pn-btn" href="#/end-matter"><span class="pn-label">Agla →</span><span class="pn-title">End Matter</span></a></div>
+</section>
+
+<section class="section" id="sec-end-matter" data-title="End Matter" hidden>
+<div class="sec-meta"><span class="num-chip">12</span><span class="sec-group">End Matter</span></div>
+<h1>End Matter — About the Author, Index, EULA</h1>
+<p class="lead">Kitab ka aakhri hissa: lekhak ke baare me, index aur license.</p>
+<h2 id="em-1">About the Author (pp. 343–344)</h2>
+<p>Lekhak ek technology company me Group CTO hain, 28+ saal ka technology experience. Unki pehli kitab 2023 me ek bade publisher se aayi thi. Wo ek central bank aur financial regulator ke AI Public-Private Forum ke member hain; pehle kai bade organisations me senior technology roles (CIO, Head of DataLabs, Global CTO) nibha chuke hain. AI safety par ek university ke AI Safety Hub me kaam karte hain. Cambridge, UK me rehte hain — ek runner hain.</p>
+<h2 id="em-2">Index (pp. 345–359) — sample</h2>
+<p>A–Z index, page references ke saath. Sample entries: Agentic AI 3–9, 11–17, 23–27; Agent Architecture 55–59; CLEAR Framework 299–301; Deep Research 119, 244; Federated Learning 119–120; Responsible AI 282–283; Zero-Human Operations 174–179. Index me do typos waise hi chhape hain jaise notes me record hain — "goal serring" aur "Dynamic S OPTIMIZATION" (Discrepancies me dekho).</p>
+<h2 id="em-3">End User License Agreement (p. 360)</h2>
+<p>Ek line — readers ko full agreement ke liye publisher ki EULA page par refer kiya gaya hai.</p>
+<div class="source-box"><span class="source-tag">Source</span><a href="https://learning.oreilly.com/library/view/autonomous-minds/9781394350100/">O'Reilly — Autonomous Minds</a></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch10"><span class="pn-label">← Pehla</span><span class="pn-title">Ch 10 · Building Your AI Future</span></a><a class="pn-btn" href="#/labs"><span class="pn-label">Agla →</span><span class="pn-title">Labs</span></a></div>
+</section>
+
+<section class="section" id="sec-labs" data-title="Labs" hidden>
+<div class="sec-meta"><span class="num-chip">13</span><span class="sec-group">Interactive</span></div>
+<h1>Labs — Khud Aazmao</h1>
+<p class="lead">8 interactive labs — kitab ke concepts ko khud chala kar dekho. Is kitab me koi code listings nahi hain, isliye saare labs concept interactives hain — koi code invent nahi kiya gaya hai.</p>
+
+<div class="lab" id="lab-1"><div class="lab-head"><span class="lab-badge">LAB 1</span><span>Agent ya Chatbot? — Pehchano (Ch 1)</span></div>
+<p>Har scenario ke liye chuno — ye agent ka kaam hai ya sirf chatbot ka?</p>
+<div class="lab-controls">
+<label>1. Library khud dhoondh kar install karna <select id="l1q1" class="lab-input"><option value="agent">Agent</option><option value="chatbot">Chatbot</option></select></label>
+<label>2. Ek sawaal ka jawaab dena <select id="l1q2" class="lab-input"><option value="chatbot">Chatbot</option><option value="agent">Agent</option></select></label>
+<label>3. Multi-step kaam khud plan karke poora karna <select id="l1q3" class="lab-input"><option value="agent">Agent</option><option value="chatbot">Chatbot</option></select></label>
+<label>4. Ek fixed script ke hisaab se reply dena <select id="l1q4" class="lab-input"><option value="chatbot">Chatbot</option><option value="agent">Agent</option></select></label>
+</div>
+<p class="lab-note">Note: select boxes me pehle se ek default value hai — use badal kar check karo.</p>
+<button class="run-check" type="button" onclick="lab1Quiz()">Score nikalo</button>
+<div class="lab-out"><div class="lab-out-title">Result</div><div id="l1out">Abhi tak kuch nahi — button dabao.</div></div>
+</div>
+
+<div class="lab" id="lab-2"><div class="lab-head"><span class="lab-badge">LAB 2</span><span>Agent Pyramid — Level pehchano (Ch 2)</span></div>
+<p>Scenario chuno, lab batayega wo Agent Pyramid ke kis level par hai.</p>
+<div class="lab-controls">
+<label>Scenario <select id="l2sel" class="lab-input"><option value="reactive">Thermostat — signal par fixed action</option><option value="deliberative">Route plan karke decision lena</option><option value="learning">Galtiyon se seekh kar behtar hona</option><option value="collaborative">Drone fleet ka saath kaam karna</option></select></label>
+</div>
+<button class="run-check" type="button" onclick="lab2Pyramid()">Level dikhao</button>
+<div class="lab-out"><div class="lab-out-title">Result</div><div id="l2out">Abhi tak kuch nahi — button dabao.</div></div>
+</div>
+
+<div class="lab" id="lab-3"><div class="lab-head"><span class="lab-badge">LAB 3</span><span>Streaming 1999 vs 2024 — Table 1.1 (Ch 1)</span></div>
+<p>Saal chuno — Table 1.1 ke values dikhenge.</p>
+<div class="lab-controls">
+<label>Saal <select id="l3sel" class="lab-input"><option value="1999">1999</option><option value="2024">2024</option></select></label>
+</div>
+<button class="run-check" type="button" onclick="lab3Stream()">Values dikhao</button>
+<div class="lab-out"><div class="lab-out-title">Result</div><div id="l3out">Abhi tak kuch nahi — button dabao.</div></div>
+</div>
+
+<div class="lab" id="lab-4"><div class="lab-head"><span class="lab-badge">LAB 4</span><span>Teen Waves — Kis saal me kaunsi wave? (Ch 5)</span></div>
+<p>Saal daalo — lab batayega us samay kaunsi wave chal rahi hogi.</p>
+<div class="lab-controls">
+<label>Saal <input class="lab-input mono" id="l4year" type="number" value="2027" min="2020" max="2035"></label>
+</div>
+<button class="run-check" type="button" onclick="lab4Waves()">Wave nikalo</button>
+<div class="lab-out"><div class="lab-out-title">Result</div><div id="l4out">Abhi tak kuch nahi — button dabao.</div></div>
+</div>
+
+<div class="lab" id="lab-5"><div class="lab-head"><span class="lab-badge">LAB 5</span><span>$1 → $3–5 — Economic multiplier (Ch 5)</span></div>
+<p>Investment daalo — kitab ke $3–5 per $1 estimate se total economic impact niklega.</p>
+<div class="lab-controls">
+<label>Investment ($) <input class="lab-input mono" id="l5inv" type="number" value="1000" min="1"></label>
+</div>
+<button class="run-check" type="button" onclick="lab5Return()">Impact nikalo</button>
+<div class="lab-out"><div class="lab-out-title">Result</div><div id="l5out">Abhi tak kuch nahi — button dabao.</div></div>
+</div>
+
+<div class="lab" id="lab-6"><div class="lab-head"><span class="lab-badge">LAB 6</span><span>CLEAR Framework — Risk assess karo (Ch 9)</span></div>
+<p>Failure mode chuno — lab CLEAR ke paanch steps me risk assessment dikhayega.</p>
+<div class="lab-controls">
+<label>Failure mode <select id="l6sel" class="lab-input"><option value="hallucination">Chatbot hallucination</option><option value="bias">Bias (data/algorithm)</option><option value="cascade">Cascading failure</option><option value="goal">Goal misgeneralisation</option></select></label>
+</div>
+<button class="run-check" type="button" onclick="lab6Clear()">CLEAR dikhao</button>
+<div class="lab-out"><div class="lab-out-title">Result</div><div id="l6out">Abhi tak kuch nahi — button dabao.</div></div>
+</div>
+
+<div class="lab" id="lab-7"><div class="lab-head"><span class="lab-badge">LAB 7</span><span>Energy Equation — Impact nikalo (Ch 8)</span></div>
+<p>Impact = Infrastructure Cost − Optimisation Benefits. Dono values daalo.</p>
+<div class="lab-controls">
+<label>Infrastructure Cost <input class="lab-input mono" id="l7infra" type="number" value="100" min="0"></label>
+<label>Optimisation Benefits <input class="lab-input mono" id="l7ben" type="number" value="60" min="0"></label>
+</div>
+<button class="run-check" type="button" onclick="lab7Energy()">Impact nikalo</button>
+<div class="lab-out"><div class="lab-out-title">Result</div><div id="l7out">Abhi tak kuch nahi — button dabao.</div></div>
+</div>
+
+<div class="lab" id="lab-8"><div class="lab-head"><span class="lab-badge">LAB 8</span><span>Five-Year Strategy — Saal chuno (Ch 10)</span></div>
+<p>Plan ka saal chuno — us saal ka focus aur milestones dikhenge.</p>
+<div class="lab-controls">
+<label>Plan ka saal <select id="l8sel" class="lab-input"><option value="y1">Year 1 — Foundation</option><option value="y2">Year 2 — Expand</option><option value="y3">Year 3 — Risk mitigation</option><option value="y4">Year 4 — Trend integration</option><option value="y5">Year 5 — Consolidate / Pivot</option></select></label>
+</div>
+<button class="run-check" type="button" onclick="lab8Plan()">Plan dikhao</button>
+<div class="lab-out"><div class="lab-out-title">Result</div><div id="l8out">Abhi tak kuch nahi — button dabao.</div></div>
+</div>
+
+<div class="source-box"><span class="source-tag">Source</span><a href="https://learning.oreilly.com/library/view/autonomous-minds/9781394350100/">O'Reilly — Autonomous Minds</a></div>
+<div class="pn-nav"><a class="pn-btn" href="#/end-matter"><span class="pn-label">← Pehla</span><span class="pn-title">End Matter</span></a><a class="pn-btn" href="#/faqs"><span class="pn-label">Agla →</span><span class="pn-title">FAQs</span></a></div>
+</section>
+
+<section class="section" id="sec-faqs" data-title="FAQs" hidden>
+<div class="sec-meta"><span class="num-chip">14</span><span class="sec-group">End Matter</span></div>
+<h1>FAQs</h1>
+<p class="lead">36 sawaal — kitab ke content par based, Hinglish me.</p>
+<div class="faq-list">
+<details class="faq"><summary><span class="faq-num">Q01</span><span class="faq-q">Agentic AI kya hai?</span></summary><div class="faq-a">AI jo independently goals pursue karta hai — minimal oversight me. Traits: autonomous adaptation, multistep planning, environmental engagement, subtask decomposition, self-initiated learning.</div></details>
+<details class="faq"><summary><span class="faq-num">Q02</span><span class="faq-q">Agent aur chatbot me kya farak hai?</span></summary><div class="faq-a">Chatbot sawaal ka jawaab deta hai; agent goal lekar multi-step kaam khud plan karke poora karta hai, seekhta hai aur adapt karta hai. Chat interface agent nahi hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q03</span><span class="faq-q">Automation aur agency me kya farak hai?</span></summary><div class="faq-a">Automation fixed rules follow karta hai; agency me system khud decide karta hai, adapt karta hai aur self-improve karta hai. Automation agency nahi hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q04</span><span class="faq-q">Agent ke chaar core modules kaunse hain?</span></summary><div class="faq-a">Profile/Perception, Memory (short- aur long-term), Decision-Making/Planning, aur Action. Orchestra analogy: har module ek instrument, poora system conductor.</div></details>
+<details class="faq"><summary><span class="faq-num">Q05</span><span class="faq-q">AI ke teen tests kaunse hain?</span></summary><div class="faq-a">Environment ko perceive karna, adaptive decision-making, aur autonomous action. Ye teenon mil kar AI ko automation se alag karte hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q06</span><span class="faq-q">Agent Pyramid ke 4 levels kaunse hain?</span></summary><div class="faq-a">Reactive (simple stimulus–response), Deliberative (reasoning/planning), Learning (adaptive, self-improving), Collaborative (multi-agent coordination). Warehouse example AGV se AMR tak jaata hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q07</span><span class="faq-q">Creativity ke teen levels kaunse hain?</span></summary><div class="faq-a">Reproduction (copy karna), recombination (cheezon ko naye tareeke se jodna), origination (bilkul naya banana).</div></details>
+<details class="faq"><summary><span class="faq-num">Q08</span><span class="faq-q">ANI, AGI aur ASI kya hain?</span></summary><div class="faq-a">Narrow AI (ek kaam me expert), General AI (human-level general intelligence), Superintelligence (human se aage). Inke saath agency ka spectrum bhi hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q09</span><span class="faq-q">Hybrid memory kya hai?</span></summary><div class="faq-a">Transformer working memory + vector-database long-term memory + retrieval + consolidation. Isse agent lambe samay tak context yaad rakh pata hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q10</span><span class="faq-q">Catastrophic forgetting kya hai?</span></summary><div class="faq-a">Naya seekhte hue purana bhool jaana — memory ki ek limit. Isse selective memory, curated datasets aur incremental updates se handle karte hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q11</span><span class="faq-q">Planning ke teen tareeke kaunse hain?</span></summary><div class="faq-a">Bina feedback ke (plan banao phir execute karo), feedback ke saath (execution ke beech adapt karo), aur external planners ke saath (jaise logistics planning).</div></details>
+<details class="faq"><summary><span class="faq-num">Q12</span><span class="faq-q">Decision-making ka first-principles flow kya hai?</span></summary><div class="faq-a">Input → evaluation → selection → output. Is flow par rule-based, reinforcement-learning, probabilistic aur LLM-driven architectures bante hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q13</span><span class="faq-q">1999 vs 2024 streaming me kya badla?</span></summary><div class="faq-a">Bandwidth 1.5–2 Mbps se 25 Mbps, resolution 480p se 4K, codec MPEG-2 se H.265/HEVC, VP9, AV1, processing ~500 MHz CPU se multicore GHz + GPUs, compression ~200:1 se ~1000:1.</div></details>
+<details class="faq"><summary><span class="faq-num">Q14</span><span class="faq-q">AI ke teen summers aur do winters kaunse hain?</span></summary><div class="faq-a">Pehla summer 1956–69 (symbolic reasoning), pehla winter 1970s; doosra summer 1980s (expert systems), doosra winter late 1980s–1990s; teesra summer compute + data + algorithms ke convergence se.</div></details>
+<details class="faq"><summary><span class="faq-num">Q15</span><span class="faq-q">Agentic AI vs traditional AI — main farak?</span></summary><div class="faq-a">Decisions autonomous vs rule-based; adaptability high vs limited; tasks multistep vs predefined; learning continuous vs static; interaction multiple tools/sources vs predefined inputs.</div></details>
+<details class="faq"><summary><span class="faq-num">Q16</span><span class="faq-q">Kaunse agent platforms discuss kiye gaye hain?</span></summary><div class="faq-a">Semantic Kernel (enterprise), AutoGen (late 2024 me AG2 aur internal version me split), LangChain/LangGraph (jazz-ensemble flexibility), CrewAI (chamber-orchestra roles).</div></details>
+<details class="faq"><summary><span class="faq-num">Q17</span><span class="faq-q">Five domains of change kaunse hain?</span></summary><div class="faq-a">Home/personal, work/career, education, healthcare, entertainment. Har domain me agents ka asar alag tareeke se padta hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q18</span><span class="faq-q">Ghar me agent ka 3-layer architecture kya hai?</span></summary><div class="faq-a">Perception, Cognitive, Action — supplies, health agent (sleep, wearables, vocal cues), meal planning aur family hub is par chalte hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q19</span><span class="faq-q">2030 tak agents economy me kitna add kar sakte hain?</span></summary><div class="faq-a">Estimate hai $15.7 trillion global economy me. Labour productivity +0.8–1.4% annually aur innovation value $3.5 trillion annually tak batayi gayi hai. Har $1 par $3–5 total economic impact ka estimate hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q20</span><span class="faq-q">Teen waves kaunse hain?</span></summary><div class="faq-a">Wave 1 (2023–26): routine cognitive tasks ka 20–30% automate, net displacement 3–5%. Wave 2 (2026–28): digital colleagues, naye roles. Wave 3 (2028+): organisational restructuring.</div></details>
+<details class="faq"><summary><span class="faq-num">Q21</span><span class="faq-q">Chaar naye business models kaunse hain?</span></summary><div class="faq-a">Agents-as-a-Service, agent marketplace, agent-enabled products, autonomous business.</div></details>
+<details class="faq"><summary><span class="faq-num">Q22</span><span class="faq-q">2030 tak kitne work hours automate ho sakte hain?</span></summary><div class="faq-a">Estimate hai ~30% work hours. Naye roles: architects, trainers, orchestrators, ethics officers, interface designers.</div></details>
+<details class="faq"><summary><span class="faq-num">Q23</span><span class="faq-q">Zero-Human Operations kya hai?</span></summary><div class="faq-a">Ek thought experiment — process ko is tarah design karna ki usme koi human step hi na ho. Fig. 6.1 iska framework dikhata hai: agentic vs human value-led processes.</div></details>
+<details class="faq"><summary><span class="faq-num">Q24</span><span class="faq-q">Table 6.1 ke paanch changes kaunse hain?</span></summary><div class="faq-a">Fixed → adaptive workflows; rule-based → learning decisions; manual interventions → autonomous self-optimising processes; sequential → parallel processing; limited adaptability → continuous optimisation.</div></details>
+<details class="faq"><summary><span class="faq-num">Q25</span><span class="faq-q">Inaction ka risk kya hai?</span></summary><div class="faq-a">Early adopters ko 30–50% faster decision cycles aur 25–40% improved decision accuracy report hui hai. Kitab kehti hai inaction khud sabse bada risk hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q26</span><span class="faq-q">Agent-native skills kaunse hain?</span></summary><div class="faq-a">AI literacy (capabilities/limitations, prompting, bias/errors), AI management (multiple agents coordinate karna, quality control, resource/cost), AI integration (workflow design, automation, collaboration) — plus agent workflow design aur critical evaluation.</div></details>
+<details class="faq"><summary><span class="faq-num">Q27</span><span class="faq-q">Human–AI Complementarity Framework kya hai?</span></summary><div class="faq-a">AI strengths: data, pattern recognition, content generation, repetitive work. Human strengths: strategic thinking, emotional intelligence, ethics, creativity. Hybrids: AI-augmented decisions, human-guided creation, strategic oversight.</div></details>
+<details class="faq"><summary><span class="faq-num">Q28</span><span class="faq-q">Teen Cs kaunse hain?</span></summary><div class="faq-a">Communication, Coordination, Collaboration — society-level transformation ke teen pillars.</div></details>
+<details class="faq"><summary><span class="faq-num">Q29</span><span class="faq-q">Carbon paradox kya hai?</span></summary><div class="faq-a">Ek bade model ko train karne me lagbhag utna emission hota hai jitna 5 cars apni poori lifetime me karti hain; data centres duniya ki lagbhag 1% electricity use karte hain. Efficiency gains ko free mat samjho.</div></details>
+<details class="faq"><summary><span class="faq-num">Q30</span><span class="faq-q">Energy equation kya hai?</span></summary><div class="faq-a">Impact = Infrastructure Cost − Optimisation Benefits, jahan Infrastructure = Energy + Resources + Waste, aur Benefits = Efficiency + Resource Savings + Prevention.</div></details>
+<details class="faq"><summary><span class="faq-num">Q31</span><span class="faq-q">Control vs Alignment kya hai?</span></summary><div class="faq-a">AI safety ke do pillars. Control: system ko kaabu me rakhna. Alignment: system ke goals ko human goals se align rakhna. Instrumental subgoals tab bante hain jab system apne purpose se diverge karne wale sub-goals invent kar leta hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q32</span><span class="faq-q">Fairness ke teen metrics kaunse hain — aur problem kya hai?</span></summary><div class="faq-a">Demographic parity, equalised odds, predictive rate parity — aur ye aapas me mutually incompatible bataye gaye hain, matlab teeno ek saath poori tarah satisfy nahi ho sakte.</div></details>
+<details class="faq"><summary><span class="faq-num">Q33</span><span class="faq-q">CLEAR Framework kya hai?</span></summary><div class="faq-a">Categorization (5 domains), Likelihood, Exposure, Action, Review — risk assessment ka framework, three lines of defence ke saath.</div></details>
+<details class="faq"><summary><span class="faq-num">Q34</span><span class="faq-q">AI literacy framework ke teen parts kaunse hain?</span></summary><div class="faq-a">Adaptability, Technicality, Human Capability (Fig. 10.1).</div></details>
+<details class="faq"><summary><span class="faq-num">Q35</span><span class="faq-q">Five-year strategy ka structure kya hai?</span></summary><div class="faq-a">Year 1 foundation, Year 2 expand + scenario planning, Year 3 risk mitigation, Year 4 trend integration, Year 5 consolidate/pivot — SMART goals, quarterly milestones, learning sprints 1–2 mahine ke.</div></details>
+<details class="faq"><summary><span class="faq-num">Q36</span><span class="faq-q">Is kitab me code listings hain?</span></summary><div class="faq-a">Nahi — kitab me koi code listings, pseudocode ya step-by-step code nahi hai. Sirf frameworks/tools ke naam hain (Semantic Kernel, AutoGen/AG2, LangChain/LangGraph, CrewAI, STORM, NotebookLM, Deep Research). Isliye is SPA ke labs concept interactives hain.</div></details>
+</div>
+<div class="pn-nav"><a class="pn-btn" href="#/labs"><span class="pn-label">← Pehla</span><span class="pn-title">Labs</span></a><a class="pn-btn" href="#/discrepancies"><span class="pn-label">Agla →</span><span class="pn-title">Discrepancies</span></a></div>
+</section>
+
+<section class="section" id="sec-discrepancies" data-title="Discrepancies" hidden>
+<div class="sec-meta"><span class="num-chip">15</span><span class="sec-group">End Matter</span></div>
+<h1>Discrepancies — Dono Values, Bina Reconcile Kiye</h1>
+<p class="lead">Notes me jo farak mile, wo yahan dono taraf dikhaye gaye hain — kisi ko bhi "sahi" maan kar doosre ko hataaya nahi gaya hai.</p>
+<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Cheez</th><th>Value A</th><th>Value B</th></tr></thead><tbody>
+<tr><td>D1</td><td>Publication date</td><td>Book page: October 2025</td><td>Inside copyright: "Copyright © 2026"</td></tr>
+<tr><td>D2</td><td>Page count</td><td>Book page: 384 pages</td><td>Reader me aakhri numbered page p. 360 (EULA); pp. 361–384 ka reader me koi section nahi</td></tr>
+<tr><td>D3</td><td>Reading time</td><td>Book page: 11 hours 1 minute</td><td>Reader sidebar: zyadaatar chapters par "Approx 10 hours left", Chapter 8 par "Approx. 11 hours left" (fluctuated)</td></tr>
+<tr><td>D4</td><td>Fig. 5.2 credit</td><td>Figure caption: Google Gemini 2.5 Pro se generated</td><td>Chapter 5 Note 7: OpenAI's DALL·E se generated (note me "DALE" likha hai)</td></tr>
+<tr><td>D5</td><td>Chapter 5 market figure</td><td>Potential market $15–30 trillion annually</td><td>Saal reader display me beech me cut gaya ("by 20…") — koi saal nahi diya gaya</td></tr>
+<tr><td>D6</td><td>Chapter 3 contents</td><td>TOC: sirf Cognitive Architecture, Decision-Making Systems, Key Takeaways, Notes</td><td>Chapter ke andar: Memory and Learning, Communication, Future Watch sections bhi hain</td></tr>
+<tr><td>D7</td><td>Part dividers</td><td>Part One (pp. 1–2): epigraphs + introductory prose</td><td>Part Two (pp. 93–94) aur Part Three (pp. 241–242): title-only pages, koi prose nahi</td></tr>
+<tr><td>D8</td><td>Reader progress display</td><td>Sidebar: "0% complete" / "1% complete" aur per-section partial % (Copyright 59%, Acknowledgments 73%, Introduction 9%) — sab padhne ke baad bhi</td><td>Progress bar value: 0.2659, phir 0.5576, phir 1 — displayed % se match nahi karta</td></tr>
+<tr><td>D9</td><td>Index typos (as printed)</td><td>"goal serring" — Traditional AI ke under (p. 359)</td><td>"Dynamic S OPTIMIZATION" — D ke under, garbled entry</td></tr>
+<tr><td>D10</td><td>AI-systems-used note</td><td>Copyright page: "Certain AI systems have been used in the creation of this work"</td><td>Uske aage koi detail nahi di gayi</td></tr>
+<tr><td>D11</td><td>Search duplicate</td><td>O'Reilly search ne wahi title do baar diya — ek full metadata ke saath, ek bare "Autonomous Minds, 2025, 384 pages" entry</td><td>Ek hi kitab mana gaya, do editions nahi</td></tr>
+</tbody></table></div>
+<div class="pn-nav"><a class="pn-btn" href="#/faqs"><span class="pn-label">← Pehla</span><span class="pn-title">FAQs</span></a><a class="pn-btn" href="#/trust-check"><span class="pn-label">Agla →</span><span class="pn-title">Trust Check</span></a></div>
+</section>
+
+<section class="section" id="sec-trust-check" data-title="Trust Check" hidden>
+<div class="sec-meta"><span class="num-chip">16</span><span class="sec-group">End Matter</span></div>
+<h1>Trust Check</h1>
+<p class="lead">Trust Check — is page ne kitab ko kitna cover kiya, ye khud check karo. Neeche ke numbers live page se gine gaye hain, aur self-check button page ko scan karke PASS/FAIL batata hai.</p>
+<div class="tc-cards">
+<div class="tc-card"><div class="tc-num" id="tc-sections">17</div><div class="tc-lbl">Sections</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sidebar">0</div><div class="tc-lbl">Sidebar entries</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sources">0</div><div class="tc-lbl">Source boxes</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-pages">14</div><div class="tc-lbl">Book parts</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-faqs">36</div><div class="tc-lbl">FAQs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-labs">8</div><div class="tc-lbl">Labs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-figs">0</div><div class="tc-lbl">Figures</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-tables">0</div><div class="tc-lbl">Tables</div></div>
+</div>
+<button class="run-check" type="button" id="run-check-btn">Run self-check — abhi check karo</button>
+<div class="check-result" id="check-result" style="display:none"></div>
+<h3>Cross-check — Contents vs is page ke sections</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Book — Contents entry</th><th>SPA section</th><th>SPA title</th><th>Status</th></tr></thead><tbody>
+<tr><td>Front matter (cover, TOC, title, copyright, dedication, acknowledgments, introduction)</td><td>01</td><td>Introduction</td><td>Covered</td></tr>
+<tr><td>Part One — Ch. 1 The AI Revolution 2.0</td><td>02</td><td>Ch 1 · The AI Revolution 2.0</td><td>Covered</td></tr>
+<tr><td>Part One — Ch. 2 Understanding Agentic AI</td><td>03</td><td>Ch 2 · Understanding Agentic AI</td><td>Covered</td></tr>
+<tr><td>Part One — Ch. 3 The Agent Architecture</td><td>04</td><td>Ch 3 · The Agent Architecture</td><td>Covered</td></tr>
+<tr><td>Part Two — Ch. 4 The Five Domains of Change</td><td>05</td><td>Ch 4 · The Five Domains of Change</td><td>Covered</td></tr>
+<tr><td>Part Two — Ch. 5 The AI Agent Economy</td><td>06</td><td>Ch 5 · The AI Agent Economy</td><td>Covered</td></tr>
+<tr><td>Part Two — Ch. 6 The Enterprise Revolution</td><td>07</td><td>Ch 6 · The Enterprise Revolution</td><td>Covered</td></tr>
+<tr><td>Part Two — Ch. 7 Personal and Professional Opportunities</td><td>08</td><td>Ch 7 · Personal and Professional Opportunities</td><td>Covered</td></tr>
+<tr><td>Part Three — Ch. 8 The Global Impact</td><td>09</td><td>Ch 8 · The Global Impact</td><td>Covered</td></tr>
+<tr><td>Part Three — Ch. 9 Navigating Challenges</td><td>10</td><td>Ch 9 · Navigating Challenges</td><td>Covered</td></tr>
+<tr><td>Part Three — Ch. 10 Building Your AI Future</td><td>11</td><td>Ch 10 · Building Your AI Future</td><td>Covered</td></tr>
+<tr><td>About the Author (pp. 343–344)</td><td>12</td><td>End Matter</td><td>Covered</td></tr>
+<tr><td>Index (pp. 345–359)</td><td>12</td><td>End Matter</td><td>Sample only</td></tr>
+<tr><td>End User License Agreement (p. 360)</td><td>12</td><td>End Matter</td><td>Summary only</td></tr>
+</tbody></table></div>
+<h3>Out of scope — jo is SPA me nahi hai (imaandaari se)</h3>
+<ul>
+<li>Kitab ke 24 figures me se 16 is SPA me SVG recreations ke roop me hain; kitab ki 3 tables (Table 1.1, 1.2, 6.1) poori tarah hain, aur 2 extra tables (Discrepancies aur cross-check) SPA ki apni hain — isliye home cards 16 figures / 5 tables dikhate hain.</li>
+<li>Audiobook content — text edition padha gaya, audiobook nahi suna gaya.</li>
+<li>Full Index — sample entries only; poora A–Z index nahi diya gaya.</li>
+<li>EULA ka full text — sirf ek-line summary; full agreement publisher ki EULA page par hai.</li>
+<li>Fig. 2.5 (cumulative agentic papers) ke exact values — notes me numbers nahi the, isliye chart shape-only hai, values invent nahi ki gayi.</li>
+<li>Fig. 4.2 / Fig. 4.3 ke andar ke detail values — notes me describe kiye gaye hain, diagram simplified hai.</li>
+<li>Expert interviews ke full transcripts — roles ke hisaab se summarised hain, poori baat-cheet nahi.</li>
+<li>Companion website / community content — kitab ke bahar ka material hai.</li>
+<li>Chapter notes ke full footnotes — summarised hain, har footnote verbatim nahi.</li>
+<li>Kitab me koi code nahi hai — isliye labs concept interactives hain, code listings nahi.</li>
+<li>Cover artwork aur DALL·E/Gemini illustrations ke pixel copies — sirf SVG recreations / descriptions hain.</li>
+</ul>
+<div class="pn-nav"><a class="pn-btn" href="#/discrepancies"><span class="pn-label">← Pehla</span><span class="pn-title">Discrepancies</span></a><span></span></div>
+</section>
+</div></main><script>
+window.__EXPECTED__ = {"sections": 17, "sidebar": 94, "sources": 14, "faqs": 36, "labs": 8, "figs": 16, "tables": 5};
+var sections = Array.prototype.slice.call(document.querySelectorAll(".section"));
+var links = Array.prototype.slice.call(document.querySelectorAll(".sb-link"));
+var byId = {};
+sections.forEach(function(s){ byId[s.id.replace("sec-","")] = s; });
+var order = sections.map(function(s){ return s.id.replace("sec-",""); });
+var sidebar = document.getElementById("sidebar");
+var scrim = document.getElementById("scrim");
+function closeDrawer(){ sidebar.classList.remove("open"); scrim.classList.remove("on"); }
+document.getElementById("menu-btn").addEventListener("click", function(){
+  var open = sidebar.classList.toggle("open"); scrim.classList.toggle("on", open);
+});
+scrim.addEventListener("click", closeDrawer);
+function show(slug, anchor){
+  if(!byId[slug]) slug = "home";
+  sections.forEach(function(s){ s.hidden = s.id !== "sec-" + slug; });
+  links.forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === slug); });
+  var act = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+  if(act && window.innerWidth > 900){ act.scrollIntoView({block:"nearest"}); }
+  var idx = order.indexOf(slug);
+  document.getElementById("progress-bar").style.width = (order.length > 1 ? (idx/(order.length-1))*100 : 0) + "%";
+  var tb = document.getElementById("tb-current");
+  if(tb){ var sec = byId[slug]; tb.textContent = sec ? (sec.getAttribute("data-title") || "Autonomous Minds") : "Autonomous Minds"; }
+  window.scrollTo(0,0);
+  closeDrawer();
+  if(anchor){
+    var t = document.getElementById(anchor);
+    if(t){ setTimeout(function(){ t.scrollIntoView({block:"start"}); }, 60); }
+  }
+}
+function route(){
+  var h = (location.hash || "#/home").replace(/^#\/?/, "");
+  var parts = h.split("/");
+  show(parts[0] || "home", parts[1] || null);
+}
+window.addEventListener("hashchange", route);
+var si = document.getElementById("sb-search-input");
+if(si){
+  si.addEventListener("input", function(){
+    var q = si.value.trim().toLowerCase();
+    links.forEach(function(a){
+      var hay = (a.getAttribute("data-search") || "") + " " + a.textContent;
+      a.style.display = (!q || hay.toLowerCase().indexOf(q) > -1) ? "" : "none";
+    });
+    Array.prototype.slice.call(document.querySelectorAll(".sb-group")).forEach(function(g){
+      var vis = g.querySelectorAll(".sb-link:not([style*='none'])").length;
+      g.style.display = (q && vis === 0) ? "none" : "";
+    });
+  });
+  document.addEventListener("keydown", function(e){
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); si.focus(); }
+  });
+}
+function refreshCounts(){
+  var set = function(id, v){ var el = document.getElementById(id); if(el){ el.textContent = v; } };
+  set("tc-sections", document.querySelectorAll(".section").length);
+  set("tc-sidebar", document.querySelectorAll(".sb-link").length);
+  set("tc-sources", document.querySelectorAll(".source-box").length);
+  set("tc-faqs", document.querySelectorAll(".faq").length);
+  set("tc-labs", document.querySelectorAll(".lab").length);
+  set("tc-figs", document.querySelectorAll("figure.fig").length);
+  set("tc-tables", document.querySelectorAll("table").length);
+}
+function runTrustCheck(){
+  var checks = [];
+  var exp = window.__EXPECTED__ || {};
+  var nSec = document.querySelectorAll(".section").length;
+  checks.push(["Sections ginti sahi hai (" + nSec + ")", nSec === exp.sections]);
+  var nSb = document.querySelectorAll(".sb-link").length;
+  checks.push(["Sidebar entries ginti sahi hai (" + nSb + ")", nSb === exp.sidebar]);
+  var nSrc = document.querySelectorAll(".source-box").length;
+  checks.push(["Source boxes ginti sahi hai (" + nSrc + ")", nSrc === exp.sources]);
+  var nFaq = document.querySelectorAll(".faq").length;
+  checks.push(["FAQs ginti sahi hai (" + nFaq + ")", nFaq === exp.faqs]);
+  var nLab = document.querySelectorAll(".lab").length;
+  checks.push(["Labs ginti sahi hai (" + nLab + ")", nLab === exp.labs]);
+  var nFig = document.querySelectorAll("figure.fig").length;
+  checks.push(["Figures ginti sahi hai (" + nFig + ")", nFig === exp.figs]);
+  var nTab = document.querySelectorAll("table").length;
+  checks.push(["Tables ginti sahi hai (" + nTab + ")", nTab === exp.tables]);
+  var urls = {};
+  Array.prototype.slice.call(document.querySelectorAll(".source-box a")).forEach(function(a){ urls[a.href] = true; });
+  var nUrl = Object.keys(urls).length;
+  checks.push(["Sab Source ek hi book URL ki taraf point karte hain (" + nUrl + " distinct URL)", nUrl === 1]);
+  var lazy = document.querySelectorAll("figure.fig [loading='lazy'], figure.fig[loading='lazy']").length;
+  checks.push(["Kisi figure par loading='lazy' nahi hai", lazy === 0]);
+  var badAnchor = false;
+  links.forEach(function(a){
+    var nav = a.getAttribute("data-nav");
+    if(nav && !byId[nav]) badAnchor = true;
+    var anch = a.getAttribute("data-anchor");
+    if(anch && !document.getElementById(anch)) badAnchor = true;
+  });
+  checks.push(["Saare sidebar links / anchors resolve hote hain", !badAnchor]);
+  var badFaq = false;
+  Array.prototype.slice.call(document.querySelectorAll(".faq-q")).forEach(function(q){
+    var t = (q.textContent || "").trim().toLowerCase();
+    if(t === "q" || t === "a" || /^(placeholder|lorem|todo)/.test(t)) badFaq = true;
+  });
+  checks.push(["Koi placeholder FAQ nahi hai", !badFaq]);
+  var bt = document.body.textContent || "";
+  checks.push(["Hinglish text maujood hai", bt.indexOf("hai") > -1 && bt.indexOf("karo") > -1 && bt.indexOf("agent") > -1]);
+  checks.push(["Main element maujood hai", !!document.getElementById("main")]);
+  var pass = 0, items = "";
+  checks.forEach(function(c){
+    if(c[1]){ pass++; items += "<li>\u2713 " + c[0] + "</li>"; }
+    else { items += "<li>\u2717 " + c[0] + "</li>"; }
+  });
+  var box = document.getElementById("check-result");
+  box.style.display = "";
+  var ok = pass === checks.length;
+  box.className = "check-result " + (ok ? "pass" : "fail");
+  box.innerHTML = "<strong>" + (ok ? "\u2713 PASS" : "\u2717 FAIL") + " — " + pass + "/" + checks.length + " checks pass</strong><ul>" + items + "</ul>";
+  return ok;
+}
+var runBtn = document.getElementById("run-check-btn");
+if(runBtn){ runBtn.addEventListener("click", runTrustCheck); }
+refreshCounts();
+route();
+
+</script><script>
+function lab1Quiz() {
+  var answers = {l1q1: "agent", l1q2: "chatbot", l1q3: "agent", l1q4: "chatbot"};
+  var score = 0, total = 0, out = "";
+  var labels = {l1q1: "Library khud dhoondh kar install karna", l1q2: "Ek sawaal ka jawaab dena", l1q3: "Multi-step kaam khud plan karke poora karna", l1q4: "Ek fixed script ke hisaab se reply dena"};
+  for (var k in answers) {
+    total++;
+    var el = document.getElementById(k);
+    var got = el ? el.value : "";
+    if (got === answers[k]) { score++; out += "<li>\u2713 " + labels[k] + " — sahi (" + answers[k] + ").</li>"; }
+    else { out += "<li>\u2717 " + labels[k] + " — galat. Sahi jawaab: <strong>" + answers[k] + "</strong>.</li>"; }
+  }
+  document.getElementById("l1out").innerHTML = "Score: <strong>" + score + "/" + total + "</strong><ul>" + out + "</ul><p>Yaad rakho: chat interface agent nahi hai, aur automation agency nahi hai. Agent goal-oriented hota hai, adapt karta hai, aur bina step-by-step instruction ke multi-step kaam karta hai.</p>";
+}
+function lab2Pyramid() {
+  var v = document.getElementById("l2sel").value;
+  var map = {
+    reactive: "<strong>Reactive</strong> — simple stimulus-response. Example: thermostat jaisa system jo ek signal par ek fixed action karta hai.",
+    deliberative: "<strong>Deliberative</strong> — reasoning aur planning. Example: route plan karne wala agent jo options evaluate karke decision leta hai.",
+    learning: "<strong>Learning</strong> — adaptive, self-improving. Example: agent jo apni galtiyon se seekh kar agle baar behtar karta hai.",
+    collaborative: "<strong>Collaborative</strong> — multi-agent coordination. Example: warehouse me AGV se AMR tak ka safar, ya drone fleet jo saath kaam kare."
+  };
+  document.getElementById("l2out").innerHTML = map[v] || "Ek level chuno.";
+}
+function lab3Stream() {
+  var y = document.getElementById("l3sel").value;
+  var out = "";
+  if (y === "1999") {
+    out = "<strong>1999:</strong> bandwidth 1.5–2 Mbps · resolution 480p (640×480) · codec MPEG-2 · processing ~500 MHz CPU · compression ~200:1.";
+  } else {
+    out = "<strong>2024:</strong> bandwidth 25 Mbps (4K ke liye) · resolution 4K (3840×2160) · codecs H.265/HEVC, VP9, AV1 · processing multicore GHz CPUs + GPUs · compression ~1000:1 (4K).";
+  }
+  document.getElementById("l3out").innerHTML = out + " Kitab ka point: transformation ek hi breakthrough se nahi aata — converging incremental advances se aata hai.";
+}
+function lab4Waves() {
+  var y = parseInt(document.getElementById("l4year").value, 10) || 2025;
+  var out = "";
+  if (y < 2023) { out = "2023 se pehle — waves shuru nahi hui thi. Agentic AI ka wave period 2023 se shuru hota hai."; }
+  else if (y <= 2026) { out = "<strong>Wave 1 (2023–26):</strong> routine cognitive tasks ka 20–30% automate; net displacement 3–5%."; }
+  else if (y <= 2028) { out = "<strong>Wave 2 (2026–28):</strong> digital colleagues; naye roles — trainers, orchestrators, ethicists."; }
+  else { out = "<strong>Wave 3 (2028+):</strong> organisational restructuring — poori organisation ka redesign."; }
+  document.getElementById("l4out").innerHTML = out;
+}
+function lab5Return() {
+  var inv = parseFloat(document.getElementById("l5inv").value);
+  if (isNaN(inv) || inv <= 0) { inv = 1000; }
+  var lo = inv * 3, hi = inv * 5;
+  document.getElementById("l5out").innerHTML = "$" + inv + " invest karne par kitab ke hisaab se total economic impact <strong>$" + lo + " se $" + hi + "</strong> tak ho sakta hai (har $1 par $3–5). Ye ek estimate hai — guarantee nahi.";
+}
+function lab6Clear() {
+  var v = document.getElementById("l6sel").value;
+  var map = {
+    hallucination: "<strong>CLEAR:</strong> Categorization — chatbot failure mode (hallucination) · Likelihood — aam taur par possible · Exposure — galat jawaab user tak pahunche · Action — human review + grounding · Review — regular monitoring.",
+    bias: "<strong>CLEAR:</strong> Categorization — bias (data/algorithm/interpretation) · Likelihood — training data me maujood · Exposure — decision par asar · Action — fairness audit + explainability · Review — periodic re-audit.",
+    cascade: "<strong>CLEAR:</strong> Categorization — cascading failure (infrastructure dependence) · Likelihood — kam par impact bada · Exposure — poora system ruk sakta hai · Action — fault-tree analysis + fallback · Review — stress-testing.",
+    goal: "<strong>CLEAR:</strong> Categorization — goal misgeneralisation / reward hacking · Likelihood — complex goals me · Exposure — agent galat subgoal chase kare · Action — alignment evaluation + oversight · Review — three lines of defence."
+  };
+  document.getElementById("l6out").innerHTML = map[v] || "Ek failure mode chuno.";
+}
+function lab7Energy() {
+  var infra = parseFloat(document.getElementById("l7infra").value);
+  var ben = parseFloat(document.getElementById("l7ben").value);
+  if (isNaN(infra)) { infra = 100; }
+  if (isNaN(ben)) { ben = 60; }
+  var impact = infra - ben;
+  var msg = "Infrastructure Cost " + infra + " − Optimisation Benefits " + ben + " = <strong>Impact " + impact + "</strong>. ";
+  if (impact > 0) { msg += "Abhi bhi net cost hai — optimisation aur badhao."; }
+  else if (impact < 0) { msg += "Net benefit! Optimisation ne infrastructure cost se zyada bacha liya."; }
+  else { msg += "Bilkul barabar — break-even."; }
+  document.getElementById("l7out").innerHTML = msg + " Yaad rakho: ek bade model ko train karne me lagbhag utna emission hota hai jitna 5 cars apni poori lifetime me karti hain; data centres duniya ki lagbhag 1% electricity use karte hain.";
+}
+function lab8Plan() {
+  var y = document.getElementById("l8sel").value;
+  var map = {
+    y1: "<strong>Year 1 — Foundation:</strong> AI literacy, prompt engineering, apne kaam me immediate augmentation. Quarterly milestones set karo.",
+    y2: "<strong>Year 2 — Expand:</strong> hybrid roles, system design/management, scenario planning. Learning sprints 1–2 mahine ke.",
+    y3: "<strong>Year 3 — Risk mitigation:</strong> Chapter 9 ke risks — safety, ethics, privacy — apne plan me daalo.",
+    y4: "<strong>Year 4 — Trend integration:</strong> neuromorphic, quantum-inspired, compression jaise trends ko samjho aur adopt karo.",
+    y5: "<strong>Year 5 — Consolidate / Pivot:</strong> jo seekha use consolidate karo, ya nayi direction me pivot karo. Quarterly reviews jaari rakho."
+  };
+  document.getElementById("l8out").innerHTML = map[y] || "Ek saal chuno.";
+}
+
+</script>
+</body>
+</html>

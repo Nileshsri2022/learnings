@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Generative AI in Practice — Poori Kitab Hinglish Me</title><style>
+
+:root{
+  color-scheme: dark;
+  --bg:#121316; --surface-lowest:#0d0e11; --surface-low:#1b1b1f; --surface:#1f1f23;
+  --surface-high:#292a2d; --surface-highest:#343538; --bright:#38393c;
+  --text:#e3e2e6; --text-var:#c1cab0; --muted:#8b947d; --outline-var:#424936;
+  --lime:#9ee939; --lime-strong:#84cc16; --lime-dim:#334f00; --on-lime:#1f3700;
+  --blue:#7bd0ff; --blue-soft:#a1dbff;
+  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-soft)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-high);padding:.1em .38em;border-radius:4px;color:var(--lime);word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+strong{color:#fff}
+::selection{background:rgba(132,204,22,.35)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:36px}
+/* ---------- layout ---------- */
+#topbar{display:none}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:300px;background:var(--surface-low);border-right:1px solid var(--surface-highest);z-index:60;display:flex;flex-direction:column}
+.sb-top{padding:16px 16px 10px;border-bottom:1px solid var(--surface-high)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sb-logo{width:34px;height:34px;border-radius:8px;background:var(--lime-strong);color:var(--on-lime);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;flex:none}
+.sb-brand h2{font-family:var(--font-head);font-size:17px;margin:0;letter-spacing:-.01em}
+.sb-brand small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.sb-search{position:relative}
+.sb-search input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:8px 12px 8px 34px;font-family:var(--font-body);font-size:13.5px;min-height:38px}
+.sb-search input:focus{outline:none;border-color:var(--lime-strong)}
+.sb-search span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px 20px;scrollbar-width:thin;scrollbar-color:var(--surface-highest) transparent}
+.sb-group{margin-bottom:14px}
+.sb-group-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.sb-count{background:var(--surface-high);color:var(--text-var);border-radius:99px;padding:1px 8px;font-size:10.5px}
+.sb-group-intro{display:none}
+.sb-link{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;color:var(--text-var);text-decoration:none;font-size:13.5px;line-height:1.35;border-left:2px solid transparent;min-height:36px}
+.sb-link:hover{background:var(--surface);color:var(--text)}
+.sb-link.active{background:var(--surface-high);color:var(--lime);font-weight:600;border-left-color:var(--lime-strong)}
+.sb-num{font-family:var(--font-mono);font-size:10.5px;background:var(--surface-highest);color:var(--text-var);border-radius:5px;padding:2px 5px;min-width:27px;text-align:center;flex:none}
+.sb-link.active .sb-num{background:var(--lime-strong);color:var(--on-lime)}
+.sb-link.hidden{display:none}
+.sb-foot{padding:10px 16px;background:var(--surface-lowest);border-top:1px solid var(--surface-high);font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.sb-dot{width:8px;height:8px;border-radius:99px;background:var(--lime);display:inline-block;margin-right:7px;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+#scrim{display:none}
+#main{margin-left:300px;min-height:100vh}
+#progress{position:fixed;top:0;left:300px;right:0;height:3px;background:transparent;z-index:70}
+#progress-bar{height:100%;width:0;background:var(--lime-strong);transition:width .25s}
+.wrap{max-width:880px;margin:0 auto;padding:34px 28px 70px}
+/* ---------- sections ---------- */
+.section h1{font-family:var(--font-head);font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 14px;font-weight:700}
+.section h3{font-family:var(--font-head);font-size:20px;margin:30px 0 10px;letter-spacing:-.01em;color:#fff}
+.section h4{font-family:var(--font-head);font-size:16.5px;margin:22px 0 8px;color:var(--text)}
+.section p{margin:10px 0;color:#d6d8ce}
+.section ul,.section ol{margin:10px 0;padding-left:22px;color:#d6d8ce}
+.section li{margin:5px 0}
+.section li>ul,.section li>ol{margin:4px 0}
+.sec-meta{display:flex;align-items:center;gap:10px}
+.num-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--lime-strong);color:var(--on-lime);border-radius:6px;padding:3px 9px}
+.num-chip.lab-chip{background:var(--blue);color:#00354a}
+.sec-group{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:17px;line-height:1.6;color:var(--text);background:var(--surface-low);border:1px solid var(--surface-high);border-radius:10px;padding:14px 16px;margin:14px 0 20px}
+.lead strong{color:var(--lime)}
+.codeblock{background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:10px;margin:14px 0;overflow:hidden}
+.codeblock-head{display:flex;justify-content:space-between;align-items:center;background:var(--surface-high);padding:5px 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.codeblock pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;color:#d9e7c8}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--surface-highest);border-radius:10px;background:var(--surface-low)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:480px}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);background:var(--surface-high);padding:9px 12px}
+td{padding:8px 12px;border-top:1px solid var(--surface-high);vertical-align:top;color:#d6d8ce}
+td code{white-space:nowrap}
+.note{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--text-var)}
+.livecheck{background:#1d2410;border:1px solid var(--lime-dim);border-radius:10px;padding:13px 16px;margin:16px 0}
+.livecheck-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.livecheck p{margin:4px 0;color:#e6efc9}
+.source-box{display:flex;gap:10px;align-items:flex-start;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:13px 16px;margin:28px 0 8px;font-size:13.5px;word-break:break-all}
+.source-tag{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;background:var(--lime-strong);color:var(--on-lime);border-radius:5px;padding:3px 7px;flex:none}
+.source-box a{color:var(--blue-soft);text-decoration:none}
+.source-box a:hover{text-decoration:underline}
+.pn-nav{display:flex;gap:12px;margin-top:22px}
+.pn-btn{flex:1;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center}
+.pn-btn:hover{border-color:var(--lime-strong)}
+.pn-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pn-title{color:var(--text);font-weight:600;font-size:14.5px}
+.pn-btn:last-child{text-align:right}
+.pn-spacer{flex:1}
+/* ---------- labs ---------- */
+.lab{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:18px;margin:18px 0}
+.lab-head{display:flex;gap:10px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+.lab-badge{background:var(--blue);color:#00354a;font-weight:700;border-radius:5px;padding:3px 8px;letter-spacing:.05em}
+.lab-label{display:block;font-size:13px;color:var(--text-var);margin-bottom:6px}
+.lab-input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.lab-input:focus{outline:none;border-color:var(--lime-strong)}
+.mono{font-family:var(--font-mono)}
+.lab-select{background:var(--surface);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;padding:7px 10px;font-size:13.5px;font-family:var(--font-mono);max-width:100%}
+.lab-controls{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.lab-controls label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-var);font-family:var(--font-mono)}
+.lab-controls label.lab-check{flex-direction:row;align-items:center;gap:8px;font-family:var(--font-body);font-size:13.5px;min-height:36px}
+.lab-check input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.lab-range{accent-color:var(--lime-strong);width:170px;min-height:36px}
+.lab-color{width:56px;height:38px;border:1px solid var(--surface-highest);border-radius:8px;background:var(--surface);padding:3px}
+.lab-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip-btn{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.chip-btn:hover{border-color:var(--lime-strong);color:var(--lime)}
+.chip-btn.on{background:var(--lime-strong);color:var(--on-lime);font-weight:600}
+.lab-stage{background:#0a0b0d;border:1px dashed var(--surface-highest);border-radius:10px;padding:18px;margin:12px 0;min-height:110px}
+.lab-out{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:12px 14px;margin-top:12px}
+.lab-out-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.lab-css{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:#d9e7c8;white-space:pre-wrap;word-break:break-word}
+.lab-note{font-size:13.5px;color:var(--text-var);margin-top:10px}
+.demo-box{background:var(--lime-strong);color:var(--on-lime);font-family:var(--font-mono);font-weight:700;border-radius:8px;display:flex;align-items:center;justify-content:center;min-width:52px;min-height:52px;padding:10px}
+.demo-box.tall{min-height:84px}
+.fx-stage{display:flex;min-height:150px;background:var(--surface);border-radius:8px;padding:10px}
+.gr-stage{display:grid;background:var(--surface);border-radius:8px;padding:10px}
+.sp-stage{display:flex;justify-content:center}
+#sp-box{background:rgba(132,204,22,.22);border:1px solid var(--lime-dim);border-radius:6px;transition:padding .15s}
+.sp-inner{background:var(--surface-high);border-radius:6px;padding:16px 20px;text-align:center}
+.rp-box{border-radius:10px;padding:26px;text-align:center;font-family:var(--font-mono);font-weight:700;color:#12100a;transition:background .2s}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.st-cell{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.st-cell code{align-self:flex-start}
+.st-btn-hover{background:#0369a1;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-hover:hover{background:#075985}
+.st-input{width:100%;background:var(--bg);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.st-input:focus{outline:none;border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.55)}
+.st-btn-active{background:#65a30d;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-active:active{background:#3f6212}
+.st-btn-disabled{background:#525252;color:#d4d4d4;border:none;border-radius:8px;padding:10px 16px;opacity:.5;cursor:not-allowed;font-size:14px}
+.st-group{cursor:pointer}
+.st-group-inner{border:1px solid var(--surface-highest);border-radius:8px;padding:12px;width:100%}
+.st-group:hover .st-group-inner{color:var(--lime);border-color:var(--lime-dim)}
+.st-peer-label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.st-peer-label input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.st-peer-msg{visibility:hidden;background:#450a0a;color:#fca5a5;border-radius:6px;padding:8px 10px;font-size:13px}
+.st-peer-msg.show{visibility:visible}
+.dk-card{background:#fff;color:#374151;border-radius:12px;padding:22px;box-shadow:0 1px 6px rgba(0,0,0,.35);transition:background .25s,color .25s}
+.dk-card .dk-title{font-family:var(--font-head);font-weight:700;font-size:18px;color:#111827;margin-bottom:6px}
+.dk-card.dark{background:#1f2937;color:#9ca3af}
+.dk-card.dark .dk-title{color:#f9fafb}
+.mo-stage{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.mo-box{width:92px;height:92px;background:var(--blue);color:#00354a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;cursor:pointer}
+.mo-box:hover{transform:scale(1.18) rotate(8deg)}
+.mo-anim{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mo-dot{width:34px;height:34px;border-radius:99px;background:var(--lime-strong);display:block}
+.mo-anim-label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.mo-spin{animation:mspin 1.4s linear infinite;border-radius:8px}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.mo-pulse{animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mo-bounce{animation:mbounce 1.2s ease-in-out infinite}
+@keyframes mbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.mo-ping{animation:mping 1.2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes mping{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+.gd-box{height:130px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;color:rgba(0,0,0,.55)}
+.th-swatches{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.th-swatch{border-radius:10px;padding:18px 14px;font-family:var(--font-mono);font-size:12.5px;flex:1;min-width:140px;text-align:center;background:var(--surface);border:1px solid var(--surface-high)}
+/* ---------- faq / sources / trust ---------- */
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.faq{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px}
+.faq summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq-q{font-weight:600;font-size:15px}
+.faq-num{font-family:var(--font-mono);font-size:11px;color:var(--lime);background:var(--surface-high);border-radius:5px;padding:2px 6px;margin-right:8px}
+.faq-a{padding:2px 16px 16px;color:#d6d8ce;font-size:14.5px}
+.src-list{list-style:none;padding:0;margin:6px 0 18px}
+.src-list li{padding:6px 0;border-bottom:1px solid var(--surface-high);display:flex;gap:10px;align-items:baseline}
+.src-num{font-family:var(--font-mono);font-size:11px;color:var(--muted);flex:none}
+.src-list a{font-family:var(--font-mono);font-size:12.5px;word-break:break-all;text-decoration:none}
+.src-list a:hover{text-decoration:underline}
+.cnt{font-family:var(--font-mono);font-size:11px;background:var(--surface-high);border-radius:99px;padding:2px 8px;color:var(--text-var)}
+.tc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.tc-card{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:14px;text-align:center}
+.tc-num{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--lime)}
+.tc-lbl{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.tc-n{font-family:var(--font-mono)}
+.tc-ok{color:var(--lime);font-family:var(--font-mono);font-size:12px;font-weight:700}
+.run-check{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:9px;padding:11px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)}
+.run-check:hover{background:var(--lime)}
+.check-result{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.check-result.pass{background:#1d2410;border:1px solid var(--lime-dim);color:#e6efc9}
+.check-result.fail{background:#2a1215;border:1px solid #7f1d1d;color:#fecaca}
+.check-result ul{margin:8px 0 0;padding-left:20px}
+.oos li{margin:8px 0}
+/* ---------- home ---------- */
+.home-hero{padding:12px 0 6px}
+.home-hero h1{font-size:38px;margin-bottom:10px}
+.home-stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.home-stat{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px}
+.home-stat b{font-family:var(--font-head);font-size:21px;color:var(--lime);display:block}
+.home-stat span{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.home-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.home-group{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px;text-decoration:none;color:var(--text);display:block}
+.home-group:hover{border-color:var(--lime-strong)}
+.home-group h3{margin:0 0 6px;font-size:16.5px;color:#fff}
+.home-group p{margin:0;font-size:13.5px;color:var(--text-var)}
+.home-group .cnt{float:right}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  #sidebar{display:none;width:300px;max-width:88vw}
+  #sidebar.open{display:flex;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+  #scrim.on{display:block}
+  #main{margin-left:0}
+  #progress{left:0}
+  #topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;background:rgba(18,19,22,.92);backdrop-filter:blur(8px);padding:10px 16px;border-bottom:1px solid var(--surface-high)}
+  #topbar .tb-title{font-family:var(--font-head);font-weight:700;font-size:16px}
+  #topbar .tb-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #menu-btn{background:var(--surface-high);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+  .wrap{padding:22px 16px 60px}
+  .section h1{font-size:26px}
+  .home-hero h1{font-size:29px}
+  .pn-nav{flex-direction:column}
+  .pn-btn:last-child{text-align:left}
+  td code{white-space:normal}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .mo-spin,.mo-pulse,.mo-bounce,.mo-ping,.sb-dot{animation:none}
+}
+
+.fig{margin:18px 0;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px}
+.fig-box{background:#0a0b0d;border:1px solid var(--surface-high);border-radius:10px;padding:16px;overflow-x:auto}
+.fig-box svg{max-width:100%;height:auto;display:block}
+.fig figcaption{margin-top:12px;font-size:13.5px;color:var(--text-var)}
+.fig figcaption strong{color:var(--text)}
+.fig-note{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+</style></head><body><header id="topbar"><button id="menu-btn" type="button" aria-label="Sidebar kholo">☰</button><div><div class="tb-title">Generative AI in Practice</div><div class="tb-sub" id="tb-current">Home</div></div></header><div id="scrim"></div><aside id="sidebar" aria-label="Saare sections">
+<div class="sb-top"><div class="sb-brand"><div class="sb-logo">GA</div><div><h2>Generative AI in Practice</h2><small>Poori kitab · Hinglish · #190</small></div></div>
+<div class="sb-search"><span>⌕</span><input id="sb-search-input" type="text" placeholder="Search karo… (Ctrl+K)" aria-label="Sections search karo"></div></div>
+<nav class="sb-nav">
+<div class="sb-group"><div class="sb-group-head"><span>Shuruaat</span><span class="sb-count">10</span></div>
+<a class="sb-link" href="#/home" data-nav="home" data-search="home shuruaat start"><span class="sb-num">⌂</span><span class="sb-title">Home</span></a>
+<a class="sb-link" href="#/fm" data-nav="fm" data-search="front matter cover title copyright dedication about author"><span class="sb-num">01</span><span class="sb-title">Front Matter</span></a>
+<a class="sb-link" href="#/fm/fm-1" data-nav="fm" data-anchor="fm-1" data-search="cover aur title page"><span class="sb-num">01.1</span><span class="sb-title">Cover aur Title Page</span></a>
+<a class="sb-link" href="#/fm/fm-2" data-nav="fm" data-anchor="fm-2" data-search="copyright"><span class="sb-num">01.2</span><span class="sb-title">Copyright</span></a>
+<a class="sb-link" href="#/fm/fm-3" data-nav="fm" data-anchor="fm-3" data-search="dedication"><span class="sb-num">01.3</span><span class="sb-title">Dedication</span></a>
+<a class="sb-link" href="#/fm/fm-4" data-nav="fm" data-anchor="fm-4" data-search="about the author"><span class="sb-num">01.4</span><span class="sb-title">About the Author</span></a>
+<a class="sb-link" href="#/intro" data-nav="intro" data-search="introduction incredible impact revolution how to use book"><span class="sb-num">02</span><span class="sb-title">Introduction</span></a>
+<a class="sb-link" href="#/intro/in-1" data-nav="intro" data-anchor="in-1" data-search="the incredible impact of generative ai"><span class="sb-num">02.1</span><span class="sb-title">The Incredible Impact of Generative AI</span></a>
+<a class="sb-link" href="#/intro/in-2" data-nav="intro" data-anchor="in-2" data-search="a new revolution"><span class="sb-num">02.2</span><span class="sb-title">A New Revolution</span></a>
+<a class="sb-link" href="#/intro/in-3" data-nav="intro" data-anchor="in-3" data-search="how to use this book"><span class="sb-num">02.3</span><span class="sb-title">How to Use This Book</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Part 1 — Setting the Scene</span><span class="sb-count">30</span></div>
+<a class="sb-link" href="#/c1" data-nav="c1" data-search="ch. 1 — unveiling generative ai: a new frontier"><span class="sb-num">03</span><span class="sb-title">Ch. 1 — Unveiling Generative AI: A New Frontier</span></a>
+<a class="sb-link" href="#/c1/c1-1" data-nav="c1" data-anchor="c1-1" data-search="what is generative ai?"><span class="sb-num">03.1</span><span class="sb-title">What Is Generative AI?</span></a>
+<a class="sb-link" href="#/c1/c1-2" data-nav="c1" data-anchor="c1-2" data-search="generative ai models — how machines create"><span class="sb-num">03.2</span><span class="sb-title">Generative AI Models — How Machines Create</span></a>
+<a class="sb-link" href="#/c1/c1-3" data-nav="c1" data-anchor="c1-3" data-search="what can generative ai do?"><span class="sb-num">03.3</span><span class="sb-title">What Can Generative AI Do?</span></a>
+<a class="sb-link" href="#/c1/c1-4" data-nav="c1" data-anchor="c1-4" data-search="some of the tools driving the revolution"><span class="sb-num">03.4</span><span class="sb-title">Some of the Tools Driving the Revolution</span></a>
+<a class="sb-link" href="#/c1/c1-5" data-nav="c1" data-anchor="c1-5" data-search="key takeaways"><span class="sb-num">03.5</span><span class="sb-title">Key Takeaways</span></a>
+<a class="sb-link" href="#/c2" data-nav="c2" data-search="ch. 2 — tracing the evolutionary blueprint of generative ai"><span class="sb-num">04</span><span class="sb-title">Ch. 2 — Tracing the Evolutionary Blueprint of Generative AI</span></a>
+<a class="sb-link" href="#/c2/c2-1" data-nav="c2" data-anchor="c2-1" data-search="1950s: the dawn of the ai dream"><span class="sb-num">04.1</span><span class="sb-title">1950s: The Dawn of the AI Dream</span></a>
+<a class="sb-link" href="#/c2/c2-2" data-nav="c2" data-anchor="c2-2" data-search="1960s and 1970s: early ambitions and growing pains"><span class="sb-num">04.2</span><span class="sb-title">1960s and 1970s: Early Ambitions and Growing Pains</span></a>
+<a class="sb-link" href="#/c2/c2-3" data-nav="c2" data-anchor="c2-3" data-search="1980s and 1990s: breakthroughs in machine learning"><span class="sb-num">04.3</span><span class="sb-title">1980s and 1990s: Breakthroughs in Machine Learning</span></a>
+<a class="sb-link" href="#/c2/c2-4" data-nav="c2" data-anchor="c2-4" data-search="2000s and 2010s: deep learning and the ai boom"><span class="sb-num">04.4</span><span class="sb-title">2000s and 2010s: Deep Learning and the AI Boom</span></a>
+<a class="sb-link" href="#/c2/c2-5" data-nav="c2" data-anchor="c2-5" data-search="the 2020s: generative ai goes mainstream"><span class="sb-num">04.5</span><span class="sb-title">The 2020s: Generative AI Goes Mainstream</span></a>
+<a class="sb-link" href="#/c2/c2-6" data-nav="c2" data-anchor="c2-6" data-search="key takeaways"><span class="sb-num">04.6</span><span class="sb-title">Key Takeaways</span></a>
+<a class="sb-link" href="#/c3" data-nav="c3" data-search="ch. 3 — revolutionizing societies and business ecosystems"><span class="sb-num">05</span><span class="sb-title">Ch. 3 — Revolutionizing Societies and Business Ecosystems</span></a>
+<a class="sb-link" href="#/c3/c3-1" data-nav="c3" data-anchor="c3-1" data-search="transforming sectors and society"><span class="sb-num">05.1</span><span class="sb-title">Transforming Sectors and Society</span></a>
+<a class="sb-link" href="#/c3/c3-2" data-nav="c3" data-anchor="c3-2" data-search="the rise of new business models"><span class="sb-num">05.2</span><span class="sb-title">The Rise of New Business Models</span></a>
+<a class="sb-link" href="#/c3/c3-3" data-nav="c3" data-anchor="c3-3" data-search="how generative ai is revolutionizing business operations"><span class="sb-num">05.3</span><span class="sb-title">How Generative AI Is Revolutionizing Business Operations</span></a>
+<a class="sb-link" href="#/c3/c3-4" data-nav="c3" data-anchor="c3-4" data-search="generative ai in daily life"><span class="sb-num">05.4</span><span class="sb-title">Generative AI in Daily Life</span></a>
+<a class="sb-link" href="#/c4" data-nav="c4" data-search="ch. 4 — risks and challenges to manage"><span class="sb-num">06</span><span class="sb-title">Ch. 4 — Risks and Challenges to Manage</span></a>
+<a class="sb-link" href="#/c4/c4-1" data-nav="c4" data-anchor="c4-1" data-search="ethical and societal concerns"><span class="sb-num">06.1</span><span class="sb-title">Ethical and Societal Concerns</span></a>
+<a class="sb-link" href="#/c4/c4-2" data-nav="c4" data-anchor="c4-2" data-search="ai bias and explainability"><span class="sb-num">06.2</span><span class="sb-title">AI Bias and Explainability</span></a>
+<a class="sb-link" href="#/c4/c4-3" data-nav="c4" data-anchor="c4-3" data-search="legal concerns"><span class="sb-num">06.3</span><span class="sb-title">Legal Concerns</span></a>
+<a class="sb-link" href="#/c4/c4-4" data-nav="c4" data-anchor="c4-4" data-search="environmental impact"><span class="sb-num">06.4</span><span class="sb-title">Environmental Impact</span></a>
+<a class="sb-link" href="#/c4/c4-5" data-nav="c4" data-anchor="c4-5" data-search="responsible ways forward"><span class="sb-num">06.5</span><span class="sb-title">Responsible Ways Forward</span></a>
+<a class="sb-link" href="#/c5" data-nav="c5" data-search="ch. 5 — impact of generative ai on jobs"><span class="sb-num">07</span><span class="sb-title">Ch. 5 — Impact of Generative AI on Jobs</span></a>
+<a class="sb-link" href="#/c5/c5-1" data-nav="c5" data-anchor="c5-1" data-search="how generative ai will impact jobs"><span class="sb-num">07.1</span><span class="sb-title">How Generative AI Will Impact Jobs</span></a>
+<a class="sb-link" href="#/c5/c5-2" data-nav="c5" data-anchor="c5-2" data-search="who is most vulnerable?"><span class="sb-num">07.2</span><span class="sb-title">Who Is Most Vulnerable?</span></a>
+<a class="sb-link" href="#/c5/c5-3" data-nav="c5" data-anchor="c5-3" data-search="not all jobs will be affected equally: some jobs and skills are more at risk than others"><span class="sb-num">07.3</span><span class="sb-title">Not All Jobs Will Be Affected Equally: Some Jobs and Skills Are More at Risk Than Others</span></a>
+<a class="sb-link" href="#/c5/c5-4" data-nav="c5" data-anchor="c5-4" data-search="jobs likely to be created by the rise of generative ai"><span class="sb-num">07.4</span><span class="sb-title">Jobs Likely to Be Created by the Rise of Generative AI</span></a>
+<a class="sb-link" href="#/c5/c5-5" data-nav="c5" data-anchor="c5-5" data-search="key takeaways"><span class="sb-num">07.5</span><span class="sb-title">Key Takeaways</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Part 2 — Generative AI in Practice</span><span class="sb-count">58</span></div>
+<a class="sb-link" href="#/c6" data-nav="c6" data-search="ch. 6 — a new dawn in media and entertainment"><span class="sb-num">08</span><span class="sb-title">Ch. 6 — A New Dawn in Media and Entertainment</span></a>
+<a class="sb-link" href="#/c6/c6-1" data-nav="c6" data-anchor="c6-1" data-search="how generative ai is transforming the news and journalism industry"><span class="sb-num">08.1</span><span class="sb-title">How Generative AI Is Transforming the News and Journalism Industry</span></a>
+<a class="sb-link" href="#/c6/c6-2" data-nav="c6" data-anchor="c6-2" data-search="generative ai in the world of books and literature"><span class="sb-num">08.2</span><span class="sb-title">Generative AI in the World of Books and Literature</span></a>
+<a class="sb-link" href="#/c6/c6-3" data-nav="c6" data-anchor="c6-3" data-search="generative ai in the world of music and audio"><span class="sb-num">08.3</span><span class="sb-title">Generative AI in the World of Music and Audio</span></a>
+<a class="sb-link" href="#/c6/c6-4" data-nav="c6" data-anchor="c6-4" data-search="generative ai in the world of art and visuals"><span class="sb-num">08.4</span><span class="sb-title">Generative AI in the World of Art and Visuals</span></a>
+<a class="sb-link" href="#/c7" data-nav="c7" data-search="ch. 7 — advertising and marketing: bridging creativity with ai"><span class="sb-num">09</span><span class="sb-title">Ch. 7 — Advertising and Marketing: Bridging Creativity with AI</span></a>
+<a class="sb-link" href="#/c7/c7-1" data-nav="c7" data-anchor="c7-1" data-search="creativity and idea generation"><span class="sb-num">09.1</span><span class="sb-title">Creativity and Idea Generation</span></a>
+<a class="sb-link" href="#/c7/c7-2" data-nav="c7" data-anchor="c7-2" data-search="copy and content creation"><span class="sb-num">09.2</span><span class="sb-title">Copy and Content Creation</span></a>
+<a class="sb-link" href="#/c7/c7-3" data-nav="c7" data-anchor="c7-3" data-search="hyper-personalization"><span class="sb-num">09.3</span><span class="sb-title">Hyper-Personalization</span></a>
+<a class="sb-link" href="#/c7/c7-4" data-nav="c7" data-anchor="c7-4" data-search="customer insights"><span class="sb-num">09.4</span><span class="sb-title">Customer Insights</span></a>
+<a class="sb-link" href="#/c7/c7-5" data-nav="c7" data-anchor="c7-5" data-search="ai influencers"><span class="sb-num">09.5</span><span class="sb-title">AI Influencers</span></a>
+<a class="sb-link" href="#/c8" data-nav="c8" data-search="ch. 8 — reinventing customer engagement through intelligent systems"><span class="sb-num">10</span><span class="sb-title">Ch. 8 — Reinventing Customer Engagement Through Intelligent Systems</span></a>
+<a class="sb-link" href="#/c8/c8-1" data-nav="c8" data-anchor="c8-1" data-search="customer service"><span class="sb-num">10.1</span><span class="sb-title">Customer Service</span></a>
+<a class="sb-link" href="#/c8/c8-2" data-nav="c8" data-anchor="c8-2" data-search="a new level of personalization"><span class="sb-num">10.2</span><span class="sb-title">A New Level of Personalization</span></a>
+<a class="sb-link" href="#/c8/c8-3" data-nav="c8" data-anchor="c8-3" data-search="proactive and predictive customer engagement"><span class="sb-num">10.3</span><span class="sb-title">Proactive and Predictive Customer Engagement</span></a>
+<a class="sb-link" href="#/c8/c8-4" data-nav="c8" data-anchor="c8-4" data-search="incorporating generative ai into products"><span class="sb-num">10.4</span><span class="sb-title">Incorporating Generative AI into Products</span></a>
+<a class="sb-link" href="#/c8/c8-5" data-nav="c8" data-anchor="c8-5" data-search="key takeaways"><span class="sb-num">10.5</span><span class="sb-title">Key Takeaways</span></a>
+<a class="sb-link" href="#/c9" data-nav="c9" data-search="ch. 9 — retail reimagined: the rise of virtual try-ons, ai shopping assistants, and more"><span class="sb-num">11</span><span class="sb-title">Ch. 9 — Retail Reimagined: The Rise of Virtual Try-Ons, AI Shopping Assistants, and More</span></a>
+<a class="sb-link" href="#/c9/c9-1" data-nav="c9" data-anchor="c9-1" data-search="improved digital shopping"><span class="sb-num">11.1</span><span class="sb-title">Improved Digital Shopping</span></a>
+<a class="sb-link" href="#/c9/c9-2" data-nav="c9" data-anchor="c9-2" data-search="augmenting the physical store experience"><span class="sb-num">11.2</span><span class="sb-title">Augmenting the Physical Store Experience</span></a>
+<a class="sb-link" href="#/c9/c9-3" data-nav="c9" data-anchor="c9-3" data-search="personalizing the customer journey"><span class="sb-num">11.3</span><span class="sb-title">Personalizing the Customer Journey</span></a>
+<a class="sb-link" href="#/c9/c9-4" data-nav="c9" data-anchor="c9-4" data-search="other potential uses of generative ai in retail"><span class="sb-num">11.4</span><span class="sb-title">Other Potential Uses of Generative AI in Retail</span></a>
+<a class="sb-link" href="#/c10" data-nav="c10" data-search="ch. 10 — personalized learning: the future of education"><span class="sb-num">12</span><span class="sb-title">Ch. 10 — Personalized Learning: The Future of Education</span></a>
+<a class="sb-link" href="#/c10/c10-1" data-nav="c10" data-anchor="c10-1" data-search="rethinking how learners learn with generative ai"><span class="sb-num">12.1</span><span class="sb-title">Rethinking How Learners Learn with Generative AI</span></a>
+<a class="sb-link" href="#/c10/c10-2" data-nav="c10" data-anchor="c10-2" data-search="transforming what we teach"><span class="sb-num">12.2</span><span class="sb-title">Transforming What We Teach</span></a>
+<a class="sb-link" href="#/c10/c10-3" data-nav="c10" data-anchor="c10-3" data-search="the need for formal policy and guidance in schools"><span class="sb-num">12.3</span><span class="sb-title">The Need for Formal Policy and Guidance in Schools</span></a>
+<a class="sb-link" href="#/c10/c10-4" data-nav="c10" data-anchor="c10-4" data-search="key takeaways"><span class="sb-num">12.4</span><span class="sb-title">Key Takeaways</span></a>
+<a class="sb-link" href="#/c11" data-nav="c11" data-search="ch. 11 — healthcare transformation: from personalized advice to operational improvements"><span class="sb-num">13</span><span class="sb-title">Ch. 11 — Healthcare Transformation: From Personalized Advice to Operational Improvements</span></a>
+<a class="sb-link" href="#/c11/c11-1" data-nav="c11" data-anchor="c11-1" data-search="genai in healthcare: from diagnosis to treatment"><span class="sb-num">13.1</span><span class="sb-title">GenAI in Healthcare: From Diagnosis to Treatment</span></a>
+<a class="sb-link" href="#/c11/c11-2" data-nav="c11" data-anchor="c11-2" data-search="genai in healthcare operations"><span class="sb-num">13.2</span><span class="sb-title">GenAI in Healthcare Operations</span></a>
+<a class="sb-link" href="#/c11/c11-3" data-nav="c11" data-anchor="c11-3" data-search="system pressures"><span class="sb-num">13.3</span><span class="sb-title">System pressures</span></a>
+<a class="sb-link" href="#/c11/c11-4" data-nav="c11" data-anchor="c11-4" data-search="key takeaways"><span class="sb-num">13.4</span><span class="sb-title">Key Takeaways</span></a>
+<a class="sb-link" href="#/c12" data-nav="c12" data-search="ch. 12 — video game design and testing: the generative ai approach"><span class="sb-num">14</span><span class="sb-title">Ch. 12 — Video Game Design and Testing: The Generative AI Approach</span></a>
+<a class="sb-link" href="#/c12/c12-1" data-nav="c12" data-anchor="c12-1" data-search="generative ai in video game development and testing"><span class="sb-num">14.1</span><span class="sb-title">Generative AI in Video Game Development and Testing</span></a>
+<a class="sb-link" href="#/c12/c12-2" data-nav="c12" data-anchor="c12-2" data-search="generative ai will shape the future of video games"><span class="sb-num">14.2</span><span class="sb-title">Generative AI Will Shape the Future of Video Games</span></a>
+<a class="sb-link" href="#/c13" data-nav="c13" data-search="ch. 13 — the legal sphere: ai-assisted document creation and review"><span class="sb-num">15</span><span class="sb-title">Ch. 13 — The Legal Sphere: AI-Assisted Document Creation and Review</span></a>
+<a class="sb-link" href="#/c13/c13-1" data-nav="c13" data-anchor="c13-1" data-search="the use of generative ai in law firms"><span class="sb-num">15.1</span><span class="sb-title">The Use of Generative AI in Law Firms</span></a>
+<a class="sb-link" href="#/c13/c13-2" data-nav="c13" data-anchor="c13-2" data-search="helping everyday people digest legal documents"><span class="sb-num">15.2</span><span class="sb-title">Helping Everyday People Digest Legal Documents</span></a>
+<a class="sb-link" href="#/c13/c13-3" data-nav="c13" data-anchor="c13-3" data-search="key takeaways"><span class="sb-num">15.3</span><span class="sb-title">Key Takeaways</span></a>
+<a class="sb-link" href="#/c14" data-nav="c14" data-search="ch. 14 — crafting tomorrow: ai in design and development"><span class="sb-num">16</span><span class="sb-title">Ch. 14 — Crafting Tomorrow: AI in Design and Development</span></a>
+<a class="sb-link" href="#/c14/c14-1" data-nav="c14" data-anchor="c14-1" data-search="drug discovery: genai's new frontier in pharmaceuticals"><span class="sb-num">16.1</span><span class="sb-title">Drug Discovery: GenAI's New Frontier in Pharmaceuticals</span></a>
+<a class="sb-link" href="#/c14/c14-2" data-nav="c14" data-anchor="c14-2" data-search="designing anything: from products to buildings"><span class="sb-num">16.2</span><span class="sb-title">Designing Anything: From Products to Buildings</span></a>
+<a class="sb-link" href="#/c14/c14-3" data-nav="c14" data-anchor="c14-3" data-search="digital twins"><span class="sb-num">16.3</span><span class="sb-title">Digital Twins</span></a>
+<a class="sb-link" href="#/c14/c14-4" data-nav="c14" data-anchor="c14-4" data-search="aiding academic research"><span class="sb-num">16.4</span><span class="sb-title">Aiding Academic Research</span></a>
+<a class="sb-link" href="#/c15" data-nav="c15" data-search="ch. 15 — banking and financial services: ai as a disruptive force"><span class="sb-num">17</span><span class="sb-title">Ch. 15 — Banking and Financial Services: AI as a Disruptive Force</span></a>
+<a class="sb-link" href="#/c15/c15-1" data-nav="c15" data-anchor="c15-1" data-search="genai uses in banking"><span class="sb-num">17.1</span><span class="sb-title">GenAI uses in banking</span></a>
+<a class="sb-link" href="#/c15/c15-2" data-nav="c15" data-anchor="c15-2" data-search="genai in accounting"><span class="sb-num">17.2</span><span class="sb-title">GenAI in accounting</span></a>
+<a class="sb-link" href="#/c15/c15-3" data-nav="c15" data-anchor="c15-3" data-search="risks"><span class="sb-num">17.3</span><span class="sb-title">Risks</span></a>
+<a class="sb-link" href="#/c15/c15-4" data-nav="c15" data-anchor="c15-4" data-search="examples"><span class="sb-num">17.4</span><span class="sb-title">Examples</span></a>
+<a class="sb-link" href="#/c16" data-nav="c16" data-search="ch. 16 — coding and programming: the ai revolution"><span class="sb-num">18</span><span class="sb-title">Ch. 16 — Coding and Programming: The AI Revolution</span></a>
+<a class="sb-link" href="#/c16/c16-1" data-nav="c16" data-anchor="c16-1" data-search="genai in coding"><span class="sb-num">18.1</span><span class="sb-title">GenAI in coding</span></a>
+<a class="sb-link" href="#/c16/c16-2" data-nav="c16" data-anchor="c16-2" data-search="tools"><span class="sb-num">18.2</span><span class="sb-title">Tools</span></a>
+<a class="sb-link" href="#/c16/c16-3" data-nav="c16" data-anchor="c16-3" data-search="key takeaways"><span class="sb-num">18.3</span><span class="sb-title">Key Takeaways</span></a>
+<a class="sb-link" href="#/c17" data-nav="c17" data-search="ch. 17 — data insights: harnessing the power of generative ai"><span class="sb-num">19</span><span class="sb-title">Ch. 17 — Data Insights: Harnessing the Power of Generative AI</span></a>
+<a class="sb-link" href="#/c17/c17-1" data-nav="c17" data-anchor="c17-1" data-search="genai and data"><span class="sb-num">19.1</span><span class="sb-title">GenAI and data</span></a>
+<a class="sb-link" href="#/c17/c17-2" data-nav="c17" data-anchor="c17-2" data-search="use cases"><span class="sb-num">19.2</span><span class="sb-title">Use cases</span></a>
+<a class="sb-link" href="#/c17/c17-3" data-nav="c17" data-anchor="c17-3" data-search="limitations"><span class="sb-num">19.3</span><span class="sb-title">Limitations</span></a>
+<a class="sb-link" href="#/c17/c17-4" data-nav="c17" data-anchor="c17-4" data-search="examples"><span class="sb-num">19.4</span><span class="sb-title">Examples</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Part 3 — Moving Forward</span><span class="sb-count">15</span></div>
+<a class="sb-link" href="#/c18" data-nav="c18" data-search="ch. 18 — implementing generative ai: keys for success"><span class="sb-num">20</span><span class="sb-title">Ch. 18 — Implementing Generative AI: Keys for Success</span></a>
+<a class="sb-link" href="#/c18/c18-1" data-nav="c18" data-anchor="c18-1" data-search="fostering the right culture and mindset"><span class="sb-num">20.1</span><span class="sb-title">Fostering the Right Culture and Mindset</span></a>
+<a class="sb-link" href="#/c18/c18-2" data-nav="c18" data-anchor="c18-2" data-search="cultivating the right skills and talent"><span class="sb-num">20.2</span><span class="sb-title">Cultivating the Right Skills and Talent</span></a>
+<a class="sb-link" href="#/c18/c18-3" data-nav="c18" data-anchor="c18-3" data-search="data as another key building block"><span class="sb-num">20.3</span><span class="sb-title">Data as Another Key Building Block</span></a>
+<a class="sb-link" href="#/c18/c18-4" data-nav="c18" data-anchor="c18-4" data-search="proprietary data will set you apart — but don't overlook external data"><span class="sb-num">20.4</span><span class="sb-title">Proprietary data will set you apart — but don't overlook external data</span></a>
+<a class="sb-link" href="#/c18/c18-5" data-nav="c18" data-anchor="c18-5" data-search="getting the right technology in place"><span class="sb-num">20.5</span><span class="sb-title">Getting the Right Technology in Place</span></a>
+<a class="sb-link" href="#/c18/c18-6" data-nav="c18" data-anchor="c18-6" data-search="remember to take a strategic approach"><span class="sb-num">20.6</span><span class="sb-title">Remember to Take a Strategic Approach</span></a>
+<a class="sb-link" href="#/c18/c18-7" data-nav="c18" data-anchor="c18-7" data-search="key takeaways"><span class="sb-num">20.7</span><span class="sb-title">Key Takeaways</span></a>
+<a class="sb-link" href="#/c19" data-nav="c19" data-search="ch. 19 — glimpses of the future: predicting the trajectory of generative ai"><span class="sb-num">21</span><span class="sb-title">Ch. 19 — Glimpses of the Future: Predicting the Trajectory of Generative AI</span></a>
+<a class="sb-link" href="#/c19/c19-1" data-nav="c19" data-anchor="c19-1" data-search="are we moving closer to general ai?"><span class="sb-num">21.1</span><span class="sb-title">Are We Moving Closer to General AI?</span></a>
+<a class="sb-link" href="#/c19/c19-2" data-nav="c19" data-anchor="c19-2" data-search="combining generative ai with robots"><span class="sb-num">21.2</span><span class="sb-title">Combining Generative AI with Robots</span></a>
+<a class="sb-link" href="#/c19/c19-3" data-nav="c19" data-anchor="c19-3" data-search="brain-computer interfaces"><span class="sb-num">21.3</span><span class="sb-title">Brain-Computer Interfaces</span></a>
+<a class="sb-link" href="#/c19/c19-4" data-nav="c19" data-anchor="c19-4" data-search="using genai for a better world"><span class="sb-num">21.4</span><span class="sb-title">Using GenAI for a Better World</span></a>
+<a class="sb-link" href="#/c19/c19-5" data-nav="c19" data-anchor="c19-5" data-search="connect with me"><span class="sb-num">21.5</span><span class="sb-title">Connect with Me</span></a>
+<a class="sb-link" href="#/c19/c19-6" data-nav="c19" data-anchor="c19-6" data-search="key takeaways"><span class="sb-num">21.6</span><span class="sb-title">Key Takeaways</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>End Matter</span><span class="sb-count">28</span></div>
+<a class="sb-link" href="#/app" data-nav="app" data-search="appendix genai tools list"><span class="sb-num">22</span><span class="sb-title">Appendix: GenAI Tools</span></a>
+<a class="sb-link" href="#/app/app-1" data-nav="app" data-anchor="app-1" data-search="multimodal"><span class="sb-num">22.1</span><span class="sb-title">Multimodal — 5 tools</span></a>
+<a class="sb-link" href="#/app/app-2" data-nav="app" data-anchor="app-2" data-search="writing and text generation"><span class="sb-num">22.2</span><span class="sb-title">Writing and Text Generation — 11 tools</span></a>
+<a class="sb-link" href="#/app/app-3" data-nav="app" data-anchor="app-3" data-search="education"><span class="sb-num">22.3</span><span class="sb-title">Education — 7 tools</span></a>
+<a class="sb-link" href="#/app/app-4" data-nav="app" data-anchor="app-4" data-search="image, art and design"><span class="sb-num">22.4</span><span class="sb-title">Image, Art and Design — 7 tools</span></a>
+<a class="sb-link" href="#/app/app-5" data-nav="app" data-anchor="app-5" data-search="video"><span class="sb-num">22.5</span><span class="sb-title">Video — 17 tools</span></a>
+<a class="sb-link" href="#/app/app-6" data-nav="app" data-anchor="app-6" data-search="sound, music and voice"><span class="sb-num">22.6</span><span class="sb-title">Sound, Music and Voice — 13 tools</span></a>
+<a class="sb-link" href="#/app/app-7" data-nav="app" data-anchor="app-7" data-search="coding"><span class="sb-num">22.7</span><span class="sb-title">Coding — 15 tools</span></a>
+<a class="sb-link" href="#/app/app-8" data-nav="app" data-anchor="app-8" data-search="data analytics"><span class="sb-num">22.8</span><span class="sb-title">Data Analytics — 6 tools</span></a>
+<a class="sb-link" href="#/app/app-9" data-nav="app" data-anchor="app-9" data-search="synthetic data"><span class="sb-num">22.9</span><span class="sb-title">Synthetic Data — 16 tools</span></a>
+<a class="sb-link" href="#/app/app-10" data-nav="app" data-anchor="app-10" data-search="productivity"><span class="sb-num">22.10</span><span class="sb-title">Productivity — 7 tools</span></a>
+<a class="sb-link" href="#/app/app-11" data-nav="app" data-anchor="app-11" data-search="cyber security"><span class="sb-num">22.11</span><span class="sb-title">Cyber Security — 4 tools</span></a>
+<a class="sb-link" href="#/idx" data-nav="idx" data-search="index a z"><span class="sb-num">23</span><span class="sb-title">Index</span></a>
+<a class="sb-link" href="#/idx/idx-1" data-nav="idx" data-anchor="idx-1" data-search="a z entries"><span class="sb-num">23.1</span><span class="sb-title">A–Z entries</span></a>
+<a class="sb-link" href="#/eula" data-nav="eula" data-search="eula license agreement"><span class="sb-num">24</span><span class="sb-title">End User License Agreement (EULA)</span></a>
+<a class="sb-link" href="#/eula/eula-1" data-nav="eula" data-anchor="eula-1" data-search="eula pointer"><span class="sb-num">24.1</span><span class="sb-title">EULA pointer</span></a>
+<a class="sb-link" href="#/labs" data-nav="labs" data-search="labs khud aazmao interactive"><span class="sb-num">25</span><span class="sb-title">Labs</span></a>
+<a class="sb-link" href="#/labs/lab-1" data-nav="labs" data-anchor="lab-1" data-search="lab 1"><span class="sb-num">L1</span><span class="sb-title">Lab 1</span></a>
+<a class="sb-link" href="#/labs/lab-2" data-nav="labs" data-anchor="lab-2" data-search="lab 2"><span class="sb-num">L2</span><span class="sb-title">Lab 2</span></a>
+<a class="sb-link" href="#/labs/lab-3" data-nav="labs" data-anchor="lab-3" data-search="lab 3"><span class="sb-num">L3</span><span class="sb-title">Lab 3</span></a>
+<a class="sb-link" href="#/labs/lab-4" data-nav="labs" data-anchor="lab-4" data-search="lab 4"><span class="sb-num">L4</span><span class="sb-title">Lab 4</span></a>
+<a class="sb-link" href="#/labs/lab-5" data-nav="labs" data-anchor="lab-5" data-search="lab 5"><span class="sb-num">L5</span><span class="sb-title">Lab 5</span></a>
+<a class="sb-link" href="#/labs/lab-6" data-nav="labs" data-anchor="lab-6" data-search="lab 6"><span class="sb-num">L6</span><span class="sb-title">Lab 6</span></a>
+<a class="sb-link" href="#/labs/lab-7" data-nav="labs" data-anchor="lab-7" data-search="lab 7"><span class="sb-num">L7</span><span class="sb-title">Lab 7</span></a>
+<a class="sb-link" href="#/labs/lab-8" data-nav="labs" data-anchor="lab-8" data-search="lab 8"><span class="sb-num">L8</span><span class="sb-title">Lab 8</span></a>
+<a class="sb-link" href="#/faqs" data-nav="faqs" data-search="faqs sawal jawab"><span class="sb-num">26</span><span class="sb-title">FAQs</span></a>
+<a class="sb-link" href="#/disc" data-nav="disc" data-search="discrepancies farak dono taraf"><span class="sb-num">27</span><span class="sb-title">Discrepancies</span></a>
+<a class="sb-link" href="#/trust" data-nav="trust" data-search="trust check self check pass fail"><span class="sb-num">28</span><span class="sb-title">Trust Check</span></a>
+</div>
+</nav><div class="sb-foot"><span><span class="sb-dot"></span>O'Reilly · Wiley · Mar 2024</span><span>304 pages</span></div></aside><main id="main"><div id="progress"><div id="progress-bar"></div></div><div class="wrap"><section class="section" id="sec-home" data-title="Generative AI in Practice" hidden>
+<div class="home-hero">
+<div class="sec-meta"><span class="num-chip">O'REILLY · #190</span><span class="sec-group">Wiley · March 2024 · 304 pages</span></div>
+<h1>Generative AI in Practice</h1>
+<p class="lead">100+ tareeke jinse generative AI business aur society badal raha hai — poori kitab Hinglish me, ek hi page par. 19 chapters, 342 endnotes, 108 tools — aur 8 labs me khud aazma bhi sakte ho. Seekho ki GenAI kya hai, kahan use ho raha hai, kya risks hain, aur aage kya hoga.</p>
+<div class="home-stats">
+<div class="home-stat"><b>24</b><span>Sections</span></div>
+<div class="home-stat"><b>141</b><span>Sidebar entries</span></div>
+<div class="home-stat"><b>12</b><span>Figures</span></div>
+<div class="home-stat"><b>8</b><span>Tables</span></div>
+<div class="home-stat"><b>8</b><span>Labs</span></div>
+<div class="home-stat"><b>36</b><span>FAQs</span></div>
+</div></div>
+<h3>Kitab ke facts — ek nazar me</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Cheez</th><th>Detail</th></tr></thead><tbody><tr><td><strong>Title</strong></td><td>Generative AI in Practice</td></tr><tr><td><strong>Subtitle</strong></td><td>100+ AMAZING WAYS GENERATIVE ARTIFICIAL INTELLIGENCE IS CHANGING BUSINESS AND SOCIETY — cover aur title page par; book page par nahi</td></tr><tr><td><strong>Publisher</strong></td><td>Wiley (John Wiley & Sons, Inc.)</td></tr><tr><td><strong>Published</strong></td><td>March 2024 (book page) / First published 2024, ©2024 (inside, no month)</td></tr><tr><td><strong>Pages</strong></td><td>304 (book page) — Index ka last numbered page 284 hai</td></tr><tr><td><strong>Reading time</strong></td><td>6 hours 43 minutes</td></tr><tr><td><strong>Level</strong></td><td>Intermediate to advanced</td></tr><tr><td><strong>Skill</strong></td><td>Artificial Intelligence (AI)</td></tr><tr><td><strong>Rating</strong></td><td>Koi rating nahi — 0 reviews</td></tr><tr><td><strong>ISBNs (copyright page)</strong></td><td>Cloth 9781394245567 · PDF 9781394254255 · EPUB 9781394254248</td></tr><tr><td><strong>Structure</strong></td><td>3 parts · 19 chapters · 342 endnotes</td></tr><tr><td><strong>Appendix</strong></td><td>108 tools · 11 categories</td></tr><tr><td><strong>Figures / Tables / Code</strong></td><td>0 numbered figures · 0 numbered tables · 0 code listings — kitab me sirf cover hi illustration hai</td></tr></tbody></table></div>
+<p class="note">Ek sach: is kitab me <strong>koi figure, table ya code nahi hai</strong> — sirf cover hi illustration hai. Is SPA ke figures notes me describe kiye gaye examples ke SVG recreations hain, aur tables notes ke numbers se banaye gaye hain. Kuch bhi invent nahi kiya gaya hai.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-fm" data-doc data-title="Front Matter" hidden>
+<div class="sec-meta"><span class="num-chip">01</span><span class="sec-group">Cover · Title Page · Copyright · Dedication · About the Author</span></div>
+<h1>Front Matter</h1>
+<p class="lead">Kitab shuru hone se pehle ki pages — cover, copyright, dedication aur lekhak ke baare me. Seekho ki kitab kaun, kab aur kahan se aayi.</p>
+<h3 id="fm-1">Cover aur Title Page</h3>
+<ul><li>Cover: title, subtitle — '100+ AMAZING WAYS GENERATIVE ARTIFICIAL INTELLIGENCE IS CHANGING BUSINESS AND SOCIETY' — lekhak ka naam aur Wiley imprint; cover art ek abstract purple/blue smoke design hai.</li><li>Title page: wahi title, wahi subtitle, lekhak aur Wiley.</li></ul>
+<h3 id="fm-2">Copyright</h3>
+<ul><li>First published 2024; ©2024 lekhak; all rights reserved.</li><li>Registered office: John Wiley & Sons Ltd, The Atrium, Southern Gate, Chichester, West Sussex, PO19 8SQ, UK.</li><li>Bina permission ke koi hissa reproduce, store ya transmit nahi kar sakte — UK Copyright, Designs and Patents Act 1988 ya CLA licence ke alawa.</li><li>Printed ISBNs: <strong>cloth 9781394245567; PDF 9781394254255; EPUB 9781394254248</strong> — ye ISBNs copyright page se liye gaye hain, URL se nahi.</li><li>Library of Congress Control Number: print 2024000295, ebook 2024000296; Dewey Decimal Classification 658/.0563; Library of Congress Classification HC79.I55 M36528 2024.</li><li>Trademark note: product/company names unke owners ke trademarks hain, koi association ya endorsement imply nahi hota.</li></ul>
+<h3 id="fm-3">Dedication</h3>
+<ul><li>Kitab lekhak ki patni aur teen bachchon ko samarpit hai — unke support, understanding aur humour ke liye.</li></ul>
+<h3 id="fm-4">About the Author</h3>
+<ul><li>Lekhak ek world-renowned futurist, influencer aur thought leader hain business aur technology me.</li><li>20 se zyada kitabein likh chuke hain, jinme Data Strategy aur international bestseller Data-Driven HR shamil hain.</li><li>Forbes aur World Economic Forum ke liye likhte hain; ek research group ke founder hain.</li><li>Google, Amazon, Cisco, Microsoft, AstraZeneca aur UN jaise organisations ke saath kaam kiya hai; unki website, YouTube aur LinkedIn unke channels hain.</li></ul>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-intro" data-doc data-title="Introduction" hidden>
+<div class="sec-meta"><span class="num-chip">02</span><span class="sec-group">18 notes</span></div>
+<h1>Introduction</h1>
+<p class="lead">GenAI ka asar kitna bada hai? Ek study me 40% quality improvement, ek forecast me £40bn se $1.3tn tak ka market. Introduction me kitab ka promise hai: 100+ applications, teen parts, aur ek nayi kranti ki kahani.</p>
+<h3 id="in-1">The Incredible Impact of Generative AI</h3>
+<ul><li>Lekhak ka technology se pehla personal encounter.</li><li><strong>Harvard–BCG consultant study: 40% quality improvement</strong> GenAI ke use se.</li><li><strong>Bloomberg forecast: market £40bn se badh kar $1.3tn</strong> hone ka anumaan.</li><li><strong>McKinsey estimate: $4.4tn annual value</strong> GenAI se.</li></ul>
+<h3 id="in-2">A New Revolution</h3>
+<ul><li>GenAI ek general-purpose technology hai — kaam, business aur society ko reshape kar rahi hai.</li><li>Kitab 100+ applications ka waada karti hai; pehle ki industrial revolutions se comparison kiya gaya hai.</li></ul>
+<h3 id="in-3">How to Use This Book</h3>
+<ul><li>Part 1 batata hai GenAI kya hai, iska history, risks aur jobs par asar.</li><li>Part 2 sector-by-sector real applications dikhata hai.</li><li>Part 3 implementation aur future cover karta hai.</li><li>Order me padho ya apne interest wale chapter me seedha jao — dono tareeke chalte hain.</li></ul>
+<h3>Table I.1 — Introduction ke market forecasts</h3><div class="tbl-wrap"><table><thead><tr><th>Source (jaisa kitab me hai)</th><th>Number</th></tr></thead><tbody><tr><td>Bloomberg forecast</td><td>Market £40bn se $1.3tn tak</td></tr><tr><td>McKinsey estimate</td><td>$4.4tn annual value</td></tr><tr><td>Harvard–BCG study</td><td>40% quality improvement</td></tr></tbody></table></div>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c1" data-doc data-title="Ch. 1 — Unveiling Generative AI: A New Frontier" hidden>
+<div class="sec-meta"><span class="num-chip">03</span><span class="sec-group">Part 1 · pp. 1–16 · 17 notes</span></div>
+<h1>Ch. 1 — Unveiling Generative AI: A New Frontier</h1>
+<p class="lead">Generative AI kya hai, ye kaise banata hai, aur isse kya-kya ho sakta hai — is chapter me poori buniyaad hai. Seekho ki GenAI purane AI se alag kyun hai, aur kaunse tools is kranti ko chala rahe hain.</p>
+<h3 id="c1-1">What Is Generative AI?</h3>
+<ul><li><strong>Generative AI naya content banata hai</strong> — text, image, music, video, code — training data ke patterns se seekh kar. Discriminative AI sirf classify ya predict karta hai, naya kuch nahi banata.</li><li>Training bahut bade datasets aur layered neural networks par hoti hai; generation me thodi randomness hoti hai, isiliye output naya lagta hai, copy nahi.</li><li>Iska value is baat par depend karta hai ki log iska use kaise karte hain — ye ek general-purpose, creative technology hai.</li></ul>
+<h3 id="c1-2">Generative AI Models — How Machines Create</h3>
+<ul><li><strong>Large language models (jaise GPT-4)</strong> — text samajhte aur banate hain.</li><li><strong>GANs</strong> — do networks ek-doosre se seekh kar realistic content banate hain.</li><li><strong>Variational autoencoders</strong> — data ko compress karke naye variations banate hain.</li><li><strong>Diffusion models</strong> — noise se shuru karke dheere-dheere image banate hain.</li><li><strong>Foundation models</strong> — ek hi model kai kaamon me adapt ho sakta hai.</li></ul>
+<h3 id="c1-3">What Can Generative AI Do?</h3>
+<ul><li>Text likhna aur summarise karna; image, video, music aur sound banana; design karna; data analysis aur decision support; code likhna; synthetic data banana; research; games aur virtual worlds.</li><li><strong>Misaalein:</strong> ek bade soft-drink brand ka Masterpiece campaign; ek mashhoor band ka purana gaana AI se poora kiya gaya; UK me immunotherapy me AI ka use; ek car company ka seatbelt bracket 40% halka aur 20% mazboot bana.</li><li><strong>Galat use bhi:</strong> ek mashhoor actor ke deepfake, 2024 ke US election me deepfake, voice-clone se kidnapping ki jhoothi khabar, aur fake CEO ki awaaz se fraud.</li></ul>
+<h3 id="c1-4">Some of the Tools Driving the Revolution</h3>
+<ul><li>DALL-E 2, ChatGPT, Bard, Llama, Midjourney, Stable Diffusion, GitHub Copilot, CodeWhisperer — ye tools is chapter me naam se aaye hain.</li><li>Har tool ka kaam alag hai: koi text, koi image, koi code — lekin sab ek hi idea par chalte hain: bade data se pattern seekho, phir naya banao.</li></ul>
+<h3 id="c1-5">Key Takeaways</h3>
+<ul><li>GenAI ek general-purpose technology hai — iska asar is baat par hai ki hum iska use kaise karte hain.</li><li>Model types yaad rakho: LLM, GAN, VAE, diffusion, foundation model.</li><li>Fayda aur nuksan dono saath chalte hain — aage ke chapters me dono dekhenge.</li></ul>
+<figure class="fig" id="fig-c1"><figcaption>Fig. 1.1 — GenAI ke 5 model types</figcaption><div class="fig-box"><svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><rect x="15" y="15" width="610" height="210" rx="8" fill="#1b1b1f" stroke="#343538"/><rect x="30" y="60" width="112" height="100" rx="8" fill="#292a2d" stroke="#343538"/><text x="86" y="100" fill="#e3e2e6" font-size="13" text-anchor="middle" font-weight="bold">LLM</text><text x="86" y="125" fill="#a1a1aa" font-size="11" text-anchor="middle">text</text><rect x="152" y="60" width="112" height="100" rx="8" fill="#292a2d" stroke="#343538"/><text x="208" y="100" fill="#e3e2e6" font-size="13" text-anchor="middle" font-weight="bold">GAN</text><text x="208" y="125" fill="#a1a1aa" font-size="11" text-anchor="middle">image</text><rect x="274" y="60" width="112" height="100" rx="8" fill="#292a2d" stroke="#343538"/><text x="330" y="100" fill="#e3e2e6" font-size="13" text-anchor="middle" font-weight="bold">VAE</text><text x="330" y="125" fill="#a1a1aa" font-size="11" text-anchor="middle">variations</text><rect x="396" y="60" width="112" height="100" rx="8" fill="#292a2d" stroke="#343538"/><text x="452" y="100" fill="#e3e2e6" font-size="13" text-anchor="middle" font-weight="bold">Diffusion</text><text x="452" y="125" fill="#a1a1aa" font-size="11" text-anchor="middle">noise → image</text><rect x="518" y="60" width="112" height="100" rx="8" fill="#292a2d" stroke="#343538"/><text x="574" y="100" fill="#e3e2e6" font-size="13" text-anchor="middle" font-weight="bold">Foundation</text><text x="574" y="125" fill="#a1a1aa" font-size="11" text-anchor="middle">sab kaam</text><text x="320" y="45" fill="#e3e2e6" font-size="13" text-anchor="middle" font-weight="bold">Training data ke patterns se NAYA content</text><text x="320" y="200" fill="#a1a1aa" font-size="11" text-anchor="middle">Discriminative AI sirf classify / predict karta hai — naya nahi banata</text></svg></div></figure>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c2" data-doc data-title="Ch. 2 — Tracing the Evolutionary Blueprint of Generative AI" hidden>
+<div class="sec-meta"><span class="num-chip">04</span><span class="sec-group">Part 1 · pp. 17–28 · 14 notes</span></div>
+<h1>Ch. 2 — Tracing the Evolutionary Blueprint of Generative AI</h1>
+<p class="lead">AI aaj achanak nahi aaya — iski kahani 1950 se shuru hoti hai. Is chapter me poora timeline hai: pehle sapne, phir AI winters, phir deep learning ka boom, aur aakhir me GenAI ka mainstream hona. Seekho ki har mod par kya badla.</p>
+<h3 id="c2-1">1950s: The Dawn of the AI Dream</h3>
+<ul><li><strong>1950:</strong> machine ki intelligence naapne ka ek mashhoor test propose hua.</li><li><strong>1956:</strong> Dartmouth workshop — lagbhag 100 dimaag ikatthe hue aur AI ek field bana.</li></ul>
+<h3 id="c2-2">1960s and 1970s: Early Ambitions and Growing Pains</h3>
+<ul><li>ELIZA aur SHRDLU ne pehli baar conversational aur language-understanding systems dikhaye.</li><li>1970s–80s: expert systems ne insani expertise ko code me daalne ki koshish ki.</li><li><strong>AI winters</strong> — 1970s ke beech aur 1980s ke ant me, zyada waade aur kam delivery ki wajah se funding aur ummeedein thandi pad gayi.</li></ul>
+<h3 id="c2-3">1980s and 1990s: Breakthroughs in Machine Learning</h3>
+<ul><li>1990s me web aaya — big data mila, aur machine learning ko khaana mil gaya.</li><li>Is daur me algorithms mazboot hue, lekin aam logon tak AI abhi nahi pahuncha tha.</li></ul>
+<h3 id="c2-4">2000s and 2010s: Deep Learning and the AI Boom</h3>
+<ul><li>2010s me deep learning ne field ko phir se jaga diya — Siri (2011), Alexa (2014) aur Google Assistant (2016) logon ke gharo me pahunche.</li><li>Mid-2010s: GANs aaye; 2016 me WaveNet (speech); 2017 me progressive GANs (images).</li></ul>
+<h3 id="c2-5">The 2020s: Generative AI Goes Mainstream</h3>
+<ul><li><strong>2018–2023:</strong> GPT-1 (2018), GPT-2 (2019), GPT-3 (2020), GPT-4 (2023); LaMDA (2021) — ek engineer ne iske sentient hone ka daava kiya; PaLM (2022); LLaMA (2023); PanGu-Σ (March 2023).</li><li><strong>ChatGPT November 2022 me launch hua aur 5 din me 1 million users</strong> — itni tez adoption pehle kabhi nahi dekhi gayi. Bing ne 2023 me ise integrate kiya; Bard bhi 2023 me aaya.</li><li>Image generation: DALL-E (2021), Stable Diffusion (2022).</li><li><strong>Enablers:</strong> cloud computing, edge computing, 5G, Internet of Things, quantum computing (100 million guna tez bataya gaya), metaverse, 3D printing, robotics, materials science, synthetic biology aur brain–computer interfaces jaise Neuralink.</li></ul>
+<h3 id="c2-6">Key Takeaways</h3>
+<ul><li>AI ki kahani utaar-chadhaav ki hai — sapne, winter, phir boom.</li><li>2020s ka mod sabse bada hai: GenAI aam aadmi tak pahuncha.</li><li>Har breakthrough ke peeche data + compute + naye algorithms hain.</li></ul>
+<figure class="fig" id="fig-c2"><figcaption>Fig. 2.1 — AI ka timeline, 1950 se 2023 tak</figcaption><div class="fig-box"><svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><rect x="15" y="15" width="610" height="210" rx="8" fill="#1b1b1f" stroke="#343538"/><line x1="40" y1="120" x2="600" y2="120" stroke="#9ee939" stroke-width="3"/><circle cx="70" cy="120" r="7" fill="#9ee939"/><text x="70" y="90" fill="#e3e2e6" font-size="12" text-anchor="middle" font-weight="bold">1950</text><text x="70" y="155" fill="#a1a1aa" font-size="10" text-anchor="middle">intelligence test</text><circle cx="170" cy="120" r="7" fill="#9ee939"/><text x="170" y="90" fill="#e3e2e6" font-size="12" text-anchor="middle" font-weight="bold">1956</text><text x="170" y="155" fill="#a1a1aa" font-size="10" text-anchor="middle">Dartmouth</text><circle cx="270" cy="120" r="7" fill="#9ee939"/><text x="270" y="90" fill="#e3e2e6" font-size="12" text-anchor="middle" font-weight="bold">1970s–80s</text><text x="270" y="155" fill="#a1a1aa" font-size="10" text-anchor="middle">AI winters</text><circle cx="370" cy="120" r="7" fill="#9ee939"/><text x="370" y="90" fill="#e3e2e6" font-size="12" text-anchor="middle" font-weight="bold">2010s</text><text x="370" y="155" fill="#a1a1aa" font-size="10" text-anchor="middle">deep learning</text><circle cx="470" cy="120" r="7" fill="#9ee939"/><text x="470" y="90" fill="#e3e2e6" font-size="12" text-anchor="middle" font-weight="bold">2020</text><text x="470" y="155" fill="#a1a1aa" font-size="10" text-anchor="middle">GPT-3</text><circle cx="570" cy="120" r="7" fill="#9ee939"/><text x="570" y="90" fill="#e3e2e6" font-size="12" text-anchor="middle" font-weight="bold">Nov 2022</text><text x="570" y="155" fill="#a1a1aa" font-size="10" text-anchor="middle">ChatGPT</text><text x="320" y="200" fill="#a1a1aa" font-size="11" text-anchor="middle">5 din me 1 million users — sabse tez adoption</text></svg></div></figure>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c3" data-doc data-title="Ch. 3 — Revolutionizing Societies and Business Ecosystems" hidden>
+<div class="sec-meta"><span class="num-chip">05</span><span class="sec-group">Part 1 · pp. 29–46 · 24 notes</span></div>
+<h1>Ch. 3 — Revolutionizing Societies and Business Ecosystems</h1>
+<p class="lead">GenAI sirf lab me nahi hai — hospitals, factories, telecom, shopping aur roz ki zindagi me ghus chuka hai. Is chapter me sector-by-sector misaalein hain aur naye business models bhi. Seekho ki companies isse paise kaise bana rahi hain.</p>
+<h3 id="c3-1">Transforming Sectors and Society</h3>
+<ul><li><strong>Healthcare:</strong> ek chatbot symptom check karta hai; sepsis ka simulation; tez drug discovery; personalised treatment; remote patient monitoring.</li><li><strong>Manufacturing:</strong> generative design aur ek car company ka GEO scheduling — idle time kam karna.</li><li><strong>Telecoms:</strong> ek voice platform 47 languages me 98% accuracy par kaam karta hai.</li><li><strong>Iceland:</strong> GPT-4 se Icelandic bhasha bachane ki koshish — sirf lagbhag 370,000 log bolte hain.</li></ul>
+<h3 id="c3-2">The Rise of New Business Models</h3>
+<ul><li><strong>Subscription:</strong> ek fitness app; ek styling service ka outfit model — roz lakhon outfit combinations, lakhon stylist-made outfits par train hua.</li><li><strong>Freemium:</strong> Zoom, Canva aur ChatGPT Plus (GPT-4 ke saath) — free se shuru, premium par kamao.</li><li><strong>Naye products:</strong> virtual girlfriend apps — ek survey me 58% log gussa, 28% hairan, 14% beparwah ya excited; erotic roleplay apps; 50 awaazon wala chat; ek app jo andhe logon ko dekhne me madad karta hai (GPT-4); AI headshots.</li></ul>
+<h3 id="c3-3">How Generative AI Is Revolutionizing Business Operations</h3>
+<ul><li><strong>Infusing existing products:</strong> search, Word aur Teams Premium (notes, transcripts, summaries, to-dos, translation); ek voice assistant, jiske peeche ek AI company me $4bn ka investment hai; Shorts ke liye Dream Screen.</li><li><strong>Personalisation:</strong> 15 million se zyada haircare formula combinations wala ek brand.</li><li><strong>Operations:</strong> ek badi consultancy ke 98% executives maante hain ki AI foundation models 3–5 saal me strategy ke centre me honge — unki data-and-AI workforce 40,000 se 80,000 ho rahi hai, $3bn investment ke saath; ek retail company ka crowdsourcing assistant; ek social media company ke ads aur synthetic data ka kaam; palm recognition jo synthetic data se 99.9999% accuracy tak pahuncha.</li></ul>
+<h3 id="c3-4">Generative AI in Daily Life</h3>
+<ul><li>HR, content aur service: screening, onboarding, chatbots, training; content tools; ek bade drinks brand ka OpenAI ke saath kaam; ek energy company — 44% enquiries AI sambhalta hai, 250 logon ke barabar kaam, aur customer satisfaction zyada.</li><li>Roz ki zindagi: ChatGPT-powered search; Google ka Search Generative Experience; ek Chinese search engine ka knowledge-graph wala assistant (hallucination ka risk); Snapchat ka My AI; WeChat; ek social company ke GenAI personas — ek sassy robot bhi; recipe apps; travel apps; ChatGPT ki see/hear/speak features — pehle Plus aur Enterprise me.</li></ul>
+<figure class="fig" id="fig-c3"><figcaption>Fig. 3.1 — Teen naye business models</figcaption><div class="fig-box"><svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><rect x="15" y="15" width="610" height="210" rx="8" fill="#1b1b1f" stroke="#343538"/><rect x="30" y="50" width="180" height="120" rx="8" fill="#292a2d" stroke="#343538"/><text x="120" y="90" fill="#e3e2e6" font-size="13" text-anchor="middle" font-weight="bold">Subscription</text><text x="120" y="120" fill="#a1a1aa" font-size="11" text-anchor="middle">fitness app</text><text x="120" y="140" fill="#a1a1aa" font-size="11" text-anchor="middle">styling service</text><rect x="230" y="50" width="180" height="120" rx="8" fill="#292a2d" stroke="#343538"/><text x="320" y="90" fill="#e3e2e6" font-size="13" text-anchor="middle" font-weight="bold">Freemium</text><text x="320" y="120" fill="#a1a1aa" font-size="11" text-anchor="middle">Zoom · Canva</text><text x="320" y="140" fill="#a1a1aa" font-size="11" text-anchor="middle">ChatGPT Plus</text><rect x="430" y="50" width="180" height="120" rx="8" fill="#292a2d" stroke="#343538"/><text x="520" y="90" fill="#e3e2e6" font-size="13" text-anchor="middle" font-weight="bold">Naye products</text><text x="520" y="120" fill="#a1a1aa" font-size="11" text-anchor="middle">virtual companions</text><text x="520" y="140" fill="#a1a1aa" font-size="11" text-anchor="middle">AI headshots</text><text x="320" y="200" fill="#a1a1aa" font-size="11" text-anchor="middle">Purane products me GenAI daalna bhi ek model hai — search, Word, Teams</text></svg></div></figure>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c4" data-doc data-title="Ch. 4 — Risks and Challenges to Manage" hidden>
+<div class="sec-meta"><span class="num-chip">06</span><span class="sec-group">Part 1 · pp. 47–62 · 31 notes</span></div>
+<h1>Ch. 4 — Risks and Challenges to Manage</h1>
+<p class="lead">Har kranti ke saath risk aate hain — aur GenAI ke risk bade hain: jhoothi khabrein, bias, copyright ke case, privacy leak aur environment. Is chapter me har risk aur usse nipatne ke tareeke hain. Seekho ki zimmedari se aage kaise badha jaye.</p>
+<h3 id="c4-1">Ethical and Societal Concerns</h3>
+<ul><li><strong>Misinformation:</strong> 2023 me Pentagon aur White House ki fake images se markets hil gaye; ek neta ka deepfake WhatsApp par 15 million logon tak pahuncha; ek BBC children's show ka galat use karke daava kiya gaya ki pyramids se bijli banti hai; content farms aur 'model inbreeding' (AI ko AI ke output par train karna) quality gira dete hain.</li><li><strong>Detection:</strong> ZeroGPT jaise tools; DALL-E ke watermarks — jo hataye ja sakte hain; Argentina ke 2023 election me deepfakes par pledge.</li><li><strong>Dependence aur control:</strong> zyada bharosa skills ko kamzor kar sakta hai; control khona lambe samay ka dystopian risk hai.</li></ul>
+<h3 id="c4-2">AI Bias and Explainability</h3>
+<ul><li>Bias wali hiring aur facial-recognition ke galat nateeje — synthetic data bias kam kar sakta hai.</li><li><strong>Black box problem:</strong> model faisla kyun deta hai, pata nahi chalta — isiliye explainable AI (XAI) zaroori hai.</li></ul>
+<h3 id="c4-3">Legal Concerns</h3>
+<ul><li><strong>Copyright:</strong> ek stock-photo company vs Stability AI (UK); do mashhoor lekhakon vs OpenAI ('systematic theft'); ek bade akhbaar vs OpenAI aur Microsoft; ek British akhbaar ne OpenAI ka crawler block kiya; ek writing tool band hua; 2023 Hollywood strike.</li><li><strong>Licensed alternatives:</strong> Adobe Firefly (indemnity ke saath), Microsoft Copilot (liability cover), Loudly (licensed music, copyright creator ke paas), ek licensed image tool; opt-out mechanisms.</li><li><strong>Privacy:</strong> ek badi electronics company ne code leak ke baad staff use par ban lagaya; do aur badi companies ne limits lagayi; ek university ka sandbox approach.</li></ul>
+<h3 id="c4-4">Environmental Impact</h3>
+<ul><li>Ek model train karne me ek car ki lifetime emissions se lagbhag 5 guna zyada emission ho sakta hai.</li><li>ChatGPT ki January 2023 energy use ko 175,000 logon ke barabar bataya gaya; 590 million visits, har user 5 sawaal.</li><li>Cloud computing ka footprint aviation se compare kiya gaya; ek data centre ko 50,000 gharon ke barabar bataya gaya.</li><li>Ek bade cloud provider ka target: 2025 tak 100% renewable energy, 2040 tak net-zero carbon, 2030 tak water-positive.</li></ul>
+<h3 id="c4-5">Responsible Ways Forward</h3>
+<ul><li>Human oversight, diverse data, transparency, regulation aur education — paanchon saath chahiye.</li><li><strong>Regulation:</strong> EU AI Act — European Parliament ne June 2023 me pass kiya, 'unacceptable risk' category aur transparency duties ke saath; US AI Bill of Rights (voluntary); China ke July 2023 rules; WEF AI Governance Alliance (2023); ek social company ke guardrails.</li></ul>
+<figure class="fig" id="fig-c4"><figcaption>Fig. 4.1 — GenAI ke 5 bade risks</figcaption><div class="fig-box"><svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><rect x="15" y="15" width="610" height="210" rx="8" fill="#1b1b1f" stroke="#343538"/><rect x="30" y="35" width="580" height="28" rx="8" fill="#292a2d" stroke="#343538"/><text x="320" y="53" fill="#e3e2e6" font-size="12" text-anchor="middle">Misinformation — fake images, deepfakes</text><rect x="30" y="71" width="580" height="28" rx="8" fill="#292a2d" stroke="#343538"/><text x="320" y="89" fill="#e3e2e6" font-size="12" text-anchor="middle">Bias + Black box — galat faisle, wajah pata nahi</text><rect x="30" y="107" width="580" height="28" rx="8" fill="#292a2d" stroke="#343538"/><text x="320" y="125" fill="#e3e2e6" font-size="12" text-anchor="middle">Copyright — bina permission training data</text><rect x="30" y="143" width="580" height="28" rx="8" fill="#292a2d" stroke="#343538"/><text x="320" y="161" fill="#e3e2e6" font-size="12" text-anchor="middle">Privacy — code aur data leak</text><rect x="30" y="179" width="580" height="28" rx="8" fill="#292a2d" stroke="#343538"/><text x="320" y="197" fill="#e3e2e6" font-size="12" text-anchor="middle">Environment — training ki badi carbon cost</text></svg></div></figure>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c5" data-doc data-title="Ch. 5 — Impact of Generative AI on Jobs" hidden>
+<div class="sec-meta"><span class="num-chip">07</span><span class="sec-group">Part 1 · pp. 63–76 · 17 notes</span></div>
+<h1>Ch. 5 — Impact of Generative AI on Jobs</h1>
+<p class="lead">Kya GenAI naukriyan kha jayega? Kitab ka jawab hai: naukriyan badlenge zyada, gayab kam honge. Indeed ka data, sabse zyada khatre wale roles, aur naye roles — sab yahan hain. Seekho ki reskilling kyun sabse bada jawab hai.</p>
+<h3 id="c5-1">How Generative AI Will Impact Jobs</h3>
+<ul><li><strong>Indeed analysis:</strong> 20% US jobs highly exposed (GenAI unke 80% ya zyada skills me achha ya excellent hai), 45% moderately exposed (50–80%), 34% low ya minimal exposure (50% tak).</li><li>Note karo: 20 + 45 + 34 = 99% hota hai, 100% nahi — kitab me yahi gadbad hai (Discrepancies dekho).</li><li>ILO finding: auratein mardon se zyada affected hone ki sambhavna hai.</li></ul>
+<h3 id="c5-2">Who Is Most Vulnerable?</h3>
+<ul><li><strong>Sabse zyada exposed:</strong> customer service, content creators, entry-level graphic designers, translators, data entry, telemarketers, bookkeepers, market research analysts, quality control, stock traders, advertising/media buying, paralegals, corporate aur product photographers, factory workers.</li><li><strong>Moderately exposed:</strong> teachers, healthcare workers, lawyers, software developers, accountants aur auditors, marketing managers, creatives, HR professionals, research scientists.</li><li><strong>Sabse kam exposed:</strong> skilled trades, emergency responders, mental-health professionals, social workers, managers aur leaders.</li></ul>
+<h3 id="c5-3">Not All Jobs Will Be Affected Equally: Some Jobs and Skills Are More at Risk Than Others</h3>
+<ul><li>Risk skill par depend karta hai, sirf job title par nahi — jo kaam repeatable aur text-based hai, woh zyada exposed hai.</li><li>Jo kaam physical, emotional ya judgement wala hai, woh kam exposed hai.</li></ul>
+<h3 id="c5-4">Jobs Likely to Be Created by the Rise of Generative AI</h3>
+<ul><li>Naye roles: prompt engineers, AI trainers, AI ethics officers, AI maintenance engineers, generative design specialists, AI content reviewers, AI-enhanced entertainment creators, data curators/cleaners, AI interaction designers, custom AI developers, AI policy aur regulation specialists, AI literacy educators, personal AI managers.</li><li><strong>Misaal:</strong> ek Korean news channel ka pehla AI news anchor (2020).</li></ul>
+<h3 id="c5-5">Key Takeaways</h3>
+<ul><li>Jobs change zyada honge, vanish kam.</li><li>Adaptation, reskilling aur human skills hi asli jawab hain.</li></ul>
+<figure class="fig" id="fig-c5"><figcaption>Fig. 5.1 — Indeed: US jobs par GenAI exposure</figcaption><div class="fig-box"><svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><rect x="15" y="15" width="610" height="210" rx="8" fill="#1b1b1f" stroke="#343538"/><rect x="120" y="40" width="88" height="34" rx="8" fill="#9ee939" stroke="#343538"/><text x="110" y="62" fill="#e3e2e6" font-size="12" text-anchor="end" font-weight="bold">High</text><text x="218" y="62" fill="#e3e2e6" font-size="12" text-anchor="start" font-weight="bold">20%</text><rect x="120" y="95" width="198" height="34" rx="8" fill="#292a2d" stroke="#343538"/><text x="110" y="117" fill="#e3e2e6" font-size="12" text-anchor="end" font-weight="bold">Moderate</text><text x="328" y="117" fill="#e3e2e6" font-size="12" text-anchor="start" font-weight="bold">45%</text><rect x="120" y="150" width="149" height="34" rx="8" fill="#292a2d" stroke="#343538"/><text x="110" y="172" fill="#e3e2e6" font-size="12" text-anchor="end" font-weight="bold">Low / minimal</text><text x="279" y="172" fill="#e3e2e6" font-size="12" text-anchor="start" font-weight="bold">34%</text><text x="320" y="205" fill="#a1a1aa" font-size="11" text-anchor="middle">20 + 45 + 34 = 99% — kitab me 100% nahi banta (Discrepancies dekho)</text></svg></div></figure>
+<h3>Table 5.1 — Indeed exposure, hisse ke hisaab se</h3><div class="tbl-wrap"><table><thead><tr><th>Exposure band</th><th>Share</th><th>Matlab</th></tr></thead><tbody><tr><td>Highly exposed</td><td>20%</td><td>GenAI 80%+ skills me achha/excellent</td></tr><tr><td>Moderately exposed</td><td>45%</td><td>GenAI 50–80% skills me kaam kar sakta hai</td></tr><tr><td>Low / minimal</td><td>34%</td><td>GenAI 50% tak skills me kaam kar sakta hai</td></tr><tr><td>Total (jaisa chhapa)</td><td>99%</td><td>100% nahi banta — kitab ki gadbad</td></tr></tbody></table></div>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c6" data-doc data-title="Ch. 6 — A New Dawn in Media and Entertainment" hidden>
+<div class="sec-meta"><span class="num-chip">08</span><span class="sec-group">Part 2 · pp. 79–96 · 32 notes</span></div>
+<h1>Ch. 6 — A New Dawn in Media and Entertainment</h1>
+<p class="lead">News, kitabein, music aur art — GenAI ne media ka har kona badal diya hai. Automated earnings reports se lekar AI gaane tak. Seekho ki kahan fayda hai aur kahan fake khabron ka khatra.</p>
+<h3 id="c6-1">How Generative AI Is Transforming the News and Journalism Industry</h3>
+<ul><li>Ek badi news agency ne earnings reports automate ki; usi agency ka ek AI company ke saath licensing deal (2023); ek digital media company ChatGPT use karti hai; Google ka Genesis; finance ke liye BloombergGPT; ek media group ke hafte me 3,000 local articles.</li><li><strong>Risks:</strong> ek tech company ne 2020 me journalists hataye, phir fake stories chhap gayi — ek mermaid wali kahani bhi; AI commentary; F1 aur ek sports channel (lagbhag 2 million videos me search); ek football league ka tech partnership.</li></ul>
+<h3 id="c6-2">Generative AI in the World of Books and Literature</h3>
+<ul><li>2015 me ek novella lagbhag ek prize jeet gayi; ek AI memoir (2022); ek lekhak ne 9 mahine me 100 se zyada kitabein likhi.</li><li>Project Gutenberg aur ek tech company ke AI audiobooks — Spotify, Google aur Apple par; ek badi tech company ki AI narration; ek music app ki voice translation.</li></ul>
+<h3 id="c6-3">Generative AI in the World of Music and Audio</h3>
+<ul><li>Ek film ka kaam Runway ML se; dubbing aur gaali hatana (Flawless); Loudly, Soundful, Mubert, MuseNet, Dadabots, Beatbot aur Aiva.</li><li>Ek mashhoor band ka aakhri gaana (June 2023, purane demo se); ek virtual influencer jise record deal mila; ek singer ne apni awaaz ke use par 50% royalty offer ki; ek music app ka AI DJ; usi app ne hazaron AI gaane hataye.</li></ul>
+<h3 id="c6-4">Generative AI in the World of Art and Visuals</h3>
+<ul><li>Portrait of Edmond de Belamy — 2018 me $432,000 me bika (ek artist collective, 15,000 portraits par train hua).</li><li>Ek luxury brand ke NFTs; ek Chinese tech company ka tool jo Chinese paintings poori karta hai.</li></ul>
+<figure class="fig" id="fig-c6"><figcaption>Fig. 6.1 — Media ke 4 hisse, GenAI ke saath</figcaption><div class="fig-box"><svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><rect x="15" y="15" width="610" height="210" rx="8" fill="#1b1b1f" stroke="#343538"/><rect x="30" y="60" width="142" height="110" rx="8" fill="#292a2d" stroke="#343538"/><text x="101" y="100" fill="#e3e2e6" font-size="13" text-anchor="middle" font-weight="bold">News</text><text x="101" y="125" fill="#a1a1aa" font-size="11" text-anchor="middle">auto reports</text><rect x="182" y="60" width="142" height="110" rx="8" fill="#292a2d" stroke="#343538"/><text x="253" y="100" fill="#e3e2e6" font-size="13" text-anchor="middle" font-weight="bold">Books</text><text x="253" y="125" fill="#a1a1aa" font-size="11" text-anchor="middle">100+ in 9 months</text><rect x="334" y="60" width="142" height="110" rx="8" fill="#292a2d" stroke="#343538"/><text x="405" y="100" fill="#e3e2e6" font-size="13" text-anchor="middle" font-weight="bold">Music</text><text x="405" y="125" fill="#a1a1aa" font-size="11" text-anchor="middle">AI DJ · songs</text><rect x="486" y="60" width="142" height="110" rx="8" fill="#292a2d" stroke="#343538"/><text x="557" y="100" fill="#e3e2e6" font-size="13" text-anchor="middle" font-weight="bold">Art</text><text x="557" y="125" fill="#a1a1aa" font-size="11" text-anchor="middle">$432,000 sale</text><text x="320" y="45" fill="#e3e2e6" font-size="13" text-anchor="middle" font-weight="bold">Har hisse me fayda bhi, fake ka khatra bhi</text><text x="320" y="200" fill="#a1a1aa" font-size="11" text-anchor="middle">Journalists hatane par fake stories chhap gayi — ye sabak hai</text></svg></div></figure>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c7" data-doc data-title="Ch. 7 — Advertising and Marketing: Bridging Creativity with AI" hidden>
+<div class="sec-meta"><span class="num-chip">09</span><span class="sec-group">Part 2 · pp. 97–108 · 21 notes</span></div>
+<h1>Ch. 7 — Advertising and Marketing: Bridging Creativity with AI</h1>
+<p class="lead">Ads aur marketing GenAI ka sabse pehla aur sabse bada playground hai. Ideas, copy, personalisation aur virtual influencers — sab yahan. Seekho ki brands AI se kya-kya bana rahe hain, aur deepfake ads ka risk kya hai.</p>
+<h3 id="c7-1">Creativity and Idea Generation</h3>
+<ul><li>McKinsey: 90% commercial leaders agle 2 saal me GenAI aksar deploy karne ki ummeed rakhte hain.</li><li>Misaalein: ek design tool ka Canada ke wild island wala demo; do chocolate brands DALL-E 2 ke saath; do fashion brands Midjourney ke saath; ek drinks brand ka Masterpiece (ChatGPT + DALL-E 2); ek ketchup brand ki outer-space wali viral image.</li></ul>
+<h3 id="c7-2">Copy and Content Creation</h3>
+<ul><li>Ek social company ke multiple ad versions; ek CRM company ka GenAI tool — duniya ka pehla GenAI for CRM bataya gaya; ek asset-management company ChatGPT aur Azure ke saath; ek content company Azure OpenAI se on-brand content banati hai; ek professional network ka B2B ad tool; ek TV channel ke AI video ads.</li></ul>
+<h3 id="c7-3">Hyper-Personalization</h3>
+<ul><li>Ek streaming service ke thumbnails har viewer ke liye alag; ek toy brand ke selfie-generator posters; ek snacks brand ke sports star wale personalised video messages.</li></ul>
+<h3 id="c7-4">Customer Insights</h3>
+<ul><li>AI se customer ko samajhna — kya pasand hai, kab khareedega, kya chhodega — ye insights ab campaigns ko shape dete hain.</li></ul>
+<h3 id="c7-5">AI Influencers</h3>
+<ul><li>Virtual influencers: ek digital model; pehli virtual pop star; ek virtual influencer jiska valuation $125M bataya gaya; ek fashion brand; ek retail brand ki virtual mascot; ek jewellery brand; pehli avatar supermodel; ek denim brand ke AI models diversity ke liye.</li><li><strong>Criticism:</strong> ek avatar supermodel ko ek gore aadmi ke projection ke roop me criticise kiya gaya — darker-skinned models ka mudda utha.</li><li><strong>Risk:</strong> ek mashhoor actor ka fake dental ad deepfake se bana.</li></ul>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c8" data-doc data-title="Ch. 8 — Reinventing Customer Engagement Through Intelligent Systems" hidden>
+<div class="sec-meta"><span class="num-chip">10</span><span class="sec-group">Part 2 · pp. 109–120 · 15 notes</span></div>
+<h1>Ch. 8 — Reinventing Customer Engagement Through Intelligent Systems</h1>
+<p class="lead">Customer service ab sirf cost-cutting nahi — GenAI ise tez, personal aur proactive bana raha hai. Energy, airlines, telecom aur cars — har jagah misaalein hain. Seekho ki achha engagement kaisa dikhta hai.</p>
+<h3 id="c8-1">Customer Service</h3>
+<ul><li>Ek energy company — 44% enquiries AI sambhalta hai, 250 logon ke barabar kaam, aur customer satisfaction zyada (Lab 4 me iska hisaab karo).</li><li>Ek airline ka ChatGPT modernisation; ek telecom company ka Microsoft Power Platform wala kaam; ek payments company ka AI assistant.</li></ul>
+<h3 id="c8-2">A New Level of Personalization</h3>
+<ul><li>Ek golf tour AWS ke saath — sau ghanton ke highlights, har fan ke liye personalised; ek bade bank ke personalised plans; ek payments company ka $100M GenAI investment.</li></ul>
+<h3 id="c8-3">Proactive and Predictive Customer Engagement</h3>
+<ul><li>Customer ke poochhne se pehle madad karo — predictive engagement ka yahi matlab hai: problem aane se pehle uska hal.</li></ul>
+<h3 id="c8-4">Incorporating Generative AI into Products</h3>
+<ul><li>Ek electronics company ke appliances me neural processing units; ek appliance brand ki Smart Food ID; ek aur brand ke AI notifications; ek auto-parts company ka cloud-based in-car system; ek car brand ne Microsoft ChatGPT 900,000 se zyada vehicles me daala ('Hey Mercedes').</li></ul>
+<h3 id="c8-5">Key Takeaways</h3>
+<ul><li>AI service ko sirf sasta nahi, tez, personal aur proactive banana chahiye.</li></ul>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c9" data-doc data-title="Ch. 9 — Retail Reimagined: The Rise of Virtual Try-Ons, AI Shopping Assistants, and More" hidden>
+<div class="sec-meta"><span class="num-chip">11</span><span class="sec-group">Part 2 · pp. 121–132 · 24 notes</span></div>
+<h1>Ch. 9 — Retail Reimagined: The Rise of Virtual Try-Ons, AI Shopping Assistants, and More</h1>
+<p class="lead">Shopping ka future: virtual try-on, AI assistants, aur seller tools. McKinsey kehta hai 10 me se 7 shoppers personalisation chahte hain. Seekho ki retail me GenAI kahan-kahan ghus gaya hai.</p>
+<h3 id="c9-1">Improved Digital Shopping</h3>
+<ul><li>Ek fashion brand Roblox me; ek bade marketplace ke review summaries; Google ka virtual try-on — ek photo se; ek furniture company ka Decorify; ek beauty brand ka try-on aur smart mirrors; custom fashion banane wala ek tool.</li></ul>
+<h3 id="c9-2">Augmenting the Physical Store Experience</h3>
+<ul><li>Store me bhi AI: smart mirrors, try-on, aur staff ko madad karne wale tools — online aur offline ka gap kam ho raha hai.</li></ul>
+<h3 id="c9-3">Personalizing the Customer Journey</h3>
+<ul><li><strong>McKinsey: 10 me se 7 shoppers personalisation ki ummeed rakhte hain.</strong></li><li>Assistants: ek electronics retailer ka PC Builder (ChatGPT); ek travel company; ek French retail chain ka Hopla; ek auction site ka ShopBot; ek bade retailer ka party aur decor assistant; ek marketplace ka Merchat AI; ek grocery app ki ChatGPT search.</li></ul>
+<h3 id="c9-4">Other Potential Uses of Generative AI in Retail</h3>
+<ul><li><strong>Seller tools:</strong> ek auction site ka magical listing (photo se description); ek commerce platform ka Magic; ek marketplace ke seller descriptions; ek fashion brand ka AI product tagging.</li><li><strong>Operations:</strong> ek bade retailer ka supplier-negotiation experiment; ek fashion brand ka conversational assistant aur image platform.</li></ul>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c10" data-doc data-title="Ch. 10 — Personalized Learning: The Future of Education" hidden>
+<div class="sec-meta"><span class="num-chip">12</span><span class="sec-group">Part 2 · pp. 133–142 · 15 notes</span></div>
+<h1>Ch. 10 — Personalized Learning: The Future of Education</h1>
+<p class="lead">Har bacche ko apna tutor — GenAI education ko personal bana sakta hai aur teacher ka workload kam kar sakta hai. Lekin cheating, bias aur data ke sawaal bhi hain. Seekho ki schools kya kar rahe hain.</p>
+<h3 id="c10-1">Rethinking How Learners Learn with Generative AI</h3>
+<ul><li>Tools: MagicSchool; Kortext; ek homework-help company — 94% users ko fayda bataya gaya; ek academy ka GPT-4 tutor; ek learning platform ka GPT-4 tutor (hazaaron interactions); ek flashcard app ka Q-Chat; ek language app ka GPT-4 role-play — jaise AI barista se baat karna.</li></ul>
+<h3 id="c10-2">Transforming What We Teach</h3>
+<ul><li>Syllabus bhi badlega — jo kaam AI kar sakta hai, woh seekhna kam zaroori; jo AI nahi kar sakta (critical thinking, creativity), woh zyada zaroori.</li><li>Note: contents page me is heading me space hi nahi hai — 'TransformingWhatWe Teach' chhapa hai (Discrepancies dekho).</li></ul>
+<h3 id="c10-3">The Need for Formal Policy and Guidance in Schools</h3>
+<ul><li>Ek bade shahar ne pehle ban lagaya, phir AI Policy Lab ke through wapas liya; ek college-application platform ki fraud policy; ek desh ke education department ka workload trial; ek university group (24 universities) ke guiding principles; UNESCO ne regulate karne aur teachers ko train karne ki baat kahi.</li></ul>
+<h3 id="c10-4">Key Takeaways</h3>
+<ul><li>GenAI learning ko personal bana sakta hai aur teacher ka workload kam kar sakta hai — lekin schools ko cheating, bias aur data par saaf guidance chahiye.</li></ul>
+<figure class="fig" id="fig-c10"><figcaption>Fig. 10.1 — Education: tools aur policy, dono saath</figcaption><div class="fig-box"><svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><rect x="15" y="15" width="610" height="210" rx="8" fill="#1b1b1f" stroke="#343538"/><rect x="30" y="50" width="290" height="120" rx="8" fill="#292a2d" stroke="#343538"/><text x="175" y="85" fill="#e3e2e6" font-size="13" text-anchor="middle" font-weight="bold">TOOLS</text><text x="175" y="112" fill="#a1a1aa" font-size="11" text-anchor="middle">GPT-4 tutor · Q-Chat</text><text x="175" y="132" fill="#a1a1aa" font-size="11" text-anchor="middle">role-play · flashcards</text><rect x="320" y="50" width="290" height="120" rx="8" fill="#292a2d" stroke="#343538"/><text x="465" y="85" fill="#e3e2e6" font-size="13" text-anchor="middle" font-weight="bold">POLICY</text><text x="465" y="112" fill="#a1a1aa" font-size="11" text-anchor="middle">ban → wapas · fraud policy</text><text x="465" y="132" fill="#a1a1aa" font-size="11" text-anchor="middle">24 universities · UNESCO</text><text x="320" y="200" fill="#a1a1aa" font-size="11" text-anchor="middle">94% users ko homework-help tool se fayda — jaisa kitab me chhapa hai</text></svg></div></figure>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c11" data-doc data-title="Ch. 11 — Healthcare Transformation: From Personalized Advice to Operational Improvements" hidden>
+<div class="sec-meta"><span class="num-chip">13</span><span class="sec-group">Part 2 · pp. 143–154 · 15 notes</span></div>
+<h1>Ch. 11 — Healthcare Transformation: From Personalized Advice to Operational Improvements</h1>
+<p class="lead">Diagnosis se lekar paperwork tak — GenAI doctors ka time bacha sakta hai. Lekin privacy, accuracy aur equity ke sawaal bade hain. Seekho ki healthcare me kya ho raha hai aur kya rukawat hai.</p>
+<h3 id="c11-1">GenAI in Healthcare: From Diagnosis to Treatment</h3>
+<ul><li>Ek symptom-checker app; chest X-ray par AI ne ek cited case me radiologist ko peeche chhoda; smartphone se skin-lesion triage; precision care ke liye ek AI platform; HIPAA-compliant conversational AI; clinical notes ke liye ek ambient assistant.</li></ul>
+<h3 id="c11-2">GenAI in Healthcare Operations</h3>
+<ul><li>2017 ki ek study: primary-care doctors apne din ka lagbhag aadha hissa electronic health records par bitate hain — GenAI ye paperwork kam kar sakta hai.</li><li>Ek health system ke 11 hospitals; ek bade cloud provider ka healthcare GenAI.</li></ul>
+<h3 id="c11-3">System pressures</h3>
+<ul><li>Harvard ki outbreak forecasting; WHO ki workforce shortage; ek medical association ka physician-shortage forecast; ek desh ki health service ki waiting list record 7.75 million par; ek health insurer aur WHO ka context.</li></ul>
+<h3 id="c11-4">Key Takeaways</h3>
+<ul><li>GenAI clinicians ko paperwork se aazad kar sakta hai aur diagnosis me madad kar sakta hai — lekin privacy, accuracy aur equity sambhalni hogi.</li></ul>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c12" data-doc data-title="Ch. 12 — Video Game Design and Testing: The Generative AI Approach" hidden>
+<div class="sec-meta"><span class="num-chip">14</span><span class="sec-group">Part 2 · pp. 155–164 · 17 notes</span></div>
+<h1>Ch. 12 — Video Game Design and Testing: The Generative AI Approach</h1>
+<p class="lead">Games banana ab pehle se aadha AI ka kaam ho sakta hai — Bain ke survey ke hisaab se 5–10 saal me. Terrain, dialogue, music, testing — sab me GenAI. Seekho ki game studios kya kar rahe hain.</p>
+<h3 id="c12-1">Generative AI in Video Game Development and Testing</h3>
+<ul><li><strong>Bain survey:</strong> 5–10 saal me GenAI video-game development ka aadhe se zyada hissa sambhalega.</li><li>Development: procedural generation, terrain, automated modelling, voice synthesis, modification, music aur sound effects, ambient audio, dialogue, personality, dynamic storytelling aur quest generation; AI bots se testing.</li></ul>
+<h3 id="c12-2">Generative AI Will Shape the Future of Video Games</h3>
+<ul><li>Misaalein: ek studio ki vocal performance; ek bade publisher ka Ghostwriter — first-draft dialogue ke liye; ek studio head ka kehna hai AI unavoidable hai; ek game (Lords of the Fallen); ek game jo poori tarah ChatGPT-4 aur AI imaging se bana; classic games jinhe insaanon ne retouch kiya.</li><li>Tools aur platforms: ek game engine ke Muse aur Sentis; Animate Anything; SyncDreamer; Auctoria; ek console company aur ek AI company ke Xbox tools; ek cloud provider (Vietnam); ek chip company ka ACE — NPCs se natural language me baat; ek console company ke finance head ne business model services ki taraf badalne ki baat kahi; do indie studios; ek anime-games startup ko $15M mile.</li></ul>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c13" data-doc data-title="Ch. 13 — The Legal Sphere: AI-Assisted Document Creation and Review" hidden>
+<div class="sec-meta"><span class="num-chip">15</span><span class="sec-group">Part 2 · pp. 165–172 · 10 notes</span></div>
+<h1>Ch. 13 — The Legal Sphere: AI-Assisted Document Creation and Review</h1>
+<p class="lead">Law firms GenAI se drafting aur review tez kar rahi hain — aur aam log bhi legal documents samajh pa rahe hain. Lekin verify karna aur confidentiality bachana lawyer ki zimmedari hai. Seekho ki legal duniya me kya badal raha hai.</p>
+<h3 id="c13-1">The Use of Generative AI in Law Firms</h3>
+<ul><li>UK ki badi law firms me se do-tihai GenAI explore kar rahi hain, chhoti firms me lagbhag ek-tihai.</li><li><strong>67% US in-house counsel</strong> ko ummeed hai ki firms GenAI use karengi — lekin Note 2 ka title 60% kehta hai (Discrepancies dekho).</li><li>379 lawyers ka survey — 90% se zyada ne ChatGPT use kiya tha.</li><li>Misaalein: ek innocence project ek AI tool ke saath; ek badi firm ka proprietary ChatGPT; ek legal-research platform ka AI; ek aur platform ek badi firm ke saath; ek bade publisher ka Document Intelligence.</li></ul>
+<h3 id="c13-2">Helping Everyday People Digest Legal Documents</h3>
+<ul><li>Do tools (Legal Robot aur AI Lawyer, 24/7) aam logon ko legal documents samajhne me madad karte hain.</li></ul>
+<h3 id="c13-3">Key Takeaways</h3>
+<ul><li>GenAI drafting, review aur research tez karta hai — lekin lawyers ko outputs verify karne honge aur client confidentiality bachani hogi.</li></ul>
+<figure class="fig" id="fig-c13"><figcaption>Fig. 13.1 — Law firms me GenAI: bade aankde</figcaption><div class="fig-box"><svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><rect x="15" y="15" width="610" height="210" rx="8" fill="#1b1b1f" stroke="#343538"/><rect x="40" y="60" width="170" height="100" rx="8" fill="#292a2d" stroke="#343538"/><text x="125" y="100" fill="#e3e2e6" font-size="20" text-anchor="middle" font-weight="bold">67%</text><text x="125" y="130" fill="#a1a1aa" font-size="11" text-anchor="middle">in-house counsel</text><rect x="240" y="60" width="170" height="100" rx="8" fill="#292a2d" stroke="#343538"/><text x="325" y="100" fill="#e3e2e6" font-size="20" text-anchor="middle" font-weight="bold">90%+</text><text x="325" y="130" fill="#a1a1aa" font-size="11" text-anchor="middle">lawyers ne use kiya</text><rect x="440" y="60" width="170" height="100" rx="8" fill="#292a2d" stroke="#343538"/><text x="525" y="100" fill="#e3e2e6" font-size="20" text-anchor="middle" font-weight="bold">379</text><text x="525" y="130" fill="#a1a1aa" font-size="11" text-anchor="middle">surveyed lawyers</text><text x="320" y="200" fill="#a1a1aa" font-size="11" text-anchor="middle">Note 2 ka title 60% kehta hai — 67% se farak hai (Discrepancies dekho)</text></svg></div></figure>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c14" data-doc data-title="Ch. 14 — Crafting Tomorrow: AI in Design and Development" hidden>
+<div class="sec-meta"><span class="num-chip">16</span><span class="sec-group">Part 2 · pp. 173–188 · 20 notes</span></div>
+<h1>Ch. 14 — Crafting Tomorrow: AI in Design and Development</h1>
+<p class="lead">Dawa banana, buildings design karna, digital twins, research — GenAI har jagah design kar raha hai. 15 saal aur $2.5bn wali dawa ki kahani bhi yahan hai, aur 6 ghante me 40,000 chemical weapons wala khatra bhi. Seekho dono taraf.</p>
+<h3 id="c14-1">Drug Discovery: GenAI's New Frontier in Pharmaceuticals</h3>
+<ul><li>Ek nayi dawa me 15 saal tak lag sakte hain, 10 me se 9 candidates fail hote hain, aur kharch US$2.5bn tak ho sakta hai.</li><li>Ek chip company ki healthcare lead ke hisaab se AI chemistry, biology, genomes aur proteins ki bhashayein seekh raha hai.</li><li>Process: target identification, lead generation aur optimisation; 10^60 possible chemicals, 10^160 possible proteins.</li><li>Misaalein: ek company ka matchmaker ek hafte me; ek company ki COVID dawa Phase I tak pahunchi; personalised medicine; ek company ka tool (166 billion molecules); ek immunotherapy company ke trials 2025 se; ek computer company aur ek university ka cancer par kaam; ek AI lab ka AlphaMissense (71 million missense mutations).</li><li><strong>Risk:</strong> AI ne 6 ghante me 40,000 naye chemical weapons suggest kar diye.</li></ul>
+<h3 id="c14-2">Designing Anything: From Products to Buildings</h3>
+<ul><li>Ek design-software company ke lead; 60,000 sq ft ka Toronto Technology Centre; ek industrial company ka Copilot ek software company ke saath; jewellery; sports, fashion aur tech brands; ek research institute; EV batteries.</li></ul>
+<h3 id="c14-3">Digital Twins</h3>
+<ul><li>Digital twins se natural language me baat karke unhe samajhna aur control karna — ye agla kadam hai.</li></ul>
+<h3 id="c14-4">Aiding Academic Research</h3>
+<ul><li>Do research tools: ek yes/no jawab deta hai, doosra papers dhoondhta hai.</li></ul>
+<figure class="fig" id="fig-c14"><figcaption>Fig. 14.1 — Drug discovery: bade numbers</figcaption><div class="fig-box"><svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><rect x="15" y="15" width="610" height="210" rx="8" fill="#1b1b1f" stroke="#343538"/><rect x="40" y="60" width="135" height="100" rx="8" fill="#292a2d" stroke="#343538"/><text x="107" y="100" fill="#e3e2e6" font-size="16" text-anchor="middle" font-weight="bold">15 saal</text><text x="107" y="130" fill="#a1a1aa" font-size="11" text-anchor="middle">ek dawa</text><rect x="185" y="60" width="135" height="100" rx="8" fill="#292a2d" stroke="#343538"/><text x="252" y="100" fill="#e3e2e6" font-size="16" text-anchor="middle" font-weight="bold">9 / 10</text><text x="252" y="130" fill="#a1a1aa" font-size="11" text-anchor="middle">fail hote hain</text><rect x="330" y="60" width="135" height="100" rx="8" fill="#292a2d" stroke="#343538"/><text x="397" y="100" fill="#e3e2e6" font-size="16" text-anchor="middle" font-weight="bold">$2.5bn</text><text x="397" y="130" fill="#a1a1aa" font-size="11" text-anchor="middle">kharch</text><rect x="475" y="60" width="135" height="100" rx="8" fill="#292a2d" stroke="#343538"/><text x="542" y="100" fill="#e3e2e6" font-size="16" text-anchor="middle" font-weight="bold">10^60</text><text x="542" y="130" fill="#a1a1aa" font-size="11" text-anchor="middle">chemicals</text><text x="320" y="200" fill="#a1a1aa" font-size="11" text-anchor="middle">Risk: 6 ghante me 40,000 naye chemical weapons suggest hue</text></svg></div></figure>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c15" data-doc data-title="Ch. 15 — Banking and Financial Services: AI as a Disruptive Force" hidden>
+<div class="sec-meta"><span class="num-chip">17</span><span class="sec-group">Part 2 · pp. 189–200 · 17 notes</span></div>
+<h1>Ch. 15 — Banking and Financial Services: AI as a Disruptive Force</h1>
+<p class="lead">Banks ke liye GenAI saalana $200–340bn ka value de sakta hai — McKinsey ka estimate. Chatbots se lekar fraud detection tak, aur IMF ke risks bhi. Seekho ki finance me kya ho raha hai.</p>
+<h3 id="c15-1">GenAI uses in banking</h3>
+<ul><li><strong>McKinsey:</strong> GenAI banks ke liye saalana US$200–340bn de sakta hai (operating profits ka 9–15%).</li><li>Uses: customer-service chatbots; personalisation; operations automate karna; credit decisioning aur denial ki wajah samjhana; fraud simulation; payment processing; financial modelling aur scenarios; quant trading; asset aur portfolio management; regulatory compliance; KYC/AML; operational risk; legacy software modernisation.</li></ul>
+<h3 id="c15-2">GenAI in accounting</h3>
+<ul><li>Reports, forecasting, data analysis, risk mitigation, recommendations, simulations aur invoices — accounting ka har hissa.</li></ul>
+<h3 id="c15-3">Risks</h3>
+<ul><li>IMF ke risks: inherent technology risk, performance aur hallucination, cybersecurity, financial-stability aur systemic risk.</li></ul>
+<h3 id="c15-4">Examples</h3>
+<ul><li>Ek UK bank ka IBM Cora+; ek Iranian bank ki personalisation; ek payments company ka Menu Generator; ek insurance company ke 35,000 words accelerate hue; Chinese banks cost kata; ek US bank ka internal-first approach; ek UK bank ke few hundred use cases; ek asset manager ka internal ChatGPT; ek investment bank ka GPT-4 co-pilot advisors ke liye; ek ratings agency Google Cloud ke saath; ek card network; ek payments company ka GPT-4 fraud work aur Docs; ek finance software ka Assist; ek ERP ka GenAI draft text.</li></ul>
+<figure class="fig" id="fig-c15"><figcaption>Fig. 15.1 — Banking: McKinsey ka value estimate</figcaption><div class="fig-box"><svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><rect x="15" y="15" width="610" height="210" rx="8" fill="#1b1b1f" stroke="#343538"/><rect x="60" y="60" width="520" height="40" rx="8" fill="#292a2d" stroke="#343538"/><text x="320" y="85" fill="#e3e2e6" font-size="16" text-anchor="middle" font-weight="bold">$200–340bn / saal</text><rect x="60" y="120" width="520" height="40" rx="8" fill="#1b1b1f" stroke="#343538"/><text x="320" y="145" fill="#e3e2e6" font-size="13" text-anchor="middle">Operating profits ka 9–15%</text><text x="320" y="200" fill="#a1a1aa" font-size="11" text-anchor="middle">Chatbots · fraud · credit · compliance · KYC/AML · trading</text></svg></div></figure>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c16" data-doc data-title="Ch. 16 — Coding and Programming: The AI Revolution" hidden>
+<div class="sec-meta"><span class="num-chip">18</span><span class="sec-group">Part 2 · pp. 201–210 · 11 notes</span></div>
+<h1>Ch. 16 — Coding and Programming: The AI Revolution</h1>
+<p class="lead">Code likhna badal gaya hai — GenAI requirements se lekar bug fix tak sab me madad karta hai. AlphaCode median human-coder level par pahuncha. Seekho ki developers ka kaam kaise badal raha hai.</p>
+<h3 id="c16-1">GenAI in coding</h3>
+<ul><li>Ek AI lab ka AlphaCode lagbhag median human-coder level par perform karta hai.</li><li>Uses: requirements, code generation, code completion, code review, bugs fix karna, testing, aur code likhne se pehle failures predict karna.</li><li>Effects: ek developer survey; ek software company me ChatGPT ne coding task ka time kata; ek tool ne Copilot + ChatGPT se productivity lagbhag double ki; ek software company ke co-founder ne chhoti teams ki baat kahi; ek utilities company Microsoft GenAI ke saath; ek real-estate company ka LLM use; ek auto company ke lead.</li></ul>
+<h3 id="c16-2">Tools</h3>
+<ul><li>17 tools (poori list Table 16.1 me): Auto-GPT, Bard, ChatGPT, Codacy, Code Llama, CodeWhisperer, CodeWP, Codey, GitHub Copilot, SAP Build Code, Salesforce Anypoint Code Builder, Tabnine, Tynker Copilot (6–12 saal ke bachchon ke liye), Uizard, Watsonx Code Assistant, What The Diff.</li></ul>
+<h3 id="c16-3">Key Takeaways</h3>
+<ul><li>GenAI developers ko tez banata hai aur coding skill ka matlab badal deta hai — lekin human judgement abhi bhi zaroori hai.</li></ul>
+<h3>Table 16.1 — Chapter 16 ke 17 coding tools</h3><div class="tbl-wrap"><table><thead><tr><th>#</th><th>Tool</th><th>#</th><th>Tool</th></tr></thead><tbody><tr><td>1</td><td>Auto-GPT</td><td>10</td><td>SAP Build Code</td></tr><tr><td>2</td><td>Bard</td><td>11</td><td>Salesforce Anypoint Code Builder</td></tr><tr><td>3</td><td>ChatGPT</td><td>12</td><td>Tabnine</td></tr><tr><td>4</td><td>Codacy</td><td>13</td><td>Tynker Copilot (ages 6–12)</td></tr><tr><td>5</td><td>Code Llama</td><td>14</td><td>Uizard</td></tr><tr><td>6</td><td>CodeWhisperer</td><td>15</td><td>Watsonx Code Assistant</td></tr><tr><td>7</td><td>CodeWP</td><td>16</td><td>What The Diff</td></tr><tr><td>8</td><td>Codey</td><td>17</td><td>—</td></tr><tr><td>9</td><td>GitHub Copilot</td><td></td><td></td></tr></tbody></table></div>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c17" data-doc data-title="Ch. 17 — Data Insights: Harnessing the Power of Generative AI" hidden>
+<div class="sec-meta"><span class="num-chip">19</span><span class="sec-group">Part 2 · pp. 211–222 · 16 notes</span></div>
+<h1>Ch. 17 — Data Insights: Harnessing the Power of Generative AI</h1>
+<p class="lead">Data se faisle lena mushkil ho gaya hai — 86% leaders ko kam bharosa hai. GenAI data ko query, clean, summarise aur visualise kar sakta hai. Seekho ki analysts ka kaam kaise badal raha hai.</p>
+<h3 id="c17-1">GenAI and data</h3>
+<ul><li>Ek bade software company ka Decision Dilemma survey (14,000 se zyada employees aur leaders): 83% kehte hain data zaroori hai, 86% ko faislon par kam bharosa hai, 72% ne data problems ki wajah se faisla lena rok diya.</li><li>Themes: data literacy, self-service analytics, aur GenAI se data query, clean, summarise aur visualise karna.</li></ul>
+<h3 id="c17-2">Use cases</h3>
+<ul><li>Data preparation, analysis, visualisation, reporting, forecasting aur anomaly detection.</li><li>Analysts redundant nahi hote — unka kaam interpretation ki taraf badal jata hai.</li></ul>
+<h3 id="c17-3">Limitations</h3>
+<ul><li>Security, privacy, accuracy aur hallucination — ye chaar limits hamesha yaad rakho.</li></ul>
+<h3 id="c17-4">Examples</h3>
+<ul><li>Ek airline sabse data-driven; ek telecom company ek analytics platform ke saath; ek BI tool ka Copilot; ek data company ka ask.ai; ek analytics company; ek BI platform ka AI aur Pulse; ek software company; ek analytics platform ka AI Studio; ek BI company ke Auto Answers; ek database company ka SQL-GPT; ek cloud data platform ka Cortex; ek small-business tool.</li></ul>
+<figure class="fig" id="fig-c17"><figcaption>Fig. 17.1 — Decision Dilemma survey: bade numbers</figcaption><div class="fig-box"><svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><rect x="15" y="15" width="610" height="210" rx="8" fill="#1b1b1f" stroke="#343538"/><rect x="120" y="40" width="365" height="34" rx="8" fill="#9ee939" stroke="#343538"/><text x="110" y="62" fill="#e3e2e6" font-size="11" text-anchor="end" font-weight="bold">Data zaroori</text><text x="495" y="62" fill="#e3e2e6" font-size="12" text-anchor="start" font-weight="bold">83%</text><rect x="120" y="95" width="378" height="34" rx="8" fill="#292a2d" stroke="#343538"/><text x="110" y="117" fill="#e3e2e6" font-size="11" text-anchor="end" font-weight="bold">Kam bharosa</text><text x="508" y="117" fill="#e3e2e6" font-size="12" text-anchor="start" font-weight="bold">86%</text><rect x="120" y="150" width="316" height="34" rx="8" fill="#292a2d" stroke="#343538"/><text x="110" y="172" fill="#e3e2e6" font-size="11" text-anchor="end" font-weight="bold">Faisla roka</text><text x="446" y="172" fill="#e3e2e6" font-size="12" text-anchor="start" font-weight="bold">72%</text><text x="320" y="205" fill="#a1a1aa" font-size="11" text-anchor="middle">14,000+ employees aur leaders ka survey</text></svg></div></figure>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c18" data-doc data-title="Ch. 18 — Implementing Generative AI: Keys for Success" hidden>
+<div class="sec-meta"><span class="num-chip">20</span><span class="sec-group">Part 3 · pp. 225–240 · 2 notes</span></div>
+<h1>Ch. 18 — Implementing Generative AI: Keys for Success</h1>
+<p class="lead">GenAI khareedna aasan hai, implement karna mushkil. Culture, skills, data, technology aur strategy — paanch keys hain. Seekho ki successful implementation kaise hoti hai.</p>
+<h3 id="c18-1">Fostering the Right Culture and Mindset</h3>
+<ul><li>GenAI ko ek tool samjho; adaptable, curious aur continuously learning raho; human-plus-machine collaborate karo; ethics-minded raho; critically socho.</li></ul>
+<h3 id="c18-2">Cultivating the Right Skills and Talent</h3>
+<ul><li>Roles: board level par ek chief AI officer, ya uske barabar ek AI council / accountable lead.</li><li>Skills: AI delegation ek critical skill hai; complementary human skills matter karte hain; ek kitab (Future Skills) cite ki gayi hai; upskilling, startups aur universities ke saath partnerships, aur culture fit par hiring retention me madad karte hain.</li></ul>
+<h3 id="c18-3">Data as Another Key Building Block</h3>
+<ul><li>Data strategy, data shelf-life aur real-time data matter karte hain.</li></ul>
+<h3 id="c18-4">Proprietary data will set you apart — but don't overlook external data</h3>
+<ul><li>Proprietary data differentiate karta hai — lekin external data ko ignore mat karo (cost, reliance, access khone ka risk).</li></ul>
+<h3 id="c18-5">Getting the Right Technology in Place</h3>
+<ul><li>Pehle base infrastructure (networks, data infrastructure, cybersecurity), phir GenAI tools; 5G; secure GPT-4 versions; training use me privacy.</li></ul>
+<h3 id="c18-6">Remember to Take a Strategic Approach</h3>
+<ul><li>Pehle business strategy review karo, phir AI strategy — do steps me: applications aur quick wins pehchano, phir long-term success ki planning karo.</li></ul>
+<h3 id="c18-7">Key Takeaways</h3>
+<ul><li>Culture, skills, data, technology, strategy — paanchon keys ek saath chahiye.</li></ul>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-c19" data-doc data-title="Ch. 19 — Glimpses of the Future: Predicting the Trajectory of Generative AI" hidden>
+<div class="sec-meta"><span class="num-chip">21</span><span class="sec-group">Part 3 · pp. 241–248 · 6 notes</span></div>
+<h1>Ch. 19 — Glimpses of the Future: Predicting the Trajectory of Generative AI</h1>
+<p class="lead">Aage kya? Narrow AI se multimodal, interactive aur embodied AI ki taraf. Robots, brain–computer interfaces, aur behtar duniya vs nuksan — dono taraf. Seekho ki governance ab aur zyada zaroori kyun hai.</p>
+<h3 id="c19-1">Are We Moving Closer to General AI?</h3>
+<ul><li>Aaj ke systems narrow AI hain; future multimodal, interactive AI (ek thinker ka term), self-improving code aur booking agents ki taraf hai.</li></ul>
+<h3 id="c19-2">Combining Generative AI with Robots</h3>
+<ul><li>Robots + GenAI: computer vision, ek chip company ka Jetson, home robots.</li></ul>
+<h3 id="c19-3">Brain-Computer Interfaces</h3>
+<ul><li>Brain–computer interfaces lambe samay ka frontier hain — dimaag se seedha machine se baat.</li></ul>
+<h3 id="c19-4">Using GenAI for a Better World</h3>
+<ul><li>Behtar duniya vs nuksan: misinformation aur bioweapons ke risks; ek social company ne 2024 me political ads label karne shuru kiye.</li><li>Note: contents page me is heading ka naam 'Using GenAI for a Better World' hai, chapter me 'Using GenAI to Make a Better World' (Discrepancies dekho).</li></ul>
+<h3 id="c19-5">Connect with Me</h3>
+<ul><li>Lekhak se LinkedIn, X, YouTube, Instagram, Facebook aur unki website, weekly newsletter aur podcast se jud sakte hain.</li></ul>
+<h3 id="c19-6">Key Takeaways</h3>
+<ul><li>GenAI zyada capable, embodied aur interactive hota ja raha hai — isiliye governance aur human choice aur zyada matter karte hain, kam nahi.</li></ul>
+<figure class="fig" id="fig-c19"><figcaption>Fig. 19.1 — Narrow AI se aage ka rasta</figcaption><div class="fig-box"><svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><rect x="15" y="15" width="610" height="210" rx="8" fill="#1b1b1f" stroke="#343538"/><rect x="30" y="80" width="142" height="80" rx="8" fill="#292a2d" stroke="#343538"/><text x="101" y="112" fill="#e3e2e6" font-size="12" text-anchor="middle" font-weight="bold">Narrow AI</text><text x="101" y="134" fill="#a1a1aa" font-size="10" text-anchor="middle">aaj</text><rect x="182" y="80" width="142" height="80" rx="8" fill="#292a2d" stroke="#343538"/><text x="253" y="112" fill="#e3e2e6" font-size="12" text-anchor="middle" font-weight="bold">Multimodal</text><text x="253" y="134" fill="#a1a1aa" font-size="10" text-anchor="middle">text+image+voice</text><rect x="334" y="80" width="142" height="80" rx="8" fill="#292a2d" stroke="#343538"/><text x="405" y="112" fill="#e3e2e6" font-size="12" text-anchor="middle" font-weight="bold">Interactive</text><text x="405" y="134" fill="#a1a1aa" font-size="10" text-anchor="middle">agents</text><rect x="486" y="80" width="142" height="80" rx="8" fill="#1b1b1f" stroke="#343538"/><text x="557" y="112" fill="#e3e2e6" font-size="12" text-anchor="middle" font-weight="bold">Embodied</text><text x="557" y="134" fill="#a1a1aa" font-size="10" text-anchor="middle">robots + BCI</text><text x="320" y="45" fill="#e3e2e6" font-size="13" text-anchor="middle" font-weight="bold">Aage ka rasta: zyada capable, zyada interactive</text><text x="320" y="200" fill="#a1a1aa" font-size="11" text-anchor="middle">Governance aur human choice aur zyada zaroori hote jayenge</text></svg></div></figure>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-app" data-doc data-title="Appendix: GenAI Tools" hidden>
+<div class="sec-meta"><span class="num-chip">22</span><span class="sec-group">Back matter · pp. 249–270 · 108 tools · 11 categories</span></div>
+<h1>Appendix: GenAI Tools</h1>
+<p class="lead">108 tools, 11 categories — kitab ke ant me ek poori list hai. Yahan har category ke saare tools hain, jaise kitab me chhape hain. Seekho ki kaunsa tool kis kaam ka hai.</p>
+<h3 id="app-1">Multimodal — 5 tools</h3>
+<ul><li>ChatGPT</li><li>Google Bard</li><li>Google Vertex AI</li><li>Meta Imagebind</li><li>Samsung Gauss</li></ul>
+<h3 id="app-2">Writing and Text Generation — 11 tools</h3>
+<ul><li>AI Writer</li><li>Anyword</li><li>Copy.ai</li><li>Coursera</li><li>DuoLingo</li><li>Jasper</li><li>Lex</li><li>Rytr</li><li>Scribe</li><li>Wordtune</li><li>WriteSonic</li></ul>
+<h3 id="app-3">Education — 7 tools</h3>
+<ul><li>Cognii</li><li>Fetchy</li><li>Gradescope</li><li>Ivy</li><li>Knowji</li><li>Plaito</li><li>Querium</li></ul>
+<h3 id="app-4">Image, Art and Design — 7 tools</h3>
+<ul><li>Adobe Firefly</li><li>Autodesk</li><li>Canva</li><li>Dall-E</li><li>Durable</li><li>Midjourney</li><li>Stable Diffusion</li></ul>
+<h3 id="app-5">Video — 17 tools</h3>
+<ul><li>Colossyan</li><li>Deepbrain</li><li>Descript</li><li>Designs.AI</li><li>Elai</li><li>Filmora 13</li><li>Fliki</li><li>HeyGen</li><li>Invideo</li><li>OpusClip</li><li>Peech</li><li>Pictory</li><li>Runway</li><li>Synthesia</li><li>Synthesys</li><li>Type Studio</li><li>VEED:IO</li></ul>
+<h3 id="app-6">Sound, Music and Voice — 13 tools</h3>
+<ul><li>Amadeus Code</li><li>AIVA</li><li>Beatoven</li><li>Boomy</li><li>Loudly</li><li>Mubert</li><li>Murf</li><li>MusicLM</li><li>Soundful</li><li>Speechify</li><li>Soundraw</li><li>Splash</li><li>Wavtool</li></ul>
+<h3 id="app-7">Coding — 15 tools</h3>
+<ul><li>AIXCoder</li><li>Amazon CodeWhisperer</li><li>Codacy</li><li>Codecomplete</li><li>Code Llama</li><li>Hugging Face</li><li>Github Copilot</li><li>IBMWatsonX Code Assistant</li><li>Metabob</li><li>Mintlify</li><li>Mutable</li><li>Replit</li><li>Studio Bot</li><li>Tabnine</li><li>Warp</li></ul>
+<h3 id="app-8">Data Analytics — 6 tools</h3>
+<ul><li>Akkio</li><li>Alteryx</li><li>Microsoft Power BI</li><li>Microstrategy</li><li>Qlik</li><li>Tableau</li></ul>
+<h3 id="app-9">Synthetic Data — 16 tools</h3>
+<ul><li>BizData X</li><li>CTA Test Manager</li><li>Cvedia</li><li>Datomize</li><li>Edgecase</li><li>GenRocket</li><li>Gretel</li><li>Hazy</li><li>K2View</li><li>KopiKat</li><li>MDClone</li><li>Mostly</li><li>Sogeti</li><li>Syntho</li><li>Tonic</li><li>YData</li></ul>
+<h3 id="app-10">Productivity — 7 tools</h3>
+<ul><li>Airgram</li><li>Beautiful</li><li>ClickUp</li><li>Decktopus</li><li>Duet</li><li>Fireflies</li><li>Notta</li></ul>
+<h3 id="app-11">Cyber Security — 4 tools</h3>
+<ul><li>Airgap</li><li>Crowdstrike Charlotte AI</li><li>Google Cloud Security Workbench</li><li>Microsoft Security Co-Pilot</li></ul>
+<h3>Table A.1 — Appendix categories ka summary</h3><div class="tbl-wrap"><table><thead><tr><th>Category</th><th>Tools</th><th>Pehle 3 tools</th></tr></thead><tbody><tr><td>Multimodal</td><td>5</td><td>ChatGPT, Google Bard, Google Vertex AI…</td></tr><tr><td>Writing and Text Generation</td><td>11</td><td>AI Writer, Anyword, Copy.ai…</td></tr><tr><td>Education</td><td>7</td><td>Cognii, Fetchy, Gradescope…</td></tr><tr><td>Image, Art and Design</td><td>7</td><td>Adobe Firefly, Autodesk, Canva…</td></tr><tr><td>Video</td><td>17</td><td>Colossyan, Deepbrain, Descript…</td></tr><tr><td>Sound, Music and Voice</td><td>13</td><td>Amadeus Code, AIVA, Beatoven…</td></tr><tr><td>Coding</td><td>15</td><td>AIXCoder, Amazon CodeWhisperer, Codacy…</td></tr><tr><td>Data Analytics</td><td>6</td><td>Akkio, Alteryx, Microsoft Power BI…</td></tr><tr><td>Synthetic Data</td><td>16</td><td>BizData X, CTA Test Manager, Cvedia…</td></tr><tr><td>Productivity</td><td>7</td><td>Airgram, Beautiful, ClickUp…</td></tr><tr><td>Cyber Security</td><td>4</td><td>Airgap, Crowdstrike Charlotte AI, Google Cloud Security Workbench…</td></tr><tr><td><strong>Total</strong></td><td><strong>108</strong></td><td><strong>11 categories</strong></td></tr></tbody></table></div>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-idx" data-doc data-title="Index" hidden>
+<div class="sec-meta"><span class="num-chip">23</span><span class="sec-group">Back matter · pp. 271–284 · A–Z</span></div>
+<h1>Index</h1>
+<p class="lead">A–Z index, pp. 271–284. Reader me entries footnote links se judi hain, page numbers se nahi. Seekho ki index me kya-kya hai — aur kahan gadbad hai.</p>
+<h3 id="idx-1">A–Z entries</h3>
+<ul><li>Index A se Z tak chalta hai; reader me har entry ek footnote anchor se judi hai, print page number se nahi.</li><li>Index me wahi spelling variants milte hain jo Discrepancies me hain — jaise 'Kyoto Date', 'Repilt' aur 'Noonooouri' (jaise chhape hain, waise hi).</li><li>Ek entry ka range ajeeb chhapa hai: 'Products GenAI incorporation, 1–11815' — jaise chhapa hai, waisa hi dikhaya gaya hai.</li><li>Index ka last numbered page 284 hai, jabki book page 304 pages batata hai — 20-page ka gap Discrepancies me hai.</li></ul>
+<h3>Table I.2 — Endnotes ka hisaab (chapter-wise)</h3><div class="tbl-wrap"><table><thead><tr><th>Section</th><th>Notes</th><th>Section</th><th>Notes</th></tr></thead><tbody><tr><td>Introduction</td><td>18</td><td>Ch. 10</td><td>15</td></tr><tr><td>Ch. 1</td><td>17</td><td>Ch. 11</td><td>15</td></tr><tr><td>Ch. 2</td><td>14</td><td>Ch. 12</td><td>17</td></tr><tr><td>Ch. 3</td><td>24</td><td>Ch. 13</td><td>10</td></tr><tr><td>Ch. 4</td><td>31</td><td>Ch. 14</td><td>20</td></tr><tr><td>Ch. 5</td><td>17</td><td>Ch. 15</td><td>17</td></tr><tr><td>Ch. 6</td><td>32</td><td>Ch. 16</td><td>11</td></tr><tr><td>Ch. 7</td><td>21</td><td>Ch. 17</td><td>16</td></tr><tr><td>Ch. 8</td><td>15</td><td>Ch. 18</td><td>2</td></tr><tr><td>Ch. 9</td><td>24</td><td>Ch. 19</td><td>6</td></tr></tbody></table></div>
+<p class="note">Total endnotes: <strong>342</strong> — Introduction 18 + Ch. 1–19 ke notes.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+<section class="section" id="sec-eula" data-doc data-title="End User License Agreement (EULA)" hidden>
+<div class="sec-meta"><span class="num-chip">24</span><span class="sec-group">Back matter · EULA</span></div>
+<h1>End User License Agreement (EULA)</h1>
+<p class="lead">Reader me EULA ka poora text nahi hai — sirf Wiley ke EULA page ka pointer hai.</p>
+<h3 id="eula-1">EULA pointer</h3>
+<ul><li>Reader ka EULA page sirf Wiley ke EULA page ki taraf ishara karta hai; agreement ka poora text reader me maujood nahi hai.</li><li>Isliye is section me EULA ka text nahi diya gaya hai — jo reader me tha, wahi yahan hai.</li></ul>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/generative-ai-in/9781394245567/</a></span></div>
+</section>
+
+<section class="section" id="sec-labs" data-title="Labs" hidden><div class="sec-meta"><span class="num-chip">25</span><span class="sec-group">Interactive</span></div><h1>Labs — Khud Aazmao</h1><p class="lead">8 interactive labs — kitab ke concepts par based. Har lab me khud try karo, seekho.</p>
+<div class="lab" id="lab-1"><div class="lab-head"><span class="lab-badge">LAB 1</span><span>GenAI pehchano</span></div>
+<p>Kaunsa statement Generative AI ko describe karta hai?</p>
+<div class="lab-controls">
+<label><input type="radio" name="l1q" value="a"> Data ko classify ya predict karna</label>
+<label><input type="radio" name="l1q" value="b"> Training data ke patterns se NAYA content banana</label>
+<label><input type="radio" name="l1q" value="c"> Data ko store aur search karna</label>
+</div><button class="run-check" type="button" onclick="lab1Quiz()">Check karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l1-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 1 — GenAI vs discriminative AI.</p></div>
+<div class="lab" id="lab-2"><div class="lab-head"><span class="lab-badge">LAB 2</span><span>Timeline quiz</span></div>
+<p>Event chuno, saal chuno — sahi hai ya galat, pata karo.</p>
+<div class="lab-controls">
+<label>Event<select class="lab-select" id="l2-ev"><option>ChatGPT launch</option><option>GPT-3</option><option>DALL-E (pehla)</option><option>GPT-1</option><option>Machine-intelligence test propose</option><option>Dartmouth workshop</option></select></label>
+<label>Saal<select class="lab-select" id="l2-yr"><option>1950</option><option>1956</option><option>2018</option><option>2020</option><option>2021</option><option>Nov 2022</option></select></label>
+</div><button class="run-check" type="button" onclick="lab2Year()">Check karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l2-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 2 — AI ka timeline.</p></div>
+<div class="lab" id="lab-3"><div class="lab-head"><span class="lab-badge">LAB 3</span><span>Job exposure checker</span></div>
+<p>Apna kaam chuno — GenAI se kitna exposure hai?</p>
+<div class="lab-controls">
+<label>Kaam<select class="lab-select" id="l3-job"><option value="high">Customer service / content creator / translator</option><option value="mod">Teacher / lawyer / software developer</option><option value="low">Skilled trades / emergency responder / mental-health professional</option></select></label>
+</div><button class="run-check" type="button" onclick="lab3Job()">Exposure dekho</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l3-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 5 — Indeed analysis (20% / 45% / 34%).</p></div>
+<div class="lab" id="lab-4"><div class="lab-head"><span class="lab-badge">LAB 4</span><span>Octopus Energy hisaab</span></div>
+<p>44% enquiries = 250 logon ka kaam. Poori team kitni badi hogi? Numbers badal kar dekho.</p>
+<div class="lab-controls">
+<label>AI ne kitne % enquiries sambhale?<input class="lab-input" id="l4-pct" type="number" value="44" min="1" max="100"></label>
+<label>Ye kitne logon ke barabar kaam hai?<input class="lab-input" id="l4-ppl" type="number" value="250" min="1"></label>
+</div><button class="run-check" type="button" onclick="lab4Calc()">Hisaab karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l4-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 3 / Ch. 8 — 44% = 250 log, to poori team lagbhag 568 log ki.</p></div>
+<div class="lab" id="lab-5"><div class="lab-head"><span class="lab-badge">LAB 5</span><span>Sector prompt builder</span></div>
+<p>Sector chuno, kaam likho — ek taiyaar prompt ban jayega.</p>
+<div class="lab-controls">
+<label>Sector<select class="lab-select" id="l5-sec"><option value="media">Media</option><option value="marketing">Marketing</option><option value="retail">Retail</option><option value="education">Education</option><option value="healthcare">Healthcare</option><option value="banking">Banking</option></select></label>
+<label>Kaam (khali chhodo to default milega)<input class="lab-input" id="l5-task" type="text" value=""></label>
+<label>Tone<select class="lab-select" id="l5-tone"><option>dostana</option><option>professional</option><option>saral</option></select></label>
+</div><button class="run-check" type="button" onclick="lab5Prompt()">Prompt banao</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l5-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Part 2 — har sector ke liye prompt.</p></div>
+<div class="lab" id="lab-6"><div class="lab-head"><span class="lab-badge">LAB 6</span><span>Risk pehchano</span></div>
+<p>Scenario chuno — ye kis risk category me aata hai?</p>
+<div class="lab-controls">
+<label>Scenario<select class="lab-select" id="l6-sc"><option value="fake-img">Fake Pentagon image se market hil gaya</option><option value="bias-hire">Hiring tool ne ek group ko baar-baar reject kiya</option><option value="copy-case">Bina permission training data par case hua</option><option value="code-leak">Staff ne company ka code AI tool me daal diya</option><option value="energy">Model training me badi carbon cost</option></select></label>
+</div><button class="run-check" type="button" onclick="lab6Risk()">Risk dekho</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l6-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 4 — misinformation, bias, copyright, privacy, environment.</p></div>
+<div class="lab" id="lab-7"><div class="lab-head"><span class="lab-badge">LAB 7</span><span>Tool finder</span></div>
+<p>Category chuno — Appendix ke saare tools mil jayenge.</p>
+<div class="lab-controls">
+<label>Category<select class="lab-select" id="l7-cat"><option>Multimodal</option><option>Writing and Text Generation</option><option>Education</option><option>Image, Art and Design</option><option>Video</option><option>Sound, Music and Voice</option><option>Coding</option><option>Data Analytics</option><option>Synthetic Data</option><option>Productivity</option><option>Cyber Security</option></select></label>
+</div><button class="run-check" type="button" onclick="lab7Tool()">Tools dikhao</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l7-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Appendix — 108 tools, 11 categories.</p></div>
+<div class="lab" id="lab-8"><div class="lab-head"><span class="lab-badge">LAB 8</span><span>Implementation readiness quiz</span></div>
+<p>Apni organisation ke liye 5 sawaal — kitne par haan hai?</p>
+<div class="lab-controls">
+<label><input type="checkbox" id="l8q1"> Culture: log GenAI ko tool samajhte hain, darr nahi</label>
+<label><input type="checkbox" id="l8q2"> Skills: AI delegation aur upskilling ki plan hai</label>
+<label><input type="checkbox" id="l8q3"> Data: data strategy aur proprietary data taiyaar hai</label>
+<label><input type="checkbox" id="l8q4"> Technology: base infrastructure (network, security) mazboot hai</label>
+<label><input type="checkbox" id="l8q5"> Strategy: business strategy pehle, phir AI strategy</label>
+</div><button class="run-check" type="button" onclick="lab8Ready()">Score dekho</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l8-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 18 — implementation ki 5 keys.</p></div>
+</section>
+<section class="section" id="sec-faqs" data-title="FAQs" hidden><div class="sec-meta"><span class="num-chip">26</span><span class="sec-group">End Matter</span></div><h1>FAQs</h1><p class="lead">36 sawaal — kitab ke content par based, Hinglish me.</p><div class="faq-list"><details class="faq"><summary><span class="faq-num">Q01</span><span class="faq-q">Generative AI kya hai?</span></summary><div class="faq-a">Generative AI training data ke patterns se NAYA content banata hai — text, image, music, video, code. Discriminative AI sirf classify ya predict karta hai, naya kuch nahi banata.</div></details>
+<details class="faq"><summary><span class="faq-num">Q02</span><span class="faq-q">GenAI aur normal AI me kya farak hai?</span></summary><div class="faq-a">Normal (discriminative) AI data ko pehchan kar faisla deta hai — jaise spam hai ya nahi. GenAI usi data se seekh kar naya content banata hai — jaise ek naya article ya image.</div></details>
+<details class="faq"><summary><span class="faq-num">Q03</span><span class="faq-q">ChatGPT itni jaldi famous kyun hua?</span></summary><div class="faq-a">ChatGPT November 2022 me launch hua aur 5 din me 1 million users mil gaye. Isse pehle kisi technology ne itni tez adoption nahi dekhi thi — kyunki ye aam aadmi seedha use kar sakta tha.</div></details>
+<details class="faq"><summary><span class="faq-num">Q04</span><span class="faq-q">GPT-4, GPT-3 se behtar kaise hai?</span></summary><div class="faq-a">GPT-4 (2023) GPT-3 (2020) se bada aur zyada capable model hai — behtar reasoning, zyada accurate jawab, aur image bhi samajh sakta hai. Dono hi large language models hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q05</span><span class="faq-q">GAN kya hai?</span></summary><div class="faq-a">GAN (Generative Adversarial Network) me do networks hote hain — ek content banata hai, doosra check karta hai ki wo asli lagta hai ya nahi. Is ladai se realistic images bante hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q06</span><span class="faq-q">Diffusion model kya karta hai?</span></summary><div class="faq-a">Diffusion model noise (randomness) se shuru karke dheere-dheere use saaf karke image banata hai. Stable Diffusion aur DALL-E isi tarah kaam karte hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q07</span><span class="faq-q">AI winter kya tha?</span></summary><div class="faq-a">1970s ke beech aur 1980s ke ant me AI par zyada waade aur kam delivery ki wajah se funding aur ummeedein thandi pad gayi thi — is daur ko AI winter kehte hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q08</span><span class="faq-q">GenAI se kaunsi naukriyan sabse zyada khatre me hain?</span></summary><div class="faq-a">Indeed ke analysis ke hisaab se customer service, content creators, translators, data entry, telemarketers aur bookkeepers sabse zyada exposed hain — GenAI unke 80% ya zyada skills me achha hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q09</span><span class="faq-q">Prompt engineer kya karta hai?</span></summary><div class="faq-a">Prompt engineer AI se behtar output lene ke liye sahi prompts likhta hai — clear instructions, examples, tone aur format dekar. Ye GenAI ke saath bana ek naya role hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q10</span><span class="faq-q">GenAI se kaunse naye roles bane hain?</span></summary><div class="faq-a">Prompt engineers, AI trainers, AI ethics officers, AI maintenance engineers, generative design specialists, AI content reviewers, data curators, AI interaction designers aur AI literacy educators — kitab me 13 naye roles ginaye hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q11</span><span class="faq-q">Deepfake se kaise bachein?</span></summary><div class="faq-a">Source check karo, video/image ki authenticity verify karo, aur detection tools use karo. Kitab batati hai ki watermarks bhi hataye ja sakte hain — isliye ek hi signal par bharosa mat karo.</div></details>
+<details class="faq"><summary><span class="faq-num">Q12</span><span class="faq-q">Copyright ka masla kya hai?</span></summary><div class="faq-a">Agar AI bina permission ke copyrighted data par train hua ho, to case ho sakta hai — kitab me bade publishers aur lekhakon ke cases hain. Licensed tools (jaise Adobe Firefly) is risk ko kam karte hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q13</span><span class="faq-q">GenAI environment ko kaise nuksan pahunchata hai?</span></summary><div class="faq-a">Ek model train karne me ek car ki lifetime emissions se lagbhag 5 guna zyada emission ho sakta hai. ChatGPT ki January 2023 energy use ko 175,000 logon ke barabar bataya gaya.</div></details>
+<details class="faq"><summary><span class="faq-num">Q14</span><span class="faq-q">EU AI Act kya hai?</span></summary><div class="faq-a">EU ka AI kanoon — European Parliament ne June 2023 me pass kiya. Isme 'unacceptable risk' category hai aur transparency duties hain. Ye duniya ka pehla comprehensive AI kanoon mana jata hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q15</span><span class="faq-q">Hallucination kya hai?</span></summary><div class="faq-a">Jab AI confident hokar galat jaankari deta hai — jaise koi aisi cheez batana jo hui hi nahi. Isi liye outputs ko verify karna zaroori hai, khaas taur par law aur healthcare me.</div></details>
+<details class="faq"><summary><span class="faq-num">Q16</span><span class="faq-q">GenAI media me kaise use ho raha hai?</span></summary><div class="faq-a">News me automated earnings reports, kitabon me AI audiobooks, music me AI gaane aur DJ, art me AI paintings — ek AI portrait 2018 me $432,000 me bika.</div></details>
+<details class="faq"><summary><span class="faq-num">Q17</span><span class="faq-q">Music me AI ka kya use hai?</span></summary><div class="faq-a">AI gaane compose karta hai, dubbing karta hai, awaaz badalta hai, aur DJ bhi ban sakta hai. Ek mashhoor band ka aakhri gaana purane demo se AI ki madad se poora kiya gaya.</div></details>
+<details class="faq"><summary><span class="faq-num">Q18</span><span class="faq-q">Education me GenAI kaise madad karta hai?</span></summary><div class="faq-a">GPT-4 tutor, flashcards, role-play aur personalised learning se har student ko apna tutor mil sakta hai. Ek homework-help company ke 94% users ko fayda bataya gaya.</div></details>
+<details class="faq"><summary><span class="faq-num">Q19</span><span class="faq-q">Schools ne GenAI par ban kyun lagaya, phir hataya?</span></summary><div class="faq-a">Cheating ke darr se ek bade shahar ne ban lagaya, phir AI Policy Lab ke through wapas liya — kyunki ban se zyada zaroori hai sahi guidance aur policy.</div></details>
+<details class="faq"><summary><span class="faq-num">Q20</span><span class="faq-q">Healthcare me GenAI kya karta hai?</span></summary><div class="faq-a">Symptom checking, diagnosis me madad, clinical notes likhna aur paperwork kam karna. 2017 ki study ke hisaab se doctors apne din ka aadha hissa records par bitate hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q21</span><span class="faq-q">Video games me GenAI ka kya kaam hai?</span></summary><div class="faq-a">Terrain banana, dialogue likhna, music, voice aur testing — Bain ke survey ke hisaab se 5–10 saal me GenAI game development ka aadhe se zyada hissa sambhalega.</div></details>
+<details class="faq"><summary><span class="faq-num">Q22</span><span class="faq-q">Law firms GenAI kaise use karti hain?</span></summary><div class="faq-a">Drafting, review aur research tez karne ke liye. 379 lawyers ke survey me 90% se zyada ne ChatGPT use kiya tha. Lekin outputs verify karna aur confidentiality bachana zaroori hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q23</span><span class="faq-q">Drug discovery me GenAI kaise madad karta hai?</span></summary><div class="faq-a">Ek nayi dawa me 15 saal aur $2.5bn tak lag sakte hain, 10 me se 9 fail hote hain. AI 10^60 chemicals me se candidates dhoondh kar ye process tez kar sakta hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q24</span><span class="faq-q">Banking me GenAI kitna value de sakta hai?</span></summary><div class="faq-a">McKinsey ke hisaab se saalana $200–340bn — operating profits ka 9–15%. Chatbots, fraud detection, credit aur compliance me use ho raha hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q25</span><span class="faq-q">Coding me GenAI ka asar kya hai?</span></summary><div class="faq-a">Code generation, completion, review, bug fix aur testing — AlphaCode median human-coder level par pahuncha. Developers tez hote hain, lekin human judgement abhi bhi zaroori hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q26</span><span class="faq-q">AlphaCode kya hai?</span></summary><div class="faq-a">Ek AI lab ka coding model jo programming problems solve karta hai — lagbhag median human-coder level par perform karta hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q27</span><span class="faq-q">Data analysis me GenAI kya karta hai?</span></summary><div class="faq-a">Data ko query, clean, summarise aur visualise kar sakta hai. Analysts redundant nahi hote — unka kaam interpretation ki taraf badal jata hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q28</span><span class="faq-q">GenAI implement karne ki keys kya hain?</span></summary><div class="faq-a">Culture, skills, data, technology aur strategy — paanch keys. Pehle business strategy, phir AI strategy; quick wins se shuru karo.</div></details>
+<details class="faq"><summary><span class="faq-num">Q29</span><span class="faq-q">Proprietary data kyun important hai?</span></summary><div class="faq-a">Proprietary data hi aapko competitors se alag karta hai — ye aapki moat hai. Lekin external data ko bhi ignore mat karo, uske apne cost aur risks hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q30</span><span class="faq-q">AGI kya hai, aur kab aayega?</span></summary><div class="faq-a">AGI (Artificial General Intelligence) woh AI hai jo insaan jaisa har kaam kar sake. Aaj ke systems narrow AI hain; future multimodal, interactive aur embodied AI ki taraf hai — kitab koi date nahi deti.</div></details>
+<details class="faq"><summary><span class="faq-num">Q31</span><span class="faq-q">Brain-computer interface kya hai?</span></summary><div class="faq-a">Dimaag se seedha machine se baat karne ki technology — GenAI ke saath mil kar ye lambe samay ka frontier hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q32</span><span class="faq-q">GenAI tools ki poori list kahan milegi?</span></summary><div class="faq-a">Kitab ke Appendix me — 108 tools, 11 categories. Is SPA ke Appendix section aur Lab 7 (Tool finder) me poori list hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q33</span><span class="faq-q">GenAI se content banana safe hai?</span></summary><div class="faq-a">Haan, agar aap outputs verify karo, copyright ka dhyaan rakho, aur licensed tools use karo. Bina jaanch ke publish karna risk hai — khaas taur par legal aur medical content me.</div></details>
+<details class="faq"><summary><span class="faq-num">Q34</span><span class="faq-q">Small business GenAI kaise use kare?</span></summary><div class="faq-a">Customer service chatbots, marketing copy, social media content, invoices aur data summaries se shuru karo — Appendix ke Productivity aur Writing tools dekho.</div></details>
+<details class="faq"><summary><span class="faq-num">Q35</span><span class="faq-q">GenAI seekhne ke liye kya chahiye?</span></summary><div class="faq-a">Coding aana zaroori nahi — concepts samjho, prompts likhna seekho, aur ek tool se roz practice karo. Is SPA ke 8 labs se shuru karo.</div></details>
+<details class="faq"><summary><span class="faq-num">Q36</span><span class="faq-q">Is kitab me code kyun nahi hai?</span></summary><div class="faq-a">Kitab me koi code listing nahi hai — ye ek business aur society ki kitab hai, programming ki nahi. Is SPA ke labs concept interactives hain, book code nahi.</div></details></div></section>
+<section class="section" id="sec-disc" data-title="Discrepancies" hidden><div class="sec-meta"><span class="num-chip">27</span><span class="sec-group">End Matter</span></div><h1>Discrepancies — Dono Taraf</h1><p class="lead">Kitab me jahan do alag values milti hain, dono dikhayi gayi hain — kuch bhi theek nahi kiya gaya, kuch bhi chhupaya nahi gaya. Seekho ki kitab khud kahan confuse hai.</p><div class="tbl-wrap"><table><thead><tr><th>#</th><th>Kya</th><th>Ek taraf</th><th>Doosri taraf</th></tr></thead><tbody><tr><td><strong>D01</strong></td><td>Publication date</td><td>Book page: March 2024</td><td>Copyright page: First published 2024, no month</td></tr><tr><td><strong>D02</strong></td><td>Page count</td><td>Book page: 304 pages</td><td>Index ka last numbered page: 284 (20-page gap)</td></tr><tr><td><strong>D03</strong></td><td>Reading time</td><td>Book page: 6 hours 43 minutes</td><td>Reader sidebar shuru me: approx 6 hours left</td></tr><tr><td><strong>D04</strong></td><td>Subtitle</td><td>Cover aur title page par hai</td><td>Book page par koi subtitle field nahi</td></tr><tr><td><strong>D05</strong></td><td>Ch. 13 — 67% vs 60%</td><td>Body: 67% in-house counsel</td><td>Note 2 ka title: 60%</td></tr><tr><td><strong>D06</strong></td><td>Indeed total</td><td>20% + 45% + 34%</td><td>= 99%, 100% nahi banta</td></tr><tr><td><strong>D07</strong></td><td>Ch. 5 heading</td><td>Contents: '…More Vulnerable Than Others'</td><td>Chapter heading: '…More at Risk Than Others'</td></tr><tr><td><strong>D08</strong></td><td>Ch. 10 heading</td><td>Contents: 'TransformingWhatWe Teach' (no space)</td><td>Chapter: 'Transforming What We Teach'</td></tr><tr><td><strong>D09</strong></td><td>Ch. 19 heading</td><td>Contents: 'Using GenAI for a Better World'</td><td>Chapter: 'Using GenAI to Make a Better World'</td></tr><tr><td><strong>D10</strong></td><td>Ch. 2 end section</td><td>Heading: 'Note' (singular)</td><td>Baaki har chapter me: 'Notes'</td></tr><tr><td><strong>D11</strong></td><td>Spelling: Terradata</td><td>Ch. 17 body: 'Terradata'</td><td>Ch. 17 Note 11: 'Teradata'</td></tr><tr><td><strong>D12</strong></td><td>Spelling: DuoLingo</td><td>Appendix: 'DuoLingo'</td><td>Ch. 10: 'Duolingo'</td></tr><tr><td><strong>D13</strong></td><td>Spelling: Kyoko / Kyoto</td><td>Ch. 7: 'Kyoko Date'</td><td>Index: 'Kyoto Date'</td></tr><tr><td><strong>D14</strong></td><td>Spelling: Replit</td><td>Ch. 16 / Appendix: 'Replit'</td><td>Index: 'Repilt'</td></tr><tr><td><strong>D15</strong></td><td>Spelling: Noonoouri</td><td>Ch. 7: 'Noonoouri'</td><td>Index: 'Noonooouri'</td></tr><tr><td><strong>D16</strong></td><td>Spelling: GMOs</td><td>Index: 'Genetically modified organizations (GMOs)'</td><td>Body: organisms</td></tr><tr><td><strong>D17</strong></td><td>Spelling: IBMWatsonX</td><td>Appendix: 'IBMWatsonX' (no space)</td><td>Ch. 16: 'IBM Watsonx'</td></tr><tr><td><strong>D18</strong></td><td>Spelling: Github</td><td>Appendix: 'Github'</td><td>Ch. 16: 'GitHub'</td></tr><tr><td><strong>D19</strong></td><td>Spelling: Microstrategy</td><td>Appendix: 'Microstrategy'</td><td>Ch. 17: 'MicroStrategy'</td></tr><tr><td><strong>D20</strong></td><td>Spelling: Dall-E</td><td>Appendix: 'Dall-E'</td><td>Ch. 1: 'DALL-E'</td></tr><tr><td><strong>D21</strong></td><td>Duplicate endnote</td><td>Ch. 14 Note 15</td><td>Ch. 14 Note 16 — same NYT article</td></tr><tr><td><strong>D22</strong></td><td>Duplicate endnote</td><td>Ch. 16 Note 7</td><td>Ch. 16 Note 10 — same GeekWire article</td></tr><tr><td><strong>D23</strong></td><td>Duplicate endnote</td><td>Ch. 17 Note 1</td><td>Ch. 17 Note 2 — same Oracle report</td></tr><tr><td><strong>D24</strong></td><td>Duplicate endnote</td><td>Ch. 19 Note 5</td><td>Ch. 19 Note 6 — same AP article</td></tr><tr><td><strong>D25</strong></td><td>Typo</td><td>Ch. 14: 'willonlybe' (no spaces)</td><td>—</td></tr><tr><td><strong>D26</strong></td><td>Typo</td><td>Part 1 divider: 'defineGenAIand'</td><td>—</td></tr><tr><td><strong>D27</strong></td><td>Typo</td><td>Ch. 19: 'oftrulyintelligent'</td><td>—</td></tr><tr><td><strong>D28</strong></td><td>Typo</td><td>Index: 'research an d development'</td><td>—</td></tr><tr><td><strong>D29</strong></td><td>Typo</td><td>Ch. 7 opening: 'word of advertising'</td><td>'world' hona chahiye tha</td></tr><tr><td><strong>D30</strong></td><td>Index range</td><td>Index: 'Products GenAI incorporation, 1–11815'</td><td>Jaise chhapa hai, waisa hi</td></tr><tr><td><strong>D31</strong></td><td>Reader progress</td><td>Content Progress: '0% completed'</td><td>% complete badhta raha (0% → 4%); progressbar values 0.486… se 3.608… tak</td></tr><tr><td><strong>D32</strong></td><td>URL number vs ISBNs</td><td>Book-page URL me numeric segment hai</td><td>Wo segment ISBN nahi hai — ISBNs sirf copyright page se liye gaye hain</td></tr></tbody></table></div><p class="note">Naam aur spelling variants sirf isi table me dikhaye gaye hain, jaise chhape hain — baaki poore SPA me koi personal naam nahi hai.</p></section>
+<section class="section" id="sec-trust" data-title="Trust Check" hidden><div class="sec-meta"><span class="num-chip">28</span><span class="sec-group">End Matter</span></div><h1>Trust Check</h1><p class="lead">Trust Check — is page ne kitab ko kitna cover kiya, ye khud check karo. Neeche ke numbers live page se gine gaye hain, aur self-check button poora page scan karke PASS/FAIL batata hai. Seekho ki kya cover hua aur kya genuinely bahar hai.</p><div class="tc-cards"><div class="tc-card"><div class="tc-num" id="tc-sections">24</div><div class="tc-lbl">Sections</div></div><div class="tc-card"><div class="tc-num" id="tc-sidebar">141</div><div class="tc-lbl">Sidebar entries</div></div><div class="tc-card"><div class="tc-num" id="tc-sources">25</div><div class="tc-lbl">Source boxes</div></div><div class="tc-card"><div class="tc-num" id="tc-pages">304</div><div class="tc-lbl">Book pages</div></div><div class="tc-card"><div class="tc-num" id="tc-faqs">36</div><div class="tc-lbl">FAQs</div></div><div class="tc-card"><div class="tc-num" id="tc-labs">8</div><div class="tc-lbl">Labs</div></div><div class="tc-card"><div class="tc-num" id="tc-figs">12</div><div class="tc-lbl">Figures</div></div><div class="tc-card"><div class="tc-num" id="tc-tables">8</div><div class="tc-lbl">Tables</div></div></div><button class="run-check" type="button" id="run-check-btn">Run self-check — abhi check karo</button><div class="check-result" id="check-result" style="display:none"></div><h3>Cross-check — Contents vs is page ke sections</h3><div class="tbl-wrap"><table><thead><tr><th>Book — Contents entry</th><th>SPA section</th><th>SPA title</th><th>Status</th></tr></thead><tbody><tr><td>Front Matter</td><td>01</td><td>Front Matter</td><td>MATCH</td></tr><tr><td>Introduction</td><td>02</td><td>Introduction</td><td>MATCH</td></tr><tr><td>Part 1 divider</td><td>—</td><td>Part 1 — Setting the Scene</td><td>MATCH</td></tr><tr><td>Ch. 1 — Unveiling Generative AI: A New Frontier</td><td>03</td><td>Ch. 1 — Unveiling Generative AI: A New Frontier</td><td>MATCH</td></tr><tr><td>Ch. 2 — Tracing the Evolutionary Blueprint of Generative AI</td><td>04</td><td>Ch. 2 — Tracing the Evolutionary Blueprint of Generative AI</td><td>MATCH</td></tr><tr><td>Ch. 3 — Revolutionizing Societies and Business Ecosystems</td><td>05</td><td>Ch. 3 — Revolutionizing Societies and Business Ecosystems</td><td>MATCH</td></tr><tr><td>Ch. 4 — Risks and Challenges to Manage</td><td>06</td><td>Ch. 4 — Risks and Challenges to Manage</td><td>MATCH</td></tr><tr><td>Ch. 5 — Impact of Generative AI on Jobs</td><td>07</td><td>Ch. 5 — Impact of Generative AI on Jobs</td><td>MATCH</td></tr><tr><td>Ch. 6 — A New Dawn in Media and Entertainment</td><td>08</td><td>Ch. 6 — A New Dawn in Media and Entertainment</td><td>MATCH</td></tr><tr><td>Ch. 7 — Advertising and Marketing: Bridging Creativity with AI</td><td>09</td><td>Ch. 7 — Advertising and Marketing: Bridging Creativity with AI</td><td>MATCH</td></tr><tr><td>Ch. 8 — Reinventing Customer Engagement Through Intelligent Systems</td><td>10</td><td>Ch. 8 — Reinventing Customer Engagement Through Intelligent Systems</td><td>MATCH</td></tr><tr><td>Ch. 9 — Retail Reimagined: The Rise of Virtual Try-Ons, AI Shopping Assistants, and More</td><td>11</td><td>Ch. 9 — Retail Reimagined: The Rise of Virtual Try-Ons, AI Shopping Assistants, and More</td><td>MATCH</td></tr><tr><td>Ch. 10 — Personalized Learning: The Future of Education</td><td>12</td><td>Ch. 10 — Personalized Learning: The Future of Education</td><td>MATCH</td></tr><tr><td>Ch. 11 — Healthcare Transformation: From Personalized Advice to Operational Improvements</td><td>13</td><td>Ch. 11 — Healthcare Transformation: From Personalized Advice to Operational Improvements</td><td>MATCH</td></tr><tr><td>Ch. 12 — Video Game Design and Testing: The Generative AI Approach</td><td>14</td><td>Ch. 12 — Video Game Design and Testing: The Generative AI Approach</td><td>MATCH</td></tr><tr><td>Ch. 13 — The Legal Sphere: AI-Assisted Document Creation and Review</td><td>15</td><td>Ch. 13 — The Legal Sphere: AI-Assisted Document Creation and Review</td><td>MATCH</td></tr><tr><td>Ch. 14 — Crafting Tomorrow: AI in Design and Development</td><td>16</td><td>Ch. 14 — Crafting Tomorrow: AI in Design and Development</td><td>MATCH</td></tr><tr><td>Ch. 15 — Banking and Financial Services: AI as a Disruptive Force</td><td>17</td><td>Ch. 15 — Banking and Financial Services: AI as a Disruptive Force</td><td>MATCH</td></tr><tr><td>Ch. 16 — Coding and Programming: The AI Revolution</td><td>18</td><td>Ch. 16 — Coding and Programming: The AI Revolution</td><td>MATCH</td></tr><tr><td>Ch. 17 — Data Insights: Harnessing the Power of Generative AI</td><td>19</td><td>Ch. 17 — Data Insights: Harnessing the Power of Generative AI</td><td>MATCH</td></tr><tr><td>Ch. 18 — Implementing Generative AI: Keys for Success</td><td>20</td><td>Ch. 18 — Implementing Generative AI: Keys for Success</td><td>MATCH</td></tr><tr><td>Ch. 19 — Glimpses of the Future: Predicting the Trajectory of Generative AI</td><td>21</td><td>Ch. 19 — Glimpses of the Future: Predicting the Trajectory of Generative AI</td><td>MATCH</td></tr><tr><td>Part 2 divider</td><td>—</td><td>Part 2 — Generative AI in Practice</td><td>MATCH</td></tr><tr><td>Part 3 divider</td><td>—</td><td>Part 3 — Moving Forward</td><td>MATCH</td></tr><tr><td>Appendix: GenAI Tools</td><td>22</td><td>Appendix: GenAI Tools</td><td>MATCH</td></tr><tr><td>Index</td><td>23</td><td>Index</td><td>MATCH</td></tr><tr><td>EULA</td><td>24</td><td>End User License Agreement (EULA)</td><td>MATCH</td></tr></tbody></table></div><h3>Out of scope — jo genuinely is SPA me nahi hai</h3><ul><li><strong>Audiobook</strong> — book page par listed hai, par is SPA me audiobook nahi padha gaya.</li><li><strong>Endnotes ka poora text</strong> — 342 endnotes ke sirf counts aur chapter-wise hisaab diye gaye hain; har note ka poora reference text reproduce nahi kiya gaya.</li><li><strong>Index ke saare entries</strong> — Index sample entries aur counts ke roop me hai; poori A–Z list nahi hai.</li><li><strong>EULA ka poora text</strong> — reader me sirf Wiley EULA page ka pointer hai, agreement text nahi; isliye yahan bhi text nahi hai.</li><li><strong>Kitab ki figures/tables/code</strong> — kitab me koi numbered figure, table ya code listing hai hi nahi; is SPA ke figures notes me describe kiye gaye examples ke SVG recreations hain, kuch bhi invent nahi kiya gaya.</li><li><strong>Cover art</strong> — cover hi ekmatra illustration hai; is SPA me cover ka text description hai, image nahi.</li><li><strong>Part dividers ka andar ka text</strong> — dividers sirf headings ke roop me cover hue hain; unke andar ka koi extra text notes me nahi tha.</li></ul></section></div></main><script>var sections = Array.prototype.slice.call(document.querySelectorAll(".section"));
+var links = Array.prototype.slice.call(document.querySelectorAll(".sb-link"));
+var byId = {};
+sections.forEach(function(s){ byId[s.id.replace("sec-","")] = s; });
+var order = sections.map(function(s){ return s.id.replace("sec-",""); });
+var sidebar = document.getElementById("sidebar");
+var scrim = document.getElementById("scrim");
+function closeDrawer(){ sidebar.classList.remove("open"); scrim.classList.remove("on"); }
+document.getElementById("menu-btn").addEventListener("click", function(){
+  var open = sidebar.classList.toggle("open"); scrim.classList.toggle("on", open);
+});
+scrim.addEventListener("click", closeDrawer);
+function show(slug, anchor){
+  if(!byId[slug]) slug = "home";
+  sections.forEach(function(s){ s.hidden = s.id !== "sec-" + slug; });
+  links.forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === slug); });
+  var act = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+  if(act && window.innerWidth > 900){ act.scrollIntoView({block:"nearest"}); }
+  var idx = order.indexOf(slug);
+  document.getElementById("progress-bar").style.width = (order.length > 1 ? (idx/(order.length-1))*100 : 0) + "%";
+  var tb = document.getElementById("tb-current");
+  if(tb){ var sec = byId[slug]; tb.textContent = sec ? (sec.getAttribute("data-title") || "Generative AI in Practice") : "Generative AI in Practice"; }
+  window.scrollTo(0,0);
+  closeDrawer();
+  if(anchor){
+    var t = document.getElementById(anchor);
+    if(t){ setTimeout(function(){ t.scrollIntoView({block:"start"}); }, 80); }
+  }
+}
+function route(){
+  var h = location.hash.replace(/^#\/?/, "");
+  var parts = h.split("/");
+  var slug = parts[0] || "home";
+  var anchor = parts[1] || null;
+  if(!anchor){
+    var link = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+    anchor = link ? link.getAttribute("data-anchor") : null;
+  }
+  show(slug, anchor);
+}
+window.addEventListener("hashchange", route);
+var search = document.getElementById("sb-search-input");
+search.addEventListener("input", function(){
+  var q = search.value.trim().toLowerCase();
+  links.forEach(function(a){
+    var hay = a.getAttribute("data-search") || "";
+    a.classList.toggle("hidden", q !== "" && hay.indexOf(q) === -1);
+  });
+  document.querySelectorAll(".sb-group").forEach(function(g){
+    var any = g.querySelector(".sb-link:not(.hidden)");
+    g.style.display = any ? "" : "none";
+  });
+});
+document.addEventListener("keydown", function(e){
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); search.focus(); if(window.innerWidth<=900){ sidebar.classList.add("open"); scrim.classList.add("on"); } }
+});
+function count(sel){ return document.querySelectorAll(sel).length; }
+function refreshCounts(){
+  var set = function(id, v){ var el = document.getElementById(id); if(el) el.textContent = v; };
+  set('tc-sections', count('section[data-doc]'));
+  set('tc-sidebar', count('.sb-link[data-nav]'));
+  set('tc-sources', count('.source-box'));
+  set('tc-figs', count('.fig'));
+  set('tc-tables', count('table'));
+  set('tc-labs', count('.lab'));
+  set('tc-faqs', count('.faq'));
+}
+var EXP = {"sections": 24, "sidebar": 141, "sources": 25, "figs": 12, "tables": 8, "labs": 8, "faqs": 36};
+function runTrustCheck(){
+  var checks = [];
+  checks.push(['Doc sections: ' + count('section[data-doc]') + ' / ' + EXP.sections, count('section[data-doc]') === EXP.sections]);
+  checks.push(['Sidebar entries: ' + count('.sb-link[data-nav]') + ' / ' + EXP.sidebar, count('.sb-link[data-nav]') === EXP.sidebar]);
+  checks.push(['Source boxes: ' + count('.source-box') + ' / ' + EXP.sources, count('.source-box') === EXP.sources]);
+  checks.push(['Figures (class fig): ' + count('.fig') + ' / ' + EXP.figs, count('.fig') === EXP.figs]);
+  checks.push(['Tables: ' + count('table') + ' / ' + EXP.tables, count('table') === EXP.tables]);
+  checks.push(['Labs: ' + count('.lab') + ' / 8', count('.lab') === 8]);
+  checks.push(['FAQs: ' + count('.faq') + ' / 36', count('.faq') === 36]);
+  checks.push(['Figures par lazy-load attribute nahi (' + count('.fig[loading]') + ' mile)', count('.fig[loading]') === 0]);
+  var ph = false;
+  document.querySelectorAll('.faq-q').forEach(function(el){
+    var t = (el.textContent || '').trim();
+    if (/^(q|a)$/i.test(t) || /^(placeholder|lorem|todo)/i.test(t)) { ph = true; }
+  });
+  checks.push(['Placeholder FAQs nahi hain', !ph]);
+  var badAnchor = false;
+  document.querySelectorAll('.sb-link[data-nav]').forEach(function(a){
+    var slug = a.getAttribute('data-nav');
+    if(!document.getElementById('sec-' + slug)) { badAnchor = true; }
+    var an = a.getAttribute('data-anchor');
+    if(an && !document.getElementById(an)) { badAnchor = true; }
+  });
+  checks.push(['Saare sidebar links resolve hote hain', !badAnchor]);
+  var bt = document.body.textContent || '';
+  checks.push(['Hinglish text maujood hai (poora page scan)', bt.indexOf('hai') > -1 && bt.indexOf('seekho') > -1 && bt.indexOf('karo') > -1]);
+  checks.push(['Main element maujood hai', !!document.getElementById('main')]);
+  var urls = {};
+  document.querySelectorAll('.source-box a').forEach(function(a){ urls[a.getAttribute('href')] = true; });
+  var nUrls = Object.keys(urls).length;
+  checks.push(['Source URL sirf 1 hai (distinct: ' + nUrls + ')', nUrls === 1]);
+  var pass = 0;
+  var items = '';
+  checks.forEach(function(c){ if(c[1]) { pass++; items += '<li>\u2713 ' + c[0] + '</li>'; } else { items += '<li>\u2717 ' + c[0] + '</li>'; } });
+  var box = document.getElementById('check-result');
+  box.style.display = '';
+  var ok = pass === checks.length;
+  box.className = 'check-result ' + (ok ? 'pass' : 'fail');
+  box.innerHTML = '<strong>' + (ok ? '\u2713 PASS' : '\u2717 FAIL') + ' — ' + pass + '/' + checks.length + ' checks pass</strong><ul>' + items + '</ul>';
+  return ok;
+}
+var runBtn = document.getElementById('run-check-btn');
+if(runBtn){ runBtn.addEventListener('click', runTrustCheck); }
+refreshCounts();
+route();
+</script><script>function lab1Quiz(){
+  var sel = document.querySelector('input[name="l1q"]:checked');
+  var box = document.getElementById('l1-out');
+  if(!sel){ box.textContent = 'Pehle ek option chuno.'; return; }
+  if(sel.value === 'b'){ box.textContent = 'SAHI — Generative AI training data ke patterns se NAYA content banata hai (text, image, music, video, code). Discriminative AI sirf classify ya predict karta hai.'; }
+  else if(sel.value === 'a'){ box.textContent = 'GALAT — Ye discriminative AI ki pehchan hai: classify ya predict karna, naya content banana nahi.'; }
+  else { box.textContent = 'GALAT — Data store karna ya sirf search karna GenAI ki pehchan nahi hai.'; }
+}
+var L2_ANS = {'ChatGPT launch': 'Nov 2022', 'GPT-3': '2020', 'DALL-E (pehla)': '2021', 'GPT-1': '2018', 'Machine-intelligence test propose': '1950', 'Dartmouth workshop': '1956'};
+function lab2Year(){
+  var ev = document.getElementById('l2-ev').value;
+  var yr = document.getElementById('l2-yr').value;
+  var box = document.getElementById('l2-out');
+  var ok = L2_ANS[ev];
+  if(yr === ok){ box.textContent = 'SAHI — ' + ev + ' : ' + ok + '. Kitab me yahi saal diya hai.'; }
+  else { box.textContent = 'GALAT — ' + ev + ' ka sahi saal ' + ok + ' hai, ' + yr + ' nahi. Dobara try karo.'; }
+}
+var L3_BANDS = {
+  'high': 'HIGH exposure — GenAI inke 80% ya zyada skills me achha ya excellent hai.',
+  'mod': 'MODERATE exposure — GenAI inke 50–80% skills me kaam kar sakta hai.',
+  'low': 'LOW / MINIMAL exposure — GenAI inke 50% se kam skills me kaam kar sakta hai.'
+};
+function lab3Job(){
+  var j = document.getElementById('l3-job').value;
+  var band = j;
+  var pct = band === 'high' ? '20% US jobs' : band === 'mod' ? '45% US jobs' : '34% US jobs';
+  document.getElementById('l3-out').textContent = L3_BANDS[band] + ' Kitab ke Indeed analysis ke hisaab se is band me ' + pct + ' aate hain.';
+}
+function lab4Calc(){
+  var pct = Number(document.getElementById('l4-pct').value) || 44;
+  var ppl = Number(document.getElementById('l4-ppl').value) || 250;
+  var total = Math.round(ppl / (pct / 100));
+  var out = pct + '% enquiries = ' + ppl + ' logon ke barabar kaam\n' +
+    'Total team size ≈ ' + ppl + ' ÷ ' + (pct/100) + ' = ' + total + ' log\n' +
+    'Kitab ka example: 44% = 250 log → poori team lagbhag 568 log ki hoti.';
+  document.getElementById('l4-out').textContent = out;
+}
+var L5_TASKS = {
+  'media': 'news summary aur headline ke 3 options banao',
+  'marketing': 'ek product ke liye 3 alag ad copy likho',
+  'retail': 'ek customer ke liye personalised shopping list banao',
+  'education': 'is topic ko 12 saal ke bacche ko simple words me samjhao',
+  'healthcare': 'is medical report ko aam bhasha me samjhao (doctor ki jaanch ke saath)',
+  'banking': 'is transaction history se monthly kharch ka summary banao'
+};
+function lab5Prompt(){
+  var sec = document.getElementById('l5-sec').value;
+  var task = document.getElementById('l5-task').value || L5_TASKS[sec];
+  var tone = document.getElementById('l5-tone').value;
+  var out = 'Sector: ' + sec + '\nTone: ' + tone + '\n---\nTaiyaar prompt:\n"' + task + ' — ' + tone + ' tone me, saaf headings ke saath, aur ant me ek chhota summary do."';
+  document.getElementById('l5-out').textContent = out;
+}
+var L6_RISKS = {
+  'fake-img': 'MISINFORMATION — Fake image/video se market aur logon ki raay badli ja sakti hai. Kitab me 2023 ki fake Pentagon/White House images ka zikr hai.',
+  'bias-hire': 'BIAS — Training data ka bias hiring ya facial recognition me galat faisle de sakta hai. Synthetic data aur diverse data se kam kiya ja sakta hai.',
+  'copy-case': 'COPYRIGHT — Bina permission training data use karne par case ho sakta hai. Kitab me bade publishers aur lekhakon ke cases hain.',
+  'code-leak': 'PRIVACY — Company ka code ya data AI tool me daalne se leak ho sakta hai. Isi liye kuch badi companies ne staff use par rok lagayi.',
+  'energy': 'ENVIRONMENT — Ek model train karne me ek car ki lifetime emissions se lagbhag 5 guna zyada emission ho sakta hai.'
+};
+function lab6Risk(){
+  var s = document.getElementById('l6-sc').value;
+  document.getElementById('l6-out').textContent = L6_RISKS[s];
+}
+var L7_TOOLS = {
+  'Multimodal': ['ChatGPT', 'Google Bard', 'Google Vertex AI', 'Meta Imagebind', 'Samsung Gauss'],
+  'Writing and Text Generation': ['AI Writer', 'Anyword', 'Copy.ai', 'Coursera', 'DuoLingo', 'Jasper', 'Lex', 'Rytr', 'Scribe', 'Wordtune', 'WriteSonic'],
+  'Education': ['Cognii', 'Fetchy', 'Gradescope', 'Ivy', 'Knowji', 'Plaito', 'Querium'],
+  'Image, Art and Design': ['Adobe Firefly', 'Autodesk', 'Canva', 'Dall-E', 'Durable', 'Midjourney', 'Stable Diffusion'],
+  'Video': ['Colossyan', 'Deepbrain', 'Descript', 'Designs.AI', 'Elai', 'Filmora 13', 'Fliki', 'HeyGen', 'Invideo', 'OpusClip', 'Peech', 'Pictory', 'Runway', 'Synthesia', 'Synthesys', 'Type Studio', 'VEED:IO'],
+  'Sound, Music and Voice': ['Amadeus Code', 'AIVA', 'Beatoven', 'Boomy', 'Loudly', 'Mubert', 'Murf', 'MusicLM', 'Soundful', 'Speechify', 'Soundraw', 'Splash', 'Wavtool'],
+  'Coding': ['AIXCoder', 'Amazon CodeWhisperer', 'Codacy', 'Codecomplete', 'Code Llama', 'Hugging Face', 'Github Copilot', 'IBMWatsonX Code Assistant', 'Metabob', 'Mintlify', 'Mutable', 'Replit', 'Studio Bot', 'Tabnine', 'Warp'],
+  'Data Analytics': ['Akkio', 'Alteryx', 'Microsoft Power BI', 'Microstrategy', 'Qlik', 'Tableau'],
+  'Synthetic Data': ['BizData X', 'CTA Test Manager', 'Cvedia', 'Datomize', 'Edgecase', 'GenRocket', 'Gretel', 'Hazy', 'K2View', 'KopiKat', 'MDClone', 'Mostly', 'Sogeti', 'Syntho', 'Tonic', 'YData'],
+  'Productivity': ['Airgram', 'Beautiful', 'ClickUp', 'Decktopus', 'Duet', 'Fireflies', 'Notta'],
+  'Cyber Security': ['Airgap', 'Crowdstrike Charlotte AI', 'Google Cloud Security Workbench', 'Microsoft Security Co-Pilot']
+};
+function lab7Tool(){
+  var cat = document.getElementById('l7-cat').value;
+  var tools = L7_TOOLS[cat];
+  var out = cat + ' — ' + tools.length + ' tools:\n' + tools.map(function(t, i){ return (i+1) + '. ' + t; }).join('\n');
+  document.getElementById('l7-out').textContent = out;
+}
+function lab8Ready(){
+  var qs = ['l8q1', 'l8q2', 'l8q3', 'l8q4', 'l8q5'];
+  var score = 0;
+  qs.forEach(function(id){
+    var el = document.getElementById(id);
+    if(el && el.checked){ score++; }
+  });
+  var verdict = score === 5 ? 'Taiyaar ho — paanchon keys maujood hain. Ab quick wins se shuru karo.' :
+    score >= 3 ? 'Aadhe raaste par ho — jo 2 cheezein baaki hain, pehle unhe poora karo.' :
+    'Abhi shuruaat hai — pehle culture aur data strategy par kaam karo, phir tools khareedo.';
+  document.getElementById('l8-out').textContent = 'Score: ' + score + ' / 5\n' + verdict;
+}
+</script></body></html>

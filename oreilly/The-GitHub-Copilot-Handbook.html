@@ -1,0 +1,1470 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>The GitHub Copilot Handbook — Poora Book, Hinglish me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  color-scheme: dark;
+  --bg:#121316; --surface-lowest:#0d0e11; --surface-low:#1b1b1f; --surface:#1f1f23;
+  --surface-high:#292a2d; --surface-highest:#343538; --bright:#38393c;
+  --text:#e3e2e6; --text-var:#c1cab0; --muted:#8b947d; --outline-var:#424936;
+  --lime:#9ee939; --lime-strong:#84cc16; --lime-dim:#334f00; --on-lime:#1f3700;
+  --blue:#7bd0ff; --blue-soft:#a1dbff;
+  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-soft)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-high);padding:.1em .38em;border-radius:4px;color:var(--lime);word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+strong{color:#fff}
+::selection{background:rgba(132,204,22,.35)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:36px}
+/* ---------- layout ---------- */
+#topbar{display:none}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:300px;background:var(--surface-low);border-right:1px solid var(--surface-highest);z-index:60;display:flex;flex-direction:column}
+.sb-top{padding:16px 16px 10px;border-bottom:1px solid var(--surface-high)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sb-logo{width:34px;height:34px;border-radius:8px;background:var(--lime-strong);color:var(--on-lime);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;flex:none}
+.sb-brand h2{font-family:var(--font-head);font-size:17px;margin:0;letter-spacing:-.01em}
+.sb-brand small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.sb-search{position:relative}
+.sb-search input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:8px 12px 8px 34px;font-family:var(--font-body);font-size:13.5px;min-height:38px}
+.sb-search input:focus{outline:none;border-color:var(--lime-strong)}
+.sb-search span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px 20px;scrollbar-width:thin;scrollbar-color:var(--surface-highest) transparent}
+.sb-group{margin-bottom:14px}
+.sb-group-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.sb-count{background:var(--surface-high);color:var(--text-var);border-radius:99px;padding:1px 8px;font-size:10.5px}
+.sb-group-intro{display:none}
+.sb-link{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;color:var(--text-var);text-decoration:none;font-size:13.5px;line-height:1.35;border-left:2px solid transparent;min-height:36px}
+.sb-link:hover{background:var(--surface);color:var(--text)}
+.sb-link.active{background:var(--surface-high);color:var(--lime);font-weight:600;border-left-color:var(--lime-strong)}
+.sb-num{font-family:var(--font-mono);font-size:10.5px;background:var(--surface-highest);color:var(--text-var);border-radius:5px;padding:2px 5px;min-width:27px;text-align:center;flex:none}
+.sb-link.active .sb-num{background:var(--lime-strong);color:var(--on-lime)}
+.sb-link.hidden{display:none}
+.sb-foot{padding:10px 16px;background:var(--surface-lowest);border-top:1px solid var(--surface-high);font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.sb-dot{width:8px;height:8px;border-radius:99px;background:var(--lime);display:inline-block;margin-right:7px;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+#scrim{display:none}
+#main{margin-left:300px;min-height:100vh}
+#progress{position:fixed;top:0;left:300px;right:0;height:3px;background:transparent;z-index:70}
+#progress-bar{height:100%;width:0;background:var(--lime-strong);transition:width .25s}
+.wrap{max-width:880px;margin:0 auto;padding:34px 28px 70px}
+/* ---------- sections ---------- */
+.section h1{font-family:var(--font-head);font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 14px;font-weight:700}
+.section h3{font-family:var(--font-head);font-size:20px;margin:30px 0 10px;letter-spacing:-.01em;color:#fff}
+.section h4{font-family:var(--font-head);font-size:16.5px;margin:22px 0 8px;color:var(--text)}
+.section p{margin:10px 0;color:#d6d8ce}
+.section ul,.section ol{margin:10px 0;padding-left:22px;color:#d6d8ce}
+.section li{margin:5px 0}
+.section li>ul,.section li>ol{margin:4px 0}
+.sec-meta{display:flex;align-items:center;gap:10px}
+.num-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--lime-strong);color:var(--on-lime);border-radius:6px;padding:3px 9px}
+.num-chip.lab-chip{background:var(--blue);color:#00354a}
+.sec-group{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:17px;line-height:1.6;color:var(--text);background:var(--surface-low);border:1px solid var(--surface-high);border-radius:10px;padding:14px 16px;margin:14px 0 20px}
+.lead strong{color:var(--lime)}
+.codeblock{background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:10px;margin:14px 0;overflow:hidden}
+.codeblock-head{display:flex;justify-content:space-between;align-items:center;background:var(--surface-high);padding:5px 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.codeblock pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;color:#d9e7c8}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--surface-highest);border-radius:10px;background:var(--surface-low)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:480px}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);background:var(--surface-high);padding:9px 12px}
+td{padding:8px 12px;border-top:1px solid var(--surface-high);vertical-align:top;color:#d6d8ce}
+td code{white-space:nowrap}
+.note{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--text-var)}
+.livecheck{background:#1d2410;border:1px solid var(--lime-dim);border-radius:10px;padding:13px 16px;margin:16px 0}
+.livecheck-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.livecheck p{margin:4px 0;color:#e6efc9}
+.source-box{display:flex;gap:10px;align-items:flex-start;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:13px 16px;margin:28px 0 8px;font-size:13.5px;word-break:break-all}
+.source-tag{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;background:var(--lime-strong);color:var(--on-lime);border-radius:5px;padding:3px 7px;flex:none}
+.source-box a{color:var(--blue-soft);text-decoration:none}
+.source-box a:hover{text-decoration:underline}
+.pn-nav{display:flex;gap:12px;margin-top:22px}
+.pn-btn{flex:1;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center}
+.pn-btn:hover{border-color:var(--lime-strong)}
+.pn-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pn-title{color:var(--text);font-weight:600;font-size:14.5px}
+.pn-btn:last-child{text-align:right}
+.pn-spacer{flex:1}
+/* ---------- labs ---------- */
+.lab{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:18px;margin:18px 0}
+.lab-head{display:flex;gap:10px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+.lab-badge{background:var(--blue);color:#00354a;font-weight:700;border-radius:5px;padding:3px 8px;letter-spacing:.05em}
+.lab-label{display:block;font-size:13px;color:var(--text-var);margin-bottom:6px}
+.lab-input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.lab-input:focus{outline:none;border-color:var(--lime-strong)}
+.mono{font-family:var(--font-mono)}
+.lab-select{background:var(--surface);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;padding:7px 10px;font-size:13.5px;font-family:var(--font-mono);max-width:100%}
+.lab-controls{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.lab-controls label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-var);font-family:var(--font-mono)}
+.lab-controls label.lab-check{flex-direction:row;align-items:center;gap:8px;font-family:var(--font-body);font-size:13.5px;min-height:36px}
+.lab-check input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.lab-range{accent-color:var(--lime-strong);width:170px;min-height:36px}
+.lab-color{width:56px;height:38px;border:1px solid var(--surface-highest);border-radius:8px;background:var(--surface);padding:3px}
+.lab-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip-btn{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.chip-btn:hover{border-color:var(--lime-strong);color:var(--lime)}
+.chip-btn.on{background:var(--lime-strong);color:var(--on-lime);font-weight:600}
+.lab-stage{background:#0a0b0d;border:1px dashed var(--surface-highest);border-radius:10px;padding:18px;margin:12px 0;min-height:110px}
+.lab-out{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:12px 14px;margin-top:12px}
+.lab-out-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.lab-css{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:#d9e7c8;white-space:pre-wrap;word-break:break-word}
+.lab-note{font-size:13.5px;color:var(--text-var);margin-top:10px}
+.demo-box{background:var(--lime-strong);color:var(--on-lime);font-family:var(--font-mono);font-weight:700;border-radius:8px;display:flex;align-items:center;justify-content:center;min-width:52px;min-height:52px;padding:10px}
+.demo-box.tall{min-height:84px}
+.fx-stage{display:flex;min-height:150px;background:var(--surface);border-radius:8px;padding:10px}
+.gr-stage{display:grid;background:var(--surface);border-radius:8px;padding:10px}
+.sp-stage{display:flex;justify-content:center}
+#sp-box{background:rgba(132,204,22,.22);border:1px solid var(--lime-dim);border-radius:6px;transition:padding .15s}
+.sp-inner{background:var(--surface-high);border-radius:6px;padding:16px 20px;text-align:center}
+.rp-box{border-radius:10px;padding:26px;text-align:center;font-family:var(--font-mono);font-weight:700;color:#12100a;transition:background .2s}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.st-cell{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.st-cell code{align-self:flex-start}
+.st-btn-hover{background:#0369a1;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-hover:hover{background:#075985}
+.st-input{width:100%;background:var(--bg);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.st-input:focus{outline:none;border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.55)}
+.st-btn-active{background:#65a30d;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-active:active{background:#3f6212}
+.st-btn-disabled{background:#525252;color:#d4d4d4;border:none;border-radius:8px;padding:10px 16px;opacity:.5;cursor:not-allowed;font-size:14px}
+.st-group{cursor:pointer}
+.st-group-inner{border:1px solid var(--surface-highest);border-radius:8px;padding:12px;width:100%}
+.st-group:hover .st-group-inner{color:var(--lime);border-color:var(--lime-dim)}
+.st-peer-label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.st-peer-label input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.st-peer-msg{visibility:hidden;background:#450a0a;color:#fca5a5;border-radius:6px;padding:8px 10px;font-size:13px}
+.st-peer-msg.show{visibility:visible}
+.dk-card{background:#fff;color:#374151;border-radius:12px;padding:22px;box-shadow:0 1px 6px rgba(0,0,0,.35);transition:background .25s,color .25s}
+.dk-card .dk-title{font-family:var(--font-head);font-weight:700;font-size:18px;color:#111827;margin-bottom:6px}
+.dk-card.dark{background:#1f2937;color:#9ca3af}
+.dk-card.dark .dk-title{color:#f9fafb}
+.mo-stage{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.mo-box{width:92px;height:92px;background:var(--blue);color:#00354a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;cursor:pointer}
+.mo-box:hover{transform:scale(1.18) rotate(8deg)}
+.mo-anim{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mo-dot{width:34px;height:34px;border-radius:99px;background:var(--lime-strong);display:block}
+.mo-anim-label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.mo-spin{animation:mspin 1.4s linear infinite;border-radius:8px}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.mo-pulse{animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mo-bounce{animation:mbounce 1.2s ease-in-out infinite}
+@keyframes mbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.mo-ping{animation:mping 1.2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes mping{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+.gd-box{height:130px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;color:rgba(0,0,0,.55)}
+.th-swatches{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.th-swatch{border-radius:10px;padding:18px 14px;font-family:var(--font-mono);font-size:12.5px;flex:1;min-width:140px;text-align:center;background:var(--surface);border:1px solid var(--surface-high)}
+/* ---------- faq / sources / trust ---------- */
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.faq{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px}
+.faq summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq-q{font-weight:600;font-size:15px}
+.faq-num{font-family:var(--font-mono);font-size:11px;color:var(--lime);background:var(--surface-high);border-radius:5px;padding:2px 6px;margin-right:8px}
+.faq-a{padding:2px 16px 16px;color:#d6d8ce;font-size:14.5px}
+.src-list{list-style:none;padding:0;margin:6px 0 18px}
+.src-list li{padding:6px 0;border-bottom:1px solid var(--surface-high);display:flex;gap:10px;align-items:baseline}
+.src-num{font-family:var(--font-mono);font-size:11px;color:var(--muted);flex:none}
+.src-list a{font-family:var(--font-mono);font-size:12.5px;word-break:break-all;text-decoration:none}
+.src-list a:hover{text-decoration:underline}
+.cnt{font-family:var(--font-mono);font-size:11px;background:var(--surface-high);border-radius:99px;padding:2px 8px;color:var(--text-var)}
+.tc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.tc-card{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:14px;text-align:center}
+.tc-num{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--lime)}
+.tc-lbl{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.tc-n{font-family:var(--font-mono)}
+.tc-ok{color:var(--lime);font-family:var(--font-mono);font-size:12px;font-weight:700}
+.run-check{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:9px;padding:11px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)}
+.run-check:hover{background:var(--lime)}
+.check-result{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.check-result.pass{background:#1d2410;border:1px solid var(--lime-dim);color:#e6efc9}
+.check-result.fail{background:#2a1215;border:1px solid #7f1d1d;color:#fecaca}
+.check-result ul{margin:8px 0 0;padding-left:20px}
+.oos li{margin:8px 0}
+/* ---------- home ---------- */
+.home-hero{padding:12px 0 6px}
+.home-hero h1{font-size:38px;margin-bottom:10px}
+.home-stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.home-stat{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px}
+.home-stat b{font-family:var(--font-head);font-size:21px;color:var(--lime);display:block}
+.home-stat span{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.home-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.home-group{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px;text-decoration:none;color:var(--text);display:block}
+.home-group:hover{border-color:var(--lime-strong)}
+.home-group h3{margin:0 0 6px;font-size:16.5px;color:#fff}
+.home-group p{margin:0;font-size:13.5px;color:var(--text-var)}
+.home-group .cnt{float:right}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  #sidebar{display:none;width:300px;max-width:88vw}
+  #sidebar.open{display:flex;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+  #scrim.on{display:block}
+  #main{margin-left:0}
+  #progress{left:0}
+  #topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;background:rgba(18,19,22,.92);backdrop-filter:blur(8px);padding:10px 16px;border-bottom:1px solid var(--surface-high)}
+  #topbar .tb-title{font-family:var(--font-head);font-weight:700;font-size:16px}
+  #topbar .tb-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #menu-btn{background:var(--surface-high);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+  .wrap{padding:22px 16px 60px}
+  .section h1{font-size:26px}
+  .home-hero h1{font-size:29px}
+  .pn-nav{flex-direction:column}
+  .pn-btn:last-child{text-align:left}
+  td code{white-space:normal}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .mo-spin,.mo-pulse,.mo-bounce,.mo-ping,.sb-dot{animation:none}
+}
+
+.fig{margin:16px 0;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px}
+.fig figcaption,.fig-cap{font-size:13px;color:var(--muted);margin-top:10px}
+.fig h4{margin:0 0 10px;font-size:14px;color:var(--text)}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.flow .step{flex:1;min-width:120px;background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.flow .arr{align-self:center;color:var(--lime);font-weight:700}
+.tl{position:relative;margin:10px 0 4px;padding-left:18px;border-left:3px solid var(--lime-strong)}
+.tl div{margin:0 0 10px;font-size:14px}
+.tl b{color:var(--lime)}
+.bars div{margin:6px 0;font-size:13.5px}
+.bars .bar{height:14px;border-radius:7px;background:var(--lime-strong);margin-top:2px}
+.bars .bar.b2{background:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:6px;padding:3px 8px;font-family:var(--font-mono);font-size:12.5px}
+.lab{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px;margin:16px 0}
+.lab h3{margin-top:0}
+.lab input,.lab select,.lab textarea{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:8px;padding:8px 10px;font-size:14px;width:100%;margin:6px 0}
+.lab button{background:var(--lime-strong);color:var(--on-lime);border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;margin-top:8px}
+.lab .out{background:var(--surface-lowest);border:1px solid var(--surface-highest);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:14px;min-height:20px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;font-size:14px}
+.kv b{color:var(--text-var);font-weight:600}
+.pill{display:inline-block;background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:20px;padding:2px 10px;font-size:12.5px;margin:2px 4px 2px 0}
+.warn{background:#2b2108;border:1px solid #6b5410;border-radius:10px;padding:12px 14px;margin:14px 0;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:700px){.two{grid-template-columns:1fr}.kv{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<header id="topbar">
+  <button id="menu-btn" aria-label="Menu">☰</button>
+  <div><div class="tb-title">The GitHub Copilot Handbook</div>
+  <div class="tb-sub" id="tb-current">Home</div></div>
+  <div id="progress-bar"></div>
+</header>
+<div id="scrim"></div>
+<aside id="sidebar" aria-label="Saare sections">
+  <div class="sb-top">
+    <div class="sb-brand"><div class="sb-logo">GH</div><div><b>The GitHub Copilot<br>Handbook</b><br><span style="font-size:12px;color:var(--muted)">Poora book, Hinglish me</span></div></div>
+    <div class="sb-search"><input id="sb-search-input" type="search" placeholder="Search — Ctrl+K" aria-label="Search"></div>
+  </div>
+  <nav class="sb-nav">
+<div class="sb-group"><div class="sb-group-head">Shuruaat</div>
+<a class="sb-link" href="#/home" data-nav="home" data-search="home 00"><span class="sb-num">00</span><span>Home</span></a>
+<a class="sb-link" href="#/preface" data-nav="preface" data-search="preface — pehle kya jaanna hai 01"><span class="sb-num">01</span><span>Preface — pehle kya jaanna hai</span></a>
+<a class="sb-link sub" href="#/preface" data-nav="preface" data-anchor="preface-kiske-liye" data-search="ye book kis ke liye hai 01.1"><span class="sb-num">01.1</span><span>Ye book kis ke liye hai</span></a>
+<a class="sb-link sub" href="#/preface" data-nav="preface" data-anchor="preface-conventions" data-search="conventions aur colour images 01.2"><span class="sb-num">01.2</span><span>Conventions aur colour images</span></a>
+<a class="sb-link" href="#/foreword" data-nav="foreword" data-search="foreword — ai developer ko amplify karta hai 02"><span class="sb-num">02</span><span>Foreword — AI developer ko amplify karta hai</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head">Part 1 — Copilot kya hai?</div>
+<a class="sb-link" href="#/ch1" data-nav="ch1" data-search="ch 1 — github copilot explained 03"><span class="sb-num">03</span><span>Ch 1 — GitHub Copilot Explained</span></a>
+<a class="sb-link sub" href="#/ch1" data-nav="ch1" data-anchor="ch1-history" data-search="history: preview se ga tak 03.1"><span class="sb-num">03.1</span><span>History: preview se GA tak</span></a>
+<a class="sb-link sub" href="#/ch1" data-nav="ch1" data-anchor="ch1-ide" data-search="ide ke andar 03.2"><span class="sb-num">03.2</span><span>IDE ke andar</span></a>
+<a class="sb-link sub" href="#/ch1" data-nav="ch1" data-anchor="ch1-bahar" data-search="ide ke bahar 03.3"><span class="sb-num">03.3</span><span>IDE ke bahar</span></a>
+<a class="sb-link sub" href="#/ch1" data-nav="ch1" data-anchor="ch1-sdlc" data-search="sdlc me copilot ki jagah 03.4"><span class="sb-num">03.4</span><span>SDLC me Copilot ki jagah</span></a>
+<a class="sb-link" href="#/ch2" data-nav="ch2" data-search="ch 2 — generative ai se shuruaat 04"><span class="sb-num">04</span><span>Ch 2 — Generative AI se shuruaat</span></a>
+<a class="sb-link sub" href="#/ch2" data-nav="ch2" data-anchor="ch2-history" data-search="ai ka itihas: 1950s se gpt-4 04.1"><span class="sb-num">04.1</span><span>AI ka itihas: 1950s se GPT-4</span></a>
+<a class="sb-link sub" href="#/ch2" data-nav="ch2" data-anchor="ch2-tokens" data-search="token kya hote hain 04.2"><span class="sb-num">04.2</span><span>Token kya hote hain</span></a>
+<a class="sb-link sub" href="#/ch2" data-nav="ch2" data-anchor="ch2-prompt" data-search="prompt engineering ke 3 steps 04.3"><span class="sb-num">04.3</span><span>Prompt engineering ke 3 steps</span></a>
+<a class="sb-link sub" href="#/ch2" data-nav="ch2" data-anchor="ch2-resp" data-search="responsible ai 04.4"><span class="sb-num">04.4</span><span>Responsible AI</span></a>
+<a class="sb-link" href="#/ch3" data-nav="ch3" data-search="ch 3 — sahi plan chunna 05"><span class="sb-num">05</span><span>Ch 3 — Sahi plan chunna</span></a>
+<a class="sb-link sub" href="#/ch3" data-nav="ch3" data-anchor="ch3-plans" data-search="paanch plans, ek table 05.1"><span class="sb-num">05.1</span><span>Paanch plans, ek table</span></a>
+<a class="sb-link sub" href="#/ch3" data-nav="ch3" data-anchor="ch3-premium" data-search="premium requests kya hain 05.2"><span class="sb-num">05.2</span><span>Premium requests kya hain</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head">Part 2 — IDE me shuruaat</div>
+<a class="sb-link" href="#/ch4" data-nav="ch4" data-search="ch 4 — ide me copilot master karo 06"><span class="sb-num">06</span><span>Ch 4 — IDE me Copilot master karo</span></a>
+<a class="sb-link sub" href="#/ch4" data-nav="ch4" data-anchor="ch4-inline" data-search="inline suggestions 06.1"><span class="sb-num">06.1</span><span>Inline suggestions</span></a>
+<a class="sb-link sub" href="#/ch4" data-nav="ch4" data-anchor="ch4-chat" data-search="chat: ask, edit, agent 06.2"><span class="sb-num">06.2</span><span>Chat: Ask, Edit, Agent</span></a>
+<a class="sb-link sub" href="#/ch4" data-nav="ch4" data-anchor="ch4-parts" data-search="participants aur variables 06.3"><span class="sb-num">06.3</span><span>Participants aur variables</span></a>
+<a class="sb-link sub" href="#/ch4" data-nav="ch4" data-anchor="ch4-custom" data-search="custom instructions aur prompt files 06.4"><span class="sb-num">06.4</span><span>Custom instructions aur prompt files</span></a>
+<a class="sb-link" href="#/ch5" data-nav="ch5" data-search="ch 5 — code se aage 07"><span class="sb-num">07</span><span>Ch 5 — Code se aage</span></a>
+<a class="sb-link sub" href="#/ch5" data-nav="ch5" data-anchor="ch5-debug" data-search="debugging 07.1"><span class="sb-num">07.1</span><span>Debugging</span></a>
+<a class="sb-link sub" href="#/ch5" data-nav="ch5" data-anchor="ch5-cli" data-search="terminal aur cli 07.2"><span class="sb-num">07.2</span><span>Terminal aur CLI</span></a>
+<a class="sb-link sub" href="#/ch5" data-nav="ch5" data-anchor="ch5-pr" data-search="prs aur code review 07.3"><span class="sb-num">07.3</span><span>PRs aur code review</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head">Part 3 — Integrations</div>
+<a class="sb-link" href="#/ch6" data-nav="ch6" data-search="ch 6 — github.com par collaboration 08"><span class="sb-num">08</span><span>Ch 6 — GitHub.com par collaboration</span></a>
+<a class="sb-link sub" href="#/ch6" data-nav="ch6" data-anchor="ch6-issues" data-search="issues aur prs 08.1"><span class="sb-num">08.1</span><span>Issues aur PRs</span></a>
+<a class="sb-link sub" href="#/ch6" data-nav="ch6" data-anchor="ch6-agent" data-search="coding agent 08.2"><span class="sb-num">08.2</span><span>Coding agent</span></a>
+<a class="sb-link sub" href="#/ch6" data-nav="ch6" data-anchor="ch6-spaces" data-search="copilot spaces 08.3"><span class="sb-num">08.3</span><span>Copilot Spaces</span></a>
+<a class="sb-link" href="#/ch7" data-nav="ch7" data-search="ch 7 — mcp se extend karo 09"><span class="sb-num">09</span><span>Ch 7 — MCP se extend karo</span></a>
+<a class="sb-link sub" href="#/ch7" data-nav="ch7" data-anchor="ch7-kya" data-search="mcp kya hai 09.1"><span class="sb-num">09.1</span><span>MCP kya hai</span></a>
+<a class="sb-link sub" href="#/ch7" data-nav="ch7" data-anchor="ch7-servers" data-search="github aur jira servers 09.2"><span class="sb-num">09.2</span><span>GitHub aur Jira servers</span></a>
+<a class="sb-link sub" href="#/ch7" data-nav="ch7" data-anchor="ch7-apna" data-search="apna server banao 09.3"><span class="sb-num">09.3</span><span>Apna server banao</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head">Part 4 — Sabse zyada fayda</div>
+<a class="sb-link" href="#/ch8" data-nav="ch8" data-search="ch 8 — learning curve 10"><span class="sb-num">10</span><span>Ch 8 — Learning curve</span></a>
+<a class="sb-link sub" href="#/ch8" data-nav="ch8" data-anchor="ch8-stages" data-search="chaar stages 10.1"><span class="sb-num">10.1</span><span>Chaar stages</span></a>
+<a class="sb-link sub" href="#/ch8" data-nav="ch8" data-anchor="ch8-pitfalls" data-search="aam galtiyan 10.2"><span class="sb-num">10.2</span><span>Aam galtiyan</span></a>
+<a class="sb-link" href="#/ch9" data-nav="ch9" data-search="ch 9 — internal community 11"><span class="sb-num">11</span><span>Ch 9 — Internal community</span></a>
+<a class="sb-link sub" href="#/ch9" data-nav="ch9" data-anchor="ch9-roles" data-search="roles 11.1"><span class="sb-num">11.1</span><span>Roles</span></a>
+<a class="sb-link sub" href="#/ch9" data-nav="ch9" data-anchor="ch9-activities" data-search="activities aur metrics 11.2"><span class="sb-num">11.2</span><span>Activities aur metrics</span></a>
+<a class="sb-link" href="#/ch10" data-nav="ch10" data-search="ch 10 — narrative badlo 12"><span class="sb-num">12</span><span>Ch 10 — Narrative badlo</span></a>
+<a class="sb-link sub" href="#/ch10" data-nav="ch10" data-anchor="ch10-narrative" data-search="purani vs nayi kahani 12.1"><span class="sb-num">12.1</span><span>Purani vs nayi kahani</span></a>
+<a class="sb-link sub" href="#/ch10" data-nav="ch10" data-anchor="ch10-ethics" data-search="ethics aur devops base 12.2"><span class="sb-num">12.2</span><span>Ethics aur DevOps base</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head">End Matter</div>
+<a class="sb-link" href="#/ch11" data-nav="ch11" data-search="ch 11 — exclusive benefits unlock karo 13"><span class="sb-num">13</span><span>Ch 11 — Exclusive benefits unlock karo</span></a>
+<a class="sb-link" href="#/other-books" data-nav="other-books" data-search="other books aur index (sample) 14"><span class="sb-num">14</span><span>Other Books aur Index (sample)</span></a>
+<a class="sb-link" href="#/labs" data-nav="labs" data-search="labs — haath se karke seekho 15"><span class="sb-num">15</span><span>Labs — haath se karke seekho</span></a>
+<a class="sb-link sub" href="#/labs" data-nav="labs" data-anchor="lab1" data-search="l1 — plan chunav calculator L1"><span class="sb-num">L1</span><span>L1 — Plan Chunav Calculator</span></a>
+<a class="sb-link sub" href="#/labs" data-nav="labs" data-anchor="lab2" data-search="l2 — token estimator L2"><span class="sb-num">L2</span><span>L2 — Token Estimator</span></a>
+<a class="sb-link sub" href="#/labs" data-nav="labs" data-anchor="lab3" data-search="l3 — prompt scorer L3"><span class="sb-num">L3</span><span>L3 — Prompt Scorer</span></a>
+<a class="sb-link sub" href="#/labs" data-nav="labs" data-anchor="lab4" data-search="l4 — calculateaveragerange L4"><span class="sb-num">L4</span><span>L4 — calculateAverageRange</span></a>
+<a class="sb-link sub" href="#/labs" data-nav="labs" data-anchor="lab5" data-search="l5 — cli command builder L5"><span class="sb-num">L5</span><span>L5 — CLI Command Builder</span></a>
+<a class="sb-link sub" href="#/labs" data-nav="labs" data-anchor="lab6" data-search="l6 — mcp config generator L6"><span class="sb-num">L6</span><span>L6 — MCP Config Generator</span></a>
+<a class="sb-link sub" href="#/labs" data-nav="labs" data-anchor="lab7" data-search="l7 — learning-curve quiz L7"><span class="sb-num">L7</span><span>L7 — Learning-Curve Quiz</span></a>
+<a class="sb-link sub" href="#/labs" data-nav="labs" data-anchor="lab8" data-search="l8 — sdlc touchpoint matcher L8"><span class="sb-num">L8</span><span>L8 — SDLC Touchpoint Matcher</span></a>
+<a class="sb-link" href="#/faqs" data-nav="faqs" data-search="faqs — 36 sawaal 16"><span class="sb-num">16</span><span>FAQs — 36 sawaal</span></a>
+<a class="sb-link" href="#/discrepancies" data-nav="discrepancies" data-search="discrepancies — dono values, jaise hain 17"><span class="sb-num">17</span><span>Discrepancies — dono values, jaise hain</span></a>
+<a class="sb-link" href="#/trust" data-nav="trust" data-search="trust check — khud jaanch lo 18"><span class="sb-num">18</span><span>Trust Check — khud jaanch lo</span></a>
+</div>
+  </nav>
+</aside>
+<main id="main">
+<article class="section" id="sec-home" data-title="Home" data-file="home">
+<h1>The GitHub Copilot Handbook</h1>
+<p class="lede">A practical guide to transforming the software development life cycle with GitHub Copilot — poora book, ek hi page par, Hinglish me. Ye page O'Reilly reader me poori book padh kar banaya gaya hai: Preface se lekar Index tak, har chapter, har figure ka description, har table ka data, aur har practical exercise.</p>
+<div class="home-stats">
+<div class="home-stat"><b>290</b><span>Pages (book page)</span></div>
+<div class="home-stat"><b>6h 47m</b><span>Reading time</span></div>
+<div class="home-stat"><b>19</b><span>Reader files</span></div>
+<div class="home-stat"><b>11</b><span>Chapters</span></div>
+<div class="home-stat"><b>8</b><span>Labs</span></div>
+<div class="home-stat"><b>36</b><span>FAQs</span></div>
+</div>
+<h2>Book ke baare me — facts table</h2>
+<div class="tbl-wrap"><table>
+<tr><th>Cheez</th><th>Detail</th></tr>
+<tr><td>Poora title</td><td>The GitHub Copilot Handbook — A practical guide to transforming the software development life cycle with GitHub Copilot</td></tr>
+<tr><td>Publisher</td><td>Packt Publishing (Packt Publishing Ltd., Birmingham, UK)</td></tr>
+<tr><td>Published</td><td>November 2025 (book page aur andar — dono same, koi farq nahi)</td></tr>
+<tr><td>Production reference</td><td>1311025</td></tr>
+<tr><td>Pages</td><td>290 (sirf book page par; book ke andar page count nahi diya)</td></tr>
+<tr><td>Reading time</td><td>6h 47m (book page)</td></tr>
+<tr><td>Level</td><td>Intermediate to advanced</td></tr>
+<tr><td>Skill field</td><td>Book page par koi alag Skill field nahi dikhta — sirf Level hai</td></tr>
+<tr><td>Rating / reviews</td><td>Koi rating nahi, koi review nahi — "Write the first review" dikhta hai</td></tr>
+<tr><td>ISBN</td><td>Sirf ek printed ISBN: 978-1-80611-663-8 — O'Reilly URL number 9781806116638 se match karta hai (bina hyphen ke same digits)</td></tr>
+<tr><td>O'Reilly link</td><td><a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">learning.oreilly.com — The GitHub Copilot Handbook</a></td></tr>
+</table></div>
+<h2>Is book me kya hai — ek nazar me</h2>
+<ul>
+<li><b>Part 1 — Copilot kya hai?</b> Ch 1 Copilot explained, Ch 2 generative AI ki shuruaat, Ch 3 sahi plan chunna.</li>
+<li><b>Part 2 — IDE me shuruaat:</b> Ch 4 IDE me Copilot master karo (inline suggestions, Chat, Agent mode), Ch 5 code se aage — debugging, terminal, collaboration.</li>
+<li><b>Part 3 — Integrations:</b> Ch 6 GitHub.com par collaboration, Ch 7 MCP se Copilot extend karo.</li>
+<li><b>Part 4 — Sabse zyada fayda:</b> Ch 8 learning curve, Ch 9 internal community, Ch 10 narrative badlo — engineering ko AI ke saath reframe karo.</li>
+<li><b>End Matter:</b> Ch 11 exclusive benefits, doosri books, aur Index (A–W).</li>
+</ul>
+<h2>Kaise padho</h2>
+<p>Sidebar se koi bhi chapter kholo — har section ke end me Source line hai jo batati hai ki content kahan se aaya. Labs section me 8 interactive labs hain: plan chunna, token ginna, prompt score karna, average-range nikaalna, CLI command banana, MCP config banana, learning-curve quiz aur SDLC matcher. FAQs me 36 sawaal-jawaab hain. Trust Check section me live counts aur ek self-check button hai — use dabao aur khud verify karo ki is page me sab kuch hai ya nahi.</p>
+<div class="warn"><b>Ek zaroori baat:</b> is book ki print copy greyscale hai — colour figures ka free colour PDF publisher ki site se milta hai, instructions book me di hain. Is page ki saari figures SVG/CSS se dobara banayi gayi hain, book ke descriptions se — koi figure invent nahi ki gayi hai.</div>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-preface" data-title="Preface" data-file="preface" hidden>
+<h1><span class="num-chip">01</span> Preface — pehle kya jaanna hai</h1>
+<p class="lede">Book ka maksad seedha hai: pehle first principles se shuru karo, phir skills banao, aur phir Copilot ko poore software development life cycle (SDLC) me use karo. Aakhri chapters me ye bhi bataya gaya hai ki use zimmedaari se kaise karna hai.</p>
+<h2 id="preface-kiske-liye">Ye book kis ke liye hai</h2>
+<p>Book chaar tarah ke readers ke liye likhi gayi hai:</p>
+<ol>
+<li><b>Developers</b> jo Copilot use kar rahe hain.</li>
+<li><b>Jo log evaluate kar rahe hain</b> — Copilot lena hai ya nahi, ye decide karne wale.</li>
+<li><b>Tech leads, team leads, managers aur directors</b> — jo team me Copilot laana chahte hain.</li>
+<li><b>DevOps engineers</b> — jinke kaam me Copilot pipeline aur infrastructure me madad karta hai.</li>
+</ol>
+<h2>Shuru karne ke liye kya chahiye</h2>
+<ul>
+<li>Ek GitHub account (free wala chalega).</li>
+<li>GitHub Copilot extension.</li>
+<li>Apni pasand ka ek IDE.</li>
+<li>Har chapter ke end me ek practical exercise hai — use karke hi seekh pakki hoti hai.</li>
+</ul>
+<h2>Book me kya-kya hai</h2>
+<div class="tbl-wrap"><table>
+<tr><th>Chapter</th><th>Topic</th></tr>
+<tr><td>Ch 1</td><td>Copilot basics, history aur teen feature areas</td></tr>
+<tr><td>Ch 2</td><td>Generative AI aur large language models (LLMs)</td></tr>
+<tr><td>Ch 3</td><td>Plans — kaunsa plan kis ke liye</td></tr>
+<tr><td>Ch 4</td><td>IDE use — inline suggestions, Chat, Agent mode</td></tr>
+<tr><td>Ch 5</td><td>Debugging, terminal aur collaboration</td></tr>
+<tr><td>Ch 6</td><td>GitHub.com par collaboration</td></tr>
+<tr><td>Ch 7</td><td>MCP — Model Context Protocol</td></tr>
+<tr><td>Ch 8</td><td>Learning curve</td></tr>
+<tr><td>Ch 9</td><td>Internal community banana</td></tr>
+<tr><td>Ch 10</td><td>Engineering ko AI ke saath reframe karna</td></tr>
+</table></div>
+<h2 id="preface-conventions">Conventions aur colour images</h2>
+<ul>
+<li>Code blocks fixed-width font me hain.</li>
+<li><b>Bold</b> = naye terms, menu items, folders.</li>
+<li><i>Italics</i> = emphasis wali baat.</li>
+<li>Cross-references links ki tarah hain.</li>
+<li>Print wali copy greyscale hai — saari images/diagrams ka free colour PDF publisher ki site se milta hai, instructions book me di hain.</li>
+<li>Errata ka link bhi book me diya gaya hai — galti mile to wahan report karo.</li>
+<li>Book ka code bundle GitHub par hai — link book me diya hai, yahan code embed nahi kiya gaya.</li>
+<li>Feedback ke liye reader-feedback link aur publisher ka "Get in touch" page hai.</li>
+</ul>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-foreword" data-title="Foreword" data-file="title_page" hidden>
+<h1><span class="num-chip">02</span> Foreword — AI developer ko amplify karta hai</h1>
+<p class="lede">Foreword ek aise bande ki taraf se hai jo 25 saal se tech me hai — data centre me physical servers ke time se. Industry ne khud ko baar-baar reinvent kiya hai: bare metal se cloud, pagers se pipelines, monoliths se microservices. Ab agli reinvention AI hai.</p>
+<h2>Thesis — AI replace nahi karta, amplify karta hai</h2>
+<p>Foreword ki central baat ye hai: AI developers ko replace karne nahi aaya — wo unhe amplify karta hai. Copilot sirf autocomplete nahi hai; wo ek thinking partner hai. Jab repetitive typing aur boilerplate AI sambhal le, to developer ka time design, architecture aur asli problems solve karne me lagta hai.</p>
+<h2>Examples — infrastructure ka kaam bhi</h2>
+<p>Foreword me do examples diye gaye hain jahan Copilot infrastructure wale kaam me bhi madad karta hai: Terraform aur PowerShell. Matlab Copilot sirf app code ke liye nahi — infra-as-code aur scripting me bhi kaam aata hai.</p>
+<h2>Kis ke liye</h2>
+<p>Book beginners aur veterans — dono ke liye hai. Jo abhi shuru kar raha hai use basics milenge; jo saalon se code kar raha hai use naye workflows, Agent mode aur MCP jaise advanced topics milenge.</p>
+<div class="warn"><b>Foreword ki line, apne shabdon me:</b> "AI yahan developers ko replace karne nahi, unhe amplify karne aaya hai — time bachta hai design, architecture aur asli problems ke liye."</div>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-ch1" data-title="Ch 1 — GitHub Copilot Explained" data-file="chapter_01" hidden>
+<h1><span class="num-chip">03</span> Ch 1 — GitHub Copilot Explained</h1>
+<p class="lede">Copilot sirf autocomplete nahi hai — wo poore SDLC ko cover karta hai, sirf editor ko nahi. Part 1 batata hai ki Copilot kya hai, uske peeche AI kaise kaam karta hai, aur kaunsa plan chunna hai.</p>
+<h2>Copilot kya hai?</h2>
+<p>GitHub Copilot ek AI pair programmer hai jo editor ke andar rehta hai. Ye ek coding assistant hai jo code suggest karta hai, sawaalon ke jawaab deta hai, aur code review karta hai. Ye code aur text ke patterns se suggestions banata hai — isliye ye magic nahi hai aur hamesha sahi bhi nahi hota. User ko output padhna, test karna aur samajhna hi padta hai.</p>
+<h2 id="ch1-history">History — preview se GA tak</h2>
+<div class="tl">
+<div><b>June 2021</b> — Copilot preview me aaya.</div>
+<div><b>June 2022</b> — General Availability (GA).</div>
+<div><b>Dec 2023</b> — Copilot Chat GA hua.</div>
+<div><b>Shuru me</b> — early version OpenAI Codex use karta tha; baad ke models GPT-4 family se aate hain.</div>
+</div>
+<p><b>Numbers:</b> 400,000 se zyada organizations Copilot use karte hain. Top 1% GitHub users me adoption high hai. Copilot coding agent Copilot ke andar hi included hai — uske liye koi extra cost nahi (Ch 1 ke hisaab se).</p>
+<h2 id="ch1-ide">GitHub Copilot IDE ke andar</h2>
+<h3>Code suggestions — ghost text</h3>
+<p>Jab tum type karte ho, Copilot grey (ghost) text ke roop me suggestion dikhata hai. <b>Tab</b> se accept karo, <b>Esc</b> se reject karo. Next Edit Suggestions ek change ke baad agla edit predict karta hai.</p>
+<figure class="fig"><h4>Fig 1.1 — Ghost-text suggestion (VS Code)</h4>
+<div style="background:#0d0e11;border:1px solid var(--surface-highest);border-radius:8px;padding:12px;font-family:var(--font-mono);font-size:13px">
+<div><span style="color:#8b947d">1&nbsp;&nbsp;</span>def greet(name):</div>
+<div><span style="color:#8b947d">2&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;print("Hello, " + name)</div>
+<div><span style="color:#8b947d">3&nbsp;&nbsp;</span></div>
+<div><span style="color:#8b947d">4&nbsp;&nbsp;</span>def add(a, b):</div>
+<div><span style="color:#8b947d">5&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;return a + b</div>
+<div><span style="color:#8b947d">6&nbsp;&nbsp;</span></div>
+<div><span style="color:#8b947d">7&nbsp;&nbsp;</span># average nikaalo</div>
+<div><span style="color:#8b947d">8&nbsp;&nbsp;</span>def average(numbers):</div>
+<div><span style="color:#8b947d">9&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#6b6f66">return sum(numbers) / len(numbers)</span> <span style="color:var(--lime)">← ghost text, Tab se accept</span></div>
+</div>
+<figcaption class="fig-cap">Fig 1.1: grey ghost text line 9 par suggested completion dikhata hai — ye Copilot ka sabse pehchana jaane wala pattern hai.</figcaption></figure>
+<h3>Code completions</h3>
+<p>Completions panel me multiple suggestions dikhte hain — unme cycle karo, ek accept karo, ya panel kholo.</p>
+<h3>Chat — teen modes (detail Ch 4 me)</h3>
+<p><b>Ask mode</b> sawaalon ke jawaab deta hai. <b>Edit mode</b> files change karta hai. <b>Agent mode</b> multi-step tasks plan karke execute karta hai.</p>
+<h3>Inline chat aur CLI</h3>
+<p>Inline chat code ke upar hi chat box khol deta hai. CLI me Copilot shell commands explain aur suggest karta hai — install GitHub CLI extension se hota hai.</p>
+<h2 id="ch1-bahar">GitHub Copilot IDE ke bahar</h2>
+<ul>
+<li><b>GitHub.com:</b> Copilot Chat repos, issues aur PRs me.</li>
+<li><b>GitHub Mobile:</b> mobile par bhi Copilot.</li>
+<li><b>Copilot Coding Agent:</b> issue assign karo, wo branch banakar PR kholta hai (detail Ch 6 me).</li>
+<li><b>GitHub Copilot Code Review:</b> PRs par feedback deta hai.</li>
+<li><b>Next Edit Suggestions:</b> agla edit predict karta hai.</li>
+<li><b>Copilot Spaces (beta):</b> Copilot ke liye ek shared workspace.</li>
+</ul>
+<p>Baaki figures (description se): Fig 1.2 — VS Code me Copilot Chat, side panel me sawaal-jawaab; Fig 1.3 — Inline Chat, code ke upar khula chat box; Fig 1.4 — Copilot git commit message generate karta hai; Fig 1.6 — GitHub.com par repo me Copilot Chat; Fig 1.7 — Copilot PR ko summarize karta hai; Fig 1.8 — Copilot Autofix, code-scanning alert ke liye fix suggest karta hai.</p>
+<h3>Fig 1.5 — Editor matrix (exact data)</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Editor</th><th>Suggestions</th><th>Chat</th><th>Inline chat</th></tr>
+<tr><td>VS Code</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Visual Studio</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>JetBrains</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Vim / Neovim</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><td>Xcode</td><td>No</td><td>Yes</td><td>No</td></tr>
+<tr><td>Eclipse</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+</table></div>
+<p class="fig-cap">Fig 1.5 ka data upar table me hai. Note: isi table par ek discrepancy hai — Discrepancies section me D3 dekho (Xcode ke baare me Ch 4 kuch aur kehta hai).</p>
+<h2 id="ch1-sdlc">Copilot ki jagah SDLC me</h2>
+<p>Copilot sirf coding tak limited nahi — wo requirements, design, coding, testing, deployment aur maintenance — har stage ko chhoota hai. Matlab poora software development life cycle, sirf editor nahi.</p>
+<h2>Chapter 1 — Practical exercise</h2>
+<p>Har chapter ke end me ek practical exercise hai. Ch 1 ka exercise: apne IDE me Copilot install karo, ek chhota function likhte hue ghost-text suggestion ko Tab se accept aur Esc se reject karke dekho, aur Chat me ek sawaal poochho — phir dekho ki suggestion kitna sahi tha aur kahan review ki zaroorat padi.</p>
+<h2>Summary</h2>
+<p>Copilot ek AI pair programmer hai: suggestions, completions, chat, inline chat, CLI aur GitHub.com — sab ek hi tool ka hissa hain. History chhoti hai (2021 preview, 2022 GA, 2023 Chat GA) lekin adoption bada hai (400,000+ organizations). Aur sabse important: output ko hamesha padho, test karo, samjho — Copilot magic nahi hai.</p>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-ch2" data-title="Ch 2 — Generative AI" data-file="chapter_02" hidden>
+<h1><span class="num-chip">04</span> Ch 2 — Getting Started with Generative AI</h1>
+<p class="lede">Copilot ko samajhne ke liye pehle generative AI ko samajhna padta hai: ye naya content kaise banata hai, LLM kaise kaam karte hain, token kya hote hain, aur prompt kaise likhna hai.</p>
+<h2 id="ch2-history">History — 1950s se GPT-4 tak</h2>
+<div class="tl">
+<div><b>1950s</b> — machine-intelligence test ka idea aur pehle sawaal: kya machine soch sakti hai?</div>
+<div><b>1956</b> — Dartmouth workshop; AI ek field ke roop me shuru hua.</div>
+<div><b>1980s</b> — expert systems ka daur.</div>
+<div><b>1990s</b> — machine learning aage badha.</div>
+<div><b>2010s</b> — deep learning ka daur.</div>
+<div><b>2017</b> — Transformer architecture ("Attention Is All You Need" paper).</div>
+<div><b>2020</b> — GPT-3.</div>
+<div><b>2022</b> — ChatGPT.</div>
+<div><b>2023</b> — GPT-4.</div>
+</div>
+<figure class="fig"><h4>Fig 2.1 — AI history timeline (recreation)</h4>
+<div class="flow">
+<div class="step"><b>1950s</b><br>Machine-intelligence test</div><span class="arr">→</span>
+<div class="step"><b>1956</b><br>Dartmouth workshop</div><span class="arr">→</span>
+<div class="step"><b>1980s</b><br>Expert systems</div><span class="arr">→</span>
+<div class="step"><b>1990s</b><br>Machine learning</div><span class="arr">→</span>
+<div class="step"><b>2010s</b><br>Deep learning</div><span class="arr">→</span>
+<div class="step"><b>2017</b><br>Transformer</div><span class="arr">→</span>
+<div class="step"><b>2020–23</b><br>GPT-3 → ChatGPT → GPT-4</div>
+</div>
+<figcaption class="fig-cap">Fig 2.1: 1950s se aaj tak ka AI timeline — har daur ne agle daur ki neev rakhi.</figcaption></figure>
+<h2>Generative AI kya hai</h2>
+<p>Generative AI training data me seekhe patterns se <b>naya content</b> banata hai — text, code, images. Ye fact nahi batata; ye <b>agla token predict</b> karta hai. Isi liye output kabhi-kabhi galat ya invented bhi ho sakta hai — review zaroori hai.</p>
+<h2 id="ch2-tokens">Token kya hote hain</h2>
+<p>Text ko tokens me toda jata hai — tokens words ya sub-words hote hain. Token count se do cheezein decide hoti hain: <b>cost</b> aur <b>context limit</b>. Book me example sentence hai: "The trees in the forest are..." — model iske baad agla token predict karta hai.</p>
+<figure class="fig"><h4>Fig 2.2 — Next-token scoring (recreation)</h4>
+<div class="bars">
+<div>"The trees in the forest are..." ke baad candidates:
+<div class="bar" style="width:82%"></div>green — sabse high score, choose hota hai</div>
+<div><div class="bar b2" style="width:55%"></div>tall — medium score</div>
+<div><div class="bar b2" style="width:30%"></div>many — low score</div>
+<div><div class="bar b2" style="width:12%"></div>singing — bahut low score</div>
+</div>
+<figcaption class="fig-cap">Fig 2.2: har candidate next word ka ek score/probability hoti hai — sabse high-scoring word choose hota hai. (Exact numbers notes me nahi the, sirf relative ranking thi — isliye bars ranking dikhate hain, numbers nahi.)</figcaption></figure>
+<figure class="fig"><h4>Fig 2.5 — Tokenization (recreation)</h4>
+<div class="chips"><span>def</span><span>&nbsp;average</span><span>(</span><span>numbers</span><span>)</span><span>:</span><span>&nbsp;return</span><span>&nbsp;sum</span><span>(</span><span>numbers</span><span>)</span><span>&nbsp;/</span><span>&nbsp;len</span><span>(</span><span>numbers</span><span>)</span></div>
+<figcaption class="fig-cap">Fig 2.5: code bhi tokens me tootta hai — har chip ek token jaisi unit hai. Zyada tokens = zyada cost aur zyada context use.</figcaption></figure>
+<figure class="fig"><h4>Fig 2.3 — Prompt, context aur response ka flow</h4>
+<div class="flow">
+<div class="step"><b>Prompt</b><br>tum kya chahte ho</div><span class="arr">+</span>
+<div class="step"><b>Context</b><br>code, files, history</div><span class="arr">→</span>
+<div class="step"><b>Model</b><br>LLM</div><span class="arr">→</span>
+<div class="step"><b>Response</b><br>suggestion / answer</div>
+</div>
+<figcaption class="fig-cap">Fig 2.3: prompt + context model ke andar jata hai, response bahar aata hai. Context jitna achha, response utna achha.</figcaption></figure>
+<h2 id="ch2-prompt">Prompt engineering — 3 steps</h2>
+<figure class="fig"><h4>Fig 2.4 — Prompt-engineering loop</h4>
+<div class="flow">
+<div class="step"><b>1. Context</b><br>background do</div><span class="arr">→</span>
+<div class="step"><b>2. Specific</b><br>exact batao kya chahiye</div><span class="arr">→</span>
+<div class="step"><b>3. Iterations</b><br>output dekh kar prompt sudharo</div><span class="arr">↺</span>
+</div>
+<figcaption class="fig-cap">Fig 2.4: prompt engineering ek loop hai — context do, specific raho, phir iterate karo. Ek baar me perfect prompt rarely banta hai.</figcaption></figure>
+<ol>
+<li><b>Context</b> — background aur relevant code do.</li>
+<li><b>Specific</b> — exact batao kya chahiye, vague mat raho.</li>
+<li><b>Iterations</b> — prompt par bhi iterate karo aur output par bhi.</li>
+</ol>
+<h2>LLM vs SLM</h2>
+<figure class="fig"><h4>Fig 2.7 — Small vs Large Language Models</h4>
+<div class="two">
+<div style="background:var(--surface-high);border-radius:10px;padding:12px"><b>Small Language Models (SLM)</b><ul><li>Chhote, tez</li><li>Kam cost</li><li>Specific tasks ke liye achhe</li></ul></div>
+<div style="background:var(--surface-high);border-radius:10px;padding:12px"><b>Large Language Models (LLM)</b><ul><li>Bade, zyada capable</li><li>Slow aur mehenga</li><li>Broad tasks ke liye achhe</li></ul></div>
+</div>
+<figcaption class="fig-cap">Fig 2.7: size, capability aur speed/cost ke beech trade-off hai. Model choice hamesha is trade-off ko dekh kar karo.</figcaption></figure>
+<p><b>Numbers:</b> ek bade model ko train karne ki cost <b>$1–100 million</b> hoti hai. GPT-3 ke <b>175 billion parameters</b> hain (scale ka example). Model choice hamesha capability vs speed/cost ka trade-off hai.</p>
+<h2>Fig 2.6 — Context-window sizes</h2>
+<p>Book me Fig 2.6 Copilot models ke context-window sizes ka ek bar/comparison figure hai — lekin values sirf image me hain, text me koi numeric table nahi hai. Isliye yahan koi number invent nahi kiya gaya hai. Baat ye yaad rakho: context window bada hoga to model ek baar me zyada code/context dekh sakta hai; chhota hoga to purana context cut ho jata hai.</p>
+<h2 id="ch2-resp">Responsible AI</h2>
+<figure class="fig"><h4>Fig 2.8 — Responsible AI ke chaar pillars</h4>
+<div class="flow">
+<div class="step"><b>Safety</b><br>harmful content filter</div>
+<div class="step"><b>Fairness</b><br>bias se bacho</div>
+<div class="step"><b>Transparency</b><br>AI use disclose karo</div>
+<div class="step"><b>Accountability</b><br>output ki zimmedaari tumhari</div>
+</div>
+<figcaption class="fig-cap">Fig 2.8: responsible AI ke chaar pillars — safety, fairness, transparency, accountability.</figcaption></figure>
+<ul>
+<li>Copilot harmful content ko filter karta hai; content filters aur public-code filter configure kiye ja sakte hain.</li>
+<li>Output review karna, licensing aur security — inki zimmedaari user ki hi rehti hai.</li>
+<li>Model output ko fact mat mano — wo next-token prediction hai.</li>
+</ul>
+<h2>Chapter 2 — Practical exercise</h2>
+<p>Ek hi prompt ko teen tarah se likho: pehle vague, phir context ke saath, phir specific + iterations ke saath. Teenon outputs compare karo — kaunsa behtar tha aur kyun? Saath me ek code snippet ko tokens me tod kar dekho ki token count cost se kaise judta hai.</p>
+<h2>Summary</h2>
+<p>Generative AI naya content banata hai, fact nahi — agla token predict karta hai. Token count cost aur context limit decide karta hai. Prompt engineering ke teen steps hain: context, specific, iterations. LLM vs SLM me capability vs speed/cost ka trade-off hai. Aur responsible AI ki zimmedaari hamesha user ki hai.</p>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-ch3" data-title="Ch 3 — Sahi Plan Chunna" data-file="chapter_03" hidden>
+<h1><span class="num-chip">05</span> Ch 3 — Choosing the Right GitHub Copilot Plan</h1>
+<p class="lede">Copilot lene se pehle plan samajh lo — paanch plans hain, prices Oct 2025 ke hisaab se hain, aur premium requests ka quota hi asli farq banata hai.</p>
+<h2 id="ch3-plans">Paanch plans — ek table me</h2>
+<div class="tbl-wrap"><table>
+<tr><th>Plan</th><th>Price</th><th>Kis ke liye</th><th>Premium requests / month</th></tr>
+<tr><td>Free</td><td>$0 / month</td><td>Individuals — try karne ke liye</td><td>50</td></tr>
+<tr><td>Pro</td><td>$10 / month</td><td>Individuals — solo developers</td><td>300</td></tr>
+<tr><td>Pro+</td><td>$19 / month</td><td>Individuals — heavy premium-model use</td><td>1,500</td></tr>
+<tr><td>Business</td><td>$19 / user / month</td><td>Organizations — teams</td><td>300</td></tr>
+<tr><td>Enterprise</td><td>$39 / user / month</td><td>Organizations — badi orgs, governance</td><td>1,000</td></tr>
+</table></div>
+<p>Fig 3.1 (Table 3.1 in text) plan comparison table hai — columns Free / Pro / Pro+ / Business / Enterprise; rows: code completions, chat, premium requests, model choice, CLI, code review, policy, knowledge bases.</p>
+<h3>Fig 3.2 — Feature matrix (exact data)</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Feature</th><th>Free</th><th>Pro</th><th>Pro+</th><th>Business</th><th>Enterprise</th></tr>
+<tr><td>Model choice (premium)</td><td>—</td><td>—</td><td>✔</td><td>—</td><td>✔</td></tr>
+<tr><td>Copilot in the CLI</td><td>—</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td></tr>
+<tr><td>Copilot code review</td><td>—</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td></tr>
+</table></div>
+<p><b>Free plan ki limits:</b> 2,000 code completions/month; 50 chat messages/month; 50 premium requests/month. Free VS Code aur GitHub.com me chalta hai.</p>
+<p><b>Pro:</b> individuals ke liye, text ke hisaab se unlimited completions, 300 premium requests, model choice, Copilot in CLI, Copilot code review.</p>
+<p><b>Pro+:</b> individuals ke liye, 1,500 premium requests, model choice (premium models), Copilot in CLI, code review.</p>
+<p><b>Business:</b> organizations ke liye, $19/user/month, 300 premium requests, Copilot in CLI, code review, policy controls, knowledge bases.</p>
+<p><b>Enterprise:</b> organizations ke liye, $39/user/month, 1,000 premium requests, model choice, Copilot in CLI, code review, policy controls, knowledge bases, Copilot Chat in GitHub.com.</p>
+<div class="warn"><b>Open question — guess mat karo:</b> notes me Pro, Pro+, Business aur Enterprise ke saamne "2,000 completions?" likha hai — question mark ke saath. Matlab book ke text me ye clear nahi hai ki 2,000 completions wali limit sirf Free ki hai ya baaki plans par bhi lagti hai. Yahan wo sawaal waise hi khula rakha gaya hai — koi guess nahi lagaya gaya. Detail ke liye Discrepancies section dekho (D5 bhi).</div>
+<h2 id="ch3-premium">Premium requests kya hain</h2>
+<ul>
+<li>Premium models ko ki gayi requests monthly premium quota se kat-ti hain; standard models nahi kat-te.</li>
+<li>Quota har month reset hota hai.</li>
+<li>Extra premium requests khareede bhi ja sakte hain.</li>
+</ul>
+<h2>Copilot plans aur GitHub plans ka mapping</h2>
+<figure class="fig"><h4>Fig 3.3 — GitHub plan matrix (recreation)</h4>
+<div class="flow">
+<div class="step"><b>GitHub Free</b><br>Copilot Free / Pro (individual)</div><span class="arr">→</span>
+<div class="step"><b>GitHub Team</b><br>Copilot Business</div><span class="arr">→</span>
+<div class="step"><b>GitHub Enterprise Cloud</b><br>Copilot Enterprise</div>
+</div>
+<figcaption class="fig-cap">Fig 3.3: Copilot Free/Pro individual hain; Business ke liye GitHub Team ya Enterprise chahiye; Enterprise ke liye GitHub Enterprise Cloud chahiye.</figcaption></figure>
+<p><b>Summary rule:</b> try karne ke liye Free, solo developer ke liye Pro, heavy premium-model use ke liye Pro+, teams ke liye Business, badi organisations with governance ke liye Enterprise.</p>
+<h2>Chapter 3 — Practical exercise</h2>
+<p>Apni usage likho: ek month me kitni baar premium model use karoge? Kitne log hain team me? Phir Lab 1 (Plan Chunav Calculator) me numbers daal kar dekho ki kaunsa plan sabse sasta aur sahi padta hai.</p>
+<h2>Summary</h2>
+<p>Paanch plans, prices Oct 2025 ke: Free $0, Pro $10, Pro+ $19, Business $19/user, Enterprise $39/user. Premium quota hi plans ko alag karta hai — 50 / 300 / 1,500 / 300 / 1,000. Premium-model choice sirf Pro+ aur Enterprise me hai (Fig 3.2) — Business me nahi, halanki Business aur Pro+ ka price same $19 hai (D5).</p>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-ch4" data-title="Ch 4 — IDE me Copilot" data-file="chapter_04" hidden>
+<h1><span class="num-chip">06</span> Ch 4 — Mastering GitHub Copilot in Your IDE</h1>
+<p class="lede">Setup ek baar, phir poora workflow IDE ke andar: inline suggestions se shuru karo, phir Ask, phir Edit, phir Agent. Clear context do, har change review karo.</p>
+<h2>Setup — IDE me shuruaat</h2>
+<p>Copilot extension install karo, GitHub me sign in karo, Copilot enable karo. VS Code me Extensions view se install karo aur Copilot status icon se check karo ki Copilot on hai ya nahi. Setup har plan ke liye same hai — plan chunne ke baad set-up ek jaisa hota hai.</p>
+<p>Book me IDE-wise coverage hai: VS Code, Visual Studio, JetBrains IDEs, aur doosre IDEs (Xcode, Eclipse, Vim/Neovim). Fig 4.1 — VS Code me Copilot extension installed; Fig 4.2 — Copilot status bar; Fig 4.3 — inline suggestion example; Fig 4.4 — completions panel.</p>
+<h2 id="ch4-inline">Inline suggestions</h2>
+<p>Ghost text type karte hi aata hai. <b>Tab</b> accept, <b>Esc</b> dismiss, <b>Alt+]</b> / <b>Alt+[</b> se suggestions me cycle karo. Settings me per-language enable/disable kar sakte ho.</p>
+<h3>Example — calculateAverageRange</h3>
+<p>Ek function jo scores ki list leta hai, average nikaalta hai, phir range (max minus min) nikaalta hai. Copilot naam aur context se parameter type aur function signature infer kar leta hai. Code me loop scores ko sum karta hai, count se divide karta hai, phir max-min nikaalta hai.</p>
+<pre><code># Reconstruction — notes ke description se, verbatim claim nahi
+def calculate_average_range(scores):
+    total = 0
+    for s in scores:
+        total = total + s
+    average = total / len(scores)
+    range_value = max(scores) - min(scores)
+    return average, range_value</code></pre>
+<p class="fig-cap">Note: notes me ek discrepancy hai — prose me parameter "planes" likha hai, code me "scores" (D4). Upar wala code notes ke code description se banaya gaya hai.</p>
+<h3>Example — email validation</h3>
+<p>Copilot regex-based validator suggest karta hai. User ko edge cases khud test karne hain: empty string, missing @, invalid domain. Suggestion ko blindly mat lo — test karo.</p>
+<h2 id="ch4-chat">Copilot Chat — Ask, Edit, Agent</h2>
+<figure class="fig"><h4>Chat ke teen modes (Fig 4.5–4.7 recreation)</h4>
+<div class="flow">
+<div class="step"><b>Ask mode</b><br>Sawaal poochho, explain karwao. Files edit nahi karta. Example: function explain karo, file explain karo.</div>
+<div class="step"><b>Edit mode</b><br>Workspace ki files edit karta hai, diff dikhata hai, tum accept ya reject karo. Example: method add karo, function refactor karo.</div>
+<div class="step"><b>Agent mode</b><br>Plan banata hai, multiple files edit karta hai, terminal commands chalata hai, tests pass hone tak iterate karta hai. Example: feature end-to-end banao.</div>
+</div>
+<figcaption class="fig-cap">Fig 4.5 Ask mode chat, Fig 4.6 Edit mode diff, Fig 4.7 Agent mode plan aur execution, Fig 4.8 Copilot Edits multi-file edit — teenon modes ka flow upar dikhaya gaya hai.</figcaption></figure>
+<h2 id="ch4-parts">Chat participants aur variables</h2>
+<p><b>Participants</b> model ka context scope karte hain:</p>
+<div class="chips"><span>@workspace</span><span>@vscode</span><span>@terminal</span><span>@github</span></div>
+<ul>
+<li><b>@workspace</b> — poora workspace.</li>
+<li><b>@vscode</b> — VS Code commands.</li>
+<li><b>@terminal</b> — terminal.</li>
+<li><b>@github</b> — GitHub data.</li>
+</ul>
+<p><b>Variables</b> context ko prompt me pin karte hain:</p>
+<div class="chips"><span>#file</span><span>#selection</span><span>#editor</span><span>#terminalSelection</span></div>
+<ul>
+<li><b>#file</b> — ek file attach karo.</li>
+<li><b>#selection</b> — selected code.</li>
+<li><b>#editor</b> — open editor.</li>
+<li><b>#terminalSelection</b> — terminal output.</li>
+</ul>
+<p>Fig 4.9: chat participants aur variables ka UI.</p>
+<h3>Slash commands</h3>
+<div class="chips"><span>/explain</span><span>/fix</span><span>/tests</span><span>/doc</span><span>/optimize</span><span>/new</span><span>/search</span></div>
+<p>Har slash command chat ko ek canned intent deta hai — jaise /explain code samjhata hai, /fix bug fix karta hai, /tests tests likhta hai, /doc documentation likhta hai.</p>
+<h2 id="ch4-custom">Custom instructions aur prompt files</h2>
+<ul>
+<li><b>Custom instructions:</b> repo-wide instruction file jo Copilot ko project ke conventions batati hai — language, style, test framework. Ye repo ke saare chats par apply hoti hai.</li>
+<li><b>Prompt files:</b> reusable prompt templates jo repo me rakhe jate hain (<code>.github/prompts</code> folder me), chat me invoke kiye jate hain. Example: ek code-review prompt file.</li>
+</ul>
+<h3>Fig 4.10 — IDE feature table (exact data)</h3>
+<div class="tbl-wrap"><table>
+<tr><th>IDE</th><th>Inline suggestions</th><th>Chat</th><th>Agent mode</th></tr>
+<tr><td>VS Code</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Visual Studio</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>JetBrains</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+</table></div>
+<p class="fig-cap">Fig 4.10: table me saare Yes dikhaye gaye hain; Xcode is table me listed hi nahi hai — jabki Ch 1 ki Fig 1.5 me Xcode tha. Ye D3 discrepancy ka hissa hai.</p>
+<h2>Chapter 4 — Practical exercise</h2>
+<p>Ek function likho aur teenon modes try karo: pehle Ask mode me use explain karwao, phir Edit mode me ek method add karwao aur diff review karo, phir Agent mode me ek chhota feature end-to-end banwao. Ek custom instruction file banao aur ek prompt file <code>.github/prompts</code> me rakho.</p>
+<h2>Summary</h2>
+<p>Inline suggestions se shuru karo, Ask me jao, phir Edit, phir Agent. Clear context do — participants aur variables se. Har change review karo. Custom instructions aur prompt files se Copilot ko apne project ki aadat sikhao.</p>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-ch5" data-title="Ch 5 — Code se Aage" data-file="chapter_05" hidden>
+<h1><span class="num-chip">07</span> Ch 5 — Going Beyond Code: Debugging, Terminal, and Collaboration</h1>
+<p class="lede">Copilot sirf code likhne ke liye nahi — debugging, shell kaam, PRs aur reviews me bhi madad karta hai. Lekin result ki zimmedaari phir bhi user ki hi hai.</p>
+<h2 id="ch5-debug">Debugging with Copilot</h2>
+<p>Copilot Chat se error explain karwao, bug dhoondo, aur fix suggest karwao. Flow ye hai: breakpoint lagao, run karo, error ko chat me paste karo, Copilot se explanation aur fix lo, phir fix ke baad dobara test karo.</p>
+<p><b>Example — debugging:</b> ek function galat result return karta hai. Copilot logic error explain karta hai aur corrected version propose karta hai. Fix ke baad dobara test karo.</p>
+<p>Figures (description se): Fig 5.1 — VS Code me Copilot Chat ke saath function debug karna; Fig 5.2 — breakpoint aur error explanation; Fig 5.3 — suggested fix.</p>
+<h2 id="ch5-cli">Copilot in the terminal aur CLI</h2>
+<p>Terminal me Copilot command explain karta hai, command suggest karta hai, aur terminal output explain karta hai — terminal chat panel use karo.</p>
+<h3>CLI setup — 8 steps (book ke hisaab se)</h3>
+<ol>
+<li>GitHub CLI install karo.</li>
+<li>Copilot CLI extension install karo.</li>
+<li>Authenticate karo.</li>
+<li>Phir suggest/explain commands use karo.</li>
+</ol>
+<p class="fig-cap">Book me 8 numbered steps hain — sequence clear hai (CLI install → extension install → authenticate → use), lekin reader me step numbers inconsistent dikhte hain (duplicate/restarted markers). Ye D9 discrepancy hai — sequence yahan waise hi di gayi hai jaisi book me clear hai.</p>
+<h3>Example commands (short excerpts)</h3>
+<pre><code>gh auth login
+gh extension install github/gh-copilot
+gh copilot suggest
+gh copilot explain</code></pre>
+<p>Figures: Fig 5.4 — terminal me Copilot; Fig 5.5 — CLI suggest output; Fig 5.6 — CLI explain output.</p>
+<div class="warn"><b>Token warning:</b> book me ek personal access token (PAT) example truncated form me dikhaya gaya hai — <code>ghp_...</code>. Ye usable token nahi hai. Book warn karta hai ki tokens kabhi share mat karo. Yahan bhi koi token value nahi di gayi hai — sirf truncated form dikhaya gaya hai.</div>
+<h2 id="ch5-pr">PRs aur code review</h2>
+<ul>
+<li><b>PR description:</b> Copilot diff se PR description/summary generate karta hai.</li>
+<li><b>Code review:</b> Copilot PR par comment karta hai, issues flag karta hai, fixes suggest karta hai.</li>
+<li><b>Review flow:</b> Copilot changed files review karta hai, issues ko severity ke hisaab se list karta hai, aur "fix" suggestions deta hai — user har ek ko accept, edit ya dismiss karta hai.</li>
+</ul>
+<p>Figures: Fig 5.7 — PR summary generation; Fig 5.8 — code-review comments; Fig 5.9 — Autofix suggestion.</p>
+<h2>Chapter 5 — Practical exercise</h2>
+<p>Ek jaan-boojh kar galat function banao, use Copilot se debug karwao, aur fix ko test se verify karo. Phir terminal me ek command explain karwao, aur CLI se <code>gh copilot suggest</code> chala kar dekho. Aakhir me ek PR par Copilot code review chalao aur har suggestion ko accept/edit/dismiss karo.</p>
+<h2>Summary</h2>
+<p>Copilot code likhne se aage bhi kaam aata hai — debugging, shell work, PRs aur reviews. Lekin har output ka owner tum hi ho: fix ko test karo, suggestion ko review karo, token ko share mat karo.</p>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-ch6" data-title="Ch 6 — GitHub.com Collaboration" data-file="chapter_06" hidden>
+<h1><span class="num-chip">08</span> Ch 6 — Collaborating with Copilot on GitHub.com</h1>
+<p class="lede">GitHub.com par Copilot collaborator ban jata hai — issues, PRs, reviews aur coding agent IDE workflow ko aage badhate hain.</p>
+<h2>Copilot Chat on GitHub.com</h2>
+<p>Repo me chat karo — code, files aur history ke baare me poochho. Example: "How does authentication work in this repo?" Fig 6.1 — GitHub.com par Chat; Fig 6.2 — repo question aur answer.</p>
+<h2 id="ch6-issues">Copilot for issues</h2>
+<p>Copilot issue ko summarize karta hai, fix suggest karta hai, aur plan draft kar sakta hai. Coding se pehle issue chat se requirements clarify karo.</p>
+<p>Fig 6.3 — issue summary; Fig 6.4 — issue plan.</p>
+<h2>PRs</h2>
+<p>Copilot PR summary generate karta hai, diff explain karta hai, aur review me madad karta hai. PR description changed files se generate hoti hai. Fig 6.5 — PR summary; Fig 6.6 — PR diff explanation.</p>
+<h2>Code review</h2>
+<p>Copilot PR review karta hai, issues par comment karta hai, fixes suggest karta hai. Review comments PR me inline dikhte hain. Fig 6.7 — code-review comment; Fig 6.8 — review summary.</p>
+<h2 id="ch6-agent">Copilot coding agent</h2>
+<figure class="fig"><h4>Coding agent ka flow (Fig 6.9–6.12 recreation)</h4>
+<div class="flow">
+<div class="step"><b>1. Assign</b><br>Issue ko Copilot ko assign karo (ya issue me @copilot likho)</div><span class="arr">→</span>
+<div class="step"><b>2. Branch</b><br>Copilot branch banata hai</div><span class="arr">→</span>
+<div class="step"><b>3. Implement</b><br>Change implement karta hai</div><span class="arr">→</span>
+<div class="step"><b>4. Tests</b><br>Tests chalata hai</div><span class="arr">→</span>
+<div class="step"><b>5. PR</b><br>PR kholta hai — tum review karo</div>
+</div>
+<figcaption class="fig-cap">Fig 6.9 issue assign karna, Fig 6.10 coding-agent PR, Fig 6.11 agent session progress, Fig 6.12 agent branch aur commits.</figcaption></figure>
+<h3>Session kaise dekho</h3>
+<p>Agent session kholo — plan, changed files, test results aur PR dekho. Fig 6.13–6.20: agent session views, PR creation, test results aur final PR. (Fig 6.19/6.20 session-view figures hain — inki numbering par discrepancy hai, D6 dekho.)</p>
+<div class="warn"><b>Discrepancy D6:</b> "Viewing a session" wala text Figure 6.19 cite karta hai, lekin uske baad wali image ka caption Figure 6.20 hai. Dono values yahan waise hi rakhi gayi hain.</div>
+<h2 id="ch6-spaces">Copilot Spaces</h2>
+<p>Copilot Spaces ek shared space hai jahan Copilot ko kisi repo/topic par context hota hai. Wahan sawaal poochho, code generate karwao, aur space ko team ke saath share karo. Fig 6.21 — Copilot Spaces overview; Fig 6.22 — Spaces chat. (Spaces beta me hai — Ch 1 me bhi yehi likha hai.)</p>
+<h2>Chapter 6 — Practical exercise</h2>
+<p>Ek repo me Copilot Chat se poochho ki authentication kaise kaam karta hai. Ek issue ko summarize karwao aur plan draft karwao. Phir ek chhota issue coding agent ko assign karo aur uske khole hue PR ko review karo — plan, files, test results sab check karo.</p>
+<h2>Summary</h2>
+<p>GitHub.com par Copilot sirf assistant nahi, collaborator hai: issues summarize karta hai, PRs likhta hai, reviews karta hai, aur coding agent poora change karke PR khol deta hai. Review tumhara kaam hai — agent ka PR bhi bina padhe merge mat karo.</p>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-ch7" data-title="Ch 7 — MCP" data-file="chapter_07" hidden>
+<h1><span class="num-chip">09</span> Ch 7 — Extending GitHub Copilot with the Model Context Protocol (MCP)</h1>
+<p class="lede">MCP Copilot ko code assistant se connected assistant bana deta hai — bahar ke tools aur data se standard tareeke se judna.</p>
+<h2 id="ch7-kya">MCP kya hai</h2>
+<p>Model Context Protocol ek protocol hai jo Copilot (aur doosre AI tools) ko external tools aur data sources se ek standard interface ke through connect karne deta hai. Book me iska analogy hai — "universal plug" / USB-C jaisa: ek hi plug har device se jud jata hai.</p>
+<figure class="fig"><h4>Fig 7.1 — MCP architecture (recreation)</h4>
+<div class="flow">
+<div class="step"><b>Client</b><br>Copilot — jo poochhta hai</div><span class="arr">↔</span>
+<div class="step"><b>Server</b><br>jo tools/data deta hai</div>
+</div>
+<div class="flow" style="margin-top:8px">
+<div class="step"><b>Tools</b><br>functions — jaise "issue list karo"</div>
+<div class="step"><b>Resources</b><br>data — jaise repo files</div>
+<div class="step"><b>Prompts</b><br>reusable prompt templates</div>
+</div>
+<figcaption class="fig-cap">Fig 7.1 MCP architecture — client, server, tools, resources, prompts; Fig 7.2 MCP client-server flow; Fig 7.3 tools/resources/prompts diagram.</figcaption></figure>
+<h2>MCP kaise kaam karta hai</h2>
+<p>Ek MCP server teen cheezein expose karta hai: <b>tools</b> (functions), <b>resources</b> (data) aur <b>prompts</b>. Client (Copilot) unhe discover karta hai aur call karta hai. Matlab Copilot sirf apne training data tak limited nahi rehta — live tools aur data se jud jata hai.</p>
+<h2>VS Code me MCP setup</h2>
+<p>Settings me MCP server add karo (JSON config), command, arguments aur environment variables specify karo, phir restart/reload karke server load karo. Fig 7.4 — VS Code me server registration.</p>
+<p><b>Example config (short excerpt, paraphrase):</b> ek JSON block jisme <code>mcp</code>, <code>servers</code>, ek server name, <code>command: npx</code> aur server package ka naam hota hai.</p>
+<pre><code>{
+  "mcp": {
+    "servers": {
+      "my-server": {
+        "command": "npx",
+        "args": ["-y", "server-package-name"]
+      }
+    }
+  }
+}</code></pre>
+<h2 id="ch7-servers">GitHub MCP server</h2>
+<p>GitHub tools expose karta hai — repos list karo, issues, PRs, code search karo. Example: Copilot se kaho ki kisi repo ke open issues list kare — server ke through. Fig 7.5 — GitHub MCP server tools; Fig 7.6 — server ke through repo ke baare me poochhna.</p>
+<h2>Jira MCP server</h2>
+<p>Jira tools expose karta hai — issues list karo, issues create karo, status update karo. Example: Copilot se kaho ki sprint ke Jira tickets dikhaye. Fig 7.7 — Jira MCP server setup; Fig 7.8 — Jira query result.</p>
+<h2 id="ch7-apna">Apna MCP server banao</h2>
+<p>Server ek chhota program hota hai (Node.js example) jo MCP protocol implement karta hai, ek ya zyada tools expose karta hai, aur VS Code me register hota hai.</p>
+<p><b>Example — apna server:</b> ek tool jo greeting return karta hai / ek data lookup karta hai. Code step-by-step describe hai: tool define karo, request handle karo, result return karo, server register karo. Fig 7.9 — custom server VS Code me; Fig 7.10 — custom tool result.</p>
+<div class="warn"><b>Discrepancy D7:</b> Ch 7 ki summary me "Modern Context Protocol" likha hai, jabki chapter title aur poori book me "Model Context Protocol (MCP)" hai. Sahi naam Model Context Protocol hai — summary wala naam yahan sirf discrepancy ke roop me record kiya gaya hai.</div>
+<h2>Chapter 7 — Practical exercise</h2>
+<p>VS Code me GitHub MCP server add karo aur Copilot se ek repo ke open issues list karwao. Phir ek chhota custom server banao jo ek simple tool expose kare, use register karo, aur Copilot se us tool ko call karwao.</p>
+<h2>Summary</h2>
+<p>MCP Copilot ko code assistant se connected assistant bana deta hai. Pehle official servers use karo, phir apna banao. Server = tools + resources + prompts; client discover karke call karta hai.</p>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-ch8" data-title="Ch 8 — Learning Curve" data-file="chapter_08" hidden>
+<h1><span class="num-chip">10</span> Ch 8 — Navigating the GitHub Copilot Learning Curve</h1>
+<p class="lede">Copilot seekhne me ek curve hoti hai — instant mastery nahi milti. Chaar stages se guzro, jaan-boojh kar, aur doosron ko bhi saath le chalo.</p>
+<h2 id="ch8-stages">Chaar stages</h2>
+<figure class="fig"><h4>Fig 8.1 — Learning-curve diagram (recreation)</h4>
+<div class="flow">
+<div class="step"><b>Stage 1</b><br>Skeptic</div><span class="arr">→</span>
+<div class="step"><b>Stage 2</b><br>Explorer</div><span class="arr">→</span>
+<div class="step"><b>Stage 3</b><br>Practitioner</div><span class="arr">→</span>
+<div class="step"><b>Stage 4</b><br>Champion</div>
+</div>
+<figcaption class="fig-cap">Fig 8.1: stages time ke saath aage badhte hain — pehle doubt, phir experiment, phir daily use, phir doosron ki madad.</figcaption></figure>
+<div class="tbl-wrap"><table>
+<tr><th>Stage</th><th>Kaise pehchano</th><th>Salaah</th></tr>
+<tr><td>1 — Skeptic</td><td>AI par doubt, kam try karta hai</td><td>Chhota, safe task try karo aur output review karo</td></tr>
+<tr><td>2 — Explorer</td><td>Chat, inline suggestions, alag prompts try karta hai</td><td>Prompt journal rakho, jo kaam kare use share karo</td></tr>
+<tr><td>3 — Practitioner</td><td>Copilot daily use karta hai, workflow me integrate karta hai</td><td>Custom instructions aur prompt files banao</td></tr>
+<tr><td>4 — Champion</td><td>Doosron ki madad karta hai, patterns share karta hai, adoption badhata hai</td><td>Impact measure karo aur share karo</td></tr>
+</table></div>
+<p class="fig-cap">Fig 8.2: stage characteristics table — upar wali table usi ka data hai.</p>
+<h3>Stage 1 — Skeptic</h3>
+<p>Quality, security aur job impact ki chinta. Salaah: chhota, safe task try karo aur output review karo.</p>
+<h3>Stage 2 — Explorer</h3>
+<p>Chat, inline suggestions, alag-alag prompts try karta hai. Salaah: prompt journal rakho, jo kaam kare use share karo.</p>
+<h3>Stage 3 — Practitioner</h3>
+<p>Coding, tests, docs aur debugging — sab me Copilot use karta hai. Salaah: custom instructions aur prompt files banao.</p>
+<h3>Stage 4 — Champion</h3>
+<p>Mentor karta hai, demos chalata hai, internal guides likhta hai. Salaah: impact measure karo aur share karo. Fig 8.3 — Champion activities.</p>
+<h2>Success kaise measure karo</h2>
+<p>Acceptance rate, time saved, PR cycle time, developer satisfaction. Before/after track karo — sirf usage counts nahi. Fig 8.4 ek CSV example hai (Copilot usage/metrics ki spreadsheet) — values sirf image me hain, text me transcribe nahi hui, isliye yahan koi number invent nahi kiya gaya.</p>
+<h2 id="ch8-pitfalls">Aam galtiyan (common pitfalls)</h2>
+<ul>
+<li>Output par over-trust karna.</li>
+<li>Vague prompts likhna.</li>
+<li>Review na karna.</li>
+<li>Har cheez ke liye Copilot use karna.</li>
+<li>Ek kharab suggestion ke baad haar maan lena.</li>
+</ul>
+<h2>Chapter 8 — Practical exercise</h2>
+<p>Khud ko honestly rate karo — tum kis stage par ho? Ek prompt journal shuru karo: ek hafte tak har achha prompt aur uska result likho. Phir ek stage aage badhne ka ek concrete step likho.</p>
+<h2>Summary</h2>
+<p>Curve expect karo, instant mastery nahi. Stages se jaan-boojh kar guzro, success ko before/after se measure karo, pitfalls se bacho, aur doosron ko bhi aage badhne me madad karo.</p>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-ch9" data-title="Ch 9 — Internal Community" data-file="chapter_09" hidden>
+<h1><span class="num-chip">11</span> Ch 9 — Building an Internal GitHub Copilot Community</h1>
+<p class="lede">Akele Copilot use karna ek baat hai — poori team ki capability banana doosri. Community individual use ko team capability me badal deti hai.</p>
+<h2>Community kyun banani hai</h2>
+<p>Community knowledge phailati hai, duplicate learning kam karti hai, aur initial rollout ke baad adoption ko sustain karti hai.</p>
+<h2>Shuru kaise karo</h2>
+<p>Champions dhoondo, leadership ka support lo, ek channel/space banao, cadence set karo (weekly ya bi-weekly), aur chhote se shuru karo.</p>
+<h2 id="ch9-roles">Community roles</h2>
+<figure class="fig"><h4>Fig 9.1 / 9.2 — Community structure aur roles (recreation)</h4>
+<div class="flow">
+<div class="step"><b>Champion</b><br>lead karta hai</div>
+<div class="step"><b>Mentor</b><br>madad karta hai</div>
+<div class="step"><b>Contributor</b><br>share karta hai</div>
+<div class="step"><b>Learner</b><br>sawaal poochhta hai</div>
+</div>
+<figcaption class="fig-cap">Fig 9.1 community structure, Fig 9.2 roles diagram — har role ki alag responsibilities hain.</figcaption></figure>
+<h2 id="ch9-activities">Activities aur events</h2>
+<p>Demos, prompt-sharing sessions, hackathons, office hours, lunch-and-learns, code-review clinics, show-and-tell. Fig 9.3 — activity calendar.</p>
+<h3>Fig 9.4 — Dos and Don'ts (8 rows, exact data)</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Do</th><th>Don't</th></tr>
+<tr><td>Share prompts</td><td>Hoard tips (tips chhupao mat)</td></tr>
+<tr><td>Review output</td><td>Blindly accept (bina dekhe accept mat karo)</td></tr>
+<tr><td>Give feedback</td><td>Criticise people (logon ki burai mat karo)</td></tr>
+<tr><td>Include beginners</td><td>Make it expert-only (sirf experts ke liye mat banao)</td></tr>
+<tr><td>Measure</td><td>Chase vanity metrics (dikhawe wale metrics ke peeche mat bhaago)</td></tr>
+<tr><td>Celebrate wins</td><td>Punish mistakes (galti par saza mat do)</td></tr>
+<tr><td>Keep it voluntary</td><td>Mandate attendance (attendance force mat karo)</td></tr>
+<tr><td>Document</td><td>Let knowledge stay in chat (knowledge chat me hi mat rehne do)</td></tr>
+</table></div>
+<h2>Community success kaise measure karo</h2>
+<p>Attendance, active members, prompts shared, time saved, satisfaction. Har quarter review karo aur adjust karo. Fig 9.5 — community metrics dashboard (colour figure; print greyscale hai, colour PDF available hai); Fig 9.6 — engagement chart (same colour note).</p>
+<h2>Aam challenges aur fixes</h2>
+<div class="tbl-wrap"><table>
+<tr><th>Challenge</th><th>Fix</th></tr>
+<tr><td>Low engagement</td><td>Short sessions, visible wins</td></tr>
+<tr><td>Time pressure</td><td>Short sessions</td></tr>
+<tr><td>Scepticism</td><td>Visible wins, leadership backing</td></tr>
+<tr><td>Knowledge silos</td><td>Rotating hosts, document karo</td></tr>
+</table></div>
+<h2>Chapter 9 — Practical exercise</h2>
+<p>Apni team me 2–3 champions pehchano, ek channel banao, aur pehli session ka agenda likho: ek demo, ek prompt-sharing round, aur ek Q&amp;A. Pehli session ke baad attendance aur satisfaction note karo.</p>
+<h2>Summary</h2>
+<p>Community individual Copilot use ko team capability me badalti hai. Chhote se shuru karo, consistent raho, measure karo, adapt karo.</p>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-ch10" data-title="Ch 10 — Narrative Badlo" data-file="chapter_10" hidden>
+<h1><span class="num-chip">12</span> Ch 10 — Changing the Narrative: Reframing Engineering with AI</h1>
+<p class="lede">Kahani badlo — "AI developers ko replace karega" se "AI developers ko amplify karta hai" tak. Kahani badlegi to use bhi badlega.</p>
+<h2 id="ch10-narrative">Narrative problem</h2>
+<p>AI ko aksar do tarah se frame kiya jata hai: developers ko replace karne wala, ya shortcut. Is framing se darr, resistance aur galat use paida hota hai.</p>
+<figure class="fig"><h4>Fig 10.1 — Old vs new narrative (recreation)</h4>
+<div class="two">
+<div style="background:#2b1414;border:1px solid #6b2a2a;border-radius:10px;padding:12px"><b>Purani kahani</b><ul><li>AI developers ko replace karega</li><li>AI ek shortcut hai</li><li>Result: darr aur resistance</li></ul></div>
+<div style="background:#16240a;border:1px solid var(--lime-strong);border-radius:10px;padding:12px"><b>Nayi kahani</b><ul><li>AI thinking partner hai, amplifier hai</li><li>Kaam typing se design/review/architecture ki taraf shift hota hai</li><li>Result: behtar engineering</li></ul></div>
+</div>
+<figcaption class="fig-cap">Fig 10.1: purani vs nayi kahani — reframing ka matlab hai kaam ko dobara define karna, sirf tool badalna nahi.</figcaption></figure>
+<h2>Reframing — kaam kya badalta hai</h2>
+<figure class="fig"><h4>Fig 10.2 — Developer time shift (recreation)</h4>
+<div class="bars">
+<div>Typing code: <b>kam</b><div class="bar b2" style="width:30%"></div></div>
+<div>Design aur review: <b>zyada</b><div class="bar" style="width:85%"></div></div>
+<div>Architecture aur problem-solving: <b>zyada</b><div class="bar" style="width:80%"></div></div>
+</div>
+<figcaption class="fig-cap">Fig 10.2: developer time shift — kam typing, zyada design/review. (Bars direction dikhate hain; exact percentages notes me nahi the.)</figcaption></figure>
+<h2 id="ch10-ethics">Ethics aur AI</h2>
+<ul>
+<li>Training data me bias ho sakta hai — dhyaan rakho.</li>
+<li>Code/data ki privacy ka khayal rakho.</li>
+<li>Output ki accountability tumhari hai.</li>
+<li>AI use ke baare me transparency rakho — jahan required ho, AI assistance disclose karo.</li>
+</ul>
+<p>Fig 10.3 — ethics checklist.</p>
+<h2>DevOps as foundation</h2>
+<p>Version control, CI/CD, automated tests, observability aur security — ye prerequisites hain. AI ek achhi pipeline ko bhi amplify karta hai aur kharab pipeline ko bhi. Pehle base mazboot karo, phir AI lagao.</p>
+<h2>SDLC with AI — har stage par touchpoint</h2>
+<p>Copilot har SDLC stage par chhoota hai: requirements, design, coding, testing, deployment, operations, maintenance.</p>
+<h3>Fig 10.5 — SDLC stage vs Copilot touchpoint (exact data)</h3>
+<div class="tbl-wrap"><table>
+<tr><th>SDLC stage</th><th>Copilot touchpoint</th></tr>
+<tr><td>Requirements</td><td>Summarise / clarify</td></tr>
+<tr><td>Design</td><td>Explore options</td></tr>
+<tr><td>Coding</td><td>Suggest / complete</td></tr>
+<tr><td>Testing</td><td>Generate tests</td></tr>
+<tr><td>Deployment</td><td>Explain pipelines</td></tr>
+<tr><td>Operations</td><td>Explain logs / incidents</td></tr>
+<tr><td>Maintenance</td><td>Refactor / document</td></tr>
+</table></div>
+<div class="warn"><b>Discrepancy D8:</b> text me is table ke liye Figure 10.4 cite kiya gaya hai, lekin table ka caption Figure 10.5 hai — aur dono captions ka title same hai ("Touchpoints..."). Dono values yahan waise hi rakhi gayi hain.</div>
+<h2>Naya tareeka kaise measure karo</h2>
+<p>Lead time, deployment frequency, change-failure rate, time to restore, developer experience. DORA-style metrics use karo — sirf Copilot acceptance rate nahi.</p>
+<h2>Chapter 10 — Practical exercise</h2>
+<p>Apni team ki AI ke baare me kahani likho: kaunsi purani framing use hoti hai? Use nayi framing me dobara likho. Phir ek SDLC stage chuno aur likho ki Copilot wahan kaise madad karta hai — aur kaunsa DORA metric use badlega.</p>
+<h2>Summary</h2>
+<p>Kahani badlo: "AI replaces developers" se "AI amplifies developers" tak. Ethics aur DevOps discipline base hai — uske bina AI sirf tez galtiyan karega.</p>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-ch11" data-title="Ch 11 — Exclusive Benefits" data-file="chapter_11" hidden>
+<h1><span class="num-chip">13</span> Ch 11 — Unlock Your Exclusive Benefits</h1>
+<p class="lede">Ye technical chapter nahi hai — ye ek publisher benefit chapter hai. Reader ko book ke saath milne wale extra resources kaise unlock karne hain, ye bataya gaya hai.</p>
+<h2>Kya milta hai</h2>
+<ul>
+<li>Book ka code bundle.</li>
+<li>Colour images PDF.</li>
+<li>Doosre Packt resources.</li>
+</ul>
+<h2>Redeem kaise karo</h2>
+<p>Packt site ke through redeem karo — book ka code use karke (instructions chapter me di hain). Figure me Packt benefits page dikhaya gaya hai. Ye chapter reader me "Chapter_11" file ke roop me numbered hai.</p>
+<h2>Chapter 11 — Practical exercise</h2>
+<p>Book ka code bundle aur colour images PDF redeem karo aur apne notes ke saath rakho — aage ke chapters ke figures colour me dekhna samajhne me madad karta hai.</p>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-other-books" data-title="Other Books aur Index" data-file="other_books_index" hidden>
+<h1><span class="num-chip">14</span> Other Books You May Enjoy + Index (sample)</h1>
+<h2>Doosri books — sirf do listed hain</h2>
+<p>Book ke end me sirf <b>do</b> books listed hain. Har entry me title, publisher, year aur chhota description hai.</p>
+<div class="tbl-wrap"><table>
+<tr><th>#</th><th>Title</th><th>Publisher</th><th>ISBNs (us book ke, is book ke nahi)</th></tr>
+<tr><td>1</td><td>Django 5 By Example, 5th edition</td><td>Packt</td><td>978-1-83546-674-9 (eBook 978-1-83546-675-6)</td></tr>
+<tr><td>2</td><td>Responsive Web Design with HTML5 and CSS, 4th edition</td><td>Packt</td><td>978-1-83546-544-5 (eBook 978-1-83546-545-2)</td></tr>
+</table></div>
+<div class="warn"><b>Zaroori:</b> upar wale ISBNs Django aur Responsive Web Design wali books ke hain — The GitHub Copilot Handbook ke nahi. Is book ka ek hi printed ISBN hai: 978-1-80611-663-8 (Home section dekho).</div>
+<h2>Index — sample (A–W)</h2>
+<p>Index alphabetical hai, A se W tak — X, Y ya Z ki koi entries nahi dikhti; aakhri entry "wikis" hai (W ke under). Index print book me page/chapter references ke saath term index hai; reader version me terms bina page numbers ke dikhte hain.</p>
+<p>Coverage by letter (headwords, condensed):</p>
+<ul>
+<li><b>A</b> — acceptance rate, agent mode, AI, API</li>
+<li><b>B</b> — Business plan, branching</li>
+<li><b>C</b> — chat, CLI, code review, coding agent, Copilot Spaces, custom instructions</li>
+<li><b>D</b> — debugging, DORA</li>
+<li><b>E</b> — Eclipse, Edit mode, Enterprise plan</li>
+<li><b>F</b> — Free plan</li>
+<li><b>G</b> — generative AI, GitHub CLI, GitHub.com</li>
+<li><b>H</b> — hallucination</li>
+<li><b>I</b> — IDE, inline suggestions, issues</li>
+<li><b>J</b> — JetBrains, Jira MCP</li>
+<li><b>L</b> — learning curve, LLM</li>
+<li><b>M</b> — MCP, model choice, Model Context Protocol</li>
+<li><b>N</b> — Next Edit Suggestions</li>
+<li><b>O</b> — organisations</li>
+<li><b>P</b> — plans, premium requests, prompt engineering, prompt files, PRs</li>
+<li><b>R</b> — responsible AI</li>
+<li><b>S</b> — security, SLM, Spaces</li>
+<li><b>T</b> — tokens, training</li>
+<li><b>V</b> — variables, VS Code, Visual Studio</li>
+<li><b>W</b> — wikis</li>
+</ul>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-labs" data-title="Labs" data-file="labs" hidden>
+<h1><span class="num-chip">15</span> Labs — haath se karke seekho</h1>
+<p class="lede">8 interactive labs. Har lab is book ke ek concept par hai — numbers aur rules sirf notes se liye gaye hain.</p>
+
+<div class="lab" id="lab1"><h3>Lab 1 — Plan Chunav Calculator</h3>
+<p>Apni team size aur monthly premium requests likho — kaunsa plan sabse sasta padta hai?</p>
+<label>Team members (1 = solo): <input id="lab1-team" type="number" value="1" min="1"></label>
+<label>Monthly premium requests (total): <input id="lab1-req" type="number" value="200" min="0"></label>
+<button onclick="lab1Calc()">Plan chuno</button>
+<div class="out" id="lab1-out">Result yahan aayega.</div></div>
+
+<div class="lab" id="lab2"><h3>Lab 2 — Token Estimator + Next-Token Demo</h3>
+<p>Koi text likho — rough token count dekho. Phir "The trees in the forest are..." ke baad agla word choose karo.</p>
+<label>Text: <textarea id="lab2-text" rows="2">The trees in the forest are green and tall</textarea></label>
+<button onclick="lab2Tokens()">Token gino</button>
+<div class="out" id="lab2-out">Result yahan aayega.</div>
+<p style="margin-top:10px">"The trees in the forest are..." — agla word kaunsa?</p>
+<button onclick="lab2Next('green')">green</button>
+<button onclick="lab2Next('tall')">tall</button>
+<button onclick="lab2Next('singing')">singing</button>
+<div class="out" id="lab2-next">Apna guess dabao.</div></div>
+
+<div class="lab" id="lab3"><h3>Lab 3 — Prompt Scorer (Context / Specific / Iterations)</h3>
+<p>Apna prompt likho — scorer batayega ki context, specific aur iterations me se kya missing hai.</p>
+<label>Prompt: <textarea id="lab3-text" rows="3">Write a function to sort a list</textarea></label>
+<button onclick="lab3Score()">Score karo</button>
+<div class="out" id="lab3-out">Result yahan aayega.</div></div>
+
+<div class="lab" id="lab4"><h3>Lab 4 — calculateAverageRange (book ka example)</h3>
+<p>Scores comma se likho — average aur range (max − min) nikaalo, bilkul book ke example jaisa.</p>
+<label>Scores: <input id="lab4-scores" type="text" value="72, 85, 90, 68, 95"></label>
+<button onclick="lab4Calc()">Average + Range nikaalo</button>
+<div class="out" id="lab4-out">Result yahan aayega.</div></div>
+
+<div class="lab" id="lab5"><h3>Lab 5 — CLI Command Builder</h3>
+<p>Kaam chuno — sahi <code>gh copilot</code> command ban jayegi.</p>
+<label>Kaam: <select id="lab5-task"><option value="suggest">Suggest a command</option><option value="explain">Explain a command</option></select></label>
+<label>Command jo samajhna/suggest karwana hai: <input id="lab5-cmd" type="text" value="git log --oneline -10"></label>
+<button onclick="lab5Build()">Command banao</button>
+<div class="out" id="lab5-out">Result yahan aayega.</div>
+<p class="fig-cap">Setup yaad rakho: pehle GitHub CLI, phir <code>gh extension install github/gh-copilot</code>, phir <code>gh auth login</code>.</p></div>
+
+<div class="lab" id="lab6"><h3>Lab 6 — MCP Server Config Generator</h3>
+<p>Server details bharo — VS Code ke liye JSON config ban jayegi.</p>
+<label>Server name: <input id="lab6-name" type="text" value="github-server"></label>
+<label>Command: <input id="lab6-cmd" type="text" value="npx"></label>
+<label>Package / args: <input id="lab6-args" type="text" value="-y @modelcontextprotocol/server-github"></label>
+<button onclick="lab6Gen()">JSON banao</button>
+<div class="out" id="lab6-out">Result yahan aayega.</div></div>
+
+<div class="lab" id="lab7"><h3>Lab 7 — Learning-Curve Stage Quiz</h3>
+<p>4 sawaal — tum kis stage par ho? (Skeptic / Explorer / Practitioner / Champion)</p>
+<p>1. Copilot daily use karte ho? <select id="lab7-q1"><option value="0">Kabhi nahi / doubt hai</option><option value="1">Kabhi-kabhi try karta hoon</option><option value="2">Roz use karta hoon</option><option value="3">Roz + doosron ko sikhata hoon</option></select></p>
+<p>2. Prompt journal rakhte ho? <select id="lab7-q2"><option value="0">Nahi</option><option value="1">Kabhi-kabhi likhta hoon</option><option value="2">Haan, regular</option><option value="3">Haan, aur share bhi karta hoon</option></select></p>
+<p>3. Custom instructions / prompt files banaye hain? <select id="lab7-q3"><option value="0">Nahi, pata bhi nahi</option><option value="1">Suna hai, try nahi kiya</option><option value="2">Haan, banaye hain</option><option value="3">Haan, team ke liye banaye hain</option></select></p>
+<p>4. Team me Copilot adoption drive karte ho? <select id="lab7-q4"><option value="0">Nahi</option><option value="1">Apne liye hi use karta hoon</option><option value="2">Kabhi-kabhi demo deta hoon</option><option value="3">Haan — demos, guides, mentoring</option></select></p>
+<button onclick="lab7Quiz()">Mera stage batao</button>
+<div class="out" id="lab7-out">Result yahan aayega.</div></div>
+
+<div class="lab" id="lab8"><h3>Lab 8 — SDLC Touchpoint Matcher</h3>
+<p>Har SDLC stage ke liye sahi Copilot touchpoint chuno — score dekho.</p>
+<p>Requirements: <select id="lab8-q1"><option value="">— chuno —</option><option value="a">Summarise / clarify</option><option value="b">Suggest / complete</option><option value="c">Generate tests</option></select></p>
+<p>Coding: <select id="lab8-q2"><option value="">— chuno —</option><option value="a">Explain pipelines</option><option value="b">Suggest / complete</option><option value="c">Explore options</option></select></p>
+<p>Testing: <select id="lab8-q3"><option value="">— chuno —</option><option value="a">Generate tests</option><option value="b">Refactor / document</option><option value="c">Explain logs / incidents</option></select></p>
+<p>Deployment: <select id="lab8-q4"><option value="">— chuno —</option><option value="a">Explain pipelines</option><option value="b">Summarise / clarify</option><option value="c">Explore options</option></select></p>
+<p>Maintenance: <select id="lab8-q5"><option value="">— chuno —</option><option value="a">Refactor / document</option><option value="b">Generate tests</option><option value="c">Suggest / complete</option></select></p>
+<button onclick="lab8Match()">Score dekho</button>
+<div class="out" id="lab8-out">Result yahan aayega.</div></div>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-faqs" data-title="FAQs" data-file="faqs" hidden>
+<h1><span class="num-chip">16</span> FAQs — 36 sawaal</h1>
+<p class="lede">Book ke baare me sabse zyada poochhe jaane wale sawaal — har jawaab notes se liya gaya hai.</p>
+<div class="faq-list">
+<details class="faq"><summary><span class="faq-num">Q1</span><span class="faq-q">GitHub Copilot kya hai?</span></summary><div class="faq-a">Ek AI pair programmer jo editor ke andar rehta hai — code suggest karta hai, sawaalon ke jawaab deta hai, aur code review karta hai. Sirf autocomplete nahi, poore SDLC me kaam aata hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q2</span><span class="faq-q">Copilot kab launch hua tha?</span></summary><div class="faq-a">Preview June 2021 me, general availability June 2022 me, aur Copilot Chat GA Dec 2023 me hua. Shuru me OpenAI Codex use hota tha, baad me GPT-4 family ke models aaye.</div></details>
+<details class="faq"><summary><span class="faq-num">Q3</span><span class="faq-q">Kitne organizations Copilot use karte hain?</span></summary><div class="faq-a">400,000 se zyada organizations — book me ye number Ch 1 me diya gaya hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q4</span><span class="faq-q">Ghost text kya hota hai?</span></summary><div class="faq-a">Jab tum type karte ho to Copilot grey text me suggestion dikhata hai. Tab se accept karo, Esc se reject karo. Ye Fig 1.1 me dikhaya gaya hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q5</span><span class="faq-q">Chat ke teen modes kaunse hain?</span></summary><div class="faq-a">Ask mode (sawaal poochho, files edit nahi karta), Edit mode (files edit karta hai, diff dikhata hai), Agent mode (plan banakar multi-step tasks execute karta hai, tests pass hone tak iterate karta hai).</div></details>
+<details class="faq"><summary><span class="faq-num">Q6</span><span class="faq-q">Inline chat kya hai?</span></summary><div class="faq-a">Code ke upar hi khulne wala chat box — file chhode bina usi jagah sawaal poochho ya change karwao.</div></details>
+<details class="faq"><summary><span class="faq-num">Q7</span><span class="faq-q">Next Edit Suggestions kya karte hain?</span></summary><div class="faq-a">Ek change ke baad agla edit predict karte hain — tumhare workflow ko aage dekh kar suggest karte hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q8</span><span class="faq-q">Generative AI ka matlab kya hai?</span></summary><div class="faq-a">Training data ke patterns se naya content banana — text, code, images. Ye fact nahi batata; ye agla token predict karta hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q9</span><span class="faq-q">Token kya hote hain?</span></summary><div class="faq-a">Text ki chhoti units — words ya sub-words. Token count se cost aur context limit decide hoti hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q10</span><span class="faq-q">GPT-3 me kitne parameters hain?</span></summary><div class="faq-a">175 billion parameters — book me ye scale ka example hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q11</span><span class="faq-q">Ek bade model ko train karne me kitna kharcha aata hai?</span></summary><div class="faq-a">Book ke hisaab se $1–100 million.</div></details>
+<details class="faq"><summary><span class="faq-num">Q12</span><span class="faq-q">Prompt engineering ke 3 steps kya hain?</span></summary><div class="faq-a">Context (background do), Specific (exact batao kya chahiye), Iterations (prompt aur output dono par iterate karo).</div></details>
+<details class="faq"><summary><span class="faq-num">Q13</span><span class="faq-q">LLM aur SLM me kya farq hai?</span></summary><div class="faq-a">LLM bade aur zyada capable hote hain lekin slow aur mehenge; SLM chhote, tez aur saste hote hain — specific tasks ke liye achhe. Model choice capability vs speed/cost ka trade-off hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q14</span><span class="faq-q">Copilot Free plan me kya milta hai?</span></summary><div class="faq-a">2,000 code completions/month, 50 chat messages/month, 50 premium requests/month. VS Code aur GitHub.com me chalta hai. Price $0.</div></details>
+<details class="faq"><summary><span class="faq-num">Q15</span><span class="faq-q">Copilot Pro kitne ka hai aur kya deta hai?</span></summary><div class="faq-a">$10/month. Text ke hisaab se unlimited completions, 300 premium requests/month, model choice, Copilot in CLI aur Copilot code review.</div></details>
+<details class="faq"><summary><span class="faq-num">Q16</span><span class="faq-q">Pro+ aur Business me kya farq hai?</span></summary><div class="faq-a">Dono $19/month hain. Pro+ individual hai — 1,500 premium requests aur premium model choice. Business organizations ke liye hai — 300 premium requests, policy controls aur knowledge bases, lekin premium model choice nahi (Fig 3.2).</div></details>
+<details class="faq"><summary><span class="faq-num">Q17</span><span class="faq-q">Premium requests kya hote hain?</span></summary><div class="faq-a">Premium models ko ki gayi requests monthly premium quota se kat-ti hain; standard models nahi kat-te. Quota har month reset hota hai, extra requests khareede ja sakte hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q18</span><span class="faq-q">Copilot Enterprise kitne ka hai?</span></summary><div class="faq-a">$39/user/month — 1,000 premium requests, model choice, CLI, code review, policy controls, knowledge bases aur GitHub.com par Copilot Chat.</div></details>
+<details class="faq"><summary><span class="faq-num">Q19</span><span class="faq-q">Chat participants kya hote hain?</span></summary><div class="faq-a">@workspace (poora workspace), @vscode (VS Code commands), @terminal (terminal), @github (GitHub data) — ye model ka context scope karte hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q20</span><span class="faq-q">Chat variables kya hote hain?</span></summary><div class="faq-a">#file (file attach karo), #selection (selected code), #editor (open editor), #terminalSelection (terminal output) — ye context ko prompt me pin karte hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q21</span><span class="faq-q">Slash commands kaunse hain?</span></summary><div class="faq-a">/explain, /fix, /tests, /doc, /optimize, /new, /search — har ek chat ko ek canned intent deta hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q22</span><span class="faq-q">Custom instructions kya hain?</span></summary><div class="faq-a">Repo-wide instruction file jo Copilot ko project ke conventions batati hai — language, style, test framework. Repo ke saare chats par apply hoti hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q23</span><span class="faq-q">Prompt files kahan rakhe jate hain?</span></summary><div class="faq-a">Repo me .github/prompts folder me — reusable prompt templates hain, chat me invoke kiye jate hain. Example: ek code-review prompt file.</div></details>
+<details class="faq"><summary><span class="faq-num">Q24</span><span class="faq-q">Copilot se debugging kaise karwate hain?</span></summary><div class="faq-a">Breakpoint lagao, run karo, error chat me paste karo — Copilot error explain karta hai, bug dhoondta hai aur fix suggest karta hai. Fix ke baad dobara test karo.</div></details>
+<details class="faq"><summary><span class="faq-num">Q25</span><span class="faq-q">CLI me Copilot kaise use karte hain?</span></summary><div class="faq-a">GitHub CLI install karo, phir gh extension install github/gh-copilot, phir gh auth login, phir gh copilot suggest aur gh copilot explain use karo.</div></details>
+<details class="faq"><summary><span class="faq-num">Q26</span><span class="faq-q">gh copilot suggest aur explain me kya farq hai?</span></summary><div class="faq-a">Suggest command suggest karta hai, explain command ko explain karta hai — dono CLI ke Copilot commands hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q27</span><span class="faq-q">Token share karna safe hai?</span></summary><div class="faq-a">Nahi. Book me PAT example sirf truncated form me dikhaya gaya hai — ghp_... — aur warn kiya gaya hai ki tokens kabhi share mat karo.</div></details>
+<details class="faq"><summary><span class="faq-num">Q28</span><span class="faq-q">Copilot coding agent kya karta hai?</span></summary><div class="faq-a">Issue assign karo (ya @copilot likho) — wo branch banata hai, change implement karta hai, tests chalata hai aur PR kholta hai. Tum PR review karte ho.</div></details>
+<details class="faq"><summary><span class="faq-num">Q29</span><span class="faq-q">Copilot Spaces kya hai?</span></summary><div class="faq-a">Ek shared space (beta) jahan Copilot ko kisi repo/topic par context hota hai — sawaal poochho, code generate karwao, space team ke saath share karo.</div></details>
+<details class="faq"><summary><span class="faq-num">Q30</span><span class="faq-q">MCP kya hai?</span></summary><div class="faq-a">Model Context Protocol — ek standard interface jisse Copilot external tools aur data sources se judta hai. Book ka analogy: universal plug / USB-C jaisa.</div></details>
+<details class="faq"><summary><span class="faq-num">Q31</span><span class="faq-q">MCP server kya expose karta hai?</span></summary><div class="faq-a">Teen cheezein: tools (functions), resources (data) aur prompts. Client (Copilot) unhe discover karke call karta hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q32</span><span class="faq-q">GitHub MCP server se kya kar sakte hain?</span></summary><div class="faq-a">Repos list karo, issues aur PRs dekho, code search karo — jaise Copilot se kaho ki kisi repo ke open issues list kare.</div></details>
+<details class="faq"><summary><span class="faq-num">Q33</span><span class="faq-q">Learning curve ke chaar stages kaunse hain?</span></summary><div class="faq-a">Skeptic (doubt, kam try), Explorer (experiment, prompt seekhta hai), Practitioner (daily use, workflow me integrate), Champion (doosron ki madad, adoption drive).</div></details>
+<details class="faq"><summary><span class="faq-num">Q34</span><span class="faq-q">Copilot success kaise measure karte hain?</span></summary><div class="faq-a">Acceptance rate, time saved, PR cycle time, developer satisfaction — before/after track karo, sirf usage counts nahi.</div></details>
+<details class="faq"><summary><span class="faq-num">Q35</span><span class="faq-q">Community banane se kya fayda hai?</span></summary><div class="faq-a">Knowledge phailti hai, duplicate learning kam hoti hai, adoption initial rollout ke baad bhi sustain rehta hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q36</span><span class="faq-q">DORA-style metrics kaunse hain?</span></summary><div class="faq-a">Lead time, deployment frequency, change-failure rate, time to restore, developer experience — sirf Copilot acceptance rate nahi.</div></details>
+</div>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-discrepancies" data-title="Discrepancies" data-file="discrepancies" hidden>
+<h1><span class="num-chip">17</span> Discrepancies — dono values, jaise hain</h1>
+<p class="lede">Book me jahan do jagah alag-alag baatein likhi hain, wahan dono values yahan waise hi record ki gayi hain — koi bhi reconcile nahi ki gayi.</p>
+<div class="tbl-wrap"><table>
+<tr><th>ID</th><th>Topic</th><th>Dono values</th></tr>
+<tr><td>D1</td><td>Title_Page TOC me nahi hai</td><td>Title_Page ek file hai (Title_Page.xhtml) jisme book ka ekmatra printed ISBN aur copyright hai — lekin wo TOC panel me listed nahi hai; TOC Preface se shuru hota hai.</td></tr>
+<tr><td>D2</td><td>Preface vs TOC/parts</td><td>Preface ka 'What this book covers' sirf Ch 1–10 list karta hai — na Part titles, na Ch 11. TOC/reader me 4 Part titles hain, plus Ch 11 Unlock Your Exclusive Benefits, Other Books You May Enjoy, aur Index.</td></tr>
+<tr><td>D3</td><td>Xcode — inline suggestions?</td><td>Ch 1 Fig 1.5 table kehta hai Xcode: Suggestions No / Chat Yes / Inline chat No. Lekin Ch 4 ka text kehta hai Xcode inline suggestions deta hai. Aur Ch 4 Fig 4.10 table me Xcode listed hi nahi hai.</td></tr>
+<tr><td>D4</td><td>calculateAverageRange — parameter ka naam</td><td>Ch 4 ki prose kehti hai function parameter 'planes' hai, lekin code me 'scores' dikhta hai.</td></tr>
+<tr><td>D5</td><td>Model choice (premium) — Business vs Pro+</td><td>Fig 3.2 kehta hai premium model choice Pro+ aur Enterprise me ✔ hai, Business me — hai — halanki Business ($19) aur Pro+ ($19) ka price same hai. Table 3.1 / text aur Fig 3.2 prices aur premium quotas par otherwise consistent hain.</td></tr>
+<tr><td>D6</td><td>Ch 6 figure numbering</td><td>'Viewing a session' wala text Figure 6.19 cite karta hai, lekin uske baad wali image ka caption Figure 6.20 hai.</td></tr>
+<tr><td>D7</td><td>Ch 7 summary ka naam</td><td>Ch 7 ki summary me 'Modern Context Protocol' likha hai, jabki chapter title aur poori book me 'Model Context Protocol (MCP)' hai.</td></tr>
+<tr><td>D8</td><td>Ch 10 figure numbering</td><td>Text Figure 10.4 cite karta hai SDLC touchpoints table ke liye, lekin table ka caption Figure 10.5 hai — aur dono captions ka title same hai ('Touchpoints...').</td></tr>
+<tr><td>D9</td><td>Ch 5 CLI steps ki numbering</td><td>8 numbered setup steps reader me inconsistently numbered dikhte hain (duplicate/restarted step markers), jabki sequence khud clear hai: install CLI → install extension → authenticate → use.</td></tr>
+<tr><td>D10</td><td>Index A–W only</td><td>Index sirf A–W cover karta hai — X, Y ya Z ki koi entries nahi; aakhri entry 'wikis' hai.</td></tr>
+<tr><td>D11</td><td>Book page vs andar — koi discrepancy nahi</td><td>Date par koi farq nahi (Nov 2025 / November 2025), ISBN digits bhi match karte hain (978-1-80611-663-8 vs 9781806116638). Pages (290) aur reading time (6h 47m) sirf book page par hain, book ke andar nahi.</td></tr>
+</table></div>
+<p>Ek aur open question: Ch 3 me Pro, Pro+, Business aur Enterprise ke saamne "2,000 completions?" question mark ke saath likha hai — ye clear nahi hai ki 2,000 completions ki limit sirf Free ki hai ya baaki plans ki bhi. Wo sawaal khula rakha gaya hai, guess nahi lagaya gaya.</p>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+<article class="section" id="sec-trust" data-title="Trust Check" data-file="trust" hidden>
+<h1><span class="num-chip">18</span> Trust Check — khud jaanch lo</h1>
+<p class="lede">Neeche wale numbers is page se live gine gaye hain — haath se likhe nahi. Self-check button dabao: page khud scan karke result batayega.</p>
+<h2>Live counts (page se gine gaye)</h2>
+<div class="home-stats">
+<div class="home-stat"><b id="tc-sections">—</b><span>Sections</span></div>
+<div class="home-stat"><b id="tc-sidebar">—</b><span>Sidebar entries</span></div>
+<div class="home-stat"><b id="tc-source">—</b><span>Source boxes</span></div>
+<div class="home-stat"><b id="tc-files">—</b><span>Distinct reader files</span></div>
+<div class="home-stat"><b id="tc-faqs">—</b><span>FAQs</span></div>
+<div class="home-stat"><b id="tc-labs">—</b><span>Labs</span></div>
+<div class="home-stat"><b id="tc-figs">—</b><span>Figures</span></div>
+<div class="home-stat"><b id="tc-tables">—</b><span>Tables</span></div>
+<div class="home-stat"><b id="tc-disc">—</b><span>Discrepancies</span></div>
+<div class="home-stat"><b id="tc-urls">—</b><span>Distinct Source URLs</span></div>
+</div>
+<button id="tc-btn" onclick="runTrustCheck()" style="background:var(--lime-strong);color:var(--on-lime);border:0;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer">Run Self-Check — jaanch chalao</button>
+<div id="tc-result" style="margin-top:14px;font-size:14.5px">Abhi tak self-check nahi chalaya gaya hai. Button dabao.</div>
+<h2>Cross-check — book ke contents vs is page</h2>
+<div class="tbl-wrap"><table>
+<tr><th>Reader file / part</th><th>Is page me</th><th>Status</th></tr>
+<tr><td>Title_Page (title, ISBN, copyright)</td><td>Home — facts table</td><td>Covered</td></tr>
+<tr><td>Preface</td><td>Section 01</td><td>Covered</td></tr>
+<tr><td>Foreword</td><td>Section 02</td><td>Covered</td></tr>
+<tr><td>Part 1 intro</td><td>Ch 1 ke lede me</td><td>Covered</td></tr>
+<tr><td>Ch 1 — GitHub Copilot Explained</td><td>Section 03</td><td>Covered</td></tr>
+<tr><td>Ch 2 — Generative AI</td><td>Section 04</td><td>Covered</td></tr>
+<tr><td>Ch 3 — Plans</td><td>Section 05</td><td>Covered</td></tr>
+<tr><td>Part 2 intro</td><td>Ch 4 ke lede me</td><td>Covered</td></tr>
+<tr><td>Ch 4 — IDE</td><td>Section 06</td><td>Covered</td></tr>
+<tr><td>Ch 5 — Debugging, Terminal, CLI</td><td>Section 07</td><td>Covered</td></tr>
+<tr><td>Part 3 intro</td><td>Ch 6 ke lede me</td><td>Covered</td></tr>
+<tr><td>Ch 6 — GitHub.com</td><td>Section 08</td><td>Covered</td></tr>
+<tr><td>Ch 7 — MCP</td><td>Section 09</td><td>Covered</td></tr>
+<tr><td>Part 4 intro</td><td>Ch 8 ke lede me</td><td>Covered</td></tr>
+<tr><td>Ch 8 — Learning Curve</td><td>Section 10</td><td>Covered</td></tr>
+<tr><td>Ch 9 — Community</td><td>Section 11</td><td>Covered</td></tr>
+<tr><td>Ch 10 — Narrative</td><td>Section 12</td><td>Covered</td></tr>
+<tr><td>Ch 11 — Unlock Benefits</td><td>Section 13</td><td>Covered</td></tr>
+<tr><td>Other Books You May Enjoy</td><td>Section 14</td><td>Covered</td></tr>
+<tr><td>Index</td><td>Section 14 — sample</td><td>Covered (sample)</td></tr>
+</table></div>
+<h2>Out of scope — jo is page me genuinely nahi hai</h2>
+<ul>
+<li><b>Fig 2.6 context-window exact values:</b> values sirf image me thi, text me koi numeric table nahi — isliye koi number invent nahi kiya gaya.</li>
+<li><b>Fig 8.4 CSV example ke values:</b> spreadsheet ke values sirf image me the, text me transcribe nahi hue.</li>
+<li><b>Screenshot figures ke andar ka exact text:</b> Fig 1.2–1.8, 4.1–4.10, 5.1–5.9, 6.1–6.22, 7.5–7.10, 9.5–9.6 jaise screenshots ko description/diagram ke roop me recreate kiya gaya hai — pixel copy nahi.</li>
+<li><b>Poora Index:</b> Index ka sample diya gaya hai (headwords A–W); print index ke saare entries aur page numbers yahan nahi hain.</li>
+<li><b>Code bundle:</b> book ka code GitHub par hai — yahan embed nahi kiya gaya, sirf reference diya gaya hai.</li>
+<li><b>"2,000 completions?" sawaal:</b> Pro/Pro+/Business/Enterprise par ye limit lagti hai ya nahi — notes me khula sawaal hai, guess nahi lagaya gaya.</li>
+<li><b>Colour figures:</b> print greyscale hai; colour PDF publisher ka resource hai, yahan embed nahi hai.</li>
+<li><b>Har chapter ka practical exercise:</b> har chapter section me exercise diya gaya hai (notes me exercises ka detail content nahi tha, sirf ye ki har chapter ke end me exercise hai).</li>
+</ul>
+<div class="source-box"><span>Source:</span><span>Ye section O'Reilly book <a href="https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/">The GitHub Copilot Handbook</a> ke notes se bana hai. Poora book yahin padha gaya hai.</span></div>
+</article>
+</main>
+<script>
+"use strict";
+var BOOK_URL = "https://learning.oreilly.com/library/view/the-github-copilot/9781806116638/";
+var sections = Array.prototype.slice.call(document.querySelectorAll(".section"));
+var links = Array.prototype.slice.call(document.querySelectorAll(".sb-link"));
+var byId = {};
+sections.forEach(function(s){ byId[s.id.replace("sec-","")] = s; });
+var order = sections.map(function(s){ return s.id.replace("sec-",""); });
+var sidebar = document.getElementById("sidebar");
+var scrim = document.getElementById("scrim");
+function closeDrawer(){ sidebar.classList.remove("open"); scrim.classList.remove("on"); }
+document.getElementById("menu-btn").addEventListener("click", function(){
+  var open = sidebar.classList.toggle("open"); scrim.classList.toggle("on", open);
+});
+scrim.addEventListener("click", closeDrawer);
+function show(slug, anchor){
+  if(!byId[slug]) slug = "home";
+  sections.forEach(function(s){ s.hidden = s.id !== "sec-" + slug; });
+  links.forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === slug); });
+  var idx = order.indexOf(slug);
+  document.getElementById("progress-bar").style.width = (order.length > 1 ? (idx/(order.length-1))*100 : 0) + "%";
+  var tb = document.getElementById("tb-current");
+  if(tb){ var sec = byId[slug]; tb.textContent = sec ? (sec.getAttribute("data-title") || "Home") : "Home"; }
+  window.scrollTo(0,0);
+  closeDrawer();
+  if(anchor){
+    setTimeout(function(){
+      var el = document.getElementById(anchor);
+      if(el) el.scrollIntoView({block:"start"});
+    }, 60);
+  }
+}
+function route(){
+  var h = location.hash.replace(/^#\/?/, "");
+  show(h || "home");
+}
+window.addEventListener("hashchange", route);
+links.forEach(function(a){
+  a.addEventListener("click", function(ev){
+    var anc = a.getAttribute("data-anchor");
+    if(anc){
+      ev.preventDefault();
+      show(a.getAttribute("data-nav"), anc);
+      try { history.replaceState(null, "", "#/" + a.getAttribute("data-nav")); } catch(e){}
+    }
+  });
+});
+var search = document.getElementById("sb-search-input");
+search.addEventListener("input", function(){
+  var q = search.value.trim().toLowerCase();
+  links.forEach(function(a){
+    var hay = a.getAttribute("data-search") || "";
+    a.classList.toggle("hidden", q !== "" && hay.indexOf(q) === -1);
+  });
+  document.querySelectorAll(".sb-group").forEach(function(g){
+    var any = g.querySelector(".sb-link:not(.hidden)");
+    g.style.display = any ? "" : "none";
+  });
+});
+document.addEventListener("keydown", function(e){
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); search.focus(); if(window.innerWidth<=900){ sidebar.classList.add("open"); scrim.classList.add("on"); } }
+});
+route();
+
+/* ---------- live counts ---------- */
+function fillCounts(){
+  var files = {};
+  sections.forEach(function(s){ files[s.getAttribute("data-file") || ""] = true; });
+  var urls = {};
+  Array.prototype.slice.call(document.querySelectorAll(".source-box a")).forEach(function(a){ urls[a.getAttribute("href")] = true; });
+  function set(id, v){ var el = document.getElementById(id); if(el) el.textContent = String(v); }
+  set("tc-sections", sections.length);
+  set("tc-sidebar", links.length);
+  set("tc-source", document.querySelectorAll(".source-box").length);
+  set("tc-files", Object.keys(files).length);
+  set("tc-faqs", document.querySelectorAll(".faq").length);
+  set("tc-labs", document.querySelectorAll(".lab").length);
+  set("tc-figs", document.querySelectorAll(".fig").length);
+  set("tc-tables", document.querySelectorAll("table").length);
+  set("tc-disc", document.querySelectorAll("#sec-discrepancies table tr").length - 1);
+  set("tc-urls", Object.keys(urls).length);
+}
+fillCounts();
+
+/* ---------- trust check ---------- */
+function runTrustCheck(){
+  var res = [];
+  function chk(name, ok, detail){ res.push({name:name, ok:!!ok, detail:detail || ""}); }
+  var nSec = sections.length;
+  chk("Sections (19 expected)", nSec === 19, "mile: " + nSec);
+  var nLinks = links.length;
+  chk("Sidebar entries present", nLinks >= 50, "mile: " + nLinks);
+  var nSrc = document.querySelectorAll(".source-box").length;
+  chk("Har section me Source box", nSrc === nSec, "source boxes: " + nSrc + " / sections: " + nSec);
+  var urls = {};
+  Array.prototype.slice.call(document.querySelectorAll(".source-box a")).forEach(function(a){ urls[a.getAttribute("href")] = true; });
+  chk("Source URL sirf ek (book URL)", Object.keys(urls).length === 1 && urls[BOOK_URL], "distinct URLs: " + Object.keys(urls).length);
+  var nFaq = document.querySelectorAll(".faq").length;
+  chk("FAQs exactly 36", nFaq === 36, "mile: " + nFaq);
+  var badFaq = 0;
+  document.querySelectorAll(".faq-q").forEach(function(q){
+    var t = q.textContent.trim();
+    if(/^(q|a)$/i.test(t) || /^(placeholder|lorem|todo)/i.test(t)) badFaq++;
+  });
+  chk("Koi placeholder FAQ nahi", badFaq === 0, "bad: " + badFaq);
+  var nLab = document.querySelectorAll(".lab").length;
+  chk("Labs exactly 8", nLab === 8, "mile: " + nLab);
+  var labFns = ["lab1Calc","lab2Tokens","lab2Next","lab3Score","lab4Calc","lab5Build","lab6Gen","lab7Quiz","lab8Match"];
+  var missing = labFns.filter(function(f){ return typeof window[f] !== "function"; });
+  chk("Saare lab functions maujood", missing.length === 0, "missing: " + missing.join(", "));
+  var nFig = document.querySelectorAll(".fig").length;
+  chk("Figures present (15+)", nFig >= 15, "mile: " + nFig);
+  var lazy = document.querySelectorAll('[loading="lazy"]').length;
+  chk("Zero loading=lazy figures", lazy === 0, "mile: " + lazy);
+  var nTab = document.querySelectorAll("table").length;
+  chk("Tables present (5+)", nTab >= 5, "mile: " + nTab);
+  var nDisc = document.querySelectorAll("#sec-discrepancies table tr").length - 1;
+  chk("Discrepancies 11", nDisc === 11, "mile: " + nDisc);
+  var ids = {}, dup = 0;
+  document.querySelectorAll("[id]").forEach(function(el){ if(ids[el.id]) dup++; ids[el.id] = 1; });
+  chk("Koi duplicate id nahi", dup === 0, "duplicates: " + dup);
+  var main = document.getElementById("main");
+  chk("Main element id = main (CSS match)", !!main, main ? "ok" : "missing");
+  var broken = 0;
+  links.forEach(function(a){ if(!byId[a.getAttribute("data-nav")]) broken++; });
+  chk("Saare sidebar links valid sections par", broken === 0, "broken: " + broken);
+  var badAnchor = 0;
+  links.forEach(function(a){ var anc = a.getAttribute("data-anchor"); if(anc && !document.getElementById(anc)) badAnchor++; });
+  chk("Saare sub-topic anchors maujood", badAnchor === 0, "missing: " + badAnchor);
+  var forbidden = ["Rob Bos","Randy Pagels","April Yoho","Mickey Gousset","Ashwin Nair","Nitin Nainani","Ruvika Rao","Hayden Edwards","Arjun Varma","Pratik Shirodkar","Vijay Kamble","Anamika Singh","Alan Turing","Antonio","Ben Frain","Turing"];
+  var text = document.body.innerText || "";
+  var found = forbidden.filter(function(n){ return text.indexOf(n) !== -1; });
+  chk("Visible text me koi personal name nahi", found.length === 0, "mile: " + found.join(", "));
+  var hing = ["hai","karo","kya","yeh","ye","mein","me","ka","ki","ke","se","par","aur","nahi","mat"];
+  var hcount = hing.filter(function(w){ return text.toLowerCase().indexOf(w) !== -1; }).length;
+  chk("Hinglish words present", hcount >= 8, "mile: " + hcount + "/15");
+  var fails = res.filter(function(r){ return !r.ok; });
+  var html = res.map(function(r){ return (r.ok ? "PASS" : "FAIL") + " — " + r.name + (r.detail ? " (" + r.detail + ")" : ""); }).join("<br>");
+  var verdict = fails.length === 0 ? "PASS — saare checks pass." : "FAIL — " + fails.length + " check fail hue.";
+  document.getElementById("tc-result").innerHTML = "<b>" + verdict + "</b><br>" + html;
+  return fails.length === 0;
+}
+
+/* ---------- labs (top-level window functions) ---------- */
+function lab1Calc(){
+  var team = Math.max(1, parseInt(document.getElementById("lab1-team").value, 10) || 1);
+  var req = Math.max(0, parseInt(document.getElementById("lab1-req").value, 10) || 0);
+  var out = document.getElementById("lab1-out");
+  var plans = [
+    {n:"Free", price:0, quota:50, perUser:false},
+    {n:"Pro", price:10, quota:300, perUser:false},
+    {n:"Pro+", price:19, quota:1500, perUser:false},
+    {n:"Business", price:19, quota:300, perUser:true},
+    {n:"Enterprise", price:39, quota:1000, perUser:true}
+  ];
+  var lines = [];
+  plans.forEach(function(p){
+    var totalQuota = p.perUser ? p.quota * team : p.quota;
+    var cost = p.perUser ? p.price * team : p.price;
+    var ok = req <= totalQuota;
+    lines.push(p.n + ": $" + cost + "/month, quota " + totalQuota + " premium requests — " + (ok ? "kaafi hai" : "kam padega"));
+  });
+  var rec;
+  if(team === 1){
+    if(req <= 50) rec = "Free ($0) kaafi hai — try karne ke liye best.";
+    else if(req <= 300) rec = "Pro ($10/month) — solo developer ke liye best.";
+    else if(req <= 1500) rec = "Pro+ ($19/month) — heavy premium-model use ke liye.";
+    else rec = "Pro+ bhi kam padega (1,500 quota) — extra premium requests khareedne padenge.";
+  } else {
+    if(req <= 300 * team) rec = "Business ($" + (19*team) + "/month) kaafi hai — teams ke liye.";
+    else if(req <= 1000 * team) rec = "Enterprise ($" + (39*team) + "/month) chahiye — badi org + governance.";
+    else rec = "Enterprise bhi kam padega — extra premium requests khareedne padenge.";
+  }
+  out.innerHTML = lines.join("<br>") + "<br><b>Recommendation: " + rec + "</b>";
+}
+function lab2Tokens(){
+  var t = document.getElementById("lab2-text").value.trim();
+  var words = t ? t.split(/\s+/).length : 0;
+  var tokens = Math.round(words * 1.3);
+  document.getElementById("lab2-out").innerHTML = "Words: " + words + " | Rough token estimate: <b>" + tokens + "</b> tokens (words × ~1.3). Yaad rakho: token count cost aur context limit decide karta hai.";
+}
+function lab2Next(word){
+  var el = document.getElementById("lab2-next");
+  if(word === "green") el.innerHTML = "Sahi! 'green' ka score sabse high tha — model yehi choose karta hai. Next-token prediction ka matlab yehi hai: fact nahi, sabse likely agla word.";
+  else if(word === "tall") el.innerHTML = "'tall' possible hai lekin score medium tha — 'green' se kam. Model hamesha highest-scoring word choose karta hai.";
+  else el.innerHTML = "'singing' ka score bahut low tha — trees sing nahi karte! Model patterns se seekhta hai, isliye aise words ko low score deta hai.";
+}
+function lab3Score(){
+  var t = document.getElementById("lab3-text").value;
+  var low = t.toLowerCase();
+  var ctxWords = ["context","background","file","project","code","function","list","app","repo","error"];
+  var hasCtx = ctxWords.some(function(w){ return low.indexOf(w) !== -1; }) || t.length > 60;
+  var specWords = ["exactly","must","should","only","using","with","return","sort","step","format"];
+  var hasSpec = specWords.some(function(w){ return low.indexOf(w) !== -1; }) || /[0-9]/.test(t);
+  var iterWords = ["refine","improve","again","better","try","simpler","also","instead"];
+  var hasIter = iterWords.some(function(w){ return low.indexOf(w) !== -1; });
+  var score = (hasCtx ? 1 : 0) + (hasSpec ? 1 : 0) + (hasIter ? 1 : 0);
+  var tips = [];
+  if(!hasCtx) tips.push("Context missing — background, file ya project ka naam do.");
+  if(!hasSpec) tips.push("Specific nahi hai — exact batao kya chahiye (format, steps, constraints).");
+  if(!hasIter) tips.push("Iterations missing — output dekh kar prompt ko refine karo (improve / simpler / again).");
+  document.getElementById("lab3-out").innerHTML = "Score: <b>" + score + "/3</b> — Context: " + (hasCtx ? "haan" : "nahi") + ", Specific: " + (hasSpec ? "haan" : "nahi") + ", Iterations: " + (hasIter ? "haan" : "nahi") + ".<br>" + (tips.length ? tips.join("<br>") : "Badhaai — teeno steps cover hain!");
+}
+function lab4Calc(){
+  var raw = document.getElementById("lab4-scores").value;
+  var nums = raw.split(",").map(function(x){ return parseFloat(x.trim()); }).filter(function(x){ return !isNaN(x); });
+  var out = document.getElementById("lab4-out");
+  if(nums.length === 0){ out.textContent = "Koi valid number nahi mila — comma se alag karke numbers likho."; return; }
+  var total = 0, mx = nums[0], mn = nums[0];
+  nums.forEach(function(n){ total += n; if(n > mx) mx = n; if(n < mn) mn = n; });
+  var avg = total / nums.length;
+  var range = mx - mn;
+  out.innerHTML = "Scores: " + nums.join(", ") + "<br>Sum = " + total + ", Count = " + nums.length + "<br>Average = " + total + " / " + nums.length + " = <b>" + avg.toFixed(2) + "</b><br>Range = max (" + mx + ") − min (" + mn + ") = <b>" + range + "</b>";
+}
+function lab5Build(){
+  var task = document.getElementById("lab5-task").value;
+  var cmd = document.getElementById("lab5-cmd").value.trim() || "git log --oneline -10";
+  var built = task === "suggest" ? "gh copilot suggest \"" + cmd + "\"" : "gh copilot explain \"" + cmd + "\"";
+  document.getElementById("lab5-out").innerHTML = "Terminal me chalao:<br><code>" + built + "</code><br>Yaad rakho: pehle <code>gh auth login</code> aur <code>gh extension install github/gh-copilot</code> chahiye.";
+}
+function lab6Gen(){
+  var name = document.getElementById("lab6-name").value.trim() || "my-server";
+  var cmd = document.getElementById("lab6-cmd").value.trim() || "npx";
+  var args = document.getElementById("lab6-args").value.trim().split(/\s+/).filter(function(x){ return x; });
+  var obj = {mcp: {servers: {}}};
+  obj.mcp.servers[name] = {command: cmd, args: args};
+  document.getElementById("lab6-out").innerHTML = "VS Code settings.json me add karo:<br><pre>" + JSON.stringify(obj, null, 2) + "</pre>Phir VS Code reload karo taaki server load ho.";
+}
+function lab7Quiz(){
+  var s = 0;
+  ["lab7-q1","lab7-q2","lab7-q3","lab7-q4"].forEach(function(id){ s += parseInt(document.getElementById(id).value, 10) || 0; });
+  var stage, tip;
+  if(s <= 3){ stage = "Stage 1 — Skeptic"; tip = "Chhota, safe task try karo aur output review karo. Quality aur security ki chinta normal hai."; }
+  else if(s <= 6){ stage = "Stage 2 — Explorer"; tip = "Prompt journal rakho, alag prompts try karo, jo kaam kare use share karo."; }
+  else if(s <= 9){ stage = "Stage 3 — Practitioner"; tip = "Custom instructions aur prompt files banao — Copilot ko apne workflow me aur gehra integrate karo."; }
+  else { stage = "Stage 4 — Champion"; tip = "Demos chalao, internal guides likho, impact measure karke share karo."; }
+  document.getElementById("lab7-out").innerHTML = "Score: " + s + "/12<br><b>" + stage + "</b><br>" + tip;
+}
+function lab8Match(){
+  var correct = {q1:"a", q2:"b", q3:"a", q4:"a", q5:"a"};
+  var score = 0, total = 5, wrong = [];
+  Object.keys(correct).forEach(function(k, i){
+    var v = document.getElementById("lab8-" + k).value;
+    if(v === correct[k]) score++;
+    else wrong.push(["Requirements","Coding","Testing","Deployment","Maintenance"][i]);
+  });
+  var msg = "Score: <b>" + score + "/5</b>. ";
+  if(score === 5) msg += "Perfect — SDLC ke har stage ka Copilot touchpoint yaad hai!";
+  else msg += "Galat wale: " + wrong.join(", ") + ". Sahi answers: Requirements — Summarise/clarify, Coding — Suggest/complete, Testing — Generate tests, Deployment — Explain pipelines, Maintenance — Refactor/document.";
+  document.getElementById("lab8-out").innerHTML = msg;
+}
+</script>
+</body>
+</html>
