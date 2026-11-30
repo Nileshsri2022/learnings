@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>The AI Revolution in Project Management — Poori Kitab, Hinglish me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+
+
+:root{
+  color-scheme: dark;
+  --bg:#121316; --surface-lowest:#0d0e11; --surface-low:#1b1b1f; --surface:#1f1f23;
+  --surface-high:#292a2d; --surface-highest:#343538; --bright:#38393c;
+  --text:#e3e2e6; --text-var:#c1cab0; --muted:#8b947d; --outline-var:#424936;
+  --lime:#9ee939; --lime-strong:#84cc16; --lime-dim:#334f00; --on-lime:#1f3700;
+  --blue:#7bd0ff; --blue-soft:#a1dbff;
+  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-soft)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-high);padding:.1em .38em;border-radius:4px;color:var(--lime);word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+strong{color:#fff}
+::selection{background:rgba(132,204,22,.35)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:36px}
+/* ---------- layout ---------- */
+#topbar{display:none}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:300px;background:var(--surface-low);border-right:1px solid var(--surface-highest);z-index:60;display:flex;flex-direction:column}
+.sb-top{padding:16px 16px 10px;border-bottom:1px solid var(--surface-high)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sb-logo{width:34px;height:34px;border-radius:8px;background:var(--lime-strong);color:var(--on-lime);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;flex:none}
+.sb-brand h2{font-family:var(--font-head);font-size:17px;margin:0;letter-spacing:-.01em}
+.sb-brand small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.sb-search{position:relative}
+.sb-search input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:8px 12px 8px 34px;font-family:var(--font-body);font-size:13.5px;min-height:38px}
+.sb-search input:focus{outline:none;border-color:var(--lime-strong)}
+.sb-search span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px 20px;scrollbar-width:thin;scrollbar-color:var(--surface-highest) transparent}
+.sb-group{margin-bottom:14px}
+.sb-group-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.sb-count{background:var(--surface-high);color:var(--text-var);border-radius:99px;padding:1px 8px;font-size:10.5px}
+.sb-group-intro{display:none}
+.sb-link{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;color:var(--text-var);text-decoration:none;font-size:13.5px;line-height:1.35;border-left:2px solid transparent;min-height:36px}
+.sb-link:hover{background:var(--surface);color:var(--text)}
+.sb-link.active{background:var(--surface-high);color:var(--lime);font-weight:600;border-left-color:var(--lime-strong)}
+.sb-num{font-family:var(--font-mono);font-size:10.5px;background:var(--surface-highest);color:var(--text-var);border-radius:5px;padding:2px 5px;min-width:27px;text-align:center;flex:none}
+.sb-link.active .sb-num{background:var(--lime-strong);color:var(--on-lime)}
+.sb-link.hidden{display:none}
+.sb-foot{padding:10px 16px;background:var(--surface-lowest);border-top:1px solid var(--surface-high);font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.sb-dot{width:8px;height:8px;border-radius:99px;background:var(--lime);display:inline-block;margin-right:7px;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+#scrim{display:none}
+#main{margin-left:300px;min-height:100vh}
+#progress{position:fixed;top:0;left:300px;right:0;height:3px;background:transparent;z-index:70}
+#progress-bar{height:100%;width:0;background:var(--lime-strong);transition:width .25s}
+.wrap{max-width:880px;margin:0 auto;padding:34px 28px 70px}
+/* ---------- sections ---------- */
+.section h1{font-family:var(--font-head);font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 14px;font-weight:700}
+.section h3{font-family:var(--font-head);font-size:20px;margin:30px 0 10px;letter-spacing:-.01em;color:#fff}
+.section h4{font-family:var(--font-head);font-size:16.5px;margin:22px 0 8px;color:var(--text)}
+.section p{margin:10px 0;color:#d6d8ce}
+.section ul,.section ol{margin:10px 0;padding-left:22px;color:#d6d8ce}
+.section li{margin:5px 0}
+.section li>ul,.section li>ol{margin:4px 0}
+.sec-meta{display:flex;align-items:center;gap:10px}
+.num-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--lime-strong);color:var(--on-lime);border-radius:6px;padding:3px 9px}
+.num-chip.lab-chip{background:var(--blue);color:#00354a}
+.sec-group{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:17px;line-height:1.6;color:var(--text);background:var(--surface-low);border:1px solid var(--surface-high);border-radius:10px;padding:14px 16px;margin:14px 0 20px}
+.lead strong{color:var(--lime)}
+.codeblock{background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:10px;margin:14px 0;overflow:hidden}
+.codeblock-head{display:flex;justify-content:space-between;align-items:center;background:var(--surface-high);padding:5px 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.codeblock pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;color:#d9e7c8}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--surface-highest);border-radius:10px;background:var(--surface-low)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:480px}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);background:var(--surface-high);padding:9px 12px}
+td{padding:8px 12px;border-top:1px solid var(--surface-high);vertical-align:top;color:#d6d8ce}
+td code{white-space:nowrap}
+.note{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--text-var)}
+.livecheck{background:#1d2410;border:1px solid var(--lime-dim);border-radius:10px;padding:13px 16px;margin:16px 0}
+.livecheck-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.livecheck p{margin:4px 0;color:#e6efc9}
+.source-box{display:flex;gap:10px;align-items:flex-start;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:13px 16px;margin:28px 0 8px;font-size:13.5px;word-break:break-all}
+.source-tag{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;background:var(--lime-strong);color:var(--on-lime);border-radius:5px;padding:3px 7px;flex:none}
+.source-box a{color:var(--blue-soft);text-decoration:none}
+.source-box a:hover{text-decoration:underline}
+.pn-nav{display:flex;gap:12px;margin-top:22px}
+.pn-btn{flex:1;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center}
+.pn-btn:hover{border-color:var(--lime-strong)}
+.pn-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pn-title{color:var(--text);font-weight:600;font-size:14.5px}
+.pn-btn:last-child{text-align:right}
+.pn-spacer{flex:1}
+/* ---------- labs ---------- */
+.lab{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:18px;margin:18px 0}
+.lab-head{display:flex;gap:10px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+.lab-badge{background:var(--blue);color:#00354a;font-weight:700;border-radius:5px;padding:3px 8px;letter-spacing:.05em}
+.lab-label{display:block;font-size:13px;color:var(--text-var);margin-bottom:6px}
+.lab-input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.lab-input:focus{outline:none;border-color:var(--lime-strong)}
+.mono{font-family:var(--font-mono)}
+.lab-select{background:var(--surface);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;padding:7px 10px;font-size:13.5px;font-family:var(--font-mono);max-width:100%}
+.lab-controls{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.lab-controls label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-var);font-family:var(--font-mono)}
+.lab-controls label.lab-check{flex-direction:row;align-items:center;gap:8px;font-family:var(--font-body);font-size:13.5px;min-height:36px}
+.lab-check input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.lab-range{accent-color:var(--lime-strong);width:170px;min-height:36px}
+.lab-color{width:56px;height:38px;border:1px solid var(--surface-highest);border-radius:8px;background:var(--surface);padding:3px}
+.lab-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip-btn{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.chip-btn:hover{border-color:var(--lime-strong);color:var(--lime)}
+.chip-btn.on{background:var(--lime-strong);color:var(--on-lime);font-weight:600}
+.lab-stage{background:#0a0b0d;border:1px dashed var(--surface-highest);border-radius:10px;padding:18px;margin:12px 0;min-height:110px}
+.lab-out{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:12px 14px;margin-top:12px}
+.lab-out-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.lab-css{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:#d9e7c8;white-space:pre-wrap;word-break:break-word}
+.lab-note{font-size:13.5px;color:var(--text-var);margin-top:10px}
+.demo-box{background:var(--lime-strong);color:var(--on-lime);font-family:var(--font-mono);font-weight:700;border-radius:8px;display:flex;align-items:center;justify-content:center;min-width:52px;min-height:52px;padding:10px}
+.demo-box.tall{min-height:84px}
+.fx-stage{display:flex;min-height:150px;background:var(--surface);border-radius:8px;padding:10px}
+.gr-stage{display:grid;background:var(--surface);border-radius:8px;padding:10px}
+.sp-stage{display:flex;justify-content:center}
+#sp-box{background:rgba(132,204,22,.22);border:1px solid var(--lime-dim);border-radius:6px;transition:padding .15s}
+.sp-inner{background:var(--surface-high);border-radius:6px;padding:16px 20px;text-align:center}
+.rp-box{border-radius:10px;padding:26px;text-align:center;font-family:var(--font-mono);font-weight:700;color:#12100a;transition:background .2s}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.st-cell{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.st-cell code{align-self:flex-start}
+.st-btn-hover{background:#0369a1;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-hover:hover{background:#075985}
+.st-input{width:100%;background:var(--bg);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.st-input:focus{outline:none;border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.55)}
+.st-btn-active{background:#65a30d;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-active:active{background:#3f6212}
+.st-btn-disabled{background:#525252;color:#d4d4d4;border:none;border-radius:8px;padding:10px 16px;opacity:.5;cursor:not-allowed;font-size:14px}
+.st-group{cursor:pointer}
+.st-group-inner{border:1px solid var(--surface-highest);border-radius:8px;padding:12px;width:100%}
+.st-group:hover .st-group-inner{color:var(--lime);border-color:var(--lime-dim)}
+.st-peer-label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.st-peer-label input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.st-peer-msg{visibility:hidden;background:#450a0a;color:#fca5a5;border-radius:6px;padding:8px 10px;font-size:13px}
+.st-peer-msg.show{visibility:visible}
+.dk-card{background:#fff;color:#374151;border-radius:12px;padding:22px;box-shadow:0 1px 6px rgba(0,0,0,.35);transition:background .25s,color .25s}
+.dk-card .dk-title{font-family:var(--font-head);font-weight:700;font-size:18px;color:#111827;margin-bottom:6px}
+.dk-card.dark{background:#1f2937;color:#9ca3af}
+.dk-card.dark .dk-title{color:#f9fafb}
+.mo-stage{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.mo-box{width:92px;height:92px;background:var(--blue);color:#00354a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;cursor:pointer}
+.mo-box:hover{transform:scale(1.18) rotate(8deg)}
+.mo-anim{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mo-dot{width:34px;height:34px;border-radius:99px;background:var(--lime-strong);display:block}
+.mo-anim-label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.mo-spin{animation:mspin 1.4s linear infinite;border-radius:8px}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.mo-pulse{animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mo-bounce{animation:mbounce 1.2s ease-in-out infinite}
+@keyframes mbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.mo-ping{animation:mping 1.2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes mping{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+.gd-box{height:130px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;color:rgba(0,0,0,.55)}
+.th-swatches{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.th-swatch{border-radius:10px;padding:18px 14px;font-family:var(--font-mono);font-size:12.5px;flex:1;min-width:140px;text-align:center;background:var(--surface);border:1px solid var(--surface-high)}
+/* ---------- faq / sources / trust ---------- */
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.faq{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px}
+.faq summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq-q{font-weight:600;font-size:15px}
+.faq-num{font-family:var(--font-mono);font-size:11px;color:var(--lime);background:var(--surface-high);border-radius:5px;padding:2px 6px;margin-right:8px}
+.faq-a{padding:2px 16px 16px;color:#d6d8ce;font-size:14.5px}
+.src-list{list-style:none;padding:0;margin:6px 0 18px}
+.src-list li{padding:6px 0;border-bottom:1px solid var(--surface-high);display:flex;gap:10px;align-items:baseline}
+.src-num{font-family:var(--font-mono);font-size:11px;color:var(--muted);flex:none}
+.src-list a{font-family:var(--font-mono);font-size:12.5px;word-break:break-all;text-decoration:none}
+.src-list a:hover{text-decoration:underline}
+.cnt{font-family:var(--font-mono);font-size:11px;background:var(--surface-high);border-radius:99px;padding:2px 8px;color:var(--text-var)}
+.tc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.tc-card{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:14px;text-align:center}
+.tc-num{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--lime)}
+.tc-lbl{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.tc-n{font-family:var(--font-mono)}
+.tc-ok{color:var(--lime);font-family:var(--font-mono);font-size:12px;font-weight:700}
+.run-check{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:9px;padding:11px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)}
+.run-check:hover{background:var(--lime)}
+.check-result{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.check-result.pass{background:#1d2410;border:1px solid var(--lime-dim);color:#e6efc9}
+.check-result.fail{background:#2a1215;border:1px solid #7f1d1d;color:#fecaca}
+.check-result ul{margin:8px 0 0;padding-left:20px}
+.oos li{margin:8px 0}
+/* ---------- home ---------- */
+.home-hero{padding:12px 0 6px}
+.home-hero h1{font-size:38px;margin-bottom:10px}
+.home-stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.home-stat{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px}
+.home-stat b{font-family:var(--font-head);font-size:21px;color:var(--lime);display:block}
+.home-stat span{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.home-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.home-group{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px;text-decoration:none;color:var(--text);display:block}
+.home-group:hover{border-color:var(--lime-strong)}
+.home-group h3{margin:0 0 6px;font-size:16.5px;color:#fff}
+.home-group p{margin:0;font-size:13.5px;color:var(--text-var)}
+.home-group .cnt{float:right}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  #sidebar{display:none;width:300px;max-width:88vw}
+  #sidebar.open{display:flex;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+  #scrim.on{display:block}
+  #main{margin-left:0}
+  #progress{left:0}
+  #topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;background:rgba(18,19,22,.92);backdrop-filter:blur(8px);padding:10px 16px;border-bottom:1px solid var(--surface-high)}
+  #topbar .tb-title{font-family:var(--font-head);font-weight:700;font-size:16px}
+  #topbar .tb-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #menu-btn{background:var(--surface-high);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+  .wrap{padding:22px 16px 60px}
+  .section h1{font-size:26px}
+  .home-hero h1{font-size:29px}
+  .pn-nav{flex-direction:column}
+  .pn-btn:last-child{text-align:left}
+  td code{white-space:normal}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .mo-spin,.mo-pulse,.mo-bounce,.mo-ping,.sb-dot{animation:none}
+}
+
+.fig{margin:18px 0;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px}
+.fig-box{background:#0a0b0d;border:1px solid var(--surface-high);border-radius:10px;padding:16px;overflow-x:auto}
+.fig-box svg{max-width:100%;height:auto;display:block}
+.fig figcaption{margin-top:12px;font-size:13.5px;color:var(--text-var)}
+.fig figcaption strong{color:var(--text)}
+.fig-note{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+
+</style>
+</head>
+<body>
+<header id="topbar"><button id="menu-btn" type="button" aria-label="Sidebar kholo">☰</button><div><div class="tb-title">The AI Revolution in Project Management</div><div class="tb-sub" id="tb-current">Home</div></div></header>
+<div id="scrim"></div>
+<aside id="sidebar" aria-label="Saare sections">
+<div class="sb-top">
+<div class="sb-brand"><div class="sb-logo">AI</div><div><h2>The AI Revolution in Project Management</h2><small>Poori kitab · Hinglish · #181</small></div></div>
+<div class="sb-search"><span>⌕</span><input id="sb-search-input" type="text" placeholder="Search karo… (Ctrl+K)" aria-label="Sections search karo"></div>
+</div>
+<nav class="sb-nav">
+<div class="sb-group"><a class="sb-link" href="#/home" data-nav="home" data-search="home shuruaat start"><span class="sb-num">⌂</span><span class="sb-title">Home</span></a></div>
+<div class="sb-group"><div class="sb-group-head"><span>Shuruaat</span><span class="sb-count">4</span></div>
+<a class="sb-link" href="#/prologue" data-nav="prologue" data-search="prologue shuruaat competencies ai capabilities"><span class="sb-num">01</span><span class="sb-title">Prologue — AI se PM badal raha hai</span></a>
+<a class="sb-link" href="#/prologue/pr-1" data-nav="prologue" data-anchor="pr-1" data-search="front matter cover ebook copyright dedications foreword"><span class="sb-num">01.1</span><span class="sb-title">Front matter — kitab ke baare me</span></a>
+<a class="sb-link" href="#/prologue/pr-2" data-nav="prologue" data-anchor="pr-2" data-search="prologue table competencies capabilities change management monitoring"><span class="sb-num">01.2</span><span class="sb-title">10 competencies × 6 AI capabilities</span></a>
+<a class="sb-link" href="#/prologue/pr-3" data-nav="prologue" data-anchor="pr-3" data-search="structure ai in action ethics key points technical guide"><span class="sb-num">01.3</span><span class="sb-title">Kitab ki recurring structure</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Ch 1–3</span><span class="sb-count">21</span></div>
+<a class="sb-link" href="#/ch1" data-nav="ch1" data-search="ch 1 dawn new era ai history chatgpt prompt engineering"><span class="sb-num">02</span><span class="sb-title">Ch 1 · Dawn of a New Era</span></a>
+<a class="sb-link" href="#/ch1/c1-1" data-nav="ch1" data-anchor="c1-1" data-search="ai history dartmouth eliza shoebox expert systems gans transformers llm"><span class="sb-num">02.1</span><span class="sb-title">AI ka itihaas — Table 1.2</span></a>
+<a class="sb-link" href="#/ch1/c1-2" data-nav="ch1" data-anchor="c1-2" data-search="chatgpt tokenization table 13 vectors attention context window"><span class="sb-num">02.2</span><span class="sb-title">ChatGPT kaise kaam karta hai</span></a>
+<a class="sb-link" href="#/ch1/c1-3" data-nav="ch1" data-anchor="c1-3" data-search="prompt zero shot few shot chain of thought template persona"><span class="sb-num">02.3</span><span class="sb-title">Prompt engineering</span></a>
+<a class="sb-link" href="#/ch1/c1-4" data-nav="ch1" data-anchor="c1-4" data-search="rsvp moscow must should could requirements business analysis"><span class="sb-num">02.4</span><span class="sb-title">Business analysis toolkit — RSVP</span></a>
+<a class="sb-link" href="#/ch1/c1-5" data-nav="ch1" data-anchor="c1-5" data-search="hr gpt table 11 30 hours 5 hours saving 25"><span class="sb-num">02.5</span><span class="sb-title">HR-GPT example — Table 1.1</span></a>
+<a class="sb-link" href="#/ch1/c1-6" data-nav="ch1" data-anchor="c1-6" data-search="ethics 10 items chatgpt bard claude technical guide"><span class="sb-num">02.6</span><span class="sb-title">Ethics aur Technical Guide</span></a>
+<a class="sb-link" href="#/ch2" data-nav="ch2" data-search="ch 2 stakeholders generative ai power interest grid"><span class="sb-num">03</span><span class="sb-title">Ch 2 · Stakeholders aur Generative AI</span></a>
+<a class="sb-link" href="#/ch2/c2-1" data-nav="ch2" data-anchor="c2-1" data-search="identify stakeholders email documents privacy limits"><span class="sb-num">03.1</span><span class="sb-title">Stakeholder pehchanna</span></a>
+<a class="sb-link" href="#/ch2/c2-2" data-nav="ch2" data-anchor="c2-2" data-search="power interest grid 0 4 dashed line 20 quadrants"><span class="sb-num">03.2</span><span class="sb-title">Power/Interest grid — Fig 2.2</span></a>
+<a class="sb-link" href="#/ch2/c2-3" data-nav="ch2" data-anchor="c2-3" data-search="engagement 70 55 30 10 concept prototyping testing finalizing"><span class="sb-num">03.3</span><span class="sb-title">Engagement by phase — Fig 2.3</span></a>
+<a class="sb-link" href="#/ch2/c2-4" data-nav="ch2" data-anchor="c2-4" data-search="ai stakeholder rights responsibilities data feedback"><span class="sb-num">03.4</span><span class="sb-title">AI as a stakeholder</span></a>
+<a class="sb-link" href="#/ch2/c2-5" data-nav="ch2" data-anchor="c2-5" data-search="progress report design stage front end 1 sept 2025 testing 1 nov"><span class="sb-num">03.5</span><span class="sb-title">Progress report example</span></a>
+<a class="sb-link" href="#/ch2/c2-6" data-nav="ch2" data-anchor="c2-6" data-search="ethics privacy bias transparency advanced data analysis excel"><span class="sb-num">03.6</span><span class="sb-title">Ethics aur Technical Guide</span></a>
+<a class="sb-link" href="#/ch3" data-nav="ch3" data-search="ch 3 teams recruitment onboarding learning leadership emotional intelligence"><span class="sb-num">04</span><span class="sb-title">Ch 3 · Teams — AI se banana aur chalana</span></a>
+<a class="sb-link" href="#/ch3/c3-1" data-nav="ch3" data-anchor="c3-1" data-search="recruitment screening bias mya 75 percent tools table 32"><span class="sb-num">04.1</span><span class="sb-title">Recruitment me AI</span></a>
+<a class="sb-link" href="#/ch3/c3-2" data-nav="ch3" data-anchor="c3-2" data-search="30 60 90 smart plan month 1 2 3 kickoff streamline execution"><span class="sb-num">04.2</span><span class="sb-title">30-60-90 SMART plan</span></a>
+<a class="sb-link" href="#/ch3/c3-3" data-nav="ch3" data-anchor="c3-3" data-search="learning pathway scrum leadership tree 7 items team vision"><span class="sb-num">04.3</span><span class="sb-title">Learning pathways aur leadership</span></a>
+<a class="sb-link" href="#/ch3/c3-4" data-nav="ch3" data-anchor="c3-4" data-search="survey communication 75 deadline 72 quality 83 engagement 75"><span class="sb-num">04.4</span><span class="sb-title">Survey data — Fig 3.5</span></a>
+<a class="sb-link" href="#/ch3/c3-5" data-nav="ch3" data-anchor="c3-5" data-search="conflict confrontation compromise accommodation avoidance competition"><span class="sb-num">04.5</span><span class="sb-title">Conflict styles</span></a>
+<a class="sb-link" href="#/ch3/c3-6" data-nav="ch3" data-anchor="c3-6" data-search="ethics hiring bias privacy templates onboarding conflict team building"><span class="sb-num">04.6</span><span class="sb-title">Ethics aur Technical Guide</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Ch 4–6</span><span class="sb-count">19</span></div>
+<a class="sb-link" href="#/ch4" data-nav="ch4" data-search="ch 4 approach predictive adaptive hybrid tailoring healthcare gov"><span class="sb-num">05</span><span class="sb-title">Ch 4 · Development Approach chunna</span></a>
+<a class="sb-link" href="#/ch4/c4-1" data-nav="ch4" data-anchor="c4-1" data-search="predictive waterfall timeline 2015 analysis design development testing"><span class="sb-num">05.1</span><span class="sb-title">Predictive approach</span></a>
+<a class="sb-link" href="#/ch4/c4-2" data-nav="ch4" data-anchor="c4-2" data-search="adaptive agile scrum kanban lean ceremonies incremental"><span class="sb-num">05.2</span><span class="sb-title">Adaptive approach</span></a>
+<a class="sb-link" href="#/ch4/c4-3" data-nav="ch4" data-anchor="c4-3" data-search="hybrid flexible incremental house analogy online store water scrum fall"><span class="sb-num">05.3</span><span class="sb-title">Hybrid aur tailoring</span></a>
+<a class="sb-link" href="#/ch4/c4-4" data-nav="ch4" data-anchor="c4-4" data-search="questionnaire requirements deadline change technology frequent delivery"><span class="sb-num">05.4</span><span class="sb-title">Five-question questionnaire</span></a>
+<a class="sb-link" href="#/ch4/c4-5" data-nav="ch4" data-anchor="c4-5" data-search="ethics input data explainability claude 13 fields prompt template"><span class="sb-num">05.5</span><span class="sb-title">Ethics aur Technical Guide</span></a>
+<a class="sb-link" href="#/ch5" data-nav="ch5" data-search="ch 5 predictive planning crm charter roadmap wbs schedule costs"><span class="sb-num">06</span><span class="sb-title">Ch 5 · Predictive Projects ki Planning</span></a>
+<a class="sb-link" href="#/ch5/c5-1" data-nav="ch5" data-anchor="c5-1" data-search="business case charter sep 1 2025 mar 1 2026 budget 350000 retention 10"><span class="sb-num">06.1</span><span class="sb-title">Business case aur project charter</span></a>
+<a class="sb-link" href="#/ch5/c5-2" data-nav="ch5" data-anchor="c5-2" data-search="cost benefit 350000 year 1 180000 net minus 170000 years 2 5 720000 370000"><span class="sb-num">06.2</span><span class="sb-title">Cost-benefit — as printed</span></a>
+<a class="sb-link" href="#/ch5/c5-3" data-nav="ch5" data-anchor="c5-3" data-search="wbs schedule crm selection 30 days requirements gather durations"><span class="sb-num">06.3</span><span class="sb-title">WBS aur schedule</span></a>
+<a class="sb-link" href="#/ch5/c5-4" data-nav="ch5" data-anchor="c5-4" data-search="budget 700000 personnel 315000 monthly allocation 30 50 20"><span class="sb-num">06.4</span><span class="sb-title">Budget breakdown</span></a>
+<a class="sb-link" href="#/ch5/c5-5" data-nav="ch5" data-anchor="c5-5" data-search="raci advanced analytics data analysis team responsible accountable"><span class="sb-num">06.5</span><span class="sb-title">RACI table</span></a>
+<a class="sb-link" href="#/ch5/c5-6" data-nav="ch5" data-anchor="c5-6" data-search="ethics estimates bias bard image upload show me diagrams project plan 365"><span class="sb-num">06.6</span><span class="sb-title">Ethics aur Technical Guide</span></a>
+<a class="sb-link" href="#/ch6" data-nav="ch6" data-search="ch 6 adaptive trip plugin vision backlog user stories sprint burndown velocity"><span class="sb-num">07</span><span class="sb-title">Ch 6 · Adaptive Projects aur AI</span></a>
+<a class="sb-link" href="#/ch6/c6-1" data-nav="ch6" data-anchor="c6-1" data-search="vision backlog user stories personas emma alex susan lean roadmap"><span class="sb-num">07.1</span><span class="sb-title">Product vision aur backlog</span></a>
+<a class="sb-link" href="#/ch6/c6-2" data-nav="ch6" data-anchor="c6-2" data-search="story map gym layout equipment staff systems marketing sprints"><span class="sb-num">07.2</span><span class="sb-title">Story map — Table 6.1</span></a>
+<a class="sb-link" href="#/ch6/c6-3" data-nav="ch6" data-anchor="c6-3" data-search="planning poker 7 steps story points sign up 5 group class 3 training 8"><span class="sb-num">07.3</span><span class="sb-title">Planning poker aur story points</span></a>
+<a class="sb-link" href="#/ch6/c6-4" data-nav="ch6" data-anchor="c6-4" data-search="burndown table 62 velocity table 63 planned actual 600 500 400"><span class="sb-num">07.4</span><span class="sb-title">Burndown aur velocity</span></a>
+<a class="sb-link" href="#/ch6/c6-5" data-nav="ch6" data-anchor="c6-5" data-search="ethics transparency accountability human oversight burndown burnup velocity charts"><span class="sb-num">07.5</span><span class="sb-title">Ethics aur Technical Guide</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Ch 7–9</span><span class="sb-count">17</span></div>
+<a class="sb-link" href="#/ch7" data-nav="ch7" data-search="ch 7 monitoring hotel renovation evm spi cpi raid pareto scope"><span class="sb-num">08</span><span class="sb-title">Ch 7 · Project Work ki Monitoring</span></a>
+<a class="sb-link" href="#/ch7/c7-1" data-nav="ch7" data-anchor="c7-1" data-search="hotel renovation zapier otter ai task assignment lead engineer reassign"><span class="sb-num">08.1</span><span class="sb-title">Directing aur monitoring work</span></a>
+<a class="sb-link" href="#/ch7/c7-2" data-nav="ch7" data-anchor="c7-2" data-search="evm pv ev ac spi 095 cpi 096 3 days behind 4 percent over budget"><span class="sb-num">08.2</span><span class="sb-title">EVM — PV / EV / AC</span></a>
+<a class="sb-link" href="#/ch7/c7-3" data-nav="ch7" data-anchor="c7-3" data-search="raid risks actions issues decisions high medium open closed"><span class="sb-num">08.3</span><span class="sb-title">RAID table</span></a>
+<a class="sb-link" href="#/ch7/c7-4" data-nav="ch7" data-anchor="c7-4" data-search="scope validation csv satisfaction 44 comfort 40 luxury 42 scope creep"><span class="sb-num">08.4</span><span class="sb-title">Scope validation aur defect chart</span></a>
+<a class="sb-link" href="#/ch7/c7-5" data-nav="ch7" data-anchor="c7-5" data-search="ethics data accuracy transparency zapier slack asana claude slack transcribe"><span class="sb-num">08.5</span><span class="sb-title">Ethics aur Technical Guide</span></a>
+<a class="sb-link" href="#/ch8" data-nav="ch8" data-search="ch 8 risk management banking steel tower emv monte carlo decision tree"><span class="sb-num">09</span><span class="sb-title">Ch 8 · Risk Management me AI</span></a>
+<a class="sb-link" href="#/ch8/c8-1" data-nav="ch8" data-anchor="c8-1" data-search="risk register material price weather safety legal qualitative ranking"><span class="sb-num">09.1</span><span class="sb-title">Risk register aur qualitative ranking</span></a>
+<a class="sb-link" href="#/ch8/c8-2" data-nav="ch8" data-anchor="c8-2" data-search="emv steel 600000 weather 200000 monte carlo 70 percent on time distribution"><span class="sb-num">09.2</span><span class="sb-title">EMV aur Monte Carlo</span></a>
+<a class="sb-link" href="#/ch8/c8-3" data-nav="ch8" data-anchor="c8-3" data-search="decision tree lock 70 percent spot buy 30 browse ai steel index alerts"><span class="sb-num">09.3</span><span class="sb-title">Decision tree aur Browse AI</span></a>
+<a class="sb-link" href="#/ch8/c8-4" data-nav="ch8" data-anchor="c8-4" data-search="ethics prompting mistakes percentage decimal risk register template jira"><span class="sb-num">09.4</span><span class="sb-title">Ethics aur Technical Guide</span></a>
+<a class="sb-link" href="#/ch9" data-nav="ch9" data-search="ch 9 finalize pet food evaluation testing rollout closure value"><span class="sb-num">10</span><span class="sb-title">Ch 9 · Projects ko Finalize karna</span></a>
+<a class="sb-link" href="#/ch9/c9-1" data-nav="ch9" data-anchor="c9-1" data-search="evaluation verification validation requirements solution customer feedback"><span class="sb-num">10.1</span><span class="sb-title">Evaluation aur QA / QC</span></a>
+<a class="sb-link" href="#/ch9/c9-2" data-nav="ch9" data-anchor="c9-2" data-search="testing smoke unit integration system usability heuristics test plan"><span class="sb-num">10.2</span><span class="sb-title">Testing</span></a>
+<a class="sb-link" href="#/ch9/c9-3" data-nav="ch9" data-anchor="c9-3" data-search="rollout weeks 1 6 owners contingencies best practices"><span class="sb-num">10.3</span><span class="sb-title">Rollout — Weeks 1–6</span></a>
+<a class="sb-link" href="#/ch9/c9-4" data-nav="ch9" data-anchor="c9-4" data-search="closure sponsor acceptance final report 15 topics lessons learned value"><span class="sb-num">10.4</span><span class="sb-title">Closure, lessons aur value</span></a>
+<a class="sb-link" href="#/ch9/c9-5" data-nav="ch9" data-anchor="c9-5" data-search="ethics testing qa documentation powerpoint chatgpt gpt docs slides"><span class="sb-num">10.5</span><span class="sb-title">Ethics aur Technical Guide</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Ch 10–11</span><span class="sb-count">12</span></div>
+<a class="sb-link" href="#/ch10" data-nav="ch10" data-search="ch 10 ai tools monday wrike asana oneplan clockwise slack teams zoom copilot duet miro"><span class="sb-num">11</span><span class="sb-title">Ch 10 · AI Tools for Project Management</span></a>
+<a class="sb-link" href="#/ch10/c10-1" data-nav="ch10" data-anchor="c10-1" data-search="selection criteria cost ease integration scalability security support customization feedback"><span class="sb-num">11.1</span><span class="sb-title">Tool selection — Table 10.1</span></a>
+<a class="sb-link" href="#/ch10/c10-2" data-nav="ch10" data-anchor="c10-2" data-search="monday wrike asana oneplan sophia sofia pmotto"><span class="sb-num">11.2</span><span class="sb-title">Project management systems</span></a>
+<a class="sb-link" href="#/ch10/c10-3" data-nav="ch10" data-anchor="c10-3" data-search="scheduling clockwise calendar focus time meeting"><span class="sb-num">11.3</span><span class="sb-title">Scheduling tools</span></a>
+<a class="sb-link" href="#/ch10/c10-4" data-nav="ch10" data-anchor="c10-4" data-search="slack gpt teams premium intelligent recap zoom ai companion iq"><span class="sb-num">11.4</span><span class="sb-title">Communication aur meeting tools</span></a>
+<a class="sb-link" href="#/ch10/c10-5" data-nav="ch10" data-anchor="c10-5" data-search="microsoft 365 copilot duet miro mind map sticky note"><span class="sb-num">11.5</span><span class="sb-title">Productivity aur collaboration tools</span></a>
+<a class="sb-link" href="#/ch10/c10-6" data-nav="ch10" data-anchor="c10-6" data-search="ethics privacy security bias cost there is an ai for that plugin"><span class="sb-num">11.6</span><span class="sb-title">Ethics aur Technical Guide</span></a>
+<a class="sb-link" href="#/ch11" data-nav="ch11" data-search="ch 11 looking ahead enterprise landscape future challenges closing remarks"><span class="sb-num">12</span><span class="sb-title">Ch 11 · Looking Ahead</span></a>
+<a class="sb-link" href="#/ch11/c11-1" data-nav="ch11" data-anchor="c11-1" data-search="enterprise chatgpt gemini copilot duet security privacy admin controls"><span class="sb-num">12.1</span><span class="sb-title">Enterprise landscape</span></a>
+<a class="sb-link" href="#/ch11/c11-2" data-nav="ch11" data-anchor="c11-2" data-search="automation decisions communication predictive insights personalization"><span class="sb-num">12.2</span><span class="sb-title">AI PM ko kaise badal raha hai</span></a>
+<a class="sb-link" href="#/ch11/c11-3" data-nav="ch11" data-anchor="c11-3" data-search="challenges hallucination bias privacy security job displacement over reliance cost regulation"><span class="sb-num">12.3</span><span class="sb-title">Challenges aur risks — Table 11.1</span></a>
+<a class="sb-link" href="#/ch11/c11-4" data-nav="ch11" data-anchor="c11-4" data-search="closing remarks start small experiment humans in loop gemini 5x gpt4"><span class="sb-num">12.4</span><span class="sb-title">Closing remarks</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>End Matter</span><span class="sb-count">12</span></div>
+<a class="sb-link" href="#/index" data-nav="index" data-search="index a z page numbers acceptance criteria wbs monte carlo zapier"><span class="sb-num">13</span><span class="sb-title">Index</span></a>
+<a class="sb-link" href="#/labs/lab-1" data-nav="labs" data-anchor="lab-1" data-search="lab prompt builder persona objective context constraints instructions"><span class="sb-num">L1</span><span class="sb-title">Lab 1 — Prompt Builder</span></a>
+<a class="sb-link" href="#/labs/lab-2" data-nav="labs" data-anchor="lab-2" data-search="lab hr gpt time saver 30 hours 5 hours"><span class="sb-num">L2</span><span class="sb-title">Lab 2 — HR-GPT Time Saver</span></a>
+<a class="sb-link" href="#/labs/lab-3" data-nav="labs" data-anchor="lab-3" data-search="lab power interest grid plotter quadrant 2 0"><span class="sb-num">L3</span><span class="sb-title">Lab 3 — Power/Interest Grid Plotter</span></a>
+<a class="sb-link" href="#/labs/lab-4" data-nav="labs" data-anchor="lab-4" data-search="lab approach chooser five questions agile hybrid waterfall"><span class="sb-num">L4</span><span class="sb-title">Lab 4 — Approach Chooser</span></a>
+<a class="sb-link" href="#/labs/lab-5" data-nav="labs" data-anchor="lab-5" data-search="lab crm cost benefit calculator 350000 180000 720000"><span class="sb-num">L5</span><span class="sb-title">Lab 5 — CRM Cost-Benefit Calculator</span></a>
+<a class="sb-link" href="#/labs/lab-6" data-nav="labs" data-anchor="lab-6" data-search="lab burndown tracker sprint planned actual 600 500"><span class="sb-num">L6</span><span class="sb-title">Lab 6 — Burndown Tracker</span></a>
+<a class="sb-link" href="#/labs/lab-7" data-nav="labs" data-anchor="lab-7" data-search="lab evm calculator spi cpi pv ev ac"><span class="sb-num">L7</span><span class="sb-title">Lab 7 — EVM Calculator</span></a>
+<a class="sb-link" href="#/labs/lab-8" data-nav="labs" data-anchor="lab-8" data-search="lab emv risk calculator steel weather probability impact"><span class="sb-num">L8</span><span class="sb-title">Lab 8 — EMV Risk Calculator</span></a>
+<a class="sb-link" href="#/faqs" data-nav="faqs" data-search="faqs sawal jawab"><span class="sb-num">14</span><span class="sb-title">FAQs</span></a>
+<a class="sb-link" href="#/discrepancies" data-nav="discrepancies" data-search="discrepancies farak dono taraf"><span class="sb-num">15</span><span class="sb-title">Discrepancies</span></a>
+<a class="sb-link" href="#/trust-check" data-nav="trust-check" data-search="trust check self check pass fail"><span class="sb-num">16</span><span class="sb-title">Trust Check</span></a>
+</div>
+</nav>
+<div class="sb-foot"><span><span class="sb-dot"></span>O'Reilly · Pearson · Dec 2023 / ©2024</span><span>400 pages</span></div>
+</aside>
+<main id="main"><div id="progress"><div id="progress-bar"></div></div><div class="wrap">
+<section class="section" id="sec-home" data-title="The AI Revolution in Project Management" hidden><div class="sec-meta"><span class="num-chip">⌂</span><span class="sec-group">Shuruaat</span></div><h1>The AI Revolution in Project Management</h1>
+
+<p class="lead">Generative AI se project management kaise badle — ye kitab ek practical guide hai: har chapter me ek real case, phir AI tools ka use, ethics, key points aur step-by-step technical guide. Sab kuch Hinglish me, poori kitab ke notes se.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><text x="320" y="18" fill="#7bd0ff" text-anchor="middle">KITAB KA SAFAR — PROLOGUE SE INDEX TAK</text><rect x="10" y="40" width="46" height="46" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="33" y="58" fill="#9ee939" text-anchor="middle" font-weight="bold">P</text><text x="33" y="74" fill="#e3e2e6" text-anchor="middle" font-size="9">Prologue</text><rect x="62" y="40" width="46" height="46" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="85" y="58" fill="#9ee939" text-anchor="middle" font-weight="bold">1</text><text x="85" y="74" fill="#e3e2e6" text-anchor="middle" font-size="9">Dawn</text><rect x="114" y="40" width="46" height="46" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="137" y="58" fill="#9ee939" text-anchor="middle" font-weight="bold">2</text><text x="137" y="74" fill="#e3e2e6" text-anchor="middle" font-size="9">Stake-</text><rect x="166" y="40" width="46" height="46" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="189" y="58" fill="#9ee939" text-anchor="middle" font-weight="bold">3</text><text x="189" y="74" fill="#e3e2e6" text-anchor="middle" font-size="9">Teams</text><rect x="218" y="40" width="46" height="46" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="241" y="58" fill="#9ee939" text-anchor="middle" font-weight="bold">4</text><text x="241" y="74" fill="#e3e2e6" text-anchor="middle" font-size="9">Approach</text><rect x="270" y="40" width="46" height="46" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="293" y="58" fill="#9ee939" text-anchor="middle" font-weight="bold">5</text><text x="293" y="74" fill="#e3e2e6" text-anchor="middle" font-size="9">Planning</text><rect x="322" y="40" width="46" height="46" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="345" y="58" fill="#9ee939" text-anchor="middle" font-weight="bold">6</text><text x="345" y="74" fill="#e3e2e6" text-anchor="middle" font-size="9">Adaptive</text><rect x="374" y="40" width="46" height="46" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="397" y="58" fill="#9ee939" text-anchor="middle" font-weight="bold">7</text><text x="397" y="74" fill="#e3e2e6" text-anchor="middle" font-size="9">Monitor</text><rect x="426" y="40" width="46" height="46" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="449" y="58" fill="#9ee939" text-anchor="middle" font-weight="bold">8</text><text x="449" y="74" fill="#e3e2e6" text-anchor="middle" font-size="9">Risk</text><rect x="478" y="40" width="46" height="46" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="501" y="58" fill="#9ee939" text-anchor="middle" font-weight="bold">9</text><text x="501" y="74" fill="#e3e2e6" text-anchor="middle" font-size="9">Finalize</text><rect x="530" y="40" width="46" height="46" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="553" y="58" fill="#9ee939" text-anchor="middle" font-weight="bold">10</text><text x="553" y="74" fill="#e3e2e6" text-anchor="middle" font-size="9">Tools</text><rect x="582" y="40" width="46" height="46" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="605" y="58" fill="#9ee939" text-anchor="middle" font-weight="bold">11</text><text x="605" y="74" fill="#e3e2e6" text-anchor="middle" font-size="9">Ahead</text><rect x="245" y="105" width="150" height="40" rx="8" fill="#1b1b1f" stroke="#7bd0ff"/><text x="320" y="130" fill="#a1dbff" text-anchor="middle">+ Index (A–Z)</text></svg></div><figcaption>Kitab ka safar — Prologue, 11 chapters, Index. Har chapter me AI in Action case, main content, ethics, key points aur technical guide hai (Ch 10–11 me kuch hissa alag hai — Prologue dekho).</figcaption><div class="fig-note">Roadmap kitab ke Contents page se banaya gaya hai.</div></figure>
+<h2 id="home-facts">Kitab ke facts</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Fact</th><th>Detail</th></tr></thead><tbody><tr><td>Publisher</td><td>Pearson</td></tr><tr><td>Book-page date</td><td>December 2023</td></tr><tr><td>Inside copyright date</td><td>©2024 Pearson Education, Inc. — <strong>discrepancy:</strong> book page December 2023 kehta hai, andar ©2024 chhapa hai; dono values dikhayi gayi hain</td></tr><tr><td>Pages</td><td>400 (Print length)</td></tr><tr><td>Reading time</td><td>10h 8m (reader panel: “Approx. 10 hours left”)</td></tr><tr><td>Level</td><td>Intermediate to advanced</td></tr><tr><td>Skill</td><td>Generative AI</td></tr><tr><td>Rating / reviews</td><td>5/5, 3 reviews — <strong>discrepancy:</strong> usi book page par “Write the first review” link bhi dikhta hai</td></tr><tr><td>ISBN-13 (printed)</td><td>978-0-13-829733-6</td></tr><tr><td>ISBN-10 (printed)</td><td>0-13-829733-9</td></tr><tr><td>O'Reilly URL number</td><td>9780138297350 — <strong>ye printed ISBN NAHI hai</strong>; kisi printed ISBN se match nahi karta</td></tr></tbody></table></div>
+<h2 id="home-how">Is SPA ko kaise padho</h2>
+<p>Sidebar me har chapter ke sub-topics number ke saath hain — <strong>02.1, 02.2</strong> jaise decimals par click karo to seedha us hisse par pahuncho. Har section ke end me <strong>Source</strong> line hai — O'Reilly book ka link. Labs tab me 8 interactive labs hain — concepts ko khud chala kar dekho. FAQs me 36 sawaal-jawab hain. <strong>Discrepancies</strong> me wo jagah hain jahan kitab ke andar hi do alag values chhapi hain — dono dikhayi gayi hain, koi bhi reconcile nahi ki gayi. <strong>Trust Check</strong> me live counts aur self-check button hai — khud PASS/FAIL dekh sakte ho.</p>
+<h2 id="home-notes">Do zaroori baatein, pehle se</h2>
+<p><strong>1. Code images me hai:</strong> is ePUB me code “Click here to view code image” links ke roop me images me dikhaya gaya hai — isliye is SPA me koi bhi code listing ko “kitab se verbatim” nahi kaha gaya; code ke steps ko notes se describe kiya gaya hai.</p>
+<p><strong>2. AI se likhne ki baat:</strong> kitab likhte waqt ChatGPT, Bard aur Claude.ai use kiye gaye the, aur unke output ko verify kiya gaya tha — ye baat kitab me khud likhi hai.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><span class="pn-spacer"></span><a class="pn-btn" href="#/prologue"><span class="pn-label">Agla →</span><span class="pn-title">Prologue</span></a></div></section>
+<section class="section" id="sec-prologue" data-title="Prologue — AI se PM badal raha hai" data-doc="1" hidden><div class="sec-meta"><span class="num-chip">01</span><span class="sec-group">Shuruaat</span></div><h1>Prologue — AI se PM badal raha hai</h1>
+
+<p class="lead">Prologue kitab ko frame karta hai: generative AI ko project ke poore life cycle me use karne ki practical guide — stakeholder se lekar closure tak, har jagah AI kaise madad kare.</p>
+<h2 id="pr-1">Front matter — kitab ke baare me</h2>
+<p><strong>Cover:</strong> image-only cover hai — upar subtitle, beech me bada title, neeche publisher ka imprint image ke roop me; koi body text nahi.</p>
+<p><strong>About This eBook:</strong> ye ePUB print edition se banaya gaya hai. Code images ke roop me dikhaya gaya hai (“Click here to view code image” links), aur publisher ne electronic version ko print ke jitna kareeb rakhne ki koshish ki hai.</p>
+<p><strong>Copyright Page:</strong> ©2024 Pearson Education, Inc. ISBN-13 978-0-13-829733-6, ISBN-10 0-13-829733-9. Copyright page par editorial aur production team ke credits bhi diye gaye hain. Ek discrepancy yahin hai: “Notice of Liability” me “Peachpit” ka naam aata hai, jabki publisher Pearson hai — dono values Discrepancies me dikhayi gayi hain.</p>
+<p><strong>Dedications:</strong> dono ne kitab apne parivaar, doston aur saathiyon ko dedicate ki hai — ek ne apni family aur extended family ko, dusre ne aane wale aur maujooda project managers, doston, family aur apne loyal companion ko.</p>
+<p><strong>Acknowledgments:</strong> Pearson team, parivaar, doston aur colleagues ka shukriya. Yahan ye bhi likha hai ki likhte waqt ChatGPT, Bard aur Claude.ai use kiye gaye the aur unke output ko verify kiya gaya tha.</p>
+<p><strong>About the Authors:</strong> ek professor hain (PhD, 30+ saal ka project-management experience, kai kitabon ke author) aur dusre ek project manager hain (20+ saal ka experience, project management me master's degree).</p>
+<p><strong>Foreword:</strong> AI ek tool hai, human judgment ki jagah nahi. Bias, privacy aur over-reliance se savdhaan rehne ki warning hai — kitab dikhati hai ki AI se project outcomes kaise behtar karein, jabki humans control me rahein.</p>
+<details><summary>Copyright page ki trademark list (jaise chhapi hai — sankshipt roop me)</summary><p>Microsoft, Microsoft Excel, Microsoft PowerPoint, Microsoft Teams, Microsoft Word, Jira, Asana, Monday, Smartsheet, Slack, Miro, Wrike, Zoom, Canva, GitHub, Python, Google Bard, ChatGPT, Perplexity, OpenAI, Anthropic, Claude, IBM Watson, Amazon AWS, Trello, Notion, Figma, Basecamp, Airtable, Oracle, Salesforce, Adobe, SAP, ServiceNow, Cisco Webex, Google Meet, Skype, GoToMeeting, Dropbox, Box, OneDrive, SharePoint, Google Drive, iCloud, Evernote, Obsidian, Roam Research, Logseq, RemNote, ClickUp, Todoist, Confluence, GitLab, Bitbucket, SourceTree, Docker, Kubernetes, Jenkins, CircleCI, Travis CI, GitHub Actions, Azure DevOps, AWS CodePipeline, Google Cloud Build, Heroku, Netlify, Vercel, Firebase, Supabase, MongoDB, PostgreSQL, MySQL, SQLite, Redis, Elasticsearch, Kafka, RabbitMQ, Celery aur kai aur tools — poori list kitab ke copyright page par hai.</p></details>
+<h2 id="pr-2">10 competencies × 6 AI capabilities</h2>
+<p>Prologue me ek table hai jo <strong>10 project-management competencies</strong> ko <strong>chhe AI capabilities</strong> se map karta hai. Chhe capabilities hain: (1) project-management tasks, (2) explaining, (3) communications, (4) creativity, (5) rehearsing, (6) summarizing.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><text x="320" y="18" fill="#7bd0ff" text-anchor="middle">CHHE AI CAPABILITIES — HAR PM COMPETENCY ME KAAM AATI HAIN</text><rect x="20" y="40" width="96" height="60" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="68" y="66" fill="#9ee939" text-anchor="middle">1</text><text x="68" y="84" fill="#e3e2e6" text-anchor="middle" font-size="10">PM tasks</text><rect x="124" y="40" width="96" height="60" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="172" y="66" fill="#9ee939" text-anchor="middle">2</text><text x="172" y="84" fill="#e3e2e6" text-anchor="middle" font-size="10">Explaining</text><rect x="228" y="40" width="96" height="60" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="276" y="66" fill="#9ee939" text-anchor="middle">3</text><text x="276" y="84" fill="#e3e2e6" text-anchor="middle" font-size="10">Communica-</text><rect x="332" y="40" width="96" height="60" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="380" y="66" fill="#9ee939" text-anchor="middle">4</text><text x="380" y="84" fill="#e3e2e6" text-anchor="middle" font-size="10">Creativity</text><rect x="436" y="40" width="96" height="60" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="484" y="66" fill="#9ee939" text-anchor="middle">5</text><text x="484" y="84" fill="#e3e2e6" text-anchor="middle" font-size="10">Rehearsing</text><rect x="540" y="40" width="96" height="60" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="588" y="66" fill="#9ee939" text-anchor="middle">6</text><text x="588" y="84" fill="#e3e2e6" text-anchor="middle" font-size="10">Summarizing</text><text x="320" y="140" fill="#e3e2e6" text-anchor="middle">10 PM competencies in capabilities se map hoti hain.</text><text x="320" y="165" fill="#9ee939" text-anchor="middle">Sabse broad: Change Management</text><text x="320" y="190" fill="#ff6b6b" text-anchor="middle">Sabse narrow: Monitoring and Control (sirf Communications + Summarizing)</text><text x="320" y="215" fill="#8b947d" text-anchor="middle">Poora 10 × 6 map kitab ke Prologue table me hai.</text></svg></div><figcaption>Prologue table — 10 project-management competencies aur chhe AI capabilities. Change management sabse broadly covered hai; monitoring and control sabse narrow (sirf communications + summarizing).</figcaption><div class="fig-note">Figure kitab ke Prologue table ke description se banaya gaya hai — poora cell-by-cell map notes me nahi tha, isliye sirf do called-out rows dikhayi gayi hain.</div></figure><div class="tbl-wrap"><table><thead><tr><th>Project-management competency</th><th>AI capabilities se coverage — jaise kitab me hai</th></tr></thead><tbody><tr><td>Stakeholder management</td><td>Kitab ke Prologue table me map ki gayi hai</td></tr><tr><td>Project planning</td><td>Kitab ke Prologue table me map ki gayi hai</td></tr><tr><td>Risk management</td><td>Kitab ke Prologue table me map ki gayi hai</td></tr><tr><td>Resource management</td><td>Kitab ke Prologue table me map ki gayi hai</td></tr><tr><td>Task prioritization</td><td>Kitab ke Prologue table me map ki gayi hai</td></tr><tr><td>Meeting agenda</td><td>Kitab ke Prologue table me map ki gayi hai</td></tr><tr><td>Leadership</td><td>Kitab ke Prologue table me map ki gayi hai</td></tr><tr><td>Monitoring and control</td><td><strong>Sabse narrow — sirf Communications + Summarizing</strong></td></tr><tr><td>Change management</td><td><strong>Sabse broadly covered row</strong></td></tr><tr><td>Knowledge management</td><td>Kitab ke Prologue table me map ki gayi hai</td></tr></tbody></table></div>
+<p><strong>Note:</strong> notes me poora 10 × 6 cell-by-cell map nahi tha — sirf ye do called-out facts the (change management sabse broad, monitoring and control sirf communications + summarizing). Baaki rows ke exact cells invent nahi kiye gaye; poora map kitab ke Prologue table me hai.</p>
+<h2 id="pr-3">Kitab ki recurring structure</h2>
+<p>Har chapter (Ch 1–9) ek hi pattern follow karta hai: <strong>AI in Action</strong> case se shuruaat, phir main content, phir <strong>Ethical Considerations</strong>, phir <strong>Key Points</strong>, aur end me <strong>Technical Guide</strong> (step-by-step instructions). Do exceptions hain: <strong>Chapter 10</strong> me na AI in Action hai na Key Points; <strong>Chapter 11</strong> me na Key Points hai na Technical Guide.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><a class="pn-btn" href="#/home"><span class="pn-label">← Pichhla</span><span class="pn-title">Home</span></a><a class="pn-btn" href="#/ch1"><span class="pn-label">Agla →</span><span class="pn-title">Ch 1 · Dawn of a New Era</span></a></div></section>
+<section class="section" id="sec-ch1" data-title="Ch 1 · Dawn of a New Era — AI in Action" data-doc="1" hidden><div class="sec-meta"><span class="num-chip">02</span><span class="sec-group">Ch 1</span></div><h1>Ch 1 · Dawn of a New Era — AI in Action</h1>
+
+<p class="lead">1960s se shuru — NASA ke moon programme se lekar aaj ke LLMs tak. Ye chapter AI ka itihaas, ChatGPT ka andar ka kaam, prompt engineering aur business analysis me AI ka use cover karta hai.</p>
+<h2 id="c1-1">AI ka itihaas — Table 1.2</h2>
+<p>Project management ka AI se rishta 1960s se hai. Us waqt ek project se ek key member ke jaane par rehiring aur onboarding me time lagta tha — aur 1975 ki ek mashhoor kitab ka niyam kehta hai ki <strong>late project me log add karo to project aur late hota hai</strong>. AI se iske mitigations hain: automated onboarding, behtar communication (ek nuance limit ke saath), task allocation, predictive analysis, documentation aur routine automation.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Saal</th><th>AI itihaas — Table 1.2 (jaise chhapa hai)</th></tr></thead><tbody><tr><td>1956</td><td>Dartmouth workshop — AI ka janm</td></tr><tr><td>1956–74</td><td>Early programs</td></tr><tr><td>1956s–present</td><td>Robotics — <strong>jaise chhapa hai: “1956s”</strong> (discrepancy — Discrepancies dekho)</td></tr><tr><td>1960s</td><td>NLP — ELIZA</td></tr><tr><td>1962</td><td>Speech — IBM Shoebox</td></tr><tr><td>1980–87</td><td>Expert systems</td></tr><tr><td>1993–present</td><td>Machine learning</td></tr><tr><td>2014</td><td>GANs</td></tr><tr><td>2017</td><td>Transformers — “Attention Is All You Need”</td></tr><tr><td>2018</td><td>LLMs — GPT</td></tr></tbody></table></div>
+<p><strong>Expert systems:</strong> ek expert system banaya gaya tha — “Project Factors Expert” — jisne expert cost estimators se knowledge base banaya; rules se estimates nikalte the. Ye project management me early AI ka example hai.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><defs><marker id="ar1" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9ee939"/></marker></defs><text x="320" y="18" fill="#7bd0ff" text-anchor="middle">FIG 1.2 — AI TECHNOLOGIES SE GENERATIVE MODELS TAK</text><rect x="20" y="40" width="180" height="34" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="110" y="62" fill="#e3e2e6" text-anchor="middle">Robotics / Vision</text><rect x="20" y="86" width="180" height="34" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="110" y="108" fill="#e3e2e6" text-anchor="middle">Speech</text><rect x="20" y="132" width="180" height="34" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="110" y="154" fill="#e3e2e6" text-anchor="middle">Expert Systems</text><rect x="20" y="178" width="180" height="34" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="110" y="200" fill="#e3e2e6" text-anchor="middle">Machine Learning</text><rect x="20" y="224" width="180" height="34" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="110" y="246" fill="#e3e2e6" text-anchor="middle">Deep Learning / Neural Nets / NLP</text><rect x="250" y="110" width="140" height="70" rx="9" fill="#1b1b1f" stroke="#7bd0ff"/><text x="320" y="138" fill="#a1dbff" text-anchor="middle">Generative</text><text x="320" y="158" fill="#a1dbff" text-anchor="middle">Models</text><rect x="440" y="60" width="180" height="34" rx="8" fill="#292a2d" stroke="#9ee939"/><text x="530" y="82" fill="#e3e2e6" text-anchor="middle">Transformers</text><rect x="440" y="106" width="180" height="34" rx="8" fill="#292a2d" stroke="#9ee939"/><text x="530" y="128" fill="#e3e2e6" text-anchor="middle">LLMs</text><rect x="440" y="152" width="180" height="34" rx="8" fill="#292a2d" stroke="#9ee939"/><text x="530" y="174" fill="#e3e2e6" text-anchor="middle">ChatGPT · BERT · Claude · LLaMA</text><line x1="200" y1="57" x2="250" y2="130" stroke="#9ee939" stroke-width="2" marker-end="url(#ar1)"/><line x1="200" y1="103" x2="250" y2="132" stroke="#9ee939" stroke-width="2" marker-end="url(#ar1)"/><line x1="200" y1="149" x2="250" y2="140" stroke="#9ee939" stroke-width="2" marker-end="url(#ar1)"/><line x1="200" y1="195" x2="250" y2="148" stroke="#9ee939" stroke-width="2" marker-end="url(#ar1)"/><line x1="200" y1="241" x2="250" y2="155" stroke="#9ee939" stroke-width="2" marker-end="url(#ar1)"/><line x1="390" y1="125" x2="440" y2="80" stroke="#9ee939" stroke-width="2" marker-end="url(#ar1)"/><line x1="390" y1="140" x2="440" y2="122" stroke="#9ee939" stroke-width="2" marker-end="url(#ar1)"/><line x1="390" y1="155" x2="440" y2="168" stroke="#9ee939" stroke-width="2" marker-end="url(#ar1)"/><text x="320" y="285" fill="#8b947d" text-anchor="middle">AI ki alag-alag technologies generative models, transformers aur LLMs se judti hain.</text></svg></div><figcaption>Fig 1.2 — AI technologies (robotics/vision, speech, expert systems, machine learning, deep learning, neural networks, NLP) ka map generative models, transformers aur LLMs (ChatGPT, BERT, Claude, LLaMA) tak.</figcaption><div class="fig-note">Figure kitab ke Fig 1.2 ke description se banaya gaya hai.</div></figure>
+<p><strong>Scale — jaise chhapa hai:</strong> GPT-3 ke <strong>175 billion parameters</strong> hain; GPT-4 ko <strong>1.76 trillion parameters</strong> diya gaya hai.</p>
+<h2 id="c1-2">ChatGPT kaise kaam karta hai</h2>
+<p>ChatGPT pehle text ko <strong>tokens</strong> me todta hai — har token ek numeric vector se map hota hai. Table 1.3 illustrative vectors deta hai, jaise “Project” [0.23, 0.17, 0.89, 0.34, 0.75]. Phir paanch steps hote hain: (1) tokenization, (2) contextual understanding, (3) token prediction, (4) sequence building, (5) completion. <strong>Attention mechanisms</strong> relevant shabdon ko zyada weight dete hain. <strong>Context window</strong> limit karta hai ki model ek baar me kitna text hold kar sakta hai. Aur yaad rakho: model text <strong>predict</strong> karta hai — wo database ko query nahi karta.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9ee939"/></marker></defs><text x="320" y="18" fill="#7bd0ff" text-anchor="middle">TOKENIZATION — SHABD SE VECTOR TAK (TABLE 1.3)</text><rect x="30" y="45" width="150" height="44" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="105" y="72" fill="#e3e2e6" text-anchor="middle">“Project” (shabd)</text><line x1="180" y1="67" x2="240" y2="67" stroke="#9ee939" stroke-width="2" marker-end="url(#ar2)"/><rect x="240" y="45" width="150" height="44" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="315" y="72" fill="#e3e2e6" text-anchor="middle">Token me toota</text><line x1="390" y1="67" x2="450" y2="67" stroke="#9ee939" stroke-width="2" marker-end="url(#ar2)"/><rect x="450" y="45" width="160" height="44" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="530" y="72" fill="#e3e2e6" text-anchor="middle" font-size="11">[0.23, 0.17, 0.89,</text><text x="530" y="86" fill="#e3e2e6" text-anchor="middle" font-size="11">0.34, 0.75]</text><text x="320" y="125" fill="#e3e2e6" text-anchor="middle">Har token ek numeric vector se map hota hai (illustrative values).</text><text x="320" y="150" fill="#e3e2e6" text-anchor="middle">Phir 5 steps: tokenization → contextual understanding →</text><text x="320" y="172" fill="#e3e2e6" text-anchor="middle">token prediction → sequence building → completion.</text><text x="320" y="197" fill="#8b947d" text-anchor="middle">Model text predict karta hai — database query nahi karta.</text></svg></div><figcaption>Tokenization — shabd tokens me tootta hai, har token ek numeric vector se map hota hai; Table 1.3 ka illustrative vector: “Project” [0.23, 0.17, 0.89, 0.34, 0.75].</figcaption><div class="fig-note">Figure kitab ke Table 1.3 aur ChatGPT-workings section ke description se banaya gaya hai.</div></figure>
+<p>Fig 1.1 me ChatGPT ka screenshot dikhaya gaya hai (screenshot hai, isliye is SPA me uska SVG recreation nahi banaya gaya — sirf describe kiya gaya hai).</p>
+<h2 id="c1-3">Prompt engineering</h2>
+<p>Prompt engineering AI ki potential ko unlock karne ki chaabi hai. Teen tareeqe:</p>
+<ul>
+<li><strong>Zero-shot</strong> — bina kisi example ke poochho.</li>
+<li><strong>Few-shot</strong> — examples dekar poochho.</li>
+<li><strong>Chain-of-thought</strong> — step-by-step reasoning karwao.</li>
+</ul>
+<p>Kitab ek <strong>prompt template</strong> deta hai — paanch hisse: <strong>persona, objective, context, constraints, instructions</strong>. Template ki persona line ka short excerpt hai: <em>“Act as a project manager”</em>. Prompt ki quality hi output ki quality decide karti hai. Lab 1 me khud prompt banao aur completeness check karo.</p>
+<h2 id="c1-4">Business analysis toolkit — RSVP example</h2>
+<p>Ek RSVP system ka example chhe steps me samjhaya gaya hai: (1) stakeholders pehchano, (2) requirements jama karo, (3) analyse karo, (4) document karo, (5) validate karo, (6) changes manage karo.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Feature</th><th>MoSCoW priority</th><th>Stakeholder comments</th></tr></thead><tbody><tr><td>Web application</td><td>Must</td><td>(blank — column khaali chhoda gaya hai)</td></tr><tr><td>Mobile app</td><td>Should</td><td>(blank)</td></tr><tr><td>Calendar integration</td><td>Should</td><td>(blank)</td></tr><tr><td>Feedback mechanism</td><td>Must</td><td>(blank)</td></tr><tr><td>Waitlist</td><td>Could</td><td>(blank)</td></tr><tr><td>Security</td><td>Must</td><td>(blank)</td></tr><tr><td>Communication tools</td><td>Should</td><td>(blank)</td></tr></tbody></table></div>
+<p><strong>MoSCoW table</strong> — stakeholder-comments column kitab me blank chhoda gaya hai. Risk table me <strong>paanch high-probability / high-impact risks</strong> list kiye gaye hain. Ek aur example: Atlanta me fear-of-flying wala — ek blunt message ko AI ne empathetic tareeqe se rewrite karke dikhaya.</p>
+<h2 id="c1-5">HR-GPT example — Table 1.1</h2>
+<div class="tbl-wrap"><table><thead><tr><th>HR task</th><th>Traditional (ghante)</th><th>HR-GPT se (ghante)</th></tr></thead><tbody><tr><td>Job description</td><td>8</td><td>1</td></tr><tr><td>Screening</td><td>4</td><td>1</td></tr><tr><td>Interview scheduling</td><td>6</td><td>1</td></tr><tr><td>Onboarding</td><td>4</td><td>1</td></tr><tr><td>Training</td><td>8</td><td>1</td></tr><tr><td><strong>Total</strong></td><td><strong>30</strong></td><td><strong>5</strong></td></tr></tbody></table></div>
+<p><strong>Bachat: 25 ghante.</strong> Har task 1 ghanta — traditional 30 ghante ke muqable. Lab 2 me apne numbers daal kar bachat nikalo.</p>
+<h2 id="c1-6">Ethics aur Technical Guide</h2>
+<p><strong>Ethics — 10 items:</strong> (1) transparency, (2) data privacy, (3) bias, (4) accountability, (5) environmental impact, (6) regulatory compliance, (7) human augmentation, (8) hallucinations, (9) data ownership / training data, (10) decisions ki zimmedari humans par hi rehni chahiye.</p>
+<p><strong>Technical Guide 1.1 ChatGPT</strong> (chat.openai.com, free account; GPT-3.5 free vs GPT-4 Plus par; Bing browsing). <strong>1.2 Bard</strong> (bard.google.com). <strong>1.3 Claude</strong> (claude.ai, email login code).</p>
+<p><strong>Key Points:</strong> AI PMs ko augment karta hai, replace nahi; prompt quality output quality decide karti hai; AI output ko verify karo. <strong>Note:</strong> Key Points me ek jagah “ChatGTP” chhapa hai, jabki baaki jagah “ChatGPT” hai — discrepancy, Discrepancies dekho.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><a class="pn-btn" href="#/prologue"><span class="pn-label">← Pichhla</span><span class="pn-title">Prologue</span></a><a class="pn-btn" href="#/ch2"><span class="pn-label">Agla →</span><span class="pn-title">Ch 2 · Stakeholders aur Generative AI</span></a></div></section>
+<section class="section" id="sec-ch2" data-title="Ch 2 · Stakeholders aur Generative AI" data-doc="1" hidden><div class="sec-meta"><span class="num-chip">03</span><span class="sec-group">Ch 2</span></div><h1>Ch 2 · Stakeholders aur Generative AI</h1>
+
+<p class="lead">Stakeholder kaun hai, uski power aur interest kitni hai, aur AI use pehchanne me kaise madad kare — ye chapter stakeholder management ko generative AI se jodta hai.</p>
+<h2 id="c2-1">Stakeholder pehchanna</h2>
+<p>AI emails aur documents se stakeholders infer kar sakta hai — par <strong>privacy limits</strong> hain: ChatGPT email ko directly access nahi kar sakta, wo summaries se infer karta hai. Stakeholder analysis, power/interest grid, engagement, communication preferences, sentiment analysis aur proactive concern prediction — ye sab is chapter ke key concepts hain.</p>
+<p><strong>AI in Action — construction example:</strong> ek contractor 20 saal se basement, room aur garage bana raha tha, aur ab home construction me jaa raha tha. ChatGPT ne uski stakeholder list me neighbours, real-estate agents aur insurance companies add kar diye, aur neighbours ko ek letter bhi draft kar diya.</p>
+<p><strong>Fictional health-organization example:</strong> narrative me chaar stakeholders bataye gaye — ek operations director, ek finance lead, ek regional director aur ek senior analyst — aur baad me ek legal stakeholder emerging stakeholder ke roop me aata hai. Lekin kitab ki stakeholder <strong>table</strong> me alag roles/names hain (Director — Business Analysis, Director — IT, Director — Marketing). <strong>Ye discrepancy hai — dono sets Discrepancies me dikhaye gaye hain, yahan roles generic rakhe gaye hain.</strong></p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><text x="320" y="18" fill="#7bd0ff" text-anchor="middle">FIG 2.1 — CONCENTRIC STAKEHOLDER DIAGRAM</text><circle cx="320" cy="125" r="95" fill="none" stroke="#84cc16" stroke-width="2"/><circle cx="320" cy="125" r="62" fill="none" stroke="#7bd0ff" stroke-width="2"/><circle cx="320" cy="125" r="30" fill="#292a2d" stroke="#9ee939" stroke-width="2"/><text x="320" y="129" fill="#e3e2e6" text-anchor="middle" font-size="11">PM + Team</text><text x="320" y="48" fill="#a1dbff" text-anchor="middle">Steering committee · PMO · Change boards</text><text x="320" y="205" fill="#9ee939" text-anchor="middle">Regulators · Suppliers · Customers</text><text x="320" y="222" fill="#8b947d" text-anchor="middle" font-size="10">Centre: PM + team · Middle: governance · Outer: bahari stakeholders</text></svg></div><figcaption>Fig 2.1 — concentric diagram: centre me PM + team, beech me steering committee / PMO / change boards, bahar regulators / suppliers / customers.</figcaption><div class="fig-note">Figure kitab ke Fig 2.1 ke description se banaya gaya hai.</div></figure>
+<h2 id="c2-2">Power/Interest grid — Fig 2.2</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Role (generic)</th><th>Power</th><th>Interest</th></tr></thead><tbody><tr><td>Operations Director</td><td>High</td><td>High</td></tr><tr><td>Finance lead</td><td>High</td><td>High</td></tr><tr><td>Regional Director</td><td>Medium</td><td>High</td></tr><tr><td>Senior Analyst</td><td>Low</td><td>Medium</td></tr></tbody></table></div><figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><text x="320" y="18" fill="#7bd0ff" text-anchor="middle">FIG 2.2 — POWER / INTEREST GRID (0–4 AXES, DASHED LINE 2.0 PAR)</text><line x1="80" y1="40" x2="80" y2="260" stroke="#343538" stroke-width="2"/><line x1="80" y1="260" x2="600" y2="260" stroke="#343538" stroke-width="2"/><line x1="340" y1="40" x2="340" y2="260" stroke="#ff6b6b" stroke-width="2" stroke-dasharray="8 6"/><line x1="80" y1="150" x2="600" y2="150" stroke="#ff6b6b" stroke-width="2" stroke-dasharray="8 6"/><text x="340" y="30" fill="#ff6b6b" text-anchor="middle">Power = 2.0 (dashed)</text><text x="610" y="150" fill="#ff6b6b" text-anchor="middle" font-size="10">2.0</text><text x="80" y="280" fill="#8b947d" text-anchor="middle">0</text><text x="340" y="280" fill="#8b947d" text-anchor="middle">2</text><text x="600" y="280" fill="#8b947d" text-anchor="middle">4 → Power</text><text x="70" y="45" fill="#8b947d" text-anchor="end">4</text><text x="70" y="265" fill="#8b947d" text-anchor="end">0</text><text x="20" y="150" fill="#8b947d" transform="rotate(-90 20 150)" text-anchor="middle">Interest →</text><circle cx="520" cy="70" r="8" fill="#9ee939"/><text x="520" y="55" fill="#e3e2e6" text-anchor="middle" font-size="10">Operations (High/High)</text><circle cx="470" cy="90" r="8" fill="#9ee939"/><text x="470" y="115" fill="#e3e2e6" text-anchor="middle" font-size="10">Finance (High/High)</text><circle cx="430" cy="180" r="8" fill="#7bd0ff"/><text x="430" y="205" fill="#e3e2e6" text-anchor="middle" font-size="10">Regional (Medium/High)</text><circle cx="200" cy="200" r="8" fill="#7bd0ff"/><text x="200" y="225" fill="#e3e2e6" text-anchor="middle" font-size="10">Analyst (Low/Medium)</text></svg></div><figcaption>Fig 2.2 — power/interest grid: dono axes 0–4, 2.0 par dashed line. Operations aur Finance High/High, Regional Medium/High, Analyst Low/Medium.</figcaption><div class="fig-note">Figure kitab ke Fig 2.2 ke description se banaya gaya hai. Roles generic rakhe gaye hain — kitab me naam alag-alag chhape hain, Discrepancies dekho.</div></figure>
+<p>Grid dono axes par <strong>0–4</strong> scale karta hai, aur <strong>2.0 par dashed line</strong> banti hai. Chaar quadrants: High/High — manage closely; High power / Low interest — keep satisfied; Low power / High interest — keep informed; Low/Low — monitor. Lab 3 me khud grid plot karo.</p>
+<h2 id="c2-3">Engagement by phase — Fig 2.3</h2>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><line x1="40" y1="10" x2="40" y2="220" stroke="#343538" stroke-width="2"/><line x1="40" y1="220" x2="630" y2="220" stroke="#343538" stroke-width="2"/><rect x="55" y="80" width="100" height="140" rx="4" fill="#9ee939"/><text x="105" y="74" fill="#e3e2e6" text-anchor="middle">70%</text><text x="105" y="238" fill="#8b947d" text-anchor="middle">Concept</text><rect x="198" y="110" width="100" height="110" rx="4" fill="#9ee939"/><text x="248" y="104" fill="#e3e2e6" text-anchor="middle">55%</text><text x="248" y="238" fill="#8b947d" text-anchor="middle">Prototyping</text><rect x="340" y="160" width="100" height="60" rx="4" fill="#9ee939"/><text x="390" y="154" fill="#e3e2e6" text-anchor="middle">30%</text><text x="390" y="238" fill="#8b947d" text-anchor="middle">Testing</text><rect x="482" y="200" width="100" height="20" rx="4" fill="#9ee939"/><text x="532" y="194" fill="#e3e2e6" text-anchor="middle">10%</text><text x="532" y="238" fill="#8b947d" text-anchor="middle">Finalizing</text></svg></div><figcaption>Fig 2.3 — stakeholder engagement by phase: concept 70%, prototyping 55%, testing 30%, finalizing 10%. Engagement project aage badhne par kam hoti hai.</figcaption><div class="fig-note">Figure kitab ke Fig 2.3 ke values se banaya gaya hai.</div></figure>
+<p>Stakeholder engagement phase ke saath kam hoti hai: <strong>concept 70%, prototyping 55%, testing 30%, finalizing 10%</strong>. Shuru me engagement sabse zyada zaroori hoti hai.</p>
+<h2 id="c2-4">AI as a stakeholder</h2>
+<p>AI ko bhi ek stakeholder ki tarah dekha ja sakta hai — use continuous improvement, data aur feedback chahiye, aur uske saath ethical treatment zaroori hai. Lekin <strong>AI ke paas human stakeholder jaise rights ya responsibilities nahi hain</strong>.</p>
+<h2 id="c2-5">Progress report example</h2>
+<p>Ek progress-report example me <strong>Design Stage</strong> dikhaya gaya hai: front-end development <strong>1 September 2025</strong> se shuru, user testing <strong>1 November 2025</strong> se. Ek vendor delay ko risk ke roop me flag kiya gaya hai.</p>
+<h2 id="c2-6">Ethics aur Technical Guide</h2>
+<p><strong>Ethics:</strong> privacy aur consent, bias, transparency / explainability, accountability. Note: AI ethics sirf uske training data tak limited hain.</p>
+<p><strong>Technical Guide 2.1–2.3 Advanced Data Analysis</strong> (pehle Code Interpreter, Plus only): Settings &gt; Beta Features toggle on karo, naya chat shuru karo, GPT-4 &gt; Advanced Data Analysis select karo, Excel file upload karo, graph/table ke liye prompt do. Isi se bar chart aur pie chart banaye gaye the — <strong>pie-chart ke values reader ke alt text me poori tarah legible nahi the, isliye yahan reproduce nahi kiye gaye</strong> (out-of-scope list dekho).</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch1"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 1 · Dawn of a New Era</span></a><a class="pn-btn" href="#/ch3"><span class="pn-label">Agla →</span><span class="pn-title">Ch 3 · Teams</span></a></div></section>
+<section class="section" id="sec-ch3" data-title="Ch 3 · Building and Managing Teams Using AI" data-doc="1" hidden><div class="sec-meta"><span class="num-chip">04</span><span class="sec-group">Ch 3</span></div><h1>Ch 3 · Building and Managing Teams Using AI</h1>
+
+<p class="lead">Team banana, hire karna, onboard karna, sikhana aur lead karna — har step me AI ka use. Ye chapter team development ke paanch stages (1965) se lekar conflict styles tak cover karta hai.</p>
+<h2 id="c3-1">Recruitment me AI</h2>
+<p>AI recruitment me screening, skills assessment aur bias reduction me madad karta hai. <strong>AI in Action — buyer-seller mediation:</strong> ek badi retail company ne AI se suppliers ke saath negotiation ki; ek business news report (April 2023) ke mutabik sellers satisfied the aur deals faster close hui.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><text x="320" y="18" fill="#7bd0ff" text-anchor="middle">FIG 3.1 — RECRUITMENT ME AI KE USES (DOUGHNUT)</text><circle cx="200" cy="140" r="80" fill="none" stroke="#9ee939" stroke-width="34"/><circle cx="200" cy="140" r="80" fill="none" stroke="#7bd0ff" stroke-width="34" stroke-dasharray="120 383" transform="rotate(-90 200 140)"/><circle cx="200" cy="140" r="80" fill="none" stroke="#ff6b6b" stroke-width="34" stroke-dasharray="60 443" stroke-dashoffset="-120" transform="rotate(-90 200 140)"/><circle cx="200" cy="140" r="45" fill="#121316"/><text x="200" y="145" fill="#e3e2e6" text-anchor="middle">AI in</text><text x="200" y="162" fill="#e3e2e6" text-anchor="middle">Recruitment</text><text x="330" y="80" fill="#e3e2e6">■ Chatbots</text><text x="330" y="105" fill="#e3e2e6">■ Scheduling</text><text x="330" y="130" fill="#e3e2e6">■ Bias reduction</text><text x="330" y="155" fill="#e3e2e6">■ Skills assessment</text><text x="330" y="180" fill="#e3e2e6">■ Automated screening</text><text x="320" y="240" fill="#8b947d" text-anchor="middle">Doughnut ke exact proportions notes me nahi the — categories list ki gayi hain.</text></svg></div><figcaption>Fig 3.1 — doughnut: recruitment me AI ke uses — chatbots, scheduling, bias reduction, skills assessment, automated screening.</figcaption><div class="fig-note">Figure kitab ke Fig 3.1 ke description se banaya gaya hai; exact proportions notes me nahi the.</div></figure><div class="tbl-wrap"><table><thead><tr><th>Rank</th><th>Sponsored search results — Table 3.1 (jaise chhapa hai)</th></tr></thead><tbody><tr><td>1–4</td><td>NICE, Ada, Indeed, TELUS</td></tr><tr><td>5</td><td>Recruiteze</td></tr><tr><td>6</td><td>Select Software Reviews</td></tr></tbody></table></div><div class="tbl-wrap"><table><thead><tr><th>Tool</th><th>Recruitment me kya karta hai — Table 3.2</th></tr></thead><tbody><tr><td>Mya</td><td>Recruitment ka <strong>75% tak automate</strong> karta hai</td></tr><tr><td>Olivia</td><td>ChatGPT recruitment tool (kitab me list hai)</td></tr><tr><td>Xor</td><td>ChatGPT recruitment tool (kitab me list hai)</td></tr><tr><td>Arya</td><td>ChatGPT recruitment tool (kitab me list hai)</td></tr><tr><td>JobPal (Outmatch)</td><td>ChatGPT recruitment tool (kitab me list hai)</td></tr></tbody></table></div>
+<p><strong>Fig 3.2</strong> ek multilayer doughnut hai jo AI-recruitment ke pitfalls dikhata hai: bias (lagbhag poora), lack of personal touch, data privacy, over-reliance. Exact proportions notes me nahi the, isliye sirf categories list ki gayi hain.</p>
+<h2 id="c3-2">30-60-90 SMART plan</h2>
+<p>Ek nayi team lead ka 30-60-90 SMART plan table me diya gaya hai:</p>
+<div class="tbl-wrap"><table><thead><tr><th>Month</th><th>Plan</th></tr></thead><tbody><tr><td>Month 1</td><td>2 projects, team aur stakeholders ko samjho; dono ke liye kickoff lead karo</td></tr><tr><td>Month 2</td><td>Plan/process streamline karo; weekly progress improvements</td></tr><tr><td>Month 3</td><td>Execution ko schedule aur budget par manage karo</td></tr></tbody></table></div>
+<h2 id="c3-3">Learning pathways aur leadership</h2>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9ee939"/></marker></defs><text x="320" y="18" fill="#7bd0ff" text-anchor="middle">FIG 3.3 — LEARNING PATHWAY</text><rect x="30" y="55" width="160" height="60" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="110" y="80" fill="#9ee939" text-anchor="middle">On-Demand</text><text x="110" y="98" fill="#e3e2e6" text-anchor="middle">Support</text><line x1="190" y1="85" x2="240" y2="85" stroke="#9ee939" stroke-width="2" marker-end="url(#ar3)"/><rect x="240" y="55" width="160" height="60" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="320" y="80" fill="#9ee939" text-anchor="middle">Learning Pathway</text><text x="320" y="98" fill="#e3e2e6" text-anchor="middle">(Scrum example)</text><line x1="400" y1="85" x2="450" y2="85" stroke="#9ee939" stroke-width="2" marker-end="url(#ar3)"/><rect x="450" y="55" width="160" height="60" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="530" y="80" fill="#9ee939" text-anchor="middle">Assessment</text><text x="530" y="98" fill="#e3e2e6" text-anchor="middle">Seekh ko check karo</text><text x="320" y="155" fill="#e3e2e6" text-anchor="middle">Team vision example: health-care information ko democratize karna.</text></svg></div><figcaption>Fig 3.3 — learning pathway: on-demand support → learning pathway (Scrum example) → assessment.</figcaption><div class="fig-note">Figure kitab ke Fig 3.3 ke description se banaya gaya hai.</div></figure><figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><text x="320" y="18" fill="#7bd0ff" text-anchor="middle">FIG 3.4 — LEADERSHIP TREE (7 ITEMS)</text><rect x="220" y="40" width="200" height="44" rx="9" fill="#1b1b1f" stroke="#7bd0ff"/><text x="320" y="67" fill="#a1dbff" text-anchor="middle">LEADERSHIP</text><rect x="20" y="120" width="80" height="64" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="60" y="148" fill="#e3e2e6" text-anchor="middle" font-size="10">Lead</text><text x="60" y="164" fill="#e3e2e6" text-anchor="middle" font-size="10"></text><rect x="108" y="120" width="80" height="64" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="148" y="148" fill="#e3e2e6" text-anchor="middle" font-size="10">Empower</text><text x="148" y="164" fill="#e3e2e6" text-anchor="middle" font-size="10"></text><rect x="196" y="120" width="80" height="64" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="236" y="148" fill="#e3e2e6" text-anchor="middle" font-size="10">Build the</text><text x="236" y="164" fill="#e3e2e6" text-anchor="middle" font-size="10">team</text><rect x="284" y="120" width="80" height="64" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="324" y="148" fill="#e3e2e6" text-anchor="middle" font-size="10">Ground rules</text><text x="324" y="164" fill="#e3e2e6" text-anchor="middle" font-size="10">define</text><rect x="372" y="120" width="80" height="64" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="412" y="148" fill="#e3e2e6" text-anchor="middle" font-size="10">Train</text><text x="412" y="164" fill="#e3e2e6" text-anchor="middle" font-size="10"></text><rect x="460" y="120" width="80" height="64" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="500" y="148" fill="#e3e2e6" text-anchor="middle" font-size="10">Remove</text><text x="500" y="164" fill="#e3e2e6" text-anchor="middle" font-size="10">impediments</text><rect x="548" y="120" width="80" height="64" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="588" y="148" fill="#e3e2e6" text-anchor="middle" font-size="10">Manage</text><text x="588" y="164" fill="#e3e2e6" text-anchor="middle" font-size="10">conflict</text><text x="320" y="220" fill="#8b947d" text-anchor="middle">Lead · Empower · Build the team · Define ground rules · Train · Remove impediments · Manage conflict</text></svg></div><figcaption>Fig 3.4 — leadership tree ke 7 items: lead, empower, build the team, define ground rules, train, remove impediments, manage conflict.</figcaption><div class="fig-note">Figure kitab ke Fig 3.4 ke description se banaya gaya hai.</div></figure>
+<p>Team development ka model <strong>paanch stages</strong> deta hai (1965): <strong>forming, storming, norming, performing, adjourning</strong>. Team vision ka example: health-care information ko democratize karna.</p>
+<h2 id="c3-4">Survey data — Fig 3.5</h2>
+<p>Survey me 1–10 ki raw lists di gayi hain — averages yahan calculate karke dikhaye gaye hain:</p>
+<div class="tbl-wrap"><table><thead><tr><th>Metric</th><th>Raw list (1–10)</th><th>Average</th></tr></thead><tbody><tr><td>Communication</td><td>[8, 7, 6, 7, 8, 7, 7, 9, 9, 7]</td><td><strong>7.5</strong></td></tr><tr><td>Deadline</td><td>[7, 8, 7, 6, 7, 6, 7, 8, 9, 7]</td><td><strong>7.2</strong></td></tr><tr><td>Quality</td><td>[9, 8, 8, 7, 7, 9, 9, 9, 8, 9]</td><td><strong>8.3</strong></td></tr><tr><td>Engagement</td><td>[8, 7, 8, 7, 6, 8, 9, 7, 7, 8]</td><td><strong>7.5</strong></td></tr></tbody></table></div>
+<p><strong>Discrepancy:</strong> figure ke alt text me deadline average <strong>7.5</strong> label kiya gaya hai, jabki raw deadline list ka average <strong>7.2</strong> hai (7.5 communication ka average hai). Dono values yahan dikhayi gayi hain — Discrepancies me bhi.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><text x="320" y="18" fill="#7bd0ff" text-anchor="middle">FIG 3.6 — EMOTIONAL-INTELLIGENCE QUADRANT</text><rect x="60" y="40" width="250" height="80" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="185" y="80" fill="#9ee939" text-anchor="middle">Self-Awareness</text><text x="185" y="100" fill="#8b947d" text-anchor="middle" font-size="10">top-left</text><rect x="330" y="40" width="250" height="80" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="455" y="80" fill="#9ee939" text-anchor="middle">Self-Management</text><text x="455" y="100" fill="#8b947d" text-anchor="middle" font-size="10">top-right</text><rect x="60" y="130" width="250" height="80" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="185" y="170" fill="#9ee939" text-anchor="middle">Social Awareness</text><text x="185" y="190" fill="#8b947d" text-anchor="middle" font-size="10">bottom-left</text><rect x="330" y="130" width="250" height="80" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="455" y="170" fill="#9ee939" text-anchor="middle">Social Skills</text><text x="455" y="190" fill="#8b947d" text-anchor="middle" font-size="10">bottom-right</text></svg></div><figcaption>Fig 3.6 — emotional-intelligence quadrant: self-awareness top-left, self-management top-right, social awareness bottom-left, social skills bottom-right.</figcaption><div class="fig-note">Figure kitab ke Fig 3.6 ke description se banaya gaya hai.</div></figure>
+<h2 id="c3-5">Conflict styles</h2>
+<p>Paanch conflict styles: <strong>confrontation</strong> (win-win), <strong>compromise</strong> (lose-lose), <strong>accommodation</strong> (give in — haar maan lena), <strong>avoidance</strong> (sidestep — taal dena), <strong>competition</strong> (win-lose).</p>
+<h2 id="c3-6">Ethics aur Technical Guide</h2>
+<p><strong>Ethics:</strong> hiring me bias, privacy, transparency, human oversight, AI par over-reliance.</p>
+<p><strong>Templates 3.1–3.4:</strong> onboarding, conflict-resolution, team-building aur leadership prompt templates. <strong>Technical Guide 3.1–3.4</strong> me ChatGPT ko in templates ke saath use karne ke step-by-step instructions hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch2"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 2 · Stakeholders aur Generative AI</span></a><a class="pn-btn" href="#/ch4"><span class="pn-label">Agla →</span><span class="pn-title">Ch 4 · Development Approach</span></a></div></section>
+<section class="section" id="sec-ch4" data-title="Ch 4 · Choosing a Development Approach with AI" data-doc="1" hidden><div class="sec-meta"><span class="num-chip">05</span><span class="sec-group">Ch 4</span></div><h1>Ch 4 · Choosing a Development Approach with AI</h1>
+
+<p class="lead">Predictive, adaptive ya hybrid — approach ka chunav project ki kismat decide karta hai. Ye chapter HealthCare.gov ke costly lesson se shuru hota hai.</p>
+<h2 id="c4-1">Predictive approach</h2>
+<p><strong>AI in Action — HealthCare.gov (2013, ACA/Obamacare):</strong> slow loads aur back-end errors. Kitab ke mutabik root cause poor approach selection aur tailoring thi — waterfall big-bang delivery ke saath.</p>
+<p>Predictive (waterfall) approach me requirements pehle se thorough hoti hain, aur strategic top-management decision hoti hai. AI yahan madad karta hai: resource allocation, risk, scheduling, communications aur KPIs me. Bridge example me stages dikhaye gaye hain.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><text x="320" y="18" fill="#7bd0ff" text-anchor="middle">FIG 4.2 — PREDICTIVE 2015 TIMELINE</text><line x1="40" y1="100" x2="620" y2="100" stroke="#343538" stroke-width="3"/><rect x="40" y="70" width="100" height="60" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="90.0" y="95" fill="#9ee939" text-anchor="middle">Analysis</text><text x="90.0" y="113" fill="#e3e2e6" text-anchor="middle" font-size="10">Jan–mid Mar</text><rect x="150" y="70" width="100" height="60" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="200.0" y="95" fill="#9ee939" text-anchor="middle">Design</text><text x="200.0" y="113" fill="#e3e2e6" text-anchor="middle" font-size="10">mid Mar–May</text><rect x="260" y="70" width="110" height="60" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="315.0" y="95" fill="#9ee939" text-anchor="middle">Development</text><text x="315.0" y="113" fill="#e3e2e6" text-anchor="middle" font-size="10">mid May–Jul</text><rect x="380" y="70" width="90" height="60" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="425.0" y="95" fill="#9ee939" text-anchor="middle">Testing</text><text x="425.0" y="113" fill="#e3e2e6" text-anchor="middle" font-size="10">Aug–Oct</text><rect x="480" y="70" width="120" height="60" rx="8" fill="#292a2d" stroke="#84cc16"/><text x="540.0" y="95" fill="#9ee939" text-anchor="middle">Implementation</text><text x="540.0" y="113" fill="#e3e2e6" text-anchor="middle" font-size="10">late Oct–Dec</text><text x="320" y="170" fill="#8b947d" text-anchor="middle">Predictive timeline: ek phase khatam, phir agla — 2015 ka example.</text></svg></div><figcaption>Fig 4.2 — predictive 2015 timeline: Analysis Jan–mid-Mar, Design mid-Mar–early May, Development mid-May–end Jul, Testing Aug–Oct, Implementation late Oct–Dec.</figcaption><div class="fig-note">Figure kitab ke Fig 4.2 ke values se banaya gaya hai.</div></figure>
+<h2 id="c4-2">Adaptive approach</h2>
+<p>Adaptive (agile) approach: Scrum, Kanban, Lean. Ceremonies: planning, daily stand-ups, reviews. Stakeholders ko samjhaya jata hai: incremental delivery, flexibility, collaboration.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><defs><marker id="ar5" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9ee939"/></marker></defs><text x="320" y="18" fill="#7bd0ff" text-anchor="middle">FIG 4.3 — ADAPTIVE ITERATIONS (P1 / P2 / P3)</text><rect x="40" y="55" width="120" height="60" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="100" y="80" fill="#9ee939" text-anchor="middle">P1</text><text x="100" y="98" fill="#e3e2e6" text-anchor="middle" font-size="10">Iteration 1</text><line x1="160" y1="85" x2="210" y2="85" stroke="#9ee939" stroke-width="2" marker-end="url(#ar5)"/><rect x="210" y="55" width="120" height="60" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="270" y="80" fill="#9ee939" text-anchor="middle">Demo</text><text x="270" y="98" fill="#e3e2e6" text-anchor="middle" font-size="10">P1 ke baad</text><line x1="330" y1="85" x2="380" y2="85" stroke="#9ee939" stroke-width="2" marker-end="url(#ar5)"/><rect x="380" y="55" width="120" height="60" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="440" y="80" fill="#9ee939" text-anchor="middle">P2 / P3</text><text x="440" y="98" fill="#e3e2e6" text-anchor="middle" font-size="10">Agle iterations</text><text x="320" y="150" fill="#e3e2e6" text-anchor="middle">Criteria meet na ho to dobara iterate karo.</text></svg></div><figcaption>Fig 4.3 — adaptive P1/P2/P3 iterations: P1 ke baad demo, criteria meet na ho to dobara iterate karo.</figcaption><div class="fig-note">Figure kitab ke Fig 4.3 ke description se banaya gaya hai.</div></figure>
+<h2 id="c4-3">Hybrid aur tailoring</h2>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><defs><marker id="ar4" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9ee939"/></marker></defs><text x="320" y="18" fill="#7bd0ff" text-anchor="middle">FIG 4.1 — PATHWAY: PREDICTIVE → ADAPTIVE → HYBRID</text><rect x="30" y="55" width="160" height="50" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="110" y="84" fill="#e3e2e6" text-anchor="middle">Predictive</text><line x1="190" y1="80" x2="240" y2="80" stroke="#9ee939" stroke-width="2" marker-end="url(#ar4)"/><rect x="240" y="55" width="160" height="50" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="320" y="84" fill="#e3e2e6" text-anchor="middle">Adaptive</text><line x1="400" y1="80" x2="450" y2="80" stroke="#9ee939" stroke-width="2" marker-end="url(#ar4)"/><rect x="450" y="55" width="160" height="50" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="530" y="84" fill="#e3e2e6" text-anchor="middle">Hybrid</text><text x="320" y="130" fill="#8b947d" text-anchor="middle">Ek approach se dusri tak — tailoring se mix banao.</text></svg></div><figcaption>Fig 4.1 — pathway: predictive → adaptive → hybrid.</figcaption><div class="fig-note">Figure kitab ke Fig 4.1 ke description se banaya gaya hai.</div></figure>
+<p>Hybrid ke do patterns: <strong>Flexible + Single Delivery</strong> vs <strong>Incremental + Structured</strong>. House analogy: fixed structure / floor plan, variable materials / fixtures. Online-store example bhi diya gaya hai. <strong>Tailoring</strong> (Water-Scrum-Fall / Wagile) matlab approach ko project ke hisaab se mix karna. <strong>Change Control Board</strong> changes ko approve karta hai, pilot early value deta hai, aur agile coach team ko guide karta hai.</p>
+<h2 id="c4-4">Five-question questionnaire</h2>
+<p>Approach chunne ke liye paanch sawaal — har jawab agile, hybrid ya waterfall ki taraf ishara karta hai:</p>
+<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Sawaal</th><th>Kya dekhta hai</th></tr></thead><tbody><tr><td>1</td><td>Requirements kitni clear hain?</td><td>Clear → waterfall; unclear → agile</td></tr><tr><td>2</td><td>Deadline kitni flexible hai?</td><td>Flexible → agile; fixed → waterfall</td></tr><tr><td>3</td><td>Change se kitne comfortable ho?</td><td>Comfortable → agile</td></tr><tr><td>4</td><td>Nayi technology use ho rahi hai?</td><td>Nayi tech → agile/hybrid</td></tr><tr><td>5</td><td>Frequent delivery chahiye?</td><td>Haan → agile; ek delivery → waterfall</td></tr></tbody></table></div>
+<p>Lab 4 me inhi paanch sawaalon se apne project ka approach nikalo.</p>
+<h2 id="c4-5">Ethics aur Technical Guide</h2>
+<p><strong>Ethics:</strong> input-data accuracy, representation aur limits; explainability; regular checks.</p>
+<p><strong>Technical Guide 4.1</strong> — HealthCare.gov delay par Claude se teen reasons: scope creep, insufficient testing, integration issues. Non-agile contribution: no iterative development, lack of flexibility, no working builds, late user testing. <strong>4.2</strong> — prompt template, <strong>13 fields</strong> ke saath, jinme ye shaamil hain: agile experience, innovation, scope stability, stakeholder involvement, schedule constraints, regulation, culture (kul 13 fields; notes me 7 ke naam the).</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch3"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 3 · Teams</span></a><a class="pn-btn" href="#/ch5"><span class="pn-label">Agla →</span><span class="pn-title">Ch 5 · Predictive Planning</span></a></div></section>
+<section class="section" id="sec-ch5" data-title="Ch 5 · AI-Assisted Planning for Predictive Projects" data-doc="1" hidden><div class="sec-meta"><span class="num-chip">06</span><span class="sec-group">Ch 5</span></div><h1>Ch 5 · AI-Assisted Planning for Predictive Projects</h1>
+
+<p class="lead">Predictive project ki planning — business case se charter, roadmap, WBS, schedule aur cost tak. Ye chapter ek CRM project ke example se sab kuch dikhata hai.</p>
+<h2 id="c5-1">Business case aur project charter</h2>
+<p><strong>AI in Action — CRM project (fictional):</strong> charter <strong>1 September 2025 – 1 March 2026</strong>, budget <strong>$350,000</strong>, success targets <strong>+10% customer retention</strong> aur <strong>+15% sales efficiency</strong>. Milestones: <strong>30 September 2025, 31 December 2025, 1 March 2026</strong>.</p>
+<p>Roadmap Months 1–8: selection, customization, training, deployment aur go-live ka sequence.</p>
+<h2 id="c5-2">Cost-benefit — as printed</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Item</th><th>Amount (jaise chhapa hai)</th></tr></thead><tbody><tr><td>Costs (total)</td><td>$350,000</td></tr><tr><td>Benefits — Year 1</td><td>$180,000</td></tr><tr><td>Net — Year 1</td><td><strong>−$170,000</strong></td></tr><tr><td>Benefits — Years 2–5</td><td>$720,000</td></tr><tr><td>Net — Years 2–5 ke baad</td><td><strong>$370,000</strong></td></tr></tbody></table></div>
+<p>Kitab ke mutabik $720,000 = 4 × $180,000 hai, aur $370,000 net $350,000 cost ke baad dikhaya gaya hai. <strong>Ye numbers jaise chhape hain, waise hi dikhaye gaye hain.</strong> Lab 5 me khud cost-benefit calculator chalao.</p>
+<h2 id="c5-3">WBS aur schedule</h2>
+<p>WBS tree aur tabular — dono forms me. Schedule ki <strong>pehli table</strong>:</p>
+<div class="tbl-wrap"><table><thead><tr><th>Task</th><th>Duration</th></tr></thead><tbody><tr><td>CRM Selection</td><td>30 days</td></tr><tr><td>Identify Requirements</td><td>7 days</td></tr><tr><td>Gather Requirements</td><td>3 days</td></tr></tbody></table></div>
+<p>(Dates: 1–30 January 2025.) <strong>Baad wali milestone table</strong> me durations alag hain:</p>
+<div class="tbl-wrap"><table><thead><tr><th>Task</th><th>Duration</th><th>Dates</th></tr></thead><tbody><tr><td>Selection</td><td>44 days</td><td>1 Jan – 13 Feb</td></tr><tr><td>Identify (requirements)</td><td>14 days</td><td>—</td></tr><tr><td>Gather (requirements)</td><td>7 days</td><td>1–7 Jan</td></tr></tbody></table></div>
+<p><strong>Discrepancy:</strong> durations do tables ke beech badal jaati hain — Gather 3 din se 7 din, Identify 7 se 14, Selection 30 se 44 din. Dusri decomposition me Deployment ko section 3 number diya gaya hai (pehle section 4 tha), aur Staff Training alag section ke roop me nahi dikhaya gaya. Dono versions Discrepancies me bhi hain.</p>
+<h2 id="c5-4">Budget breakdown</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Budget item</th><th>Amount</th></tr></thead><tbody><tr><td>Total budget (is example me)</td><td><strong>$700,000</strong></td></tr><tr><td>Personnel — 45%</td><td>$315,000</td></tr><tr><td>Project Manager</td><td>$45,000</td></tr><tr><td>Business Analyst</td><td>$60,000</td></tr><tr><td>Developer</td><td>$90,000</td></tr><tr><td>QA</td><td>$60,000</td></tr><tr><td>UX/UI</td><td>$30,000</td></tr><tr><td>Systems Engineer</td><td>$30,000</td></tr></tbody></table></div>
+<p><strong>Discrepancy:</strong> yahan total <strong>$700,000</strong> hai, jabki charter / business case me cost <strong>$350,000</strong> thi. Monthly allocation (3 months): M1 30% ($210,000), M2 50% ($350,000), M3 20% ($140,000) — jabki charter window 6 mahine ki hai.</p>
+<h2 id="c5-5">RACI table</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Work item</th><th>Responsible / Accountable</th><th>Baaki roles</th></tr></thead><tbody><tr><td>Advanced Analytics</td><td>Data Analysis Team — R, A</td><td>Baaki sab C; PM sirf C</td></tr><tr><td>Automated Workflows</td><td>Sales — R, A</td><td>Marketing I; baaki C</td></tr><tr><td>Customer Segmentation</td><td>Marketing — R, A</td><td>Sales / Customer Service I; baaki C</td></tr></tbody></table></div>
+<p><strong>Discrepancy:</strong> narrative kehta hai ki Advanced Analytics ke liye PM responsible aur sales head accountable hai, jabki table me R, A Data Analysis Team ko diye gaye hain aur PM ko sirf C (Consulted) hai.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><line x1="40" y1="10" x2="40" y2="220" stroke="#343538" stroke-width="2"/><line x1="40" y1="220" x2="630" y2="220" stroke="#343538" stroke-width="2"/><rect x="55" y="53" width="57" height="167" rx="4" fill="#9ee939"/><text x="84" y="47" fill="#e3e2e6" text-anchor="middle">10%</text><text x="84" y="238" fill="#8b947d" text-anchor="middle">Jan</text><rect x="136" y="70" width="57" height="150" rx="4" fill="#9ee939"/><text x="165" y="64" fill="#e3e2e6" text-anchor="middle">9%</text><text x="165" y="238" fill="#8b947d" text-anchor="middle">Mar</text><rect x="218" y="387" width="57" height="2" rx="4" fill="#ff6b6b"/><text x="246" y="381" fill="#e3e2e6" text-anchor="middle">-10%</text><text x="246" y="238" fill="#8b947d" text-anchor="middle">Apr</text><rect x="299" y="53" width="57" height="167" rx="4" fill="#9ee939"/><text x="328" y="47" fill="#e3e2e6" text-anchor="middle">10%</text><text x="328" y="238" fill="#8b947d" text-anchor="middle">May</text><rect x="381" y="153" width="57" height="67" rx="4" fill="#9ee939"/><text x="409" y="147" fill="#e3e2e6" text-anchor="middle">4%</text><text x="409" y="238" fill="#8b947d" text-anchor="middle">Jun</text><rect x="462" y="153" width="57" height="67" rx="4" fill="#9ee939"/><text x="491" y="147" fill="#e3e2e6" text-anchor="middle">4%</text><text x="491" y="238" fill="#8b947d" text-anchor="middle">Jul</text><rect x="544" y="153" width="57" height="67" rx="4" fill="#9ee939"/><text x="572" y="147" fill="#e3e2e6" text-anchor="middle">4%</text><text x="572" y="238" fill="#8b947d" text-anchor="middle">Aug</text></svg></div><figcaption>Fig 5.2 — Smartsheet CEO dashboard (partial data, jaise reader me tha): revenue growth Jan 10%, Mar 9%, Apr −10%, May 10%, Jun 4%, Jul 4%, Aug 4%.</figcaption><div class="fig-note">Figure kitab ke Fig 5.2 ke partial data se banaya gaya hai — Feb ka data reader me nahi tha, invent nahi kiya gaya.</div></figure>
+<h2 id="c5-6">Ethics aur Technical Guide</h2>
+<p><strong>Ethics:</strong> estimates me bias, transparency, accountability, data privacy.</p>
+<p><strong>Technical Guide 5.1</strong> — Bard image upload (8 steps). <strong>5.2</strong> — ChatGPT Plus plugins, Show Me Diagrams (7 steps). <strong>5.3</strong> — Project Plan 365 extension: install (6 steps), plan banao, commands edit karo. WBS table ke liye chahiye: Task ID, WBS Level (integer), Task Name, Duration, Predecessors.</p>
+<p><strong>Key concepts (is chapter ke):</strong> business case, project charter, high-level roadmap, requirements, scope statement, WBS (tree aur tabular), scheduling, dependencies, cost estimating (top-down, bottom-up), RACI.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch4"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 4 · Development Approach</span></a><a class="pn-btn" href="#/ch6"><span class="pn-label">Agla →</span><span class="pn-title">Ch 6 · Adaptive Projects</span></a></div></section>
+<section class="section" id="sec-ch6" data-title="Ch 6 · Adaptive Projects and AI" data-doc="1" hidden><div class="sec-meta"><span class="num-chip">07</span><span class="sec-group">Ch 6</span></div><h1>Ch 6 · Adaptive Projects and AI</h1>
+
+<p class="lead">Adaptive project — product vision se backlog, sprint se burndown tak. Case study ek gym ka hai, aur AI in Action me ek trip-planning plugin hai.</p>
+<h2 id="c6-1">Product vision aur backlog</h2>
+<p><strong>AI in Action — trip plugin:</strong> ek travel booking app ke iOS ChatGPT plugin se Toronto ki 3-day trip saved conversations se plan ki gayi (Figs. 6.1–6.2).</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><defs><marker id="ar6" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9ee939"/></marker></defs><text x="320" y="18" fill="#7bd0ff" text-anchor="middle">FIG 6.1–6.2 — TRIP PLUGIN SE 3-DAY ITINERARY</text><rect x="30" y="50" width="170" height="60" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="115" y="75" fill="#9ee939" text-anchor="middle">Saved Conversations</text><text x="115" y="93" fill="#e3e2e6" text-anchor="middle">se trip plan karo</text><line x1="200" y1="80" x2="250" y2="80" stroke="#9ee939" stroke-width="2" marker-end="url(#ar6)"/><rect x="250" y="50" width="150" height="60" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="325" y="75" fill="#9ee939" text-anchor="middle">Travel Plugin</text><text x="325" y="93" fill="#e3e2e6" text-anchor="middle">(Expedia iOS)</text><line x1="400" y1="80" x2="450" y2="80" stroke="#9ee939" stroke-width="2" marker-end="url(#ar6)"/><rect x="450" y="50" width="160" height="60" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="530" y="75" fill="#9ee939" text-anchor="middle">Toronto — 3 Days</text><text x="530" y="93" fill="#e3e2e6" text-anchor="middle">Itinerary taiyaar</text><text x="320" y="150" fill="#e3e2e6" text-anchor="middle">AI in Action: ek travel booking app ke ChatGPT plugin se</text><text x="320" y="172" fill="#e3e2e6" text-anchor="middle">Toronto ki 3-din ki trip saved conversations se plan ki gayi.</text></svg></div><figcaption>Fig 6.1–6.2 — travel plugin: saved conversations se Toronto ki 3-day trip plan ki gayi.</figcaption><div class="fig-note">Figure kitab ke Fig 6.1–6.2 ke description se banaya gaya hai.</div></figure>
+<p><strong>Case study — ek gym:</strong> ek product owner aur ek Scrum master; Scrum Guide ka reference; ek mashhoor Scrum reference (2014). 10 adaptive items ko predictive equivalents se map karne wali table bhi hai (mapping table ke items notes me list nahi the). APM phases ki table: Concept / Construct / Close.</p>
+<p><strong>Vision aur backlog:</strong> 5 user stories; teen personas; Lean roadmap — M1 lease / basic setup, M2 membership / marketing, M3 grand opening, M4+ enhancements (group rooms delay ho gaye).</p>
+<p><strong>Release plan:</strong> pre-sprint lease / equipment (predictive), phir Sprints 1–6 × 2 weeks — layout / recruitment start, resources / interviews, delivery / training, membership / marketing plan, training / marketing finalise, materials / opening prep.</p>
+<h2 id="c6-2">Story map — Table 6.1</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Area</th><th>Sprint 1</th><th>Sprint 2</th><th>Sprint 3</th></tr></thead><tbody><tr><td>Gym Layout</td><td>Collaborate</td><td>Finalize</td><td>Oversee install</td></tr><tr><td>Equipment</td><td>Research</td><td>Place orders</td><td>Delivery</td></tr><tr><td>Staff</td><td>Post ads</td><td>Interview / hire</td><td>Training</td></tr><tr><td>Systems</td><td>—</td><td>—</td><td>Select</td></tr><tr><td>Marketing</td><td>—</td><td>Start plan</td><td>—</td></tr></tbody></table></div>
+<p><strong>Walking-skeleton / MVP list</strong> bhi di gayi hai — minimum viable product jo kaam kare.</p>
+<h2 id="c6-3">Planning poker aur story points</h2>
+<p><strong>Planning Poker — 7 steps.</strong> Story points: sign-up <strong>5</strong>, group class <strong>3</strong>, personal training <strong>8</strong>.</p>
+<h2 id="c6-4">Burndown aur velocity</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Sprint</th><th>Planned remaining</th><th>Actual remaining</th></tr></thead><tbody><tr><td>Start</td><td>600</td><td>600</td></tr><tr><td>S1</td><td>500</td><td>520</td></tr><tr><td>S2</td><td>400</td><td>450</td></tr><tr><td>S3</td><td>300</td><td>300</td></tr><tr><td>S4</td><td>200</td><td>210</td></tr><tr><td>S5</td><td>100</td><td>120</td></tr><tr><td>S6</td><td>0</td><td><strong>30</strong></td></tr><tr><td>End</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p><strong>Discrepancy:</strong> S6 me actual 30 bacha tha, 0 sirf “End” par hua.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Sprint</th><th>Planned velocity</th><th>Actual velocity</th></tr></thead><tbody><tr><td>S1</td><td>100</td><td>80</td></tr><tr><td>S2</td><td>100</td><td>70</td></tr><tr><td>S3</td><td>100</td><td>150</td></tr><tr><td>S4</td><td>100</td><td>90</td></tr><tr><td>S5</td><td>100</td><td>90</td></tr><tr><td>S6</td><td>100</td><td>90</td></tr></tbody></table></div>
+<p>Actual velocity ka sum <strong>570</strong> hai — S6 ke 30 remaining ke saath consistent hai (600 − 570 = 30). Lab 6 me burndown tracker chalao.</p>
+<h2 id="c6-5">Ethics aur Technical Guide</h2>
+<p><strong>Ethics:</strong> transparency, accountability, human oversight, bias.</p>
+<p><strong>Technical Guide 6.1</strong> — Advanced Data Analysis prompts: burndown, burnup aur velocity charts banane ke liye.</p>
+<p><strong>Key concepts (is chapter ke):</strong> adaptive approach, product vision, backlog, user stories, personas, story map, walking skeleton / MVP, release plan, planning poker, velocity, burndown / burnup, Scrum roles / events / artifacts.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch5"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 5 · Predictive Planning</span></a><a class="pn-btn" href="#/ch7"><span class="pn-label">Agla →</span><span class="pn-title">Ch 7 · Monitoring</span></a></div></section>
+<section class="section" id="sec-ch7" data-title="Ch 7 · Monitoring Project Work Performance with AI" data-doc="1" hidden><div class="sec-meta"><span class="num-chip">08</span><span class="sec-group">Ch 7</span></div><h1>Ch 7 · Monitoring Project Work Performance with AI</h1>
+
+<p class="lead">Kaam chal raha hai ya nahi — ye kaise pata chale? Directing, monitoring, EVM, RAID, scope control aur quality — sab is chapter me, ek hotel renovation ke example ke saath.</p>
+<h2 id="c7-1">Directing aur monitoring work</h2>
+<p><strong>AI in Action — hotel renovation (fictitious):</strong> diverse team; OtterPilot / Otter AI Chat use hua; ek sales example Q1 ka hai.</p>
+<p><strong>Task assignment example:</strong> ek interior designer (London-based); schedule — T1 Interior Design Day 1–10, T2 Structural Day 11–26 (16 days).</p>
+<p><strong>Zapier automation:</strong> ek ✔ emoji PMIS ko trigger karta hai; vintage chandeliers ko 1 week lagta hai, aur use ek (unspecified) task ke baad insert kiya gaya.</p>
+<p><strong>Lead engineer 2 weeks ke liye out</strong> → “Finalize Lobby Structural Changes” aur “Review Safety Protocols Kitchen” dobara assign kiye gaye; unplanned “Redesign Front Porch” aaya (architect + structural).</p>
+<h2 id="c7-2">EVM — PV / EV / AC</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Month</th><th>PV</th><th>EV</th><th>AC</th></tr></thead><tbody><tr><td>M1</td><td>$50,000</td><td>$47,500</td><td>$49,400</td></tr><tr><td>M2</td><td>$100,000</td><td>$95,000</td><td>$98,800</td></tr><tr><td>M3</td><td>$150,000</td><td>$142,500</td><td>$148,200</td></tr></tbody></table></div>
+<p><strong>SPI 0.95, CPI 0.96</strong> — 3 din peeche, 4% budget se zyada, 90% quality pass rate. Lab 7 me apne PV/EV/AC daal kar SPI aur CPI nikalo.</p>
+<h2 id="c7-3">RAID table</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Type</th><th>Item</th><th>Priority</th><th>Status</th></tr></thead><tbody><tr><td>Risks</td><td>Delays</td><td>High</td><td>Open</td></tr><tr><td>Actions</td><td>Regular check-ins</td><td>Medium</td><td>In Progress</td></tr><tr><td>Issues</td><td>Lack of resources</td><td>High</td><td>Open</td></tr><tr><td>Decisions</td><td>Allocate resources</td><td>High</td><td>Closed 2023-08-02</td></tr></tbody></table></div>
+<h2 id="c7-4">Scope validation aur defect chart</h2>
+<p><strong>Defect-frequency chart</strong> (defects ko frequency ke hisaab se rank karna): substandard material 200, inadequate craftsmanship 180, electrical 60, flawed design 30; plumbing bina count ke list kiya gaya hai (excerpt me count nahi tha).</p>
+<p><strong>Scope validation CSV (5 customers):</strong> satisfaction avg <strong>4.4/5</strong> (ratings 5, 4, 5, 4, 4); comfort avg 4.0, luxury 4.2.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Scope-creep item</th><th>Detail</th></tr></thead><tbody><tr><td>Bathroom-fixtures brand</td><td>Scope creep — original scope se bahar</td></tr><tr><td>Farm-to-table menu</td><td>Scope creep</td></tr><tr><td>Whole-hotel Wi-Fi</td><td>Scope creep</td></tr></tbody></table></div>
+<p><strong>Schedule:</strong> Room Redesign 30 days, Plumbing 45 days, overall <strong>+14 days</strong>.</p>
+<h2 id="c7-5">Ethics aur Technical Guide</h2>
+<p><strong>Ethics:</strong> data accuracy, transparency, human judgment, privacy.</p>
+<p><strong>Technical Guide 7.1</strong> — Zapier Slack → ChatGPT → Asana (Figs. 7.1–7.4). <strong>7.2</strong> — Word Transcribe + Claude (100k tokens ≈ 200-page novel). <strong>7.3</strong> — Claude in Slack (/reset, @Claude). <strong>7.4</strong> — QC prompt template with placeholders. <strong>7.5</strong> — ADA Excel upload aur what-if (Task X, 10 days, dependent on — reader me truncated tha). <strong>7.6</strong> — scope-control template.</p>
+<p><strong>Key concepts (is chapter ke):</strong> directing / managing work, monitoring / controlling work, schedule control, scope control / validation, quality management, EVM (PV/EV/AC, SPI, CPI), RAID, scope creep, forecasting.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch6"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 6 · Adaptive Projects</span></a><a class="pn-btn" href="#/ch8"><span class="pn-label">Agla →</span><span class="pn-title">Ch 8 · Risk Management</span></a></div></section>
+<section class="section" id="sec-ch8" data-title="Ch 8 · The Role of AI in Risk Management" data-doc="1" hidden><div class="sec-meta"><span class="num-chip">09</span><span class="sec-group">Ch 8</span></div><h1>Ch 8 · The Role of AI in Risk Management</h1>
+
+<p class="lead">Risk ko pehchano, measure karo, response plan karo aur monitor karo — banking aur ek steel tower project ke examples ke saath.</p>
+<h2 id="c8-1">Risk register aur qualitative ranking</h2>
+<p><strong>AI in Action — banking:</strong> ek bade bank ki synthetic-data fraud detection (business newspaper, 2018), ek aur bade bank ki personalized advice; customer service AI ka sabse mature use hai.</p>
+<p><strong>Case study — steel tower project (110 stories, jaise brainstorming prompt me chhapa hai):</strong> Fig 8.1 me ek AI-generated steel tower image hai.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Risk</th><th>Probability</th><th>Impact</th><th>Response</th></tr></thead><tbody><tr><td>Material price volatile</td><td>High</td><td>Medium</td><td>Hedging</td></tr><tr><td>Weather</td><td>Medium</td><td>High</td><td>Contingency</td></tr><tr><td>Safety</td><td>Low</td><td>High</td><td>Enhanced protocols</td></tr><tr><td>Legal</td><td>Low</td><td>High</td><td>Document review</td></tr></tbody></table></div><div class="tbl-wrap"><table><thead><tr><th>Rank</th><th>Risk</th><th>Probability / Impact</th><th>Note</th></tr></thead><tbody><tr><td>1</td><td>Steel Price</td><td>High / Moderate</td><td>—</td></tr><tr><td>2</td><td>Procurement</td><td>Medium / High</td><td>2–3 week delay</td></tr><tr><td>3</td><td>Safety</td><td>High / Mandatory</td><td>—</td></tr><tr><td>4</td><td>Design</td><td>Medium / Moderate</td><td>—</td></tr><tr><td>5</td><td>Weather</td><td>Low / Seasonal</td><td>20%</td></tr></tbody></table></div>
+<h2 id="c8-2">EMV aur Monte Carlo</h2>
+<p><strong>What-if:</strong> +10% absorbable hai; +20% par overruns / renegotiate; +30% par major adjustments.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Risk</th><th>Probability × Impact</th><th>EMV</th></tr></thead><tbody><tr><td>Steel</td><td>30% × $2,000,000</td><td><strong>$600,000</strong></td></tr><tr><td>Weather</td><td>20% × $1,000,000</td><td><strong>$200,000</strong></td></tr></tbody></table></div>
+<p><strong>Monte Carlo:</strong> time — 70% on time, 20% 1–2 week delay, 10% &gt;2 weeks. Budget — 60% within budget, 30% 5–10% over, 10% &gt;10% over.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><line x1="50" y1="15" x2="50" y2="220" stroke="#343538" stroke-width="2"/><line x1="50" y1="220" x2="630" y2="220" stroke="#343538" stroke-width="2"/><polyline points="60,49 340,171 620,79" fill="none" stroke="#9ee939" stroke-width="3"/><circle cx="60" cy="49" r="5" fill="#84cc16" stroke="#121316" stroke-width="2"/><text x="60" y="39" fill="#e3e2e6" text-anchor="middle">$1,750</text><text x="60" y="238" fill="#8b947d" text-anchor="middle">2010</text><circle cx="340" cy="171" r="5" fill="#84cc16" stroke="#121316" stroke-width="2"/><text x="340" y="161" fill="#e3e2e6" text-anchor="middle">$500</text><text x="340" y="238" fill="#8b947d" text-anchor="middle">2016</text><circle cx="620" cy="79" r="5" fill="#84cc16" stroke="#121316" stroke-width="2"/><text x="620" y="69" fill="#e3e2e6" text-anchor="middle">$1,450</text><text x="620" y="238" fill="#8b947d" text-anchor="middle">2018</text></svg></div><figcaption>Fig 8.2 — steel closing prices 2010–2022: 2010 me lagbhag $1,750, 2016 me $500 low, 2018 me $1,450. Forecast: steel-price increase ki 60% likelihood.</figcaption><div class="fig-note">Figure kitab ke Fig 8.2 ke values se banaya gaya hai — sirf teen data points notes me the.</div></figure><figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><text x="320" y="18" fill="#7bd0ff" text-anchor="middle">FIG 8.3 — MONTE CARLO: DURATION DISTRIBUTION</text><line x1="50" y1="15" x2="50" y2="215" stroke="#343538" stroke-width="2"/><line x1="50" y1="215" x2="620" y2="215" stroke="#343538" stroke-width="2"/><path d="M60,210 L150,200 L250,120 L330,60 L420,55 L500,90 L580,180 L610,210 Z" fill="rgba(158,233,57,0.25)" stroke="#9ee939" stroke-width="2"/><text x="330" y="45" fill="#9ee939" text-anchor="middle">Peak: 180–220 days</text><text x="120" y="240" fill="#8b947d" text-anchor="middle">120 days</text><text x="330" y="240" fill="#8b947d" text-anchor="middle">180–220 days</text><text x="560" y="240" fill="#8b947d" text-anchor="middle">260 days</text><text x="60" y="200" fill="#8b947d" font-size="10">prob. 0.0125–0.0180</text></svg></div><figcaption>Fig 8.3 — Monte Carlo duration distribution: 120–260 days, peak lagbhag 180–220 days, probability 0.0125–0.0180.</figcaption><div class="fig-note">Figure kitab ke Fig 8.3 ke description se banaya gaya hai — curve ka shape describe kiya gaya hai, exact points notes me nahi the.</div></figure>
+<h2 id="c8-3">Decision tree aur Browse AI</h2>
+<p><strong>Decision tree:</strong> 70% contracts lock karo, 30% spot-buy karo (Fig 8.4 reader me partial tha — sirf describe kiya gaya hai).</p>
+<p><strong>Browse AI:</strong> US Steel Index ki web scraping, automated threshold alerts. Risk report: Steel Price <strong>Critical</strong>, Long-Term Contract triggered, Level 2 escalation.</p>
+<h2 id="c8-4">Ethics aur Technical Guide</h2>
+<p><strong>Ethics note:</strong> AI prompting ki galtiyon ko correct nahi karega — jaise risk probability ko percentage ki jagah decimal me daal dena.</p>
+<p><strong>Technical Guide 8.1</strong> — risk-register template. <strong>8.2</strong> — Advanced Data Analysis (6 steps). <strong>8.3</strong> — Monte Carlo (10,000 iterations example). <strong>8.4</strong> — Jira ChatGPT AI Assistant via Atlassian Marketplace (Fig 8.5).</p>
+<p><strong>Key concepts (is chapter ke):</strong> risk identification (brainstorming, Delphi, historical review), qualitative vs quantitative analysis, EMV, Monte Carlo, decision tree, what-if, risk responses — threats: Avoid / Transfer / Mitigate / Accept; opportunities: Exploit / Enhance / Share — risk register, risk reports, monitoring, Browse AI web scraping.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch7"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 7 · Monitoring</span></a><a class="pn-btn" href="#/ch9"><span class="pn-label">Agla →</span><span class="pn-title">Ch 9 · Finalizing Projects</span></a></div></section>
+<section class="section" id="sec-ch9" data-title="Ch 9 · Finalizing Projects with AI" data-doc="1" hidden><div class="sec-meta"><span class="num-chip">10</span><span class="sec-group">Ch 9</span></div><h1>Ch 9 · Finalizing Projects with AI</h1>
+
+<p class="lead">Project khatam karna — solution evaluate karo, test karo, rollout karo, closure karo aur value deliver karo. Example ek pet-food company ka hai.</p>
+<h2 id="c9-1">Evaluation aur QA / QC</h2>
+<p><strong>AI in Action — pet-food company (fictitious):</strong> 6 mahine, $50,000 budget, goals <strong>+3% conversion</strong> aur <strong>+20% retention</strong>. Enhancements: personalized recommendations, loyalty points, nutrition calculator / videos, Q&amp;A, mobile app.</p>
+<p>Solution evaluation ke <strong>4 sub-processes</strong> hain. <strong>Plan Quality / QA / QC</strong> — verification matlab “sahi banaya?”, validation matlab “customer ke liye sahi product banaya?”</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><defs><marker id="ar9" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9ee939"/></marker></defs><text x="320" y="18" fill="#7bd0ff" text-anchor="middle">FIG 9.2 — VERIFICATION / VALIDATION CYCLE</text><rect x="30" y="60" width="120" height="50" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="90" y="88" fill="#e3e2e6" text-anchor="middle">Requirements</text><line x1="150" y1="85" x2="200" y2="85" stroke="#9ee939" stroke-width="2" marker-end="url(#ar9)"/><rect x="200" y="60" width="120" height="50" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="260" y="88" fill="#e3e2e6" text-anchor="middle">Verification</text><line x1="320" y1="85" x2="370" y2="85" stroke="#9ee939" stroke-width="2" marker-end="url(#ar9)"/><rect x="370" y="60" width="120" height="50" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="430" y="88" fill="#e3e2e6" text-anchor="middle">Solution</text><line x1="490" y1="85" x2="540" y2="85" stroke="#9ee939" stroke-width="2" marker-end="url(#ar9)"/><rect x="540" y="60" width="80" height="50" rx="9" fill="#292a2d" stroke="#84cc16"/><text x="580" y="88" fill="#e3e2e6" text-anchor="middle" font-size="11">Validation</text><line x1="580" y1="110" x2="580" y2="150" stroke="#9ee939" stroke-width="2" marker-end="url(#ar9)"/><rect x="460" y="150" width="240" height="40" rx="9" fill="#1b1b1f" stroke="#7bd0ff"/><text x="580" y="175" fill="#a1dbff" text-anchor="middle">Customer → feedback → Requirements</text><text x="320" y="130" fill="#8b947d" text-anchor="middle" font-size="10">Verification: sahi banaya? · Validation: customer ke liye sahi hai?</text></svg></div><figcaption>Fig 9.2 — cycle: Requirements → Verification → Solution → Validation → Customer → feedback → Requirements.</figcaption><div class="fig-note">Figure kitab ke Fig 9.2 ke description se banaya gaya hai.</div></figure>
+<p>Homepage checklist aur user-profile table (8 characteristics) bhi diye gaye hain.</p>
+<h2 id="c9-2">Testing</h2>
+<p>Testing ke types: <strong>smoke, unit, integration, system</strong>. <strong>10 usability heuristics</strong> bhi cover kiye gaye hain. Test-plan sections diye gaye hain.</p>
+<h2 id="c9-3">Rollout — Weeks 1–6</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Week</th><th>Kya hota hai</th></tr></thead><tbody><tr><td>Weeks 1–6</td><td>Rollout table — har week ke owners aur contingencies ke saath (kitab me table hai)</td></tr></tbody></table></div>
+<p>Rollout ki <strong>7 best practices</strong> di gayi hain. (Rollout table ke week-wise details notes me summarize kiye gaye the — owners aur contingencies ke saath; exact week-by-week rows yahan table me nahi, kyunki notes me sirf structure tha.)</p>
+<h2 id="c9-4">Closure, lessons aur value</h2>
+<p><strong>Early termination — 8 reasons.</strong> Sponsor acceptance iterative hoti hai. <strong>Final report — 15 topics. Final presentation — 11 topics. Administrative closure — 9 tasks.</strong> Lessons learned — 3 lessons; recommendations: cross-functional reviews, staging early, change control, UAT upfront, demos.</p>
+<p><strong>Value:</strong> immediate vs long-term value — dono alag hain.</p>
+<h2 id="c9-5">Ethics aur Technical Guide</h2>
+<p><strong>Ethics:</strong> testing / QA, documentation, lessons, deployment.</p>
+<p><strong>Technical Guide 9.1</strong> — PowerPoint via ChatGPT: HTML → Word → Export to PowerPoint, 15 steps; 10 slides ka outline, timing 1+1+2+3+3+2+2+3+3+4+1 = <strong>25 minutes</strong>. <strong>9.2</strong> — GPT for Docs Sheets Slides add-on (7 steps, 12-slide slider example).</p>
+<p><strong>Key concepts (is chapter ke):</strong> solution evaluation, verification vs validation, testing, usability heuristics, test plan, rollout, sponsor acceptance, administrative closure, lessons learned, value delivery, early termination.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch8"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 8 · Risk Management</span></a><a class="pn-btn" href="#/ch10"><span class="pn-label">Agla →</span><span class="pn-title">Ch 10 · AI Tools</span></a></div></section>
+<section class="section" id="sec-ch10" data-title="Ch 10 · AI Tools for Project Management" data-doc="1" hidden><div class="sec-meta"><span class="num-chip">11</span><span class="sec-group">Ch 10</span></div><h1>Ch 10 · AI Tools for Project Management</h1>
+
+<p class="lead">Kaunsa AI tool chunna hai? Ye chapter tool selection criteria aur paanch categories ke tools cover karta hai — ek discrepancy ke saath: introduction “six categories” kehta hai, par paanch hi sections hain.</p>
+<h2 id="c10-1">Tool selection — Table 10.1</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Criteria (8 rows)</th><th>Kya dekha jata hai</th></tr></thead><tbody><tr><td>Cost</td><td>Price aur value — kitab me description hai</td></tr><tr><td>Ease of use</td><td>Kitna aasan hai use karna</td></tr><tr><td>Integration</td><td>Dusre tools ke saath judta hai ya nahi</td></tr><tr><td>Scalability</td><td>Team/project badhne par chalega ya nahi</td></tr><tr><td>Security</td><td>Data suraksha</td></tr><tr><td>Support</td><td>Help aur support kaisi hai</td></tr><tr><td>Customization</td><td>Apne hisaab se badal sakte ho ya nahi</td></tr><tr><td>User feedback</td><td>Users kya kehte hain</td></tr></tbody></table></div>
+<p><strong>Discrepancy:</strong> introduction “six categories” kehta hai, lekin uske baad <strong>paanch</strong> category sections aate hain — Project Management Systems; Scheduling Tools; Communication and Meeting Tools; Productivity and Documentation Tools; Collaboration and Brainstorming Tools.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12"><text x="320" y="18" fill="#7bd0ff" text-anchor="middle">FIG 10.1 — TOOL CATEGORIES (HALF-DOUGHNUT)</text><path d="M120,190 A110,110 0 0 1 520,190" fill="none" stroke="#9ee939" stroke-width="34"/><path d="M120,190 A110,110 0 0 1 330,80" fill="none" stroke="#7bd0ff" stroke-width="34"/><path d="M330,80 A110,110 0 0 1 420,85" fill="none" stroke="#ff6b6b" stroke-width="34"/><text x="120" y="215" fill="#e3e2e6" font-size="11">PM Systems</text><text x="240" y="60" fill="#e3e2e6" font-size="11">Scheduling</text><text x="380" y="60" fill="#e3e2e6" font-size="11">Communication</text><text x="450" y="215" fill="#e3e2e6" font-size="11">Productivity</text><text x="320" y="240" fill="#e3e2e6" font-size="11">+ Collaboration &amp; Brainstorming</text><text x="320" y="35" fill="#8b947d" text-anchor="middle" font-size="10">Half-doughnut ke exact proportions notes me nahi the.</text></svg></div><figcaption>Fig 10.1 — half-doughnut of tool categories: project management systems, scheduling, communication/meeting, productivity/documentation, collaboration/brainstorming.</figcaption><div class="fig-note">Figure kitab ke Fig 10.1 ke description se banaya gaya hai; exact proportions notes me nahi the.</div></figure>
+<h2 id="c10-2">Project management systems</h2>
+<ul>
+<li><strong>Monday</strong> — beta AI Assistant, task automation, summarizing, formula builder, email, upcoming features.</li>
+<li><strong>Wrike Work Intelligence</strong> — prioritization, pattern detection, voice, digitization, subtasks.</li>
+<li><strong>Asana AI</strong> — goal resource allocation, health check, self-optimizing workflows, writing, instant summaries, Ask Asana, work organizer.</li>
+<li><strong>OnePlan</strong> — GPT ka naam text me “Sophia GPT” hai, footnote me “Sofia GPT” — discrepancy, Discrepancies dekho.</li>
+<li><strong>PMOtto</strong> — NLP, thousands of resources, enterprise layer, security.</li>
+</ul>
+<h2 id="c10-3">Scheduling tools</h2>
+<p><strong>Clockwise</strong> — calendar optimization, focus time, meeting scheduling.</p>
+<h2 id="c10-4">Communication aur meeting tools</h2>
+<ul>
+<li><strong>Slack GPT</strong> — native AI, workflows, Einstein GPT, summaries.</li>
+<li><strong>Microsoft Teams Premium</strong> — Intelligent Recap, personalized highlights, live translations.</li>
+<li><strong>Zoom AI Companion</strong> (pehle Zoom IQ).</li>
+</ul>
+<h2 id="c10-5">Productivity aur collaboration tools</h2>
+<p><strong>Microsoft 365 Copilot</strong> — launched <strong>16 March 2023</strong>, GPT-4 par. <strong>Google Duet</strong> — <strong>10 May 2023</strong>.</p>
+<p><strong>Miro</strong> — mind map, sticky-note summary, text-to-image / code, user-story breakdown, auto-structuring.</p>
+<h2 id="c10-6">Ethics aur Technical Guide</h2>
+<p><strong>Ethics:</strong> data privacy, security, bias, transparency, human oversight, cost.</p>
+<p><strong>Technical Guide 10.1</strong> — “There’s an AI for That” plugin template — tools dhoondhne aur evaluate karne ke liye.</p>
+<p><strong>Note:</strong> is chapter me na AI in Action hai na Key Points — Ch 1–9 se alag.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch9"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 9 · Finalizing Projects</span></a><a class="pn-btn" href="#/ch11"><span class="pn-label">Agla →</span><span class="pn-title">Ch 11 · Looking Ahead</span></a></div></section>
+<section class="section" id="sec-ch11" data-title="Ch 11 · Looking Ahead" data-doc="1" hidden><div class="sec-meta"><span class="num-chip">12</span><span class="sec-group">Ch 11</span></div><h1>Ch 11 · Looking Ahead</h1>
+
+<p class="lead">Aage kya? Enterprise landscape, PM ka future, aur AI ke challenges — kitab ka closing chapter.</p>
+<h2 id="c11-1">Enterprise landscape</h2>
+<p><strong>AI in Action — health care ki enterprise landscape:</strong> Epic, DAX Copilot (Dragon Ambient Experience Express Copilot), Khanmigo (education example), medicine me AI (AI in medicine par ek kitab ka reference).</p>
+<p>Enterprise landscape: <strong>ChatGPT Enterprise, Gemini, Microsoft 365 Copilot, Google Duet</strong>. Enterprise versions me security, privacy aur admin controls hote hain — consumer versions ke muqable.</p>
+<h2 id="c11-2">AI PM ko kaise badal raha hai</h2>
+<p>Paanch tareeqe: (1) routine work ka automation, (2) behtar decisions, (3) behtar communication, (4) predictive insights, (5) personalization.</p>
+<p><strong>Future of PM:</strong> PM ka role leadership, strategy aur human skills ki taraf badhega; routine kaam AI karega; continuous learning zaroori hai.</p>
+<h2 id="c11-3">Challenges aur risks — Table 11.1</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Challenge / risk</th><th>Mitigation — kitab me har ek ke saath di gayi hai</th></tr></thead><tbody><tr><td>Hallucination</td><td>Mitigation kitab me di gayi hai</td></tr><tr><td>Bias</td><td>Mitigation kitab me di gayi hai</td></tr><tr><td>Privacy</td><td>Mitigation kitab me di gayi hai</td></tr><tr><td>Security</td><td>Mitigation kitab me di gayi hai</td></tr><tr><td>Job displacement</td><td>Mitigation kitab me di gayi hai</td></tr><tr><td>Loss of literacy</td><td>Mitigation kitab me di gayi hai</td></tr><tr><td>Over-reliance</td><td>Mitigation kitab me di gayi hai</td></tr><tr><td>Cost</td><td>Mitigation kitab me di gayi hai</td></tr><tr><td>Regulatory uncertainty</td><td>Mitigation kitab me di gayi hai</td></tr></tbody></table></div>
+<p><strong>Table 11.2</strong> — traceability note me “should messages” chhapa hai (wording jaise chhapi hai, waise hi — Discrepancies dekho).</p>
+<h2 id="c11-4">Closing remarks</h2>
+<p>AI productivity badhane ka tool hai, project managers ko replace karne ka nahi. <strong>Chhota shuru karo, experiment karo, humans ko loop me rakho.</strong> Kitab ki comparison me Gemini ko GPT-4 se <strong>5× zyada powerful</strong> bataya gaya hai (jaise chhapa hai).</p>
+<p><strong>Note:</strong> is chapter me na Key Points hai na Technical Guide — Ch 1–9 se alag; Chapter 10 me bhi Key Points nahi hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch10"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 10 · AI Tools</span></a><a class="pn-btn" href="#/index"><span class="pn-label">Agla →</span><span class="pn-title">Index</span></a></div></section>
+<section class="section" id="sec-index" data-title="Index" data-doc="1" hidden><div class="sec-meta"><span class="num-chip">13</span><span class="sec-group">End Matter</span></div><h1>Index</h1>
+
+<p class="lead">Full A–Z index — page numbers ke saath. Reader me index links page numbers ki jagah footnotes par jaate hain, jabki printed page numbers index text me hi dikhte hain. Neeche index ke sample entries hain — poora index kitab me hai.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Index entry</th><th>Page(s) — jaise chhapa hai</th></tr></thead><tbody><tr><td>Acceptance criteria</td><td>203–204</td></tr><tr><td>Adaptive approach</td><td>190–192</td></tr><tr><td>ChatGPT Enterprise</td><td>364</td></tr><tr><td>Gemini</td><td>364</td></tr><tr><td>Monte Carlo simulation</td><td>280–282</td></tr><tr><td>Team development model (five stages)</td><td>104–107</td></tr><tr><td>WBS</td><td>166–171</td></tr><tr><td>Zapier</td><td>248 / 252</td></tr><tr><td>Zero-shot prompting</td><td>—</td></tr><tr><td>Zoom AI Companion</td><td>—</td></tr></tbody></table></div>
+<p>Last entries: Zapier, zero-shot prompting, Zoom AI Companion. <strong>Note:</strong> index ka poora A–Z list yahan reproduce nahi kiya gaya — sample entries upar hain, poora index kitab me hai (out-of-scope list dekho).</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><a class="pn-btn" href="#/ch11"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 11 · Looking Ahead</span></a><a class="pn-btn" href="#/labs"><span class="pn-label">Agla →</span><span class="pn-title">Labs — Khud Aazmao</span></a></div></section>
+<section class="section" id="sec-labs" data-title="Labs — Khud Aazmao" hidden><div class="sec-meta"><span class="num-chip">LABS</span><span class="sec-group">Interactive</span></div><h1>Labs — Khud Aazmao</h1>
+
+<p class="lead">8 interactive labs — kitab ke concepts ko khud chala kar dekho. Har lab ek chapter ke idea par based hai.</p>
+<div class="lab" id="lab-1"><div class="lab-head"><span class="lab-badge">LAB 1</span><span>Prompt Builder — 5-part template (Ch 1)</span></div><p>Kitab ka prompt template — persona, objective, context, constraints, instructions. Neeche paanchon fields bharo — lab prompt assemble karega aur completeness score dega.</p><div class="lab-controls"><label>Persona <input class="lab-input mono" id="l1persona" type="text" value="Act as a project manager"></label><label>Objective <input class="lab-input mono" id="l1objective" type="text" value="CRM project ka risk register banao"></label><label>Context <input class="lab-input mono" id="l1context" type="text" value="Budget $350,000, timeline Sep 2025 – Mar 2026"></label><label>Constraints <input class="lab-input mono" id="l1constraints" type="text" value="Sirf top 5 risks, table format me"></label><label>Instructions <input class="lab-input mono" id="l1instructions" type="text" value="Har risk ke saath probability, impact aur response do"></label></div><button class="run-check" type="button" onclick="lab1Prompt()">lab1Prompt()</button><div class="lab-out"><div class="lab-out-title">Result</div><div id="l1out">Abhi tak kuch nahi — button dabao.</div></div><p class="lab-note">Kitab kehta hai prompt quality hi output quality decide karti hai — ek field khaali chhodo to output kamzor hoga.</p></div><div class="lab" id="lab-2"><div class="lab-head"><span class="lab-badge">LAB 2</span><span>HR-GPT Time Saver — Table 1.1 (Ch 1)</span></div><p>Table 1.1 ke traditional ghante daalo — lab HR-GPT ke saath (har task 1 ghanta) total aur bachat nikaalega.</p><div class="lab-controls"><label>Job description <input class="lab-input mono" id="l2jd" type="number" value="8" min="0"></label><label>Screening <input class="lab-input mono" id="l2sc" type="number" value="4" min="0"></label><label>Interview scheduling <input class="lab-input mono" id="l2is" type="number" value="6" min="0"></label><label>Onboarding <input class="lab-input mono" id="l2ob" type="number" value="4" min="0"></label><label>Training <input class="lab-input mono" id="l2tr" type="number" value="8" min="0"></label></div><button class="run-check" type="button" onclick="lab2Hrgpt()">lab2Hrgpt()</button><div class="lab-out"><div class="lab-out-title">Result</div><div id="l2out">Abhi tak kuch nahi — button dabao.</div></div><p class="lab-note">Kitab ka example: traditional 30 ghante, HR-GPT se 5 ghante — bachat 25 ghante.</p></div><div class="lab" id="lab-3"><div class="lab-head"><span class="lab-badge">LAB 3</span><span>Power/Interest Grid Plotter — Fig 2.2 (Ch 2)</span></div><p>Power aur interest 0–4 scale par chuno — lab quadrant batayega. 2.0 par dashed line hai.</p><div class="lab-controls"><label>Power (0–4)
+<select class="lab-select" id="l3power"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select></label><label>Interest (0–4)
+<select class="lab-select" id="l3interest"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select></label></div><button class="run-check" type="button" onclick="lab3Grid()">lab3Grid()</button><div class="lab-out"><div class="lab-out-title">Result</div><div id="l3out">Abhi tak kuch nahi — button dabao.</div></div><p class="lab-note">Kitab ka example: operations aur finance roles High/High, regional Medium/High, analyst Low/Medium.</p></div><div class="lab" id="lab-4"><div class="lab-head"><span class="lab-badge">LAB 4</span><span>Approach Chooser — 5 questions (Ch 4)</span></div><p>Kitab ke paanch sawaalon ka jawab do — lab approach recommend karega: agile, hybrid ya waterfall.</p><div class="lab-controls"><label>Requirements clear hain?
+<select class="lab-select" id="l4q1"><option value="yes">Haan</option><option value="no" selected>Nahi</option></select></label><label>Deadline flexible hai?
+<select class="lab-select" id="l4q2"><option value="yes" selected>Haan</option><option value="no">Nahi</option></select></label><label>Change se comfortable ho?
+<select class="lab-select" id="l4q3"><option value="yes" selected>Haan</option><option value="no">Nahi</option></select></label><label>Nayi technology use ho rahi hai?
+<select class="lab-select" id="l4q4"><option value="yes">Haan</option><option value="no" selected>Nahi</option></select></label><label>Frequent delivery chahiye?
+<select class="lab-select" id="l4q5"><option value="yes" selected>Haan</option><option value="no">Nahi</option></select></label></div><button class="run-check" type="button" onclick="lab4Approach()">lab4Approach()</button><div class="lab-out"><div class="lab-out-title">Result</div><div id="l4out">Abhi tak kuch nahi — button dabao.</div></div><p class="lab-note">4–5 agile signals → adaptive; 2–3 → hybrid; 0–1 → predictive (waterfall).</p></div><div class="lab" id="lab-5"><div class="lab-head"><span class="lab-badge">LAB 5</span><span>CRM Cost-Benefit Calculator (Ch 5)</span></div><p>Kitab ke printed numbers se shuru karo — values badal kar dekho ki net kab positive hota hai.</p><div class="lab-controls"><label>Cost ($) <input class="lab-input mono" id="l5cost" type="number" value="350000" min="0"></label><label>Benefit — Year 1 ($) <input class="lab-input mono" id="l5y1" type="number" value="180000" min="0"></label><label>Benefit — Years 2–5 ($) <input class="lab-input mono" id="l5y25" type="number" value="720000" min="0"></label></div><button class="run-check" type="button" onclick="lab5Cost()">lab5Cost()</button><div class="lab-out"><div class="lab-out-title">Result</div><div id="l5out">Abhi tak kuch nahi — button dabao.</div></div><p class="lab-note">Kitab ke printed numbers: cost $350,000; Year 1 net −$170,000; total net $370,000.</p></div><div class="lab" id="lab-6"><div class="lab-head"><span class="lab-badge">LAB 6</span><span>Burndown Tracker — Table 6.2 (Ch 6)</span></div><p>Sprint chuno — lab planned vs actual remaining batayega.</p><div class="lab-controls"><label>Sprint
+<select class="lab-select" id="l6sprint"><option value="0">Start</option><option value="1">Sprint 1</option><option value="2">Sprint 2</option><option value="3">Sprint 3</option><option value="4">Sprint 4</option><option value="5">Sprint 5</option><option value="6" selected>Sprint 6</option><option value="7">End</option></select></label></div><button class="run-check" type="button" onclick="lab6Burndown()">lab6Burndown()</button><div class="lab-out"><div class="lab-out-title">Result</div><div id="l6out">Abhi tak kuch nahi — button dabao.</div></div><p class="lab-note">Planned: Start 600, S1 500, S2 400, S3 300, S4 200, S5 100, S6 0, End 0. Actual: 600, 520, 450, 300, 210, 120, 30, 0.</p></div><div class="lab" id="lab-7"><div class="lab-head"><span class="lab-badge">LAB 7</span><span>EVM Calculator — PV / EV / AC (Ch 7)</span></div><p>PV, EV aur AC daalo — lab SPI aur CPI nikaalega.</p><div class="lab-controls"><label>PV — Planned Value ($) <input class="lab-input mono" id="l7pv" type="number" value="50000" min="0"></label><label>EV — Earned Value ($) <input class="lab-input mono" id="l7ev" type="number" value="47500" min="0"></label><label>AC — Actual Cost ($) <input class="lab-input mono" id="l7ac" type="number" value="49400" min="0"></label></div><button class="run-check" type="button" onclick="lab7Evm()">lab7Evm()</button><div class="lab-out"><div class="lab-out-title">Result</div><div id="l7out">Abhi tak kuch nahi — button dabao.</div></div><p class="lab-note">SPI = EV ÷ PV, CPI = EV ÷ AC. Kitab ka Month 1: SPI 0.95, CPI 0.96 — 3 din peeche, 4% over budget.</p></div><div class="lab" id="lab-8"><div class="lab-head"><span class="lab-badge">LAB 8</span><span>EMV Risk Calculator (Ch 8)</span></div><p>Probability aur impact daalo — lab EMV nikaalega (EMV = probability × impact).</p><div class="lab-controls"><label>Risk 1 — Probability (%) <input class="lab-input mono" id="l8p1" type="number" value="30" min="0" max="100"></label><label>Risk 1 — Impact ($) <input class="lab-input mono" id="l8i1" type="number" value="2000000" min="0"></label><label>Risk 2 — Probability (%) <input class="lab-input mono" id="l8p2" type="number" value="20" min="0" max="100"></label><label>Risk 2 — Impact ($) <input class="lab-input mono" id="l8i2" type="number" value="1000000" min="0"></label></div><button class="run-check" type="button" onclick="lab8Emv()">lab8Emv()</button><div class="lab-out"><div class="lab-out-title">Result</div><div id="l8out">Abhi tak kuch nahi — button dabao.</div></div><p class="lab-note">Kitab ka example: steel 30% × $2,000,000 = $600,000; weather 20% × $1,000,000 = $200,000.</p></div><div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><a class="pn-btn" href="#/index"><span class="pn-label">← Pichhla</span><span class="pn-title">Index</span></a><a class="pn-btn" href="#/faqs"><span class="pn-label">Agla →</span><span class="pn-title">FAQs</span></a></div></section>
+<section class="section" id="sec-faqs" data-title="FAQs" hidden><div class="sec-meta"><span class="num-chip">14</span><span class="sec-group">End Matter</span></div><h1>FAQs</h1>
+<p class="lead">36 sawaal — kitab ke content par based, Hinglish me.</p>
+<div class="faq-list">
+<details class="faq"><summary><span class="faq-num">Q01</span><span class="faq-q">Ye kitab kiske liye hai?</span></summary><div class="faq-a">Project managers ke liye jo generative AI ko apne kaam me use karna chahte hain — stakeholder management se lekar risk aur closure tak. Level intermediate to advanced hai, skill Generative AI hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q02</span><span class="faq-q">Kitab me code kaise dikhaya gaya hai?</span></summary><div class="faq-a">Is ePUB me code images ke roop me hai — “Click here to view code image” links se code image khulti hai. Isliye is SPA me koi bhi code listing verbatim claim nahi ki gayi; code ke steps describe kiye gaye hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q03</span><span class="faq-q">Kitab likhte waqt AI use hua tha?</span></summary><div class="faq-a">Haan — kitab me khud likha hai ki likhte waqt ChatGPT, Bard aur Claude.ai use kiye gaye the aur unke output ko verify kiya gaya tha.</div></details>
+<details class="faq"><summary><span class="faq-num">Q04</span><span class="faq-q">ChatGPT kaise kaam karta hai — 5 steps kaunse hain?</span></summary><div class="faq-a">Tokenization, contextual understanding, token prediction, sequence building, completion. Pehle text tokens me tootta hai, har token ek numeric vector se map hota hai, attention relevant shabdon ko weight deta hai, aur model text predict karta hai — database query nahi karta.</div></details>
+<details class="faq"><summary><span class="faq-num">Q05</span><span class="faq-q">Prompt template ke 5 hisse kaunse hain?</span></summary><div class="faq-a">Persona, objective, context, constraints, instructions. Persona line ka excerpt hai: “Act as a project manager”. Prompt quality hi output quality decide karti hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q06</span><span class="faq-q">HR-GPT se kitni bachat hoti hai?</span></summary><div class="faq-a">Kitab ke example me traditional 30 ghante (8+4+6+4+8) vs HR-GPT se 5 ghante (har task 1 ghanta) — bachat 25 ghante.</div></details>
+<details class="faq"><summary><span class="faq-num">Q07</span><span class="faq-q">Stakeholder kaise pehchane jate hain?</span></summary><div class="faq-a">Emails aur documents se infer karke — par privacy limits hain: ChatGPT email ko directly access nahi kar sakta, wo summaries se infer karta hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q08</span><span class="faq-q">Power/Interest grid me 2.0 line kya hai?</span></summary><div class="faq-a">Dono axes 0–4 scale par hain aur 2.0 par dashed line banti hai — ye quadrants ko alag karti hai: High/High manage closely, High power/low interest keep satisfied, low power/high interest keep informed, low/low monitor.</div></details>
+<details class="faq"><summary><span class="faq-num">Q09</span><span class="faq-q">AI ko stakeholder kyun kehte hain?</span></summary><div class="faq-a">Kyunki use continuous improvement, data aur feedback chahiye, aur uske saath ethical treatment zaroori hai — lekin uske paas human stakeholder jaise rights ya responsibilities nahi hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q10</span><span class="faq-q">Team development ke 5 stages kaunse hain?</span></summary><div class="faq-a">Forming, storming, norming, performing, adjourning — 1965 ka model.</div></details>
+<details class="faq"><summary><span class="faq-num">Q11</span><span class="faq-q">Mya kitna recruitment automate karta hai?</span></summary><div class="faq-a">Kitab ke mutabik Mya recruitment ka 75% tak automate karta hai (Table 3.2).</div></details>
+<details class="faq"><summary><span class="faq-num">Q12</span><span class="faq-q">5 conflict styles kaunse hain?</span></summary><div class="faq-a">Confrontation (win-win), compromise (lose-lose), accommodation (give in), avoidance (sidestep), competition (win-lose).</div></details>
+<details class="faq"><summary><span class="faq-num">Q13</span><span class="faq-q">Predictive aur adaptive approach me farak kya hai?</span></summary><div class="faq-a">Predictive (waterfall) me requirements pehle se thorough hoti hain aur ek badi delivery hoti hai; adaptive (agile — Scrum/Kanban/Lean) me incremental delivery, flexibility aur collaboration hota hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q14</span><span class="faq-q">Hybrid ke do patterns kaunse hain?</span></summary><div class="faq-a">Flexible + Single Delivery vs Incremental + Structured. House analogy: fixed structure/floor plan, variable materials/fixtures.</div></details>
+<details class="faq"><summary><span class="faq-num">Q15</span><span class="faq-q">Approach chunne ke 5 sawaal kaunse hain?</span></summary><div class="faq-a">Requirements clarity, deadline flexibility, change se comfort, nayi technology, frequent delivery — har jawab agile, hybrid ya waterfall ki taraf ishara karta hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q16</span><span class="faq-q">CRM project ka budget aur timeline kya thi?</span></summary><div class="faq-a">Charter 1 September 2025 – 1 March 2026, budget $350,000, targets +10% customer retention aur +15% sales efficiency; milestones 30 Sep 2025, 31 Dec 2025, 1 Mar 2026.</div></details>
+<details class="faq"><summary><span class="faq-num">Q17</span><span class="faq-q">Cost-benefit numbers kya hain (jaise chhape hain)?</span></summary><div class="faq-a">Costs $350,000; benefits Year 1 $180,000, net Year 1 −$170,000; benefits Years 2–5 $720,000, net $370,000.</div></details>
+<details class="faq"><summary><span class="faq-num">Q18</span><span class="faq-q">RACI me R, A, C, I kya hain?</span></summary><div class="faq-a">R = Responsible (kaam karne wala), A = Accountable (zimmedar), C = Consulted (salah dene wala), I = Informed (jaankari pane wala). Kitab ki RACI table me Advanced Analytics ke liye R, A Data Analysis Team ko diye gaye hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q19</span><span class="faq-q">Story map kya hai?</span></summary><div class="faq-a">Backlog ko areas (Gym Layout, Equipment, Staff, Systems, Marketing) aur sprints (S1–S3) ke grid me map karna — Table 6.1 me dikhaya gaya hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q20</span><span class="faq-q">Planning poker kya hai?</span></summary><div class="faq-a">Story points estimate karne ka tareeqa — 7 steps. Example points: sign-up 5, group class 3, personal training 8.</div></details>
+<details class="faq"><summary><span class="faq-num">Q21</span><span class="faq-q">Burndown me Sprint 6 ka actual kya tha?</span></summary><div class="faq-a">Planned 0 tha, actual 30 tha — 0 sirf “End” par hua. Ye kitab ki discrepancy hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q22</span><span class="faq-q">EVM me PV, EV, AC kya hain?</span></summary><div class="faq-a">PV = Planned Value, EV = Earned Value, AC = Actual Cost. SPI = EV ÷ PV, CPI = EV ÷ AC.</div></details>
+<details class="faq"><summary><span class="faq-num">Q23</span><span class="faq-q">SPI 0.95 aur CPI 0.96 ka matlab kya hai?</span></summary><div class="faq-a">SPI 0.95 matlab schedule se peeche (3 din peeche), CPI 0.96 matlab budget se zyada (4% over budget). Kitab ka Month 1 example — 90% quality pass rate bhi tha.</div></details>
+<details class="faq"><summary><span class="faq-num">Q24</span><span class="faq-q">RAID table me kya hota hai?</span></summary><div class="faq-a">Risks, Actions, Issues, Decisions — har ek ke saath priority aur status. Example: Risks — delays, High, Open; Decisions — allocate resources, High, Closed 2023-08-02.</div></details>
+<details class="faq"><summary><span class="faq-num">Q25</span><span class="faq-q">EMV kaise nikalte hain?</span></summary><div class="faq-a">EMV = probability × impact. Steel: 30% × $2,000,000 = $600,000; Weather: 20% × $1,000,000 = $200,000.</div></details>
+<details class="faq"><summary><span class="faq-num">Q26</span><span class="faq-q">Monte Carlo results kya the?</span></summary><div class="faq-a">Time: 70% on time, 20% 1–2 week delay, 10% &gt;2 weeks. Budget: 60% within, 30% 5–10% over, 10% &gt;10% over. Duration distribution 120–260 days, peak 180–220 days.</div></details>
+<details class="faq"><summary><span class="faq-num">Q27</span><span class="faq-q">Risk responses — threats aur opportunities kaunse hain?</span></summary><div class="faq-a">Threats: Avoid / Transfer / Mitigate / Accept. Opportunities: Exploit / Enhance / Share.</div></details>
+<details class="faq"><summary><span class="faq-num">Q28</span><span class="faq-q">Verification vs validation me farak kya hai?</span></summary><div class="faq-a">Verification matlab “sahi banaya?” (built correctly), validation matlab “customer ke liye sahi product banaya?” (right product). Fig 9.2 me cycle hai: Requirements → Verification → Solution → Validation → Customer → feedback → Requirements.</div></details>
+<details class="faq"><summary><span class="faq-num">Q29</span><span class="faq-q">Testing ke types kaunse hain?</span></summary><div class="faq-a">Smoke, unit, integration, system — saath me 10 usability heuristics.</div></details>
+<details class="faq"><summary><span class="faq-num">Q30</span><span class="faq-q">Final report me kitne topics hain?</span></summary><div class="faq-a">15 topics. Final presentation me 11 topics, administrative closure me 9 tasks, early termination ke 8 reasons.</div></details>
+<details class="faq"><summary><span class="faq-num">Q31</span><span class="faq-q">Tool selection ke 8 criteria kaunse hain?</span></summary><div class="faq-a">Cost, ease of use, integration, scalability, security, support, customization, user feedback — Table 10.1.</div></details>
+<details class="faq"><summary><span class="faq-num">Q32</span><span class="faq-q">OnePlan ke GPT ka naam kya hai?</span></summary><div class="faq-a">Text me “Sophia GPT” hai, footnote me “Sofia GPT” — ye kitab ki discrepancy hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q33</span><span class="faq-q">Microsoft 365 Copilot kab launch hua?</span></summary><div class="faq-a">16 March 2023, GPT-4 par. Google Duet 10 May 2023 ko aaya.</div></details>
+<details class="faq"><summary><span class="faq-num">Q34</span><span class="faq-q">Enterprise versions me kya extra milta hai?</span></summary><div class="faq-a">Security, privacy aur admin controls — consumer versions ke muqable. Examples: ChatGPT Enterprise, Gemini, Microsoft 365 Copilot, Google Duet.</div></details>
+<details class="faq"><summary><span class="faq-num">Q35</span><span class="faq-q">PM ka future kaisa hoga?</span></summary><div class="faq-a">PM ka role leadership, strategy aur human skills ki taraf badhega; routine kaam AI karega; continuous learning zaroori hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q36</span><span class="faq-q">Kitab ka closing message kya hai?</span></summary><div class="faq-a">AI productivity badhane ka tool hai, project managers ko replace karne ka nahi — chhota shuru karo, experiment karo, humans ko loop me rakho.</div></details>
+</div>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><a class="pn-btn" href="#/labs"><span class="pn-label">← Pichhla</span><span class="pn-title">Labs — Khud Aazmao</span></a><a class="pn-btn" href="#/discrepancies"><span class="pn-label">Agla →</span><span class="pn-title">Discrepancies</span></a></div></section>
+<section class="section" id="sec-discrepancies" data-title="Discrepancies" hidden><div class="sec-meta"><span class="num-chip">15</span><span class="sec-group">End Matter</span></div><h1>Discrepancies</h1>
+
+<p class="lead">Kitab ke andar hi jahan do alag values chhapi hain — dono dikhayi gayi hain, koi bhi reconcile nahi ki gayi. <strong>Ek exception:</strong> row 7 me stakeholder ke naam jaise chhape hain waise dikhaye gaye hain — ye is SPA me naam dikhane ki ekmatra jagah hai, kyunki kitab ki discrepancy ko dikhane ke liye dono sets zaroori hain.</p>
+<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Discrepancy</th><th>Value A (jaise chhapa hai)</th><th>Value B (jaise chhapa hai)</th></tr></thead><tbody><tr><td>D1</td><td>Publication date</td><td>Book page: December 2023</td><td>Inside copyright page: ©2024</td></tr><tr><td>D2</td><td>ISBN vs URL number</td><td>Printed ISBN-13 978-0-13-829733-6, ISBN-10 0-13-829733-9</td><td>O'Reilly URL number 9780138297350 — kisi printed ISBN se match nahi karta</td></tr><tr><td>D3</td><td>Rating / reviews</td><td>Book page: 5/5, 3 reviews</td><td>Usi page par “Write the first review” link bhi dikhta hai</td></tr><tr><td>D4</td><td>Notice of Liability</td><td>Names “Peachpit”</td><td>Publisher Pearson hai</td></tr><tr><td>D5</td><td>Ch 1 Key Points spelling</td><td>Ek jagah “ChatGTP” chhapa hai</td><td>Baaki jagah “ChatGPT” hai</td></tr><tr><td>D6</td><td>Table 1.2 — robotics</td><td>“1956s–present” chhapa hai</td><td>Sahi saal “1956” hota (kitab me aise hi chhapa hai)</td></tr><tr><td>D7</td><td>Ch 2 stakeholder naam</td><td>Narrative: John Doe, Sarah Brown, Mike Green, Emily White</td><td>Table: John Smith, Mary King, Das Pear</td></tr><tr><td>D8</td><td>Fig 3.5 deadline average</td><td>Figure ka alt text: 7.5</td><td>Raw deadline list ka average: 7.2 (7.5 communication ka average hai)</td></tr><tr><td>D9</td><td>Ch 5 costs</td><td>Charter / business case: $350,000</td><td>Budgeting example: $700,000</td></tr><tr><td>D10</td><td>Ch 5 schedule durations</td><td>Pehli table: Selection 30 din, Identify 7 din, Gather 3 din</td><td>Milestone table: Selection 44 din, Identify 14 din, Gather 7 din</td></tr><tr><td>D11</td><td>Ch 5 WBS numbering</td><td>Deployment section 4 tha</td><td>Dusri decomposition me Deployment section 3; Staff Training alag section nahi</td></tr><tr><td>D12</td><td>Ch 5 RACI</td><td>Narrative: PM responsible, sales head accountable (Advanced Analytics)</td><td>Table: Data Analysis Team R, A; PM sirf C</td></tr><tr><td>D13</td><td>Ch 6 burndown</td><td>Sprint 6 actual: 30</td><td>“End” par: 0 / 0</td></tr><tr><td>D14</td><td>Ch 10 categories + GPT naam</td><td>Introduction: “six categories”; text: “Sophia GPT”</td><td>Paanch category sections; footnote: “Sofia GPT”</td></tr><tr><td>D15</td><td>Ch 11 Table 11.2 wording</td><td>“should messages” chhapa hai</td><td>— (wording jaise chhapi hai, waise hi)</td></tr><tr><td>D16</td><td>Reader display quirk</td><td>Saare sections kholne ke baad bhi 0% complete / “Approx. 10 hours left”</td><td>Ye reader-display quirk hai, coverage gap nahi</td></tr></tbody></table></div>
+<p>Kul <strong>16 discrepancies</strong> — sab upar table me hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><a class="pn-btn" href="#/faqs"><span class="pn-label">← Pichhla</span><span class="pn-title">FAQs</span></a><a class="pn-btn" href="#/trust-check"><span class="pn-label">Agla →</span><span class="pn-title">Trust Check</span></a></div></section>
+<section class="section" id="sec-trust-check" data-title="Trust Check" hidden><div class="sec-meta"><span class="num-chip">16</span><span class="sec-group">End Matter</span></div><h1>Trust Check</h1>
+
+<p class="lead">Trust Check — is page ne kitab ko kitna cover kiya, ye khud check karo. Neeche ke numbers live page se gine gaye hain, aur self-check button page ko scan karke PASS/FAIL batata hai.</p>
+<div class="tc-cards">
+<div class="tc-card"><div class="tc-num" id="tc-sections">13</div><div class="tc-lbl">Sections</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sidebar">86</div><div class="tc-lbl">Sidebar entries</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sources">18</div><div class="tc-lbl">Source boxes</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-pages">13</div><div class="tc-lbl">Book parts (Prologue + 11 Ch + Index)</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-faqs">36</div><div class="tc-lbl">FAQs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-labs">8</div><div class="tc-lbl">Labs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-figs">20</div><div class="tc-lbl">Figures</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-tables">31</div><div class="tc-lbl">Tables</div></div>
+</div>
+<button class="run-check" type="button" id="run-check-btn">Run self-check — abhi check karo</button>
+<div class="check-result" id="check-result" style="display:none"></div>
+<h3>Cross-check — Contents vs is page ke sections</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Book — Contents entry</th><th>SPA section</th><th>SPA title</th><th>Status</th></tr></thead><tbody><tr><td>Front matter (Cover, About This eBook, Title, Copyright, Dedications, Contents, Acknowledgments, About the Authors, Foreword)</td><td>01</td><td>Prologue — Front matter sub-section</td><td>MATCH</td></tr><tr><td>Prologue</td><td>01</td><td>Prologue — AI se PM badal raha hai</td><td>MATCH</td></tr><tr><td>Ch 1 — Dawn of a New Era</td><td>02</td><td>Ch 1 · Dawn of a New Era</td><td>MATCH</td></tr><tr><td>Ch 2 — Stakeholders and Generative AI</td><td>03</td><td>Ch 2 · Stakeholders aur Generative AI</td><td>MATCH</td></tr><tr><td>Ch 3 — Building and Managing Teams Using AI</td><td>04</td><td>Ch 3 · Teams</td><td>MATCH</td></tr><tr><td>Ch 4 — Choosing a Development Approach with AI</td><td>05</td><td>Ch 4 · Development Approach</td><td>MATCH</td></tr><tr><td>Ch 5 — AI-Assisted Planning for Predictive Projects</td><td>06</td><td>Ch 5 · Predictive Planning</td><td>MATCH</td></tr><tr><td>Ch 6 — Adaptive Projects and AI</td><td>07</td><td>Ch 6 · Adaptive Projects</td><td>MATCH</td></tr><tr><td>Ch 7 — Monitoring Project Work Performance with AI</td><td>08</td><td>Ch 7 · Monitoring</td><td>MATCH</td></tr><tr><td>Ch 8 — The Role of AI in Risk Management</td><td>09</td><td>Ch 8 · Risk Management</td><td>MATCH</td></tr><tr><td>Ch 9 — Finalizing Projects with AI</td><td>10</td><td>Ch 9 · Finalizing Projects</td><td>MATCH</td></tr><tr><td>Ch 10 — AI Tools for Project Management</td><td>11</td><td>Ch 10 · AI Tools</td><td>MATCH</td></tr><tr><td>Ch 11 — Looking Ahead</td><td>12</td><td>Ch 11 · Looking Ahead</td><td>MATCH</td></tr><tr><td>Index (A–Z, page numbers ke saath)</td><td>13</td><td>Index</td><td>MATCH</td></tr></tbody></table></div>
+<h3>Jo genuinely out of scope hai (imaandari se)</h3>
+<ul class="oos">
+<li><strong>Kitab ke ~30+ figures me se 20 recreate kiye gaye hain:</strong> baaki figures screenshots ya images hain (jaise Fig 1.1 ChatGPT screenshot, Fig 7.1–7.4 Zapier screenshots, Fig 6.1–6.2 plugin screenshots, Fig 8.1 AI-generated tower image, Fig 8.4 partial) — unka content prose me cover kiya gaya hai, pixel-perfect recreation nahi banaya gaya.</li>
+<li><strong>Fig 3.2 aur Fig 10.1 ke exact proportions</strong> notes me nahi the — sirf categories list ki gayi hain, proportions invent nahi kiye gaye.</li>
+<li><strong>Code listings:</strong> is ePUB me code images me hai (“Click here to view code image”) — koi bhi code verbatim reproduce nahi kiya gaya aur claim bhi nahi kiya gaya; code ke steps describe kiye gaye hain.</li>
+<li><strong>Ch 2 pie-chart values:</strong> Advanced Data Analysis pie chart ke values reader ke alt text me poori tarah legible nahi the — reproduce nahi kiye gaye.</li>
+<li><strong>Ch 6 mapping table</strong> (10 adaptive items → predictive equivalents) ke items notes me list nahi the — sirf table ka hona bataya gaya hai.</li>
+<li><strong>Ch 9 rollout Weeks 1–6 table</strong> ke week-wise rows notes me summarize kiye gaye the — sirf structure dikhayi gayi hai.</li>
+<li><strong>Table 10.1 aur Table 11.1:</strong> notes me criteria/challenges ke naam the, par har row ki poori description/mitigation text notes me nahi thi — isliye table me “kitab me di gayi hai” likha hai, text invent nahi kiya gaya.</li>
+<li><strong>Index:</strong> poora A–Z index reproduce nahi kiya gaya — sample entries dikhayi gayi hain; poora index kitab me hai.</li>
+<li><strong>Copyright page ki trademark list:</strong> Prologue me ek details block me summarize ki gayi hai — poori list kitab ke copyright page par hai.</li>
+<li><strong>Personal names:</strong> is page ke no-names rule ke under koi bhi personal naam visible text me nahi diya gaya hai — sirf Discrepancies ki ek row (D7) me kitab ke stakeholder-naam wali discrepancy dikhane ke liye dono name-sets jaise chhape hain waise dikhaye gaye hain.</li>
+<li><strong>Reader display quirk:</strong> saare sections kholne ke baad bhi reader 0% complete / “Approx. 10 hours left” dikhata raha — ye reader ka quirk hai, coverage gap nahi.</li>
+</ul>
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/the-ai-revolution/9780138297350/</a></span></div>
+<div class="pn-nav"><a class="pn-btn" href="#/discrepancies"><span class="pn-label">← Pichhla</span><span class="pn-title">Discrepancies</span></a></div></section>
+</div></main>
+<script>
+
+var sections = Array.prototype.slice.call(document.querySelectorAll(".section"));
+var links = Array.prototype.slice.call(document.querySelectorAll(".sb-link"));
+var byId = {};
+sections.forEach(function(s){ byId[s.id.replace("sec-","")] = s; });
+var order = sections.map(function(s){ return s.id.replace("sec-",""); });
+var sidebar = document.getElementById("sidebar");
+var scrim = document.getElementById("scrim");
+function closeDrawer(){ sidebar.classList.remove("open"); scrim.classList.remove("on"); }
+document.getElementById("menu-btn").addEventListener("click", function(){
+  var open = sidebar.classList.toggle("open"); scrim.classList.toggle("on", open);
+});
+scrim.addEventListener("click", closeDrawer);
+function show(slug, anchor){
+  if(!byId[slug]) slug = "home";
+  sections.forEach(function(s){ s.hidden = s.id !== "sec-" + slug; });
+  links.forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === slug); });
+  var act = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+  if(act && window.innerWidth > 900){ act.scrollIntoView({block:"nearest"}); }
+  var idx = order.indexOf(slug);
+  document.getElementById("progress-bar").style.width = (order.length > 1 ? (idx/(order.length-1))*100 : 0) + "%";
+  var tb = document.getElementById("tb-current");
+  if(tb){ var sec = byId[slug]; tb.textContent = sec ? (sec.getAttribute("data-title") || "The AI Revolution in Project Management") : "The AI Revolution in Project Management"; }
+  window.scrollTo(0,0);
+  closeDrawer();
+  if(anchor){
+    var t = document.getElementById(anchor);
+    if(t){ setTimeout(function(){ t.scrollIntoView({block:"start"}); }, 80); }
+  }
+}
+function route(){
+  var h = location.hash.replace(/^#\/?/, "");
+  var parts = h.split("/");
+  var slug = parts[0] || "home";
+  var anchor = parts[1] || null;
+  if(!anchor){
+    var link = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+    anchor = link ? link.getAttribute("data-anchor") : null;
+  }
+  show(slug, anchor);
+}
+window.addEventListener("hashchange", route);
+var search = document.getElementById("sb-search-input");
+search.addEventListener("input", function(){
+  var q = search.value.trim().toLowerCase();
+  links.forEach(function(a){
+    var hay = a.getAttribute("data-search") || "";
+    a.classList.toggle("hidden", q !== "" && hay.indexOf(q) === -1);
+  });
+  document.querySelectorAll(".sb-group").forEach(function(g){
+    var any = g.querySelector(".sb-link:not(.hidden)");
+    g.style.display = any ? "" : "none";
+  });
+});
+document.addEventListener("keydown", function(e){
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); search.focus(); if(window.innerWidth<=900){ sidebar.classList.add("open"); scrim.classList.add("on"); } }
+});
+function count(sel){ return document.querySelectorAll(sel).length; }
+function refreshCounts(){
+  var s = count('section[data-doc]');
+  var sb = count('.sb-link[data-nav]');
+  var srcN = count('.source-box');
+  var f = count('.fig');
+  var t = count('table');
+  var l = count('.lab');
+  var q = count('.faq');
+  var set = function(id, v){ var el = document.getElementById(id); if(el) el.textContent = v; };
+  set('tc-sections', s); set('tc-sidebar', sb); set('tc-sources', srcN);
+  set('tc-figs', f); set('tc-tables', t); set('tc-labs', l); set('tc-faqs', q);
+}
+function runTrustCheck(){
+  var checks = [];
+  var exp = {"sections": 13, "sidebar": 86, "sources": 18, "figs": 20, "tables": 31};
+  checks.push(['Doc sections: ' + count('section[data-doc]') + ' / ' + exp.sections, count('section[data-doc]') === exp.sections]);
+  checks.push(['Sidebar entries: ' + count('.sb-link[data-nav]') + ' / ' + exp.sidebar, count('.sb-link[data-nav]') === exp.sidebar]);
+  checks.push(['Source boxes: ' + count('.source-box') + ' / ' + exp.sources, count('.source-box') === exp.sources]);
+  checks.push(['Figures (class fig): ' + count('.fig') + ' / ' + exp.figs, count('.fig') === exp.figs]);
+  checks.push(['Tables: ' + count('table') + ' / ' + exp.tables, count('table') === exp.tables]);
+  checks.push(['Labs: ' + count('.lab') + ' / 8', count('.lab') === 8]);
+  checks.push(['FAQs: ' + count('.faq') + ' / 36', count('.faq') === 36]);
+  checks.push(['Figures par lazy-load attribute nahi (' + count('.fig[loading]') + ' mile)', count('.fig[loading]') === 0]);
+  var ph = false;
+  document.querySelectorAll('.faq-q').forEach(function(el){
+    var t = (el.innerText || '').trim();
+    if (/^(q|a)$/i.test(t) || /^(placeholder|lorem|todo)/i.test(t)) { ph = true; }
+  });
+  checks.push(['Placeholder FAQs nahi hain', !ph]);
+  var badAnchor = false;
+  document.querySelectorAll('.sb-link[data-nav]').forEach(function(a){
+    var slug = a.getAttribute('data-nav');
+    if(!document.getElementById('sec-' + slug)) { badAnchor = true; }
+    var an = a.getAttribute('data-anchor');
+    if(an && !document.getElementById(an)) { badAnchor = true; }
+  });
+  checks.push(['Saare sidebar links resolve hote hain', !badAnchor]);
+  var bt = document.body.textContent || '';
+  checks.push(['Hinglish text maujood hai', bt.indexOf('hai') > -1 && bt.indexOf('karo') > -1 && bt.indexOf('project') > -1]);
+  checks.push(['Main element maujood hai', !!document.getElementById('main')]);
+  var pass = 0;
+  var items = '';
+  checks.forEach(function(c){ if(c[1]) { pass++; items += '<li>\u2713 ' + c[0] + '</li>'; } else { items += '<li>\u2717 ' + c[0] + '</li>'; } });
+  var box = document.getElementById('check-result');
+  box.style.display = '';
+  var ok = pass === checks.length;
+  box.className = 'check-result ' + (ok ? 'pass' : 'fail');
+  box.innerHTML = '<strong>' + (ok ? '\u2713 PASS' : '\u2717 FAIL') + ' — ' + pass + '/' + checks.length + ' checks pass</strong><ul>' + items + '</ul>';
+  return ok;
+}
+var runBtn = document.getElementById('run-check-btn');
+if(runBtn){ runBtn.addEventListener('click', runTrustCheck); }
+refreshCounts();
+route();
+
+
+
+
+function lab1Prompt() {
+  var persona = document.getElementById('l1persona').value.trim();
+  var objective = document.getElementById('l1objective').value.trim();
+  var context = document.getElementById('l1context').value.trim();
+  var constraints = document.getElementById('l1constraints').value.trim();
+  var instructions = document.getElementById('l1instructions').value.trim();
+  var filled = 0;
+  if (persona) { filled++; }
+  if (objective) { filled++; }
+  if (context) { filled++; }
+  if (constraints) { filled++; }
+  if (instructions) { filled++; }
+  var prompt = '';
+  if (persona) { prompt += persona + '. '; }
+  if (objective) { prompt += 'Objective: ' + objective + '. '; }
+  if (context) { prompt += 'Context: ' + context + '. '; }
+  if (constraints) { prompt += 'Constraints: ' + constraints + '. '; }
+  if (instructions) { prompt += 'Instructions: ' + instructions; }
+  var msg = '<strong>Prompt completeness: ' + filled + ' / 5 fields.</strong><br>';
+  if (filled < 5) { msg += 'Template ke 5 hisson me se kuch khaali hain — persona, objective, context, constraints, instructions — sab bharo, output behtar milega.<br>'; }
+  else { msg += 'Poora template bhara — kitab kehta hai prompt quality hi output quality decide karti hai.<br>'; }
+  msg += '<br><strong>Tumhara prompt:</strong><br>' + (prompt || '(abhi khaali — upar fields bharo)');
+  document.getElementById('l1out').innerHTML = msg;
+}
+function lab2Hrgpt() {
+  var ids = ['l2jd', 'l2sc', 'l2is', 'l2ob', 'l2tr'];
+  var total = 0;
+  ids.forEach(function(id) {
+    var v = parseFloat(document.getElementById(id).value);
+    if (isNaN(v) || v < 0) { v = 0; }
+    total += v;
+  });
+  var hrgpt = 5;
+  var saving = total - hrgpt;
+  document.getElementById('l2out').innerHTML = 'Traditional tareeqa: <strong>' + total + ' ghante</strong> · HR-GPT ke saath: <strong>' + hrgpt + ' ghante</strong> (har task 1 ghanta) · <strong>Bachat: ' + saving + ' ghante.</strong><br>Kitab ka example: 8 + 4 + 6 + 4 + 8 = 30 ghante traditional, 5 ghante HR-GPT se — bachat 25 ghante.';
+}
+function lab3Grid() {
+  var power = parseInt(document.getElementById('l3power').value, 10);
+  var interest = parseInt(document.getElementById('l3interest').value, 10);
+  var quad = '';
+  if (power >= 2 && interest >= 2) { quad = 'Manage Closely — power aur interest dono high; inhe sabse zyada dhyaan do.'; }
+  else if (power >= 2 && interest < 2) { quad = 'Keep Satisfied — power high, interest low; khush rakho, par har chhoti baat se pareshan mat karo.'; }
+  else if (power < 2 && interest >= 2) { quad = 'Keep Informed — interest high, power low; regular updates do.'; }
+  else { quad = 'Monitor — dono low; nazar rakho, zyada time mat lagao.'; }
+  var line = '';
+  if (power === 2 || interest === 2) { line = ' <strong>Note:</strong> value 2.0 dashed line par hai — kitab ke grid me 2.0 par dashed line banti hai.'; }
+  document.getElementById('l3out').innerHTML = 'Power ' + power + ' / 4, Interest ' + interest + ' / 4 → <strong>' + quad + '</strong>' + line + '<br>Kitab ka example: operations aur finance roles High/High the, regional role Medium/High, analyst Low/Medium.';
+}
+function lab4Approach() {
+  var qs = ['l4q1', 'l4q2', 'l4q3', 'l4q4', 'l4q5'];
+  var agile = 0;
+  qs.forEach(function(id) {
+    if (document.getElementById(id).value === 'yes') { agile++; }
+  });
+  var rec = '';
+  if (agile >= 4) { rec = '<strong>Adaptive (Agile) approach</strong> — requirements badalte hain, frequent delivery chahiye.'; }
+  else if (agile >= 2) { rec = '<strong>Hybrid approach</strong> — kuch hissa fixed, kuch flexible; Water-Scrum-Fall jaisi tailoring karo.'; }
+  else { rec = '<strong>Predictive (Waterfall) approach</strong> — requirements clear aur stable hain, ek hi badi delivery theek hai.'; }
+  document.getElementById('l4out').innerHTML = 'Agile signals: ' + agile + ' / 5 → ' + rec + '<br>Kitab ke 5 sawaal: requirements clarity, deadline flexibility, change se comfort, nayi technology, frequent delivery.';
+}
+function lab5Cost() {
+  var cost = parseFloat(document.getElementById('l5cost').value) || 0;
+  var y1 = parseFloat(document.getElementById('l5y1').value) || 0;
+  var y25 = parseFloat(document.getElementById('l5y25').value) || 0;
+  var net1 = y1 - cost;
+  // Kitab ka printed hisaab: Years 2–5 benefit me se cost ghata kar net nikalta hai
+  // ($720,000 - $350,000 = $370,000) — Year 1 ka $180,000 dobara add nahi hota.
+  var netTotal = y25 - cost;
+  var fmt = function(n) { return (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString('en-US'); };
+  document.getElementById('l5out').innerHTML = 'Cost: <strong>' + fmt(cost) + '</strong> · Year 1 benefit: ' + fmt(y1) + ' → <strong>Net Year 1: ' + fmt(net1) + '</strong><br>Years 2–5 benefit: ' + fmt(y25) + ' − cost ' + fmt(cost) + ' → <strong>Total net: ' + fmt(netTotal) + '</strong><br>Kitab ke printed numbers: cost $350,000; Year 1 benefit $180,000, net −$170,000; Years 2–5 benefit $720,000, net $370,000.';
+}
+function lab6Burndown() {
+  var planned = [600, 500, 400, 300, 200, 100, 0, 0];
+  var actual = [600, 520, 450, 300, 210, 120, 30, 0];
+  var labels = ['Start', 'Sprint 1', 'Sprint 2', 'Sprint 3', 'Sprint 4', 'Sprint 5', 'Sprint 6', 'End'];
+  var i = parseInt(document.getElementById('l6sprint').value, 10);
+  if (isNaN(i) || i < 0 || i > 7) { i = 6; }
+  var behind = actual[i] - planned[i];
+  var msg = labels[i] + ': planned remaining <strong>' + planned[i] + '</strong>, actual remaining <strong>' + actual[i] + '</strong> — ';
+  if (behind > 0) { msg += 'team <strong>' + behind + ' points peeche</strong> hai.'; }
+  else if (behind < 0) { msg += 'team <strong>' + (-behind) + ' points aage</strong> hai.'; }
+  else { msg += 'team bilkul plan par hai.'; }
+  msg += '<br>Note: Sprint 6 me actual 30 bacha tha, 0 sirf "End" par hua — kitab me yahi discrepancy chhapi hai (Discrepancies dekho).';
+  document.getElementById('l6out').innerHTML = msg;
+}
+function lab7Evm() {
+  var pv = parseFloat(document.getElementById('l7pv').value) || 0;
+  var ev = parseFloat(document.getElementById('l7ev').value) || 0;
+  var ac = parseFloat(document.getElementById('l7ac').value) || 0;
+  var spi = pv > 0 ? ev / pv : 0;
+  var cpi = ac > 0 ? ev / ac : 0;
+  var sMsg = spi >= 1 ? 'schedule par ya aage' : 'schedule se peeche';
+  var cMsg = cpi >= 1 ? 'budget ke andar' : 'budget se zyada';
+  document.getElementById('l7out').innerHTML = 'SPI = EV ÷ PV = <strong>' + spi.toFixed(2) + '</strong> (' + sMsg + ') · CPI = EV ÷ AC = <strong>' + cpi.toFixed(2) + '</strong> (' + cMsg + ')<br>Kitab ka Month 1: PV $50,000, EV $47,500, AC $49,400 → SPI 0.95, CPI 0.96 — 3 din peeche, 4% budget se zyada, 90% quality pass rate.';
+}
+function lab8Emv() {
+  var p1 = parseFloat(document.getElementById('l8p1').value) || 0;
+  var i1 = parseFloat(document.getElementById('l8i1').value) || 0;
+  var p2 = parseFloat(document.getElementById('l8p2').value) || 0;
+  var i2 = parseFloat(document.getElementById('l8i2').value) || 0;
+  var emv1 = (p1 / 100) * i1;
+  var emv2 = (p2 / 100) * i2;
+  var fmt = function(n) { return '$' + Math.round(n).toLocaleString('en-US'); };
+  document.getElementById('l8out').innerHTML = 'Risk 1 EMV = ' + p1 + '% × ' + fmt(i1) + ' = <strong>' + fmt(emv1) + '</strong><br>Risk 2 EMV = ' + p2 + '% × ' + fmt(i2) + ' = <strong>' + fmt(emv2) + '</strong><br>Kitab ka example: steel price 30% × $2,000,000 = <strong>$600,000</strong>; weather 20% × $1,000,000 = <strong>$200,000</strong>. EMV = probability × impact.';
+}
+
+</script>
+</body>
+</html>

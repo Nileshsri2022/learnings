@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — Poori Kitab Hinglish Me</title><style>
+
+
+:root{
+  color-scheme: dark;
+  --bg:#121316; --surface-lowest:#0d0e11; --surface-low:#1b1b1f; --surface:#1f1f23;
+  --surface-high:#292a2d; --surface-highest:#343538; --bright:#38393c;
+  --text:#e3e2e6; --text-var:#c1cab0; --muted:#8b947d; --outline-var:#424936;
+  --lime:#9ee939; --lime-strong:#84cc16; --lime-dim:#334f00; --on-lime:#1f3700;
+  --blue:#7bd0ff; --blue-soft:#a1dbff;
+  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-soft)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-high);padding:.1em .38em;border-radius:4px;color:var(--lime);word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+strong{color:#fff}
+::selection{background:rgba(132,204,22,.35)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:36px}
+/* ---------- layout ---------- */
+#topbar{display:none}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:300px;background:var(--surface-low);border-right:1px solid var(--surface-highest);z-index:60;display:flex;flex-direction:column}
+.sb-top{padding:16px 16px 10px;border-bottom:1px solid var(--surface-high)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sb-logo{width:34px;height:34px;border-radius:8px;background:var(--lime-strong);color:var(--on-lime);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;flex:none}
+.sb-brand h2{font-family:var(--font-head);font-size:17px;margin:0;letter-spacing:-.01em}
+.sb-brand small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.sb-search{position:relative}
+.sb-search input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:8px 12px 8px 34px;font-family:var(--font-body);font-size:13.5px;min-height:38px}
+.sb-search input:focus{outline:none;border-color:var(--lime-strong)}
+.sb-search span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px 20px;scrollbar-width:thin;scrollbar-color:var(--surface-highest) transparent}
+.sb-group{margin-bottom:14px}
+.sb-group-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.sb-count{background:var(--surface-high);color:var(--text-var);border-radius:99px;padding:1px 8px;font-size:10.5px}
+.sb-group-intro{display:none}
+.sb-link{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;color:var(--text-var);text-decoration:none;font-size:13.5px;line-height:1.35;border-left:2px solid transparent;min-height:36px}
+.sb-link:hover{background:var(--surface);color:var(--text)}
+.sb-link.active{background:var(--surface-high);color:var(--lime);font-weight:600;border-left-color:var(--lime-strong)}
+.sb-num{font-family:var(--font-mono);font-size:10.5px;background:var(--surface-highest);color:var(--text-var);border-radius:5px;padding:2px 5px;min-width:27px;text-align:center;flex:none}
+.sb-link.active .sb-num{background:var(--lime-strong);color:var(--on-lime)}
+.sb-link.hidden{display:none}
+.sb-foot{padding:10px 16px;background:var(--surface-lowest);border-top:1px solid var(--surface-high);font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.sb-dot{width:8px;height:8px;border-radius:99px;background:var(--lime);display:inline-block;margin-right:7px;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+#scrim{display:none}
+#main{margin-left:300px;min-height:100vh}
+#progress{position:fixed;top:0;left:300px;right:0;height:3px;background:transparent;z-index:70}
+#progress-bar{height:100%;width:0;background:var(--lime-strong);transition:width .25s}
+.wrap{max-width:880px;margin:0 auto;padding:34px 28px 70px}
+/* ---------- sections ---------- */
+.section h1{font-family:var(--font-head);font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 14px;font-weight:700}
+.section h3{font-family:var(--font-head);font-size:20px;margin:30px 0 10px;letter-spacing:-.01em;color:#fff}
+.section h4{font-family:var(--font-head);font-size:16.5px;margin:22px 0 8px;color:var(--text)}
+.section p{margin:10px 0;color:#d6d8ce}
+.section ul,.section ol{margin:10px 0;padding-left:22px;color:#d6d8ce}
+.section li{margin:5px 0}
+.section li>ul,.section li>ol{margin:4px 0}
+.sec-meta{display:flex;align-items:center;gap:10px}
+.num-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--lime-strong);color:var(--on-lime);border-radius:6px;padding:3px 9px}
+.num-chip.lab-chip{background:var(--blue);color:#00354a}
+.sec-group{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:17px;line-height:1.6;color:var(--text);background:var(--surface-low);border:1px solid var(--surface-high);border-radius:10px;padding:14px 16px;margin:14px 0 20px}
+.lead strong{color:var(--lime)}
+.codeblock{background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:10px;margin:14px 0;overflow:hidden}
+.codeblock-head{display:flex;justify-content:space-between;align-items:center;background:var(--surface-high);padding:5px 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.codeblock pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;color:#d9e7c8}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--surface-highest);border-radius:10px;background:var(--surface-low)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:480px}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);background:var(--surface-high);padding:9px 12px}
+td{padding:8px 12px;border-top:1px solid var(--surface-high);vertical-align:top;color:#d6d8ce}
+td code{white-space:nowrap}
+.note{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--text-var)}
+.livecheck{background:#1d2410;border:1px solid var(--lime-dim);border-radius:10px;padding:13px 16px;margin:16px 0}
+.livecheck-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.livecheck p{margin:4px 0;color:#e6efc9}
+.source-box{display:flex;gap:10px;align-items:flex-start;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:13px 16px;margin:28px 0 8px;font-size:13.5px;word-break:break-all}
+.source-tag{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;background:var(--lime-strong);color:var(--on-lime);border-radius:5px;padding:3px 7px;flex:none}
+.source-box a{color:var(--blue-soft);text-decoration:none}
+.source-box a:hover{text-decoration:underline}
+.pn-nav{display:flex;gap:12px;margin-top:22px}
+.pn-btn{flex:1;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center}
+.pn-btn:hover{border-color:var(--lime-strong)}
+.pn-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pn-title{color:var(--text);font-weight:600;font-size:14.5px}
+.pn-btn:last-child{text-align:right}
+.pn-spacer{flex:1}
+/* ---------- labs ---------- */
+.lab{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:18px;margin:18px 0}
+.lab-head{display:flex;gap:10px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+.lab-badge{background:var(--blue);color:#00354a;font-weight:700;border-radius:5px;padding:3px 8px;letter-spacing:.05em}
+.lab-label{display:block;font-size:13px;color:var(--text-var);margin-bottom:6px}
+.lab-input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.lab-input:focus{outline:none;border-color:var(--lime-strong)}
+.mono{font-family:var(--font-mono)}
+.lab-select{background:var(--surface);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;padding:7px 10px;font-size:13.5px;font-family:var(--font-mono);max-width:100%}
+.lab-controls{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.lab-controls label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-var);font-family:var(--font-mono)}
+.lab-controls label.lab-check{flex-direction:row;align-items:center;gap:8px;font-family:var(--font-body);font-size:13.5px;min-height:36px}
+.lab-check input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.lab-range{accent-color:var(--lime-strong);width:170px;min-height:36px}
+.lab-color{width:56px;height:38px;border:1px solid var(--surface-highest);border-radius:8px;background:var(--surface);padding:3px}
+.lab-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip-btn{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.chip-btn:hover{border-color:var(--lime-strong);color:var(--lime)}
+.chip-btn.on{background:var(--lime-strong);color:var(--on-lime);font-weight:600}
+.lab-stage{background:#0a0b0d;border:1px dashed var(--surface-highest);border-radius:10px;padding:18px;margin:12px 0;min-height:110px}
+.lab-out{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:12px 14px;margin-top:12px}
+.lab-out-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.lab-css{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:#d9e7c8;white-space:pre-wrap;word-break:break-word}
+.lab-note{font-size:13.5px;color:var(--text-var);margin-top:10px}
+.demo-box{background:var(--lime-strong);color:var(--on-lime);font-family:var(--font-mono);font-weight:700;border-radius:8px;display:flex;align-items:center;justify-content:center;min-width:52px;min-height:52px;padding:10px}
+.demo-box.tall{min-height:84px}
+.fx-stage{display:flex;min-height:150px;background:var(--surface);border-radius:8px;padding:10px}
+.gr-stage{display:grid;background:var(--surface);border-radius:8px;padding:10px}
+.sp-stage{display:flex;justify-content:center}
+#sp-box{background:rgba(132,204,22,.22);border:1px solid var(--lime-dim);border-radius:6px;transition:padding .15s}
+.sp-inner{background:var(--surface-high);border-radius:6px;padding:16px 20px;text-align:center}
+.rp-box{border-radius:10px;padding:26px;text-align:center;font-family:var(--font-mono);font-weight:700;color:#12100a;transition:background .2s}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.st-cell{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.st-cell code{align-self:flex-start}
+.st-btn-hover{background:#0369a1;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-hover:hover{background:#075985}
+.st-input{width:100%;background:var(--bg);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.st-input:focus{outline:none;border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.55)}
+.st-btn-active{background:#65a30d;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-active:active{background:#3f6212}
+.st-btn-disabled{background:#525252;color:#d4d4d4;border:none;border-radius:8px;padding:10px 16px;opacity:.5;cursor:not-allowed;font-size:14px}
+.st-group{cursor:pointer}
+.st-group-inner{border:1px solid var(--surface-highest);border-radius:8px;padding:12px;width:100%}
+.st-group:hover .st-group-inner{color:var(--lime);border-color:var(--lime-dim)}
+.st-peer-label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.st-peer-label input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.st-peer-msg{visibility:hidden;background:#450a0a;color:#fca5a5;border-radius:6px;padding:8px 10px;font-size:13px}
+.st-peer-msg.show{visibility:visible}
+.dk-card{background:#fff;color:#374151;border-radius:12px;padding:22px;box-shadow:0 1px 6px rgba(0,0,0,.35);transition:background .25s,color .25s}
+.dk-card .dk-title{font-family:var(--font-head);font-weight:700;font-size:18px;color:#111827;margin-bottom:6px}
+.dk-card.dark{background:#1f2937;color:#9ca3af}
+.dk-card.dark .dk-title{color:#f9fafb}
+.mo-stage{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.mo-box{width:92px;height:92px;background:var(--blue);color:#00354a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;cursor:pointer}
+.mo-box:hover{transform:scale(1.18) rotate(8deg)}
+.mo-anim{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mo-dot{width:34px;height:34px;border-radius:99px;background:var(--lime-strong);display:block}
+.mo-anim-label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.mo-spin{animation:mspin 1.4s linear infinite;border-radius:8px}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.mo-pulse{animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mo-bounce{animation:mbounce 1.2s ease-in-out infinite}
+@keyframes mbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.mo-ping{animation:mping 1.2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes mping{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+.gd-box{height:130px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;color:rgba(0,0,0,.55)}
+.th-swatches{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.th-swatch{border-radius:10px;padding:18px 14px;font-family:var(--font-mono);font-size:12.5px;flex:1;min-width:140px;text-align:center;background:var(--surface);border:1px solid var(--surface-high)}
+/* ---------- faq / sources / trust ---------- */
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.faq{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px}
+.faq summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq-q{font-weight:600;font-size:15px}
+.faq-num{font-family:var(--font-mono);font-size:11px;color:var(--lime);background:var(--surface-high);border-radius:5px;padding:2px 6px;margin-right:8px}
+.faq-a{padding:2px 16px 16px;color:#d6d8ce;font-size:14.5px}
+.src-list{list-style:none;padding:0;margin:6px 0 18px}
+.src-list li{padding:6px 0;border-bottom:1px solid var(--surface-high);display:flex;gap:10px;align-items:baseline}
+.src-num{font-family:var(--font-mono);font-size:11px;color:var(--muted);flex:none}
+.src-list a{font-family:var(--font-mono);font-size:12.5px;word-break:break-all;text-decoration:none}
+.src-list a:hover{text-decoration:underline}
+.cnt{font-family:var(--font-mono);font-size:11px;background:var(--surface-high);border-radius:99px;padding:2px 8px;color:var(--text-var)}
+.tc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.tc-card{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:14px;text-align:center}
+.tc-num{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--lime)}
+.tc-lbl{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.tc-n{font-family:var(--font-mono)}
+.tc-ok{color:var(--lime);font-family:var(--font-mono);font-size:12px;font-weight:700}
+.run-check{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:9px;padding:11px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)}
+.run-check:hover{background:var(--lime)}
+.check-result{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.check-result.pass{background:#1d2410;border:1px solid var(--lime-dim);color:#e6efc9}
+.check-result.fail{background:#2a1215;border:1px solid #7f1d1d;color:#fecaca}
+.check-result ul{margin:8px 0 0;padding-left:20px}
+.oos li{margin:8px 0}
+/* ---------- home ---------- */
+.home-hero{padding:12px 0 6px}
+.home-hero h1{font-size:38px;margin-bottom:10px}
+.home-stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.home-stat{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px}
+.home-stat b{font-family:var(--font-head);font-size:21px;color:var(--lime);display:block}
+.home-stat span{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.home-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.home-group{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px;text-decoration:none;color:var(--text);display:block}
+.home-group:hover{border-color:var(--lime-strong)}
+.home-group h3{margin:0 0 6px;font-size:16.5px;color:#fff}
+.home-group p{margin:0;font-size:13.5px;color:var(--text-var)}
+.home-group .cnt{float:right}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  #sidebar{display:none;width:300px;max-width:88vw}
+  #sidebar.open{display:flex;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+  #scrim.on{display:block}
+  #main{margin-left:0}
+  #progress{left:0}
+  #topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;background:rgba(18,19,22,.92);backdrop-filter:blur(8px);padding:10px 16px;border-bottom:1px solid var(--surface-high)}
+  #topbar .tb-title{font-family:var(--font-head);font-weight:700;font-size:16px}
+  #topbar .tb-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #menu-btn{background:var(--surface-high);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+  .wrap{padding:22px 16px 60px}
+  .section h1{font-size:26px}
+  .home-hero h1{font-size:29px}
+  .pn-nav{flex-direction:column}
+  .pn-btn:last-child{text-align:left}
+  td code{white-space:normal}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .mo-spin,.mo-pulse,.mo-bounce,.mo-ping,.sb-dot{animation:none}
+}
+
+.fig{margin:18px 0;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px}
+.fig-box{background:#0a0b0d;border:1px solid var(--surface-high);border-radius:10px;padding:16px;overflow-x:auto}
+.fig-box svg{max-width:100%;height:auto;display:block}
+.fig figcaption{margin-top:12px;font-size:13.5px;color:var(--text-var)}
+.fig figcaption strong{color:var(--text)}
+.fig-note{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+
+</style></head>
+<body><header id="topbar"><button id="menu-btn" type="button" aria-label="Sidebar kholo">☰</button><div><div class="tb-title">Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence</div><div class="tb-sub" id="tb-current">Home</div></div></header><div id="scrim"></div><aside id="sidebar" aria-label="Saare sections">
+<div class="sb-top"><div class="sb-brand"><div class="sb-logo">IA</div><div><h2>Intelligent Automation Systems</h2><small>Poori kitab · Hinglish · #201</small></div></div>
+<div class="sb-search"><span>⌕</span><input id="sb-search-input" type="text" placeholder="Search karo… (Ctrl+K)" aria-label="Sections search karo"></div></div>
+<nav class="sb-nav">
+<div class="sb-group"><div class="sb-group-head"><span>Shuruaat</span><span class="sb-count">6</span></div>
+<a class="sb-link" href="#/home" data-nav="home" data-search="home shuruaat start"><span class="sb-num">⌂</span><span class="sb-title">Home</span></a>
+<a class="sb-link" href="#/fm" data-nav="fm" data-search="front matter cover title copyright preface series"><span class="sb-num">01</span><span class="sb-title">Front Matter</span></a>
+<a class="sb-link" href="#/fm/fm-1" data-nav="fm" data-anchor="fm-1" data-search="cover aur title page"><span class="sb-num">01.1</span><span class="sb-title">Cover aur Title Page</span></a>
+<a class="sb-link" href="#/fm/fm-2" data-nav="fm" data-anchor="fm-2" data-search="series page"><span class="sb-num">01.2</span><span class="sb-title">Series Page</span></a>
+<a class="sb-link" href="#/fm/fm-3" data-nav="fm" data-anchor="fm-3" data-search="copyright"><span class="sb-num">01.3</span><span class="sb-title">Copyright</span></a>
+<a class="sb-link" href="#/fm/fm-4" data-nav="fm" data-anchor="fm-4" data-search="preface"><span class="sb-num">01.4</span><span class="sb-title">Preface</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Buniyad</span><span class="sb-count">24</span></div>
+<a class="sb-link" href="#/c1" data-nav="c1" data-search="ch. 1 — toward a smarter future"><span class="sb-num">02</span><span class="sb-title">Ch. 1 — Toward a Smarter Future</span></a>
+<a class="sb-link" href="#/c1/c1-1" data-nav="c1" data-anchor="c1-1" data-search="timeline — 1950s se 2010s tak"><span class="sb-num">1.1</span><span class="sb-title">Timeline — 1950s se 2010s tak</span></a>
+<a class="sb-link" href="#/c1/c1-2" data-nav="c1" data-anchor="c1-2" data-search="applications"><span class="sb-num">1.2</span><span class="sb-title">Applications</span></a>
+<a class="sb-link" href="#/c1/c1-3" data-nav="c1" data-anchor="c1-3" data-search="challenges, mitigations aur ethics"><span class="sb-num">1.3</span><span class="sb-title">Challenges, mitigations aur ethics</span></a>
+<a class="sb-link" href="#/c2" data-nav="c2" data-search="ch. 2 — industry 5.0"><span class="sb-num">03</span><span class="sb-title">Ch. 2 — Industry 5.0</span></a>
+<a class="sb-link" href="#/c2/c2-1" data-nav="c2" data-anchor="c2-1" data-search="industry 5.0 vs 4.0"><span class="sb-num">2.1</span><span class="sb-title">Industry 5.0 vs 4.0</span></a>
+<a class="sb-link" href="#/c2/c2-2" data-nav="c2" data-anchor="c2-2" data-search="tables 2.1–2.3"><span class="sb-num">2.2</span><span class="sb-title">Tables 2.1–2.3</span></a>
+<a class="sb-link" href="#/c2/c2-3" data-nav="c2" data-anchor="c2-3" data-search="case studies"><span class="sb-num">2.3</span><span class="sb-title">Case studies</span></a>
+<a class="sb-link" href="#/c3" data-nav="c3" data-search="ch. 3 — mobile and industrial robotics"><span class="sb-num">04</span><span class="sb-title">Ch. 3 — Mobile and Industrial Robotics</span></a>
+<a class="sb-link" href="#/c3/c3-1" data-nav="c3" data-anchor="c3-1" data-search="3-dof robot aur trajectory"><span class="sb-num">3.1</span><span class="sb-title">3-DOF robot aur trajectory</span></a>
+<a class="sb-link" href="#/c3/c3-2" data-nav="c3" data-anchor="c3-2" data-search="path planning"><span class="sb-num">3.2</span><span class="sb-title">Path planning</span></a>
+<a class="sb-link" href="#/c3/c3-3" data-nav="c3" data-anchor="c3-3" data-search="controllers aur result"><span class="sb-num">3.3</span><span class="sb-title">Controllers aur result</span></a>
+<a class="sb-link" href="#/c4" data-nav="c4" data-search="ch. 4 — data flow management"><span class="sb-num">05</span><span class="sb-title">Ch. 4 — Data Flow Management</span></a>
+<a class="sb-link" href="#/c4/c4-1" data-nav="c4" data-anchor="c4-1" data-search="distributed system"><span class="sb-num">4.1</span><span class="sb-title">Distributed system</span></a>
+<a class="sb-link" href="#/c4/c4-2" data-nav="c4" data-anchor="c4-2" data-search="40m records experiment"><span class="sb-num">4.2</span><span class="sb-title">40M records experiment</span></a>
+<a class="sb-link" href="#/c4/c4-3" data-nav="c4" data-anchor="c4-3" data-search="prediction aur vuka clustering"><span class="sb-num">4.3</span><span class="sb-title">Prediction aur VUKA clustering</span></a>
+<a class="sb-link" href="#/c5" data-nav="c5" data-search="ch. 5 — rpa and vr in engineering education"><span class="sb-num">06</span><span class="sb-title">Ch. 5 — RPA and VR in Engineering Education</span></a>
+<a class="sb-link" href="#/c5/c5-1" data-nav="c5" data-anchor="c5-1" data-search="rpa aur vr labs"><span class="sb-num">5.1</span><span class="sb-title">RPA aur VR labs</span></a>
+<a class="sb-link" href="#/c5/c5-2" data-nav="c5" data-anchor="c5-2" data-search="180 students survey"><span class="sb-num">5.2</span><span class="sb-title">180 students survey</span></a>
+<a class="sb-link" href="#/c5/c5-3" data-nav="c5" data-anchor="c5-3" data-search="conclusion aur limits"><span class="sb-num">5.3</span><span class="sb-title">Conclusion aur limits</span></a>
+<a class="sb-link" href="#/c6" data-nav="c6" data-search="ch. 6 — ethical issues"><span class="sb-num">07</span><span class="sb-title">Ch. 6 — Ethical Issues</span></a>
+<a class="sb-link" href="#/c6/c6-1" data-nav="c6" data-anchor="c6-1" data-search="bias cases aur data"><span class="sb-num">6.1</span><span class="sb-title">Bias cases aur data</span></a>
+<a class="sb-link" href="#/c6/c6-2" data-nav="c6" data-anchor="c6-2" data-search="laws — table 6.2"><span class="sb-num">6.2</span><span class="sb-title">Laws — Table 6.2</span></a>
+<a class="sb-link" href="#/c6/c6-3" data-nav="c6" data-anchor="c6-3" data-search="frameworks aur remedies"><span class="sb-num">6.3</span><span class="sb-title">Frameworks aur remedies</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Vision aur Seekhna</span><span class="sb-count">28</span></div>
+<a class="sb-link" href="#/c7" data-nav="c7" data-search="ch. 7 — ias and facial recognition"><span class="sb-num">08</span><span class="sb-title">Ch. 7 — IAS and Facial Recognition</span></a>
+<a class="sb-link" href="#/c7/c7-1" data-nav="c7" data-anchor="c7-1" data-search="pipeline aur metrics"><span class="sb-num">7.1</span><span class="sb-title">Pipeline aur metrics</span></a>
+<a class="sb-link" href="#/c7/c7-2" data-nav="c7" data-anchor="c7-2" data-search="methods"><span class="sb-num">7.2</span><span class="sb-title">Methods</span></a>
+<a class="sb-link" href="#/c7/c7-3" data-nav="c7" data-anchor="c7-3" data-search="applications aur problems"><span class="sb-num">7.3</span><span class="sb-title">Applications aur problems</span></a>
+<a class="sb-link" href="#/c8" data-nav="c8" data-search="ch. 8 — pgan image synthesis"><span class="sb-num">09</span><span class="sb-title">Ch. 8 — PGAN Image Synthesis</span></a>
+<a class="sb-link" href="#/c8/c8-1" data-nav="c8" data-anchor="c8-1" data-search="gan kaise kaam karta hai"><span class="sb-num">8.1</span><span class="sb-title">GAN kaise kaam karta hai</span></a>
+<a class="sb-link" href="#/c8/c8-2" data-nav="c8" data-anchor="c8-2" data-search="pgan progressive growth"><span class="sb-num">8.2</span><span class="sb-title">PGAN progressive growth</span></a>
+<a class="sb-link" href="#/c8/c8-3" data-nav="c8" data-anchor="c8-3" data-search="experiment — 1,000 epochs"><span class="sb-num">8.3</span><span class="sb-title">Experiment — 1,000 epochs</span></a>
+<a class="sb-link" href="#/c9" data-nav="c9" data-search="ch. 9 — sign language recognition"><span class="sb-num">10</span><span class="sb-title">Ch. 9 — Sign Language Recognition</span></a>
+<a class="sb-link" href="#/c9/c9-1" data-nav="c9" data-anchor="c9-1" data-search="context aur languages"><span class="sb-num">9.1</span><span class="sb-title">Context aur languages</span></a>
+<a class="sb-link" href="#/c9/c9-2" data-nav="c9" data-anchor="c9-2" data-search="approaches aur features"><span class="sb-num">9.2</span><span class="sb-title">Approaches aur features</span></a>
+<a class="sb-link" href="#/c9/c9-3" data-nav="c9" data-anchor="c9-3" data-search="datasets aur mushkil problems"><span class="sb-num">9.3</span><span class="sb-title">Datasets aur mushkil problems</span></a>
+<a class="sb-link" href="#/c10" data-nav="c10" data-search="ch. 10 — computer vision for autonomous systems"><span class="sb-num">11</span><span class="sb-title">Ch. 10 — Computer Vision for Autonomous Systems</span></a>
+<a class="sb-link" href="#/c10/c10-1" data-nav="c10" data-anchor="c10-1" data-search="cv pipeline"><span class="sb-num">10.1</span><span class="sb-title">CV pipeline</span></a>
+<a class="sb-link" href="#/c10/c10-2" data-nav="c10" data-anchor="c10-2" data-search="history — alexnet se resnet"><span class="sb-num">10.2</span><span class="sb-title">History — AlexNet se ResNet</span></a>
+<a class="sb-link" href="#/c10/c10-3" data-nav="c10" data-anchor="c10-3" data-search="applications aur challenges"><span class="sb-num">10.3</span><span class="sb-title">Applications aur challenges</span></a>
+<a class="sb-link" href="#/c11" data-nav="c11" data-search="ch. 11 — cv and ai for ias"><span class="sb-num">12</span><span class="sb-title">Ch. 11 — CV and AI for IAS</span></a>
+<a class="sb-link" href="#/c11/c11-1" data-nav="c11" data-anchor="c11-1" data-search="ai aur ml ke types"><span class="sb-num">11.1</span><span class="sb-title">AI aur ML ke types</span></a>
+<a class="sb-link" href="#/c11/c11-2" data-nav="c11" data-anchor="c11-2" data-search="cv tasks"><span class="sb-num">11.2</span><span class="sb-title">CV tasks</span></a>
+<a class="sb-link" href="#/c11/c11-3" data-nav="c11" data-anchor="c11-3" data-search="integration aur future scope"><span class="sb-num">11.3</span><span class="sb-title">Integration aur future scope</span></a>
+<a class="sb-link" href="#/c12" data-nav="c12" data-search="ch. 12 — neural networks for decision-making"><span class="sb-num">13</span><span class="sb-title">Ch. 12 — Neural Networks for Decision-Making</span></a>
+<a class="sb-link" href="#/c12/c12-1" data-nav="c12" data-anchor="c12-1" data-search="architectures"><span class="sb-num">12.1</span><span class="sb-title">Architectures</span></a>
+<a class="sb-link" href="#/c12/c12-2" data-nav="c12" data-anchor="c12-2" data-search="training aur remedies"><span class="sb-num">12.2</span><span class="sb-title">Training aur remedies</span></a>
+<a class="sb-link" href="#/c12/c12-3" data-nav="c12" data-anchor="c12-3" data-search="case studies aur comparison"><span class="sb-num">12.3</span><span class="sb-title">Case studies aur comparison</span></a>
+<a class="sb-link" href="#/c13" data-nav="c13" data-search="ch. 13 — object detection with deep learning"><span class="sb-num">14</span><span class="sb-title">Ch. 13 — Object Detection with Deep Learning</span></a>
+<a class="sb-link" href="#/c13/c13-1" data-nav="c13" data-anchor="c13-1" data-search="frameworks aur parameters"><span class="sb-num">13.1</span><span class="sb-title">Frameworks aur parameters</span></a>
+<a class="sb-link" href="#/c13/c13-2" data-nav="c13" data-anchor="c13-2" data-search="results — tables 13.1–13.4"><span class="sb-num">13.2</span><span class="sb-title">Results — Tables 13.1–13.4</span></a>
+<a class="sb-link" href="#/c13/c13-3" data-nav="c13" data-anchor="c13-3" data-search="methods aur metrics"><span class="sb-num">13.3</span><span class="sb-title">Methods aur metrics</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Applications</span><span class="sb-count">16</span></div>
+<a class="sb-link" href="#/c14" data-nav="c14" data-search="ch. 14 — ai in mental health care"><span class="sb-num">15</span><span class="sb-title">Ch. 14 — AI in Mental Health Care</span></a>
+<a class="sb-link" href="#/c14/c14-1" data-nav="c14" data-anchor="c14-1" data-search="screening — table 14.1"><span class="sb-num">14.1</span><span class="sb-title">Screening — Table 14.1</span></a>
+<a class="sb-link" href="#/c14/c14-2" data-nav="c14" data-anchor="c14-2" data-search="digital therapeutics aur chatbots"><span class="sb-num">14.2</span><span class="sb-title">Digital therapeutics aur chatbots</span></a>
+<a class="sb-link" href="#/c14/c14-3" data-nav="c14" data-anchor="c14-3" data-search="risks"><span class="sb-num">14.3</span><span class="sb-title">Risks</span></a>
+<a class="sb-link" href="#/c15" data-nav="c15" data-search="ch. 15 — application areas of cv and ai"><span class="sb-num">16</span><span class="sb-title">Ch. 15 — Application Areas of CV and AI</span></a>
+<a class="sb-link" href="#/c15/c15-1" data-nav="c15" data-anchor="c15-1" data-search="survey — 7 domains"><span class="sb-num">15.1</span><span class="sb-title">Survey — 7 domains</span></a>
+<a class="sb-link" href="#/c15/c15-2" data-nav="c15" data-anchor="c15-2" data-search="model history — table 15.1"><span class="sb-num">15.2</span><span class="sb-title">Model history — Table 15.1</span></a>
+<a class="sb-link" href="#/c15/c15-3" data-nav="c15" data-anchor="c15-3" data-search="claims aur future trends"><span class="sb-num">15.3</span><span class="sb-title">Claims aur future trends</span></a>
+<a class="sb-link" href="#/c16" data-nav="c16" data-search="ch. 16 — real-time speech-text conversion"><span class="sb-num">17</span><span class="sb-title">Ch. 16 — Real-Time Speech-Text Conversion</span></a>
+<a class="sb-link" href="#/c16/c16-1" data-nav="c16" data-anchor="c16-1" data-search="dataset — 65,000 clips"><span class="sb-num">16.1</span><span class="sb-title">Dataset — 65,000 clips</span></a>
+<a class="sb-link" href="#/c16/c16-2" data-nav="c16" data-anchor="c16-2" data-search="model — cnn aur mfcc"><span class="sb-num">16.2</span><span class="sb-title">Model — CNN aur MFCC</span></a>
+<a class="sb-link" href="#/c16/c16-3" data-nav="c16" data-anchor="c16-3" data-search="result — 91.24%"><span class="sb-num">16.3</span><span class="sb-title">Result — 91.24%</span></a>
+<a class="sb-link" href="#/c17" data-nav="c17" data-search="ch. 17 — nlp in ias"><span class="sb-num">18</span><span class="sb-title">Ch. 17 — NLP in IAS</span></a>
+<a class="sb-link" href="#/c17/c17-1" data-nav="c17" data-anchor="c17-1" data-search="nlp tasks"><span class="sb-num">17.1</span><span class="sb-title">NLP tasks</span></a>
+<a class="sb-link" href="#/c17/c17-2" data-nav="c17" data-anchor="c17-2" data-search="techniques"><span class="sb-num">17.2</span><span class="sb-title">Techniques</span></a>
+<a class="sb-link" href="#/c17/c17-3" data-nav="c17" data-anchor="c17-3" data-search="challenges aur future"><span class="sb-num">17.3</span><span class="sb-title">Challenges aur future</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Neuroscience</span><span class="sb-count">20</span></div>
+<a class="sb-link" href="#/c18" data-nav="c18" data-search="ch. 18 — ias and its impact in neuroscience"><span class="sb-num">19</span><span class="sb-title">Ch. 18 — IAS and Its Impact in Neuroscience</span></a>
+<a class="sb-link" href="#/c18/c18-1" data-nav="c18" data-anchor="c18-1" data-search="brain imaging aur ai"><span class="sb-num">18.1</span><span class="sb-title">Brain imaging aur AI</span></a>
+<a class="sb-link" href="#/c18/c18-2" data-nav="c18" data-anchor="c18-2" data-search="tools"><span class="sb-num">18.2</span><span class="sb-title">Tools</span></a>
+<a class="sb-link" href="#/c18/c18-3" data-nav="c18" data-anchor="c18-3" data-search="ethics aur generalisation gap"><span class="sb-num">18.3</span><span class="sb-title">Ethics aur generalisation gap</span></a>
+<a class="sb-link" href="#/c19" data-nav="c19" data-search="ch. 19 — ias and its application in neuroscience"><span class="sb-num">20</span><span class="sb-title">Ch. 19 — IAS and Its Application in Neuroscience</span></a>
+<a class="sb-link" href="#/c19/c19-1" data-nav="c19" data-anchor="c19-1" data-search="history aur neuromorphic hardware"><span class="sb-num">19.1</span><span class="sb-title">History aur neuromorphic hardware</span></a>
+<a class="sb-link" href="#/c19/c19-2" data-nav="c19" data-anchor="c19-2" data-search="bci pipeline"><span class="sb-num">19.2</span><span class="sb-title">BCI pipeline</span></a>
+<a class="sb-link" href="#/c19/c19-3" data-nav="c19" data-anchor="c19-3" data-search="applications aur challenges"><span class="sb-num">19.3</span><span class="sb-title">Applications aur challenges</span></a>
+<a class="sb-link" href="#/c20" data-nav="c20" data-search="ch. 20 — neuromarketing framework"><span class="sb-num">21</span><span class="sb-title">Ch. 20 — Neuromarketing Framework</span></a>
+<a class="sb-link" href="#/c20/c20-1" data-nav="c20" data-anchor="c20-1" data-search="framework — 4 modules"><span class="sb-num">20.1</span><span class="sb-title">Framework — 4 modules</span></a>
+<a class="sb-link" href="#/c20/c20-2" data-nav="c20" data-anchor="c20-2" data-search="algorithm 1 — 6 steps"><span class="sb-num">20.2</span><span class="sb-title">Algorithm 1 — 6 steps</span></a>
+<a class="sb-link" href="#/c20/c20-3" data-nav="c20" data-anchor="c20-3" data-search="tables aur limits"><span class="sb-num">20.3</span><span class="sb-title">Tables aur limits</span></a>
+<a class="sb-link" href="#/c21" data-nav="c21" data-search="ch. 21 — neuroscience and ias"><span class="sb-num">22</span><span class="sb-title">Ch. 21 — Neuroscience and IAS</span></a>
+<a class="sb-link" href="#/c21/c21-1" data-nav="c21" data-anchor="c21-1" data-search="brain-inspired computing"><span class="sb-num">21.1</span><span class="sb-title">Brain-inspired computing</span></a>
+<a class="sb-link" href="#/c21/c21-2" data-nav="c21" data-anchor="c21-2" data-search="hardware — dadiannao"><span class="sb-num">21.2</span><span class="sb-title">Hardware — DaDianNao</span></a>
+<a class="sb-link" href="#/c21/c21-3" data-nav="c21" data-anchor="c21-3" data-search="applications aur future"><span class="sb-num">21.3</span><span class="sb-title">Applications aur future</span></a>
+<a class="sb-link" href="#/c22" data-nav="c22" data-search="ch. 22 — ai-powered computer vision"><span class="sb-num">23</span><span class="sb-title">Ch. 22 — AI-Powered Computer Vision</span></a>
+<a class="sb-link" href="#/c22/c22-1" data-nav="c22" data-anchor="c22-1" data-search="eye anatomy"><span class="sb-num">22.1</span><span class="sb-title">Eye anatomy</span></a>
+<a class="sb-link" href="#/c22/c22-2" data-nav="c22" data-anchor="c22-2" data-search="vision pipeline"><span class="sb-num">22.2</span><span class="sb-title">Vision pipeline</span></a>
+<a class="sb-link" href="#/c22/c22-3" data-nav="c22" data-anchor="c22-3" data-search="applications aur challenges"><span class="sb-num">22.3</span><span class="sb-title">Applications aur challenges</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>End Matter</span><span class="sb-count">14</span></div>
+<a class="sb-link" href="#/end" data-nav="end" data-search="end matter index eula"><span class="sb-num">24</span><span class="sb-title">End Matter — Index aur EULA</span></a>
+<a class="sb-link" href="#/end/idx-1" data-nav="end" data-anchor="idx-1" data-search="index"><span class="sb-num">24.1</span><span class="sb-title">Index</span></a>
+<a class="sb-link" href="#/end/eula-1" data-nav="end" data-anchor="eula-1" data-search="eula"><span class="sb-num">24.2</span><span class="sb-title">EULA</span></a>
+<a class="sb-link" href="#/labs" data-nav="labs" data-search="labs interactive"><span class="sb-num">25</span><span class="sb-title">Labs — Khud Aazmao</span></a>
+<a class="sb-link" href="#/labs/lab-1" data-nav="labs" data-anchor="lab-1" data-search="lab 1 — ias components"><span class="sb-num">25.1</span><span class="sb-title">Lab 1 — IAS components</span></a>
+<a class="sb-link" href="#/labs/lab-2" data-nav="labs" data-anchor="lab-2" data-search="lab 2 — industry 4.0 ya 5.0"><span class="sb-num">25.2</span><span class="sb-title">Lab 2 — Industry 4.0 ya 5.0</span></a>
+<a class="sb-link" href="#/labs/lab-3" data-nav="labs" data-anchor="lab-3" data-search="lab 3 — robot path checker"><span class="sb-num">25.3</span><span class="sb-title">Lab 3 — Robot path checker</span></a>
+<a class="sb-link" href="#/labs/lab-4" data-nav="labs" data-anchor="lab-4" data-search="lab 4 — distributed scaling"><span class="sb-num">25.4</span><span class="sb-title">Lab 4 — Distributed scaling</span></a>
+<a class="sb-link" href="#/labs/lab-5" data-nav="labs" data-anchor="lab-5" data-search="lab 5 — survey mean"><span class="sb-num">25.5</span><span class="sb-title">Lab 5 — Survey mean</span></a>
+<a class="sb-link" href="#/labs/lab-6" data-nav="labs" data-anchor="lab-6" data-search="lab 6 — face recognition pipeline"><span class="sb-num">25.6</span><span class="sb-title">Lab 6 — Face recognition pipeline</span></a>
+<a class="sb-link" href="#/labs/lab-7" data-nav="labs" data-anchor="lab-7" data-search="lab 7 — learning rate vs accuracy"><span class="sb-num">25.7</span><span class="sb-title">Lab 7 — Learning rate vs accuracy</span></a>
+<a class="sb-link" href="#/labs/lab-8" data-nav="labs" data-anchor="lab-8" data-search="lab 8 — quiz"><span class="sb-num">25.8</span><span class="sb-title">Lab 8 — Quiz</span></a>
+<a class="sb-link" href="#/faqs" data-nav="faqs" data-search="faqs sawaal jawaab"><span class="sb-num">26</span><span class="sb-title">FAQs — 36 Sawaal-Jawaab</span></a>
+<a class="sb-link" href="#/trust" data-nav="trust" data-search="trust check discrepancies"><span class="sb-num">27</span><span class="sb-title">Trust Check</span></a>
+</div>
+</nav></aside>
+<main id="main"><div id="progress"><div id="progress-bar"></div></div><div class="wrap">
+<section class="section" id="sec-home" data-title="Home">
+
+<div class="home-hero">
+<div class="sec-meta"><span class="num-chip">O'REILLY · #201</span><span class="sec-group">Wiley-Scrivener · August 2025 · 544 pages</span></div>
+<h1>Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence</h1>
+<p class="lead">22 chapters ka edited handbook — computer vision aur AI se intelligent automation systems kaise bante hain, poori kitab Hinglish me, ek hi page par. Robot trajectory se lekar neuromarketing tak, aur 8 labs me khud aazma bhi sakte ho. Seekho ki IAS kya hai, kahan use hota hai, aur iske ethics kya hain.</p>
+<div class="home-stats">
+<div class="home-stat"><b>24</b><span>Sections</span></div>
+<div class="home-stat"><b>108</b><span>Sidebar entries</span></div>
+<div class="home-stat"><b>16</b><span>Figures</span></div>
+<div class="home-stat"><b>13</b><span>Tables</span></div>
+<div class="home-stat"><b>8</b><span>Labs</span></div>
+<div class="home-stat"><b>36</b><span>FAQs</span></div>
+</div></div>
+<h3>Kitab ke facts — ek nazar me</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Cheez</th><th>Detail</th></tr></thead><tbody>
+<tr><td><strong>Title</strong></td><td>Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence</td></tr>
+<tr><td><strong>Subtitle</strong></td><td>Koi subtitle nahi — cover, title page ya book page par kahin nahi</td></tr>
+<tr><td><strong>Editors</strong></td><td>4 editors ka edited volume — har chapter ke alag authors hain (naam is page par kahin nahi diye gaye)</td></tr>
+<tr><td><strong>Publisher</strong></td><td>Wiley-Scrivener (John Wiley &amp; Sons, Inc. aur Scrivener Publishing LLC)</td></tr>
+<tr><td><strong>Published</strong></td><td>August 2025 (book page) / First published 2025, © 2025 (inside) / Preface June 2025</td></tr>
+<tr><td><strong>Pages</strong></td><td>544 (book page) — andar last numbered page 517 hai (EULA)</td></tr>
+<tr><td><strong>Reading time</strong></td><td>19 hours (book page)</td></tr>
+<tr><td><strong>Level</strong></td><td>Beginner to intermediate</td></tr>
+<tr><td><strong>Skill</strong></td><td>Artificial Intelligence (AI)</td></tr>
+<tr><td><strong>Rating</strong></td><td>Koi rating nahi — 0 reviews</td></tr>
+<tr><td><strong>ISBN (copyright page)</strong></td><td>978-1-394-30267-3 — sirf ek hi ISBN chhapa hai, koi ePub ya doosre format ka ISBN nahi</td></tr>
+<tr><td><strong>Structure</strong></td><td>Front matter (roman xxii tak) · 22 chapters · Index (pp. 511–516) · EULA (p. 517)</td></tr>
+<tr><td><strong>Figures / Tables / Code</strong></td><td>172 figures · 49 tables · 0 code listings — lagbhag 1,148 reference entries</td></tr>
+</tbody></table></div>
+<h3>Ye handbook kiske liye hai?</h3>
+<p>Book page ke hisaab se audience hai AI aur data scientists, software developers aur engineers (industry aur academia dono), plus business leaders aur entrepreneurs. IAS — jise cognitive automation bhi kaha jata hai — AI, business process management aur RPA ko jodkar decision-making ko streamline aur scale karta hai.</p>
+<h3>Kaise padho?</h3>
+<p>Sidebar se chapter chuno — har chapter ke sub-topics decimal numbers ke saath hain. Har section ke end me Source line hai. Labs section me 8 interactive labs hain, FAQs me 36 sawaal-jawaab, aur Trust Check me live counts + self-check button + saare discrepancies dono taraf se.</p>
+<p class="note">Note: ye edited volume hai — 22 chapters, har chapter alag authors ka. Is page par editors, chapter authors, series editor, reference authors, ORCID values aur email addresses — kisi ka bhi naam nahi diya gaya hai. Jahan zaroorat padi, "the editors" ya "the chapter's authors" likha gaya hai.</p>
+
+</section>
+<section class="section" id="sec-fm" data-doc data-title="Front Matter">
+
+<div class="sec-meta"><span class="num-chip">01</span><span class="sec-group">Shuruaat</span></div>
+<h1>Front Matter</h1>
+<p class="lead">Cover, Table of Contents, Series Page, Title Page, Copyright aur Preface — kitab ke shuru ke xxii roman-numbered pages. Seekho ki handbook kaise organise hua hai aur Preface me editors ne kya kaha.</p>
+<h3 id="fm-1">01.1 Cover aur Title Page</h3>
+<p>Cover par sirf title hai, "Edited by" ke saath 4 editors, Scrivener Publishing aur Wiley ke logos, aur ek eye/camera wali image. Koi subtitle kahin nahi hai — na cover par, na title page par, na book page par.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 260" width="100%" role="img" aria-label="Cover recreation"><rect x="10" y="10" width="540" height="240" rx="10" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><circle cx="280" cy="110" r="62" fill="none" stroke="#9ee939" stroke-width="4"/><circle cx="280" cy="110" r="28" fill="#84cc16"/><circle cx="292" cy="98" r="9" fill="#121316"/><text x="280" y="205" text-anchor="middle" fill="#e3e2e6" font-size="15" font-family="sans-serif">Handbook of Intelligent Automation Systems</text><text x="280" y="228" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Computer Vision and Artificial Intelligence · Wiley-Scrivener</text></svg></div><p class="fig-cap">Fig FM.1 — Cover recreation: eye/camera motif, title, 4 editors, Wiley-Scrivener logos.</p></div>
+<p>Title Page par editors ke affiliations diye gaye hain — Punjab ki ek university ki engineering institute aur Oman ki ek university. Front matter roman numbers me xxii tak chalta hai.</p>
+<h3 id="fm-2">01.2 Series Page</h3>
+<p>Ye kitab "Artificial Intelligence and Soft Computing for Industrial Transformation" series ka hissa hai. Series Page par usi series ki 7 kitabein list hain — sirf title se:</p>
+<ul>
+<li>Artificial Intelligence and Information Technologies (2022)</li>
+<li>Applications of Artificial Intelligence and Machine Learning in the Manufacturing, Healthcare, Agriculture, Financial, and Business Domains (2024)</li>
+<li>Artificial Intelligence for the Internet of Things and Smart Healthcare Applications (2024)</li>
+<li>Computer Vision and Image Processing Technologies for the Internet of Things (2024)</li>
+<li>Computer Vision for Smart Healthcare (2024)</li>
+<li>Internet of Things and AI for Digital Inclusion (2025)</li>
+<li>Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence (2025)</li>
+</ul>
+<h3 id="fm-3">01.3 Copyright Page</h3>
+<p>First published 2025 — Wiley (Hoboken, NJ, USA) aur Scrivener (Beverly, MA, USA). © 2025 Scrivener Publishing LLC. Library of Congress Cataloging-in-Publication Data bhi hai. Sirf ek ISBN chhapa hai: 978-1-394-30267-3. Publisher ki taraf se disclaimer hai ki authors ke views ke liye publisher zimmedaar nahi, aur content purana ho sakta hai. Company/organization ke naamon ke use par bhi disclaimer hai.</p>
+<h3 id="fm-4">01.4 Preface — June 2025</h3>
+<p>Preface "The Editors" ke naam se June 2025 me sign hua hai. Isme kaha gaya hai ki IAS — AI, ML, CV, NLP, RPA aur IoT ka combination — healthcare, manufacturing, agriculture, education aur finance ko badal raha hai. Preface ke hisaab se kitab ke 22 chapters "two parts" me hain: pehla part foundational concepts aur technologies, doosra part applications aur case studies. Lekin reader ki Table of Contents me koi Part I / Part II headings nahi dikhte — ye discrepancy Trust Check me dono taraf se di gayi hai.</p>
+<p>Preface har chapter ka ek-paragraph summary deta hai: Ch. 1 AI in automation; Ch. 2 Industry 5.0; Ch. 3 mobile/industrial robotics; Ch. 4 data-flow management; Ch. 5 RPA/VR in engineering education; Ch. 6 ethics; Ch. 7 facial recognition; Ch. 8 PGAN image synthesis; Ch. 9 sign language; Ch. 10 CV for autonomous systems; Ch. 11 CV + AI for IAS; Ch. 12 neural networks for decision-making; Ch. 13 object detection; Ch. 14 AI in mental health; Ch. 15 application areas; Ch. 16 speech-to-text; Ch. 17 NLP; Ch. 18 IAS in neuroscience; Ch. 19 IAS applications in neuroscience; Ch. 20 neuromarketing framework; Ch. 21 neuroscience aur IAS; Ch. 22 AI-powered CV. End me Scrivener Publishing ki editorial team aur chapter contributors ko shukriya kaha gaya hai.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c1" data-doc data-title="Ch. 1 — Toward a Smarter Future">
+
+<div class="sec-meta"><span class="num-chip">02</span><span class="sec-group">Buniyad</span></div>
+<h1>Ch. 1 — Toward a Smarter Future: The Role of AI in Transforming Automation Systems</h1>
+<p class="lead">AI automation ko kaise badal raha hai — 1950s se lekar aaj tak ka safar, IAS ke components, real applications, challenges aur ethics. Seekho ki smart automation ka matlab kya hai.</p>
+<h3 id="c1-1">1.1 Timeline — 1950s se 2010s tak</h3>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 150" width="100%" role="img" aria-label="AI timeline"><line x1="20" y1="75" x2="540" y2="75" stroke="#84cc16" stroke-width="3"/><circle cx="60" cy="75" r="8" fill="#9ee939"/><text x="60" y="55" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">1950s</text><text x="60" y="105" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">AI research</text><circle cx="170" cy="75" r="8" fill="#9ee939"/><text x="170" y="55" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">20th c.</text><text x="170" y="105" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Factory automation</text><circle cx="280" cy="75" r="8" fill="#9ee939"/><text x="280" y="55" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">1990s</text><text x="280" y="105" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Practical AI</text><circle cx="390" cy="75" r="8" fill="#9ee939"/><text x="390" y="55" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">2000s</text><text x="390" y="105" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">AI + automation</text><circle cx="500" cy="75" r="8" fill="#9ee939"/><text x="500" y="55" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">2010s</text><text x="500" y="105" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">IAS emerging</text></svg></div><p class="fig-cap">Fig 1.1 — AI aur automation ka timeline: 1950s AI research se 2010s me IAS tak.</p></div>
+<ul>
+<li><strong>1950s:</strong> AI research shuru hua.</li>
+<li><strong>20th century:</strong> factory automation aaya.</li>
+<li><strong>1990s:</strong> practical AI use me aaya.</li>
+<li><strong>2000s:</strong> AI aur automation ka convergence hua.</li>
+<li><strong>2010s:</strong> Intelligent Automation Systems (IAS) emerge hue.</li>
+</ul>
+<p>IAS ke components hain: Machine Learning (ML), Natural Language Processing (NLP), Computer Vision (CV), plus Robotic Process Automation (RPA) aur doosri automation technologies. Chapter me 2030 tak $1.5 trillion productivity rise ka claim bhi hai — lekin chapter ke andar iska source nahi diya gaya (Trust Check me note kiya gaya hai).</p>
+<h3 id="c1-2">1.2 Applications — kahan kaam aata hai IAS</h3>
+<ul>
+<li><strong>Predictive maintenance:</strong> aircraft engines ki dekhbhal pehle se plan karna.</li>
+<li><strong>Finance:</strong> fraud detection aur credit scoring.</li>
+<li><strong>Retail:</strong> recommendations aur dynamic pricing.</li>
+<li><strong>Healthcare:</strong> mammogram analysis se breast cancer ki pehchan.</li>
+<li><strong>Logistics:</strong> route optimisation.</li>
+<li><strong>Customer service:</strong> 24/7 chatbots.</li>
+</ul>
+<h3 id="c1-3">1.3 Challenges, mitigations aur ethics</h3>
+<p><strong>Challenges:</strong> legacy systems se integration aur data quality; cybersecurity (software bugs, misconfigurations, zero-day attacks, phishing/social engineering); skill gap; algorithmic bias; transparency ki kami (jiska remedy XAI — explainable AI — hai); regulation aur governance; job displacement aur income inequality.</p>
+<p><strong>Mitigations:</strong> training, apprenticeships aur vocational programmes; unemployment benefits aur retraining; universal basic income ko ek option ke roop me discuss kiya gaya hai.</p>
+<p><strong>Ethics:</strong> bias aur fairness, transparency, privacy aur big data, transparency se trust banana, aur displaced workers ki reskilling.</p>
+<p>Chapter: pp. 1–20 · 7 figures · 0 tables · 32 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c2" data-doc data-title="Ch. 2 — Industry 5.0">
+
+<div class="sec-meta"><span class="num-chip">03</span><span class="sec-group">Buniyad</span></div>
+<h1>Ch. 2 — Industry 5.0: Mapping the Lens from Know How to Realization</h1>
+<p class="lead">Industry 4.0 ne production automate kiya; Industry 5.0 usme human-centric design, sustainability aur resilience jodta hai. Seekho ki Operator 5.0 aur Education 5.0 kya hain.</p>
+<h3 id="c2-1">2.1 Industry 5.0 vs 4.0</h3>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 170" width="100%" role="img" aria-label="Industry 4.0 vs 5.0"><rect x="20" y="20" width="240" height="130" rx="8" fill="#1b1b1f" stroke="#7bd0ff" stroke-width="2"/><text x="140" y="50" text-anchor="middle" fill="#7bd0ff" font-size="15" font-family="sans-serif">Industry 4.0</text><text x="140" y="80" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Automated production</text><text x="140" y="105" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Machines lead karte hain</text><text x="140" y="130" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Efficiency pe focus</text><rect x="300" y="20" width="240" height="130" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="420" y="50" text-anchor="middle" fill="#9ee939" font-size="15" font-family="sans-serif">Industry 5.0</text><text x="420" y="80" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Human-centric design</text><text x="420" y="105" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Humans + machines saath</text><text x="420" y="130" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Sustainability + resilience</text></svg></div><p class="fig-cap">Fig 2.1 — Industry 4.0 (automated production) vs Industry 5.0 (human-centric, sustainable, resilient).</p></div>
+<p><strong>Industry 4.0</strong> ne production ko automate kiya. <strong>Industry 5.0</strong> usme teen cheezein jodta hai: human-centric design, sustainability aur resilience — insaan aur machines collaborate karte hain, machines insaan ko replace nahi karte.</p>
+<p><strong>Operator 5.0:</strong> insaan ki skills — knowledge, judgment, creativity — smart machines aur collaborative robots (cobots) se complement hoti hain.</p>
+<p><strong>Education 5.0:</strong> AI learning ko personalise karta hai; AR/VR study ko immersive banate hain; aim hai adaptable learners banana jo machines ke saath kaam kar sakein.</p>
+<h3 id="c2-2">2.2 Tables 2.1–2.3 — technologies aur skills</h3>
+<p>Table 2.1 me compare ki gayi technologies: AI, IoT, blockchain, AR/VR, cloud, big data, additive manufacturing, cobots, smart sensors.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Technology</th><th>Industry 5.0 me role</th></tr></thead><tbody>
+<tr><td>AI</td><td>Decision-making aur personalisation</td></tr>
+<tr><td>IoT</td><td>Connected devices aur real-time data</td></tr>
+<tr><td>Blockchain</td><td>Trust aur traceability</td></tr>
+<tr><td>AR / VR</td><td>Immersive training aur visualisation</td></tr>
+<tr><td>Cloud</td><td>Scalable computing</td></tr>
+<tr><td>Big data</td><td>Insights aur prediction</td></tr>
+<tr><td>Additive manufacturing</td><td>On-demand, custom production</td></tr>
+<tr><td>Cobots</td><td>Humans ke saath safe collaboration</td></tr>
+<tr><td>Smart sensors</td><td>Monitoring aur feedback</td></tr>
+</tbody></table></div>
+<p>Table 2.2 Industry 4.0 vs 5.0 ko compare karti hai, aur Table 2.3 Industry 5.0 ki skills aur technologies ko list karti hai.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Cheez</th><th>Industry 4.0</th><th>Industry 5.0</th></tr></thead><tbody>
+<tr><td>Focus</td><td>Automation aur efficiency</td><td>Human-centric, sustainable, resilient</td></tr>
+<tr><td>Insaan ki bhoomika</td><td>Operator / supervisor</td><td>Collaborator aur decision-maker</td></tr>
+<tr><td>Goal</td><td>Productivity badhana</td><td>Productivity + wellbeing + planet</td></tr>
+</tbody></table></div>
+<div class="tbl-wrap"><table><thead><tr><th>Skill / Technology</th><th>Kyun zaroori hai</th></tr></thead><tbody>
+<tr><td>Creativity aur judgment</td><td>Machines se alag, insaan ki taakat</td></tr>
+<tr><td>AI / data literacy</td><td>Smart systems ke saath kaam karne ke liye</td></tr>
+<tr><td>Cobots aur AR/VR</td><td>Safe, immersive collaboration</td></tr>
+<tr><td>Sustainability thinking</td><td>Resource-efficient production</td></tr>
+</tbody></table></div>
+<h3 id="c2-3">2.3 Case studies</h3>
+<ul>
+<li><strong>Manufacturing:</strong> ek badi EV maker aur ek badi European engineering company.</li>
+<li><strong>Energy:</strong> do bade European industrial groups.</li>
+<li><strong>Aerospace:</strong> do bade aircraft makers.</li>
+<li><strong>Healthcare:</strong> AI se drug discovery aur personalised medicine.</li>
+<li><strong>Agriculture:</strong> precision farming.</li>
+<li><strong>Banking aur insurance, smart cities.</strong></li>
+</ul>
+<p>Chapter: pp. 21–45 · 3 figures · 3 tables · 95 numbered references (96 entries — ek number do baar use hua, Trust Check me dekho).</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c3" data-doc data-title="Ch. 3 — Mobile and Industrial Robotics">
+
+<div class="sec-meta"><span class="num-chip">04</span><span class="sec-group">Buniyad</span></div>
+<h1>Ch. 3 — Intelligent Automation System Integration in Mobile and Industrial Robotics for Enhanced Performance and Efficiency</h1>
+<p class="lead">3-DOF robot ka model, triangular trajectory, 100 × 100 room me path planning, aur controllers ka comparison. Seekho ki robot apni manzil tak kaise pahunchta hai — aur tracking error kabhi zero kyun nahi hota.</p>
+<h3 id="c3-1">3.1 3-DOF robot aur triangular trajectory</h3>
+<p>Chapter ek 3-DOF (three degrees of freedom) robot ko Denavit–Hartenberg parameters se model karta hai. Robot ek triangular trajectory par chalta hai — poora safar 40 seconds me, teen segments me split, har segment lagbhag 13.33 seconds ka. Trajectory ek point Pc = (1.0, 0.95, 0.5) se hokar jaati hai, radius 0.25 ke saath. Robot arm ek circular path par move karta hai; joint angle θ1 text me lagbhag 3.5 rad diya gaya hai, aur usi derivation me 3.8 + λ·2π ke roop me bhi — ye mismatch Trust Check me dono taraf se diya gaya hai.</p>
+<h3 id="c3-2">3.2 Path planning — 100 × 100 room, 5 obstacles</h3>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 260" width="100%" role="img" aria-label="Robot path planning grid"><rect x="30" y="10" width="240" height="240" fill="#1b1b1f" stroke="#343538" stroke-width="1"/><circle cx="68" cy="212" r="10" fill="#e5484d"/><text x="68" y="235" text-anchor="middle" fill="#e3e2e6" font-size="10" font-family="sans-serif">(15,15)</text><circle cx="90" cy="145" r="10" fill="#e5484d"/><text x="90" y="168" text-anchor="middle" fill="#e3e2e6" font-size="10" font-family="sans-serif">(25,45)</text><circle cx="135" cy="145" r="10" fill="#e5484d"/><text x="135" y="168" text-anchor="middle" fill="#e3e2e6" font-size="10" font-family="sans-serif">(45,45)</text><circle cx="198" cy="110" r="10" fill="#e5484d"/><text x="198" y="133" text-anchor="middle" fill="#e3e2e6" font-size="10" font-family="sans-serif">(70,60)</text><circle cx="233" cy="175" r="10" fill="#e5484d"/><text x="233" y="198" text-anchor="middle" fill="#e3e2e6" font-size="10" font-family="sans-serif">(85,35)</text><circle cx="33" cy="247" r="6" fill="#9ee939"/><text x="33" y="20" text-anchor="middle" fill="#e3e2e6" font-size="10" font-family="sans-serif">Start [1,1]</text><circle cx="267" cy="13" r="6" fill="#7bd0ff"/><text x="267" y="35" text-anchor="middle" fill="#e3e2e6" font-size="10" font-family="sans-serif">Goal [100,100]</text><text x="420" y="60" fill="#e3e2e6" font-size="13" font-family="sans-serif">Room: 100 × 100</text><text x="420" y="90" fill="#8b947d" font-size="12" font-family="sans-serif">Heading: 45°</text><text x="420" y="115" fill="#8b947d" font-size="12" font-family="sans-serif">Obstacles: 5 (laal)</text><text x="420" y="145" fill="#8b947d" font-size="12" font-family="sans-serif">Planners: APF, DPF,</text><text x="420" y="165" fill="#8b947d" font-size="12" font-family="sans-serif">Voronoi, visibility graph</text></svg></div><p class="fig-cap">Fig 3.1 — Path planning: 100 × 100 room, 5 obstacles, start [1,1] se goal [100,100] tak, heading 45°.</p></div>
+<p>Room 100 × 100 hai, 5 obstacles hain — (15,15), (25,45), (45,45), (70,60), (85,35). Start [1,1], goal [100,100], heading 45°. Compare kiye gaye planners: artificial potential field, dynamic potential field, Voronoi diagram, visibility graph.</p>
+<h3 id="c3-3">3.3 Controllers aur result</h3>
+<p>Controllers: linear, nonlinear aur input–output linearization. Result: input–output linearization ki tracking error kabhi zero nahi pahunchti, kyunki |b| — robot ke centre se uske reference point tak ki doori — non-zero hai. Isliye uski error sabse chhoti rehti hai, lekin zero nahi hoti.</p>
+<p>Chapter: pp. 47–75 · 23 figures · 2 tables · 26 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c4" data-doc data-title="Ch. 4 — Data Flow Management">
+
+<div class="sec-meta"><span class="num-chip">05</span><span class="sec-group">Buniyad</span></div>
+<h1>Ch. 4 — Automation of Data Flow Management Based on Artificial Intelligence in Systems with an Internal Distribution Mechanism</h1>
+<p class="lead">40 million records, 1 se 100 nodes tak distributed system — time kaise girta hai, aur neural network se time predict karna. Seekho ki scaling kab ruk jaati hai.</p>
+<h3 id="c4-1">4.1 Distributed system aur internal distribution</h3>
+<p>Distributed systems 1 se 100 nodes tak badhte hain. Ek "internal distribution mechanism" processing ko nodes me baantta hai, tasks ke graph ke saath. (Text me is mechanism ke naam ki spelling me bhi farq hai — Trust Check me dekho.)</p>
+<h3 id="c4-2">4.2 40 million records ka experiment</h3>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Scaling bar chart"><text x="20" y="20" fill="#e3e2e6" font-size="13" font-family="sans-serif">40M records — nodes badhao, time girao (seconds)</text><rect x="60" y="50" width="400" height="20" fill="#e5484d"/><text x="470" y="65" fill="#e3e2e6" font-size="12" font-family="sans-serif">1 node: 23.25 s</text><rect x="60" y="80" width="124" height="20" fill="#e5484d"/><text x="194" y="95" fill="#e3e2e6" font-size="12" font-family="sans-serif">2 nodes: 7.23 s</text><rect x="60" y="110" width="23" height="20" fill="#84cc16"/><text x="93" y="125" fill="#e3e2e6" font-size="12" font-family="sans-serif">13 nodes: 1.33 s</text><rect x="60" y="140" width="14" height="20" fill="#84cc16"/><text x="84" y="155" fill="#e3e2e6" font-size="12" font-family="sans-serif">26 nodes: 0.82 s</text><rect x="60" y="170" width="13" height="20" fill="#84cc16"/><text x="83" y="185" fill="#e3e2e6" font-size="12" font-family="sans-serif">49 nodes: 0.77 s</text></svg></div><p class="fig-cap">Fig 4.1 — 40M records par nodes badhane se time girta hai, lekin lagbhag 13 nodes ke baad fayda flat ho jata hai.</p></div>
+<div class="tbl-wrap"><table><thead><tr><th>Nodes</th><th>Time (seconds)</th><th>Per-node record limit</th></tr></thead><tbody>
+<tr><td>1</td><td>23.25</td><td>20M</td></tr>
+<tr><td>2</td><td>7.23</td><td>3.079M</td></tr>
+<tr><td>13</td><td>1.33</td><td>1.538M</td></tr>
+<tr><td>26</td><td>0.82</td><td>0.816M</td></tr>
+<tr><td>49</td><td>0.77</td><td>—</td></tr>
+</tbody></table></div>
+<p>Key baat: gains lagbhag 13 nodes ke baad flat ho jaate hain — 13 se 49 nodes tak time sirf 1.33 s se 0.77 s hota hai. Per-node record limit bhi nodes ke saath girti hai: 20M (1 node), 3.079M (2), 1.538M (13), 0.816M (26).</p>
+<h3 id="c4-3">4.3 Prediction aur VUKA clustering</h3>
+<p>Prediction: 518 data points, 90/10 train/test split, 5-layer neural network — inputs Volume, Records, Time; hidden layers 3 phir 6,6 neurons; logistic activation; LBFGS solver; best epoch 100.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Model</th><th>MAE</th><th>RMSE</th></tr></thead><tbody>
+<tr><td><strong>Neural-network quantile (best)</strong></td><td><strong>0.6019</strong></td><td><strong>0.6595</strong></td></tr>
+<tr><td>Linear regression</td><td>3.7212</td><td>5.3273</td></tr>
+<tr><td>Polynomial</td><td>3.0769</td><td>—</td></tr>
+<tr><td>Logistic robust</td><td>2.1538</td><td>—</td></tr>
+</tbody></table></div>
+<p>VUKA clustering 57,829 records ko 3 groups me baantta hai: 19,277 / 19,275 / 19,277. Claimed memory O(n−1), time O(m(ln m + 1)).</p>
+<p class="note">Dhyaan do: 518 data points ka 90/10 split 51.8 points ka test set deta hai — poora number nahi. Ye bhi Trust Check me hai.</p>
+<p>Chapter: pp. 77–96 · 14 figures · 6 tables · 67 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c5" data-doc data-title="Ch. 5 — RPA and VR in Engineering Education">
+
+<div class="sec-meta"><span class="num-chip">06</span><span class="sec-group">Buniyad</span></div>
+<h1>Ch. 5 — Robotic Process Automation (RPA) and Virtual Reality Implementation in Engineering Education</h1>
+<p class="lead">RPA ke rule-based bots aur VR ke Unity 3D labs — 180 students ke survey se kya pata chala? Seekho ki VR engineering padhai me kaise madad karta hai aur kahan rukawat hai.</p>
+<h3 id="c5-1">5.1 RPA aur VR labs</h3>
+<p><strong>RPA:</strong> repetitive tasks ke liye rule-based bots. <strong>VR:</strong> Unity 3D simulations se labs — pulleys, gear trains, engines, pumps, boilers, lathe, CNC, robots, PLC, CATIA, ANSYS. Students complex processes ko visualise karke, safely practice karke seekh sakte hain.</p>
+<h3 id="c5-2">5.2 180 students ka survey</h3>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 190" width="100%" role="img" aria-label="VR survey bars"><text x="20" y="20" fill="#e3e2e6" font-size="13" font-family="sans-serif">180 students, 5-point Likert scale</text><rect x="200" y="40" width="284" height="20" fill="#84cc16"/><text x="20" y="55" fill="#e3e2e6" font-size="12" font-family="sans-serif">VR jaante hain — 71%</text><rect x="200" y="70" width="272" height="20" fill="#84cc16"/><text x="20" y="85" fill="#e3e2e6" font-size="12" font-family="sans-serif">Mechanical engg — 68%</text><rect x="200" y="100" width="272" height="20" fill="#84cc16"/><text x="20" y="115" fill="#e3e2e6" font-size="12" font-family="sans-serif">Not employed — 68%</text><rect x="200" y="130" width="164" height="20" fill="#7bd0ff"/><text x="20" y="145" fill="#e3e2e6" font-size="12" font-family="sans-serif">Strongly agree: VR memory badhata hai — 41%</text><rect x="200" y="160" width="104" height="20" fill="#7bd0ff"/><text x="20" y="175" fill="#e3e2e6" font-size="12" font-family="sans-serif">Agree — 26%</text></svg></div><p class="fig-cap">Fig 5.1 — Survey: 71% students VR jaante hain; 41% strongly agree karte hain ki VR memory mazboot karta hai.</p></div>
+<p>Means: gender 1.54; sabse zyada item means 3.98 (engineering design improvement aur industry–academia gap bridge karna); sabse kam 3.73 (students ko har waqt engage rakhna); baaki items 3.73–3.97 ke beech.</p>
+<h3 id="c5-3">5.3 Conclusion aur limits</h3>
+<p>Conclusion: VR complex processes visualise karne aur safely practice karne me madad karta hai. Lekin adoption ki limits hain: cost, technical complexity, aur reduced social interaction.</p>
+<p class="note">Survey numbers me bhi gadbad hai: gender counts 82 + 97 = 179 hote hain, jabki stated N = 180 hai; aur 71% kehte hain VR jaante hain lekin "have you ever used VR?" ka mean 1.99 hai (agar 1 = yes, 2 = no ho to ye "no" ke paas hai). Dono Trust Check me hain.</p>
+<p>Chapter: pp. 97–117 · 11 figures · 2 tables · 47 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c6" data-doc data-title="Ch. 6 — Ethical Issues">
+
+<div class="sec-meta"><span class="num-chip">07</span><span class="sec-group">Buniyad</span></div>
+<h1>Ch. 6 — Ethical Issues of Intelligent Automation Systems</h1>
+<p class="lead">Bias, privacy, job loss, e-waste — IAS ke ethical sawaal aur unke remedies. Seekho ki zimmedaar AI kaise banaya jata hai.</p>
+<h3 id="c6-1">6.1 Bias cases aur data</h3>
+<ul>
+<li><strong>Bias case 1:</strong> ek bade online retailer ka recruiting tool, jo 10 saal ke male-dominated resumes par train hua tha — usne biased decisions liye.</li>
+<li><strong>Bias case 2:</strong> 2015 me ek bade tech company ki photo app ne logon ko galat label diya tha.</li>
+<li><strong>E-waste:</strong> 2019 me 53.6 million metric tons e-waste bana.</li>
+<li><strong>GDPR:</strong> breach ki notification 72 hours ke andar deni hoti hai.</li>
+</ul>
+<p>Issues tables me cover hain: bias sources (Table 6.1), privacy aur accountability (6.3), job displacement aur data handling (6.4), security threats (6.5), human oversight (6.6), sustainability (6.7).</p>
+<h3 id="c6-2">6.2 Laws — Table 6.2</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Law</th><th>Saal</th><th>Kahan / Kiske liye</th></tr></thead><tbody>
+<tr><td>GDPR</td><td>2018</td><td>EU — data protection</td></tr>
+<tr><td>CCPA</td><td>2020</td><td>California — consumer privacy</td></tr>
+<tr><td>PDPA</td><td>2012</td><td>Singapore — personal data</td></tr>
+<tr><td>HIPAA</td><td>1996</td><td>US — health data</td></tr>
+</tbody></table></div>
+<h3 id="c6-3">6.3 Frameworks aur remedies</h3>
+<p><strong>Frameworks:</strong> Asilomar AI Principles, IEEE Ethically Aligned Design, European Commission Trustworthy AI, UK House of Lords ke five principles.</p>
+<p><strong>Remedies:</strong> diverse data, bias audits, explainable AI, human oversight, retraining, regulation, sustainable design.</p>
+<p>Chapter: pp. 119–144 · 1 figure · 7 tables · 63 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c7" data-doc data-title="Ch. 7 — IAS and Facial Recognition">
+
+<div class="sec-meta"><span class="num-chip">08</span><span class="sec-group">Vision aur Seekhna</span></div>
+<h1>Ch. 7 — IAS and Facial Recognition System</h1>
+<p class="lead">Face detection se matching tak — pipeline, methods, applications aur problems. Seekho ki facial recognition kaise kaam karta hai aur kahan fail hota hai.</p>
+<h3 id="c7-1">7.1 Pipeline aur metrics</h3>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 130" width="100%" role="img" aria-label="Face recognition pipeline"><rect x="20" y="35" width="150" height="60" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="95" y="60" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Face detection</text><text x="95" y="80" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Chehra dhoondo</text><line x1="170" y1="65" x2="200" y2="65" stroke="#84cc16" stroke-width="3"/><rect x="200" y="35" width="150" height="60" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="275" y="60" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Feature extraction</text><text x="275" y="80" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Pehchan nikalo</text><line x1="350" y1="65" x2="380" y2="65" stroke="#84cc16" stroke-width="3"/><rect x="380" y="35" width="150" height="60" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="455" y="60" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Face matching</text><text x="455" y="80" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Database se milao</text></svg></div><p class="fig-cap">Fig 7.1 — Facial recognition pipeline: detection → feature extraction → matching.</p></div>
+<p>Pipeline ke teen steps: face detection → feature extraction → face matching against a database. Metrics hain: accuracy, false acceptance rate (FAR) aur false rejection rate (FRR).</p>
+<h3 id="c7-2">7.2 Methods</h3>
+<ul>
+<li><strong>Viola–Jones</strong> — classic face detection.</li>
+<li><strong>Eigenfaces (PCA)</strong> aur <strong>Fisherfaces (LDA)</strong> — feature-based methods.</li>
+<li><strong>LBPH</strong> — local binary patterns.</li>
+<li><strong>Deep learning (CNNs)</strong> — modern, sabse accurate.</li>
+<li>Plus <strong>3D aur infrared</strong> recognition.</li>
+</ul>
+<h3 id="c7-3">7.3 Applications aur problems</h3>
+<p><strong>Applications:</strong> security aur surveillance, access control, law enforcement, healthcare me patient identification, retail personalisation, attendance.</p>
+<p><strong>Problems:</strong> lighting, pose aur expression variation; spoofing aur deepfakes; demographic bias; privacy aur consent; cost aur scalability.</p>
+<p>Chapter: pp. 145–161 · 3 figures · 0 tables · 19 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c8" data-doc data-title="Ch. 8 — PGAN Image Synthesis">
+
+<div class="sec-meta"><span class="num-chip">09</span><span class="sec-group">Vision aur Seekhna</span></div>
+<h1>Ch. 8 — An Image Synthesis Using Progressive Generative Adversarial Networks (PGANs)</h1>
+<p class="lead">Generator vs discriminator — GANs kaise seekhte hain, aur PGANs unhe stable aur sharp kaise banate hain. Seekho ki nayi images kaise banti hain.</p>
+<h3 id="c8-1">8.1 GAN kaise kaam karta hai</h3>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 170" width="100%" role="img" aria-label="GAN loop"><rect x="30" y="30" width="180" height="70" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="120" y="60" text-anchor="middle" fill="#e3e2e6" font-size="14" font-family="sans-serif">Generator</text><text x="120" y="82" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Nayi image banata hai</text><rect x="350" y="30" width="180" height="70" rx="8" fill="#1b1b1f" stroke="#7bd0ff" stroke-width="2"/><text x="440" y="60" text-anchor="middle" fill="#e3e2e6" font-size="14" font-family="sans-serif">Discriminator</text><text x="440" y="82" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Real vs fake judge karta hai</text><path d="M 210 55 C 260 40, 300 40, 350 55" fill="none" stroke="#84cc16" stroke-width="2"/><path d="M 350 85 C 300 130, 260 130, 210 85" fill="none" stroke="#7bd0ff" stroke-width="2"/><text x="280" y="155" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Adversarial training — dono ek doosre ko behtar banate hain</text></svg></div><p class="fig-cap">Fig 8.1 — GAN: generator image banata hai, discriminator real vs fake judge karta hai; dono saath me improve hote hain.</p></div>
+<p>GANs 2014 me propose hue the: ek generator images banata hai jabki ek discriminator real vs fake judge karta hai — adversarial training me dono ek doosre ko behtar banate hain.</p>
+<h3 id="c8-2">8.2 PGAN — progressive growth</h3>
+<p>PGANs dono networks ko progressively low se high resolution tak grow karte hain — isse training stable hoti hai aur detail sharp hoti hai.</p>
+<p><strong>Variants:</strong> DCGAN, StyleGAN, CycleGAN. <strong>Tools:</strong> TensorFlow aur PyTorch. Training me binary cross-entropy loss aur Adam optimiser use hote hain, ImageDataGenerator se augmentation aur Matplotlib se visualisation.</p>
+<h3 id="c8-3">8.3 Experiment — 1,000 epochs</h3>
+<p>Experiment: ek facial dataset par 1,000 training epochs. Evaluation subjective hai — visual quality aur diversity se — koi numeric accuracy report nahi ki gayi.</p>
+<p>Chapter: pp. 163–184 · 5 figures · 0 tables · 46 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c9" data-doc data-title="Ch. 9 — Sign Language Recognition">
+
+<div class="sec-meta"><span class="num-chip">10</span><span class="sec-group">Vision aur Seekhna</span></div>
+<h1>Ch. 9 — Future Direction in Sign Language Recognition: A Review</h1>
+<p class="lead">300 sign languages, karodon log — cameras aur sensors se sign language kaise pehchani jati hai. Seekho ki vision-based aur sensor-based approaches me kya farq hai.</p>
+<h3 id="c9-1">9.1 Context aur languages</h3>
+<ul>
+<li>Duniya bhar me lagbhag <strong>300 sign languages</strong> hain.</li>
+<li>WHO ka estimate: 2005 me 278 million logon ko hearing impairment tha; 2019 me 466 million ko disabling hearing loss — aur ye number double hone ka projection hai.</li>
+<li><strong>BSL</strong> UK me 2003 me recognise hui; <strong>CSL</strong> me lagbhag 5,000 signs hain; <strong>ISL</strong> India me 2001 me ek Five-Year Plan ke tahat standardise hui.</li>
+</ul>
+<h3 id="c9-2">9.2 Approaches aur features</h3>
+<p><strong>Vision-based:</strong> cameras aur CNNs. <strong>Sensor-based:</strong> gloves aur accelerometers. <strong>Hybrid:</strong> dono ka combination. Features hain: hand shape, movement, orientation aur facial expression.</p>
+<h3 id="c9-3">9.3 Datasets aur mushkil problems</h3>
+<p>Ek Kurdish sign-language dataset me 71,400 images hain. Ek cited study me lagbhag 50 CNN models try kiye gaye. Sabse mushkil problems: continuous signing aur signer-independent recognition.</p>
+<p class="note">Chapter ki ek discrepancy: Chinese Sign Language ke Five-Year Plan ki date "(2207–2012)" chhapi hai. Aur do chapter authors ko ek hi ORCID value di gayi hai — value yahan nahi di gayi. Dono Trust Check me hain.</p>
+<p>Chapter: pp. 185–202 · 12 figures · 0 tables · 40 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c10" data-doc data-title="Ch. 10 — Computer Vision for Autonomous Systems">
+
+<div class="sec-meta"><span class="num-chip">11</span><span class="sec-group">Vision aur Seekhna</span></div>
+<h1>Ch. 10 — Understanding Computer Vision for Intelligent Autonomous Systems</h1>
+<p class="lead">Image acquisition se decision tak — CV pipeline, model history, aur real applications. Seekho ki machines dekhna kaise seekhti hain.</p>
+<h3 id="c10-1">10.1 CV pipeline</h3>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 120" width="100%" role="img" aria-label="CV pipeline"><rect x="10" y="35" width="100" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="60" y="65" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Acquisition</text><rect x="120" y="35" width="100" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="170" y="65" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Preprocessing</text><rect x="230" y="35" width="100" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="280" y="65" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Feature extraction</text><rect x="340" y="35" width="100" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="390" y="65" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Classification</text><rect x="450" y="35" width="100" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="500" y="65" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Decision</text></svg></div><p class="fig-cap">Fig 10.1 — Computer vision pipeline: acquisition → preprocessing → feature extraction → classification/detection → decision.</p></div>
+<h3 id="c10-2">10.2 History — AlexNet se ResNet</h3>
+<ul>
+<li><strong>AlexNet (2012):</strong> ReLU, dropout, GPU — deep learning ki breakthrough.</li>
+<li><strong>ZFNet (2013), GoogLeNet (2014), ResNet (2015).</strong></li>
+<li>Ek figure top-5 error ko 2010 se 2020 tak track karti hai — error saalon me girti gayi.</li>
+</ul>
+<h3 id="c10-3">10.3 Applications aur challenges</h3>
+<p><strong>Applications:</strong> chest X-ray lesion detection, brain MRI tumour segmentation, MRI+PET fusion, autonomous driving (nuScenes dataset), industrial inspection, agriculture.</p>
+<p><strong>Challenges:</strong> data scarcity aur labelling cost, lighting aur occlusion, real-time constraints, adversarial attacks, privacy, aur explainable models ki zaroorat.</p>
+<p>Chapter: pp. 203–225 · 9 figures · 0 tables · 55 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c11" data-doc data-title="Ch. 11 — CV and AI for IAS">
+
+<div class="sec-meta"><span class="num-chip">12</span><span class="sec-group">Vision aur Seekhna</span></div>
+<h1>Ch. 11 — Computer Vision and Artificial Intelligence for Intelligence Automation Systems (IAS)</h1>
+<p class="lead">CV IAS ko "aankhein" deta hai, AI usme seekhna aur decision-making jodta hai. Seekho ki dono milkar kaise kaam karte hain.</p>
+<h3 id="c11-1">11.1 AI aur ML ke types</h3>
+<p><strong>AI types:</strong> narrow, general, superintelligence, reactive machines, limited-memory, theory of mind, self-aware. <strong>ML types:</strong> supervised, unsupervised, semi-supervised, reinforcement.</p>
+<h3 id="c11-2">11.2 CV tasks</h3>
+<ul>
+<li>Image classification, object detection, segmentation</li>
+<li>Face recognition, OCR, pose estimation, video analysis</li>
+</ul>
+<h3 id="c11-3">11.3 Integration aur future scope</h3>
+<p>Integration: CV IAS ko "eyes" deta hai — quality inspection, defect detection, autonomous navigation, surveillance. AI usme learning, prediction aur decision-making jodta hai.</p>
+<p><strong>Future scope:</strong> edge AI, federated learning, explainable AI, human–robot collaboration, digital twins.</p>
+<p>Chapter: pp. 227–246 · 7 figures · 0 tables · 66 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c12" data-doc data-title="Ch. 12 — Neural Networks for Decision-Making">
+
+<div class="sec-meta"><span class="num-chip">13</span><span class="sec-group">Vision aur Seekhna</span></div>
+<h1>Ch. 12 — Neural Network Approaches for Intelligent Decision-Making in Automation</h1>
+<p class="lead">Feedforward se GANs tak — architectures, training, aur real case studies. Seekho ki neural networks decisions kaise lete hain.</p>
+<h3 id="c12-1">12.1 Architectures</h3>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 150" width="100%" role="img" aria-label="NN architectures"><rect x="20" y="20" width="120" height="110" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="80" y="50" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Feedforward</text><text x="80" y="75" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Aage ki taraf</text><text x="80" y="95" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Basic network</text><rect x="160" y="20" width="120" height="110" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="220" y="50" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">RNN / LSTM</text><text x="220" y="75" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Sequences ke liye</text><text x="220" y="95" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Long-term memory</text><rect x="300" y="20" width="120" height="110" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="360" y="50" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">CNN</text><text x="360" y="75" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Images ke liye</text><text x="360" y="95" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Convolution layers</text><rect x="440" y="20" width="100" height="110" rx="8" fill="#1b1b1f" stroke="#7bd0ff" stroke-width="2"/><text x="490" y="50" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Autoencoder</text><text x="490" y="75" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">+ GAN</text><text x="490" y="95" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Generate / compress</text></svg></div><p class="fig-cap">Fig 12.1 — Neural network architectures: feedforward, RNN/LSTM, CNN, autoencoder aur GAN.</p></div>
+<ul>
+<li><strong>Feedforward networks</strong> — basic, aage ki taraf flow.</li>
+<li><strong>RNNs</strong> — sequences ke liye; <strong>LSTMs</strong> — long-term dependencies ke liye.</li>
+<li><strong>CNNs</strong> — images ke liye.</li>
+<li><strong>Autoencoders, GANs.</strong></li>
+</ul>
+<h3 id="c12-2">12.2 Training aur remedies</h3>
+<p>Training: backpropagation, gradient descent, Adam. Problems: vanishing gradients, overfitting, data hunger. Remedies: dropout, batch normalisation, transfer learning.</p>
+<h3 id="c12-3">12.3 Case studies aur system-level comparison</h3>
+<p><strong>Case studies:</strong> ek bade industrial group ki predictive maintenance, ek bade medical institute ki AI-assisted diagnosis, ek bade retailer ki demand forecasting, ek bade bank ki fraud detection.</p>
+<p>Architectures ki system-level comparison bhi hai: centralised vs distributed vs hierarchical vs networked vs cloud automation. (Note: §12.5 ka title "Comparative Analysis of Different Architectures" hai, lekin ye neural-network architectures nahi, automation-system architectures compare karta hai — Trust Check me dekho.)</p>
+<p>Chapter: pp. 247–275 · 4 figures · 0 tables · 24 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c13" data-doc data-title="Ch. 13 — Object Detection with Deep Learning">
+
+<div class="sec-meta"><span class="num-chip">14</span><span class="sec-group">Vision aur Seekhna</span></div>
+<h1>Ch. 13 — A Novel Approach for Object Detection Technique Using Deep Learning</h1>
+<p class="lead">R-CNN se YOLO tak — object detection ke methods aur accuracy tables. Seekho ki learning rate badalne se accuracy kaise badalti hai — kabhi-kabhi achanak.</p>
+<h3 id="c13-1">13.1 Frameworks aur parameters</h3>
+<ul>
+<li><strong>Ek framework</strong> (AlexNet, VGG16, 17 layers), <strong>doosra framework</strong> (Inception-V3, 160 layers).</li>
+<li><strong>VGG-19:</strong> lagbhag 144 million parameters (printed text me "55144 million" likha hai — Trust Check me dekho).</li>
+<li><strong>Inception-V3:</strong> 24 million parameters, 79.5 MB, 78.8% ImageNet accuracy.</li>
+</ul>
+<h3 id="c13-2">13.2 Results — Tables 13.1–13.4</h3>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 150" width="100%" role="img" aria-label="Detection accuracy bars"><text x="20" y="20" fill="#e3e2e6" font-size="13" font-family="sans-serif">Table 13.1 — accuracy (column heading me "Error rate (%)" likha hai)</text><rect x="120" y="45" width="338" height="22" fill="#7bd0ff"/><text x="20" y="61" fill="#e3e2e6" font-size="12" font-family="sans-serif">Framework A — 84.5%</text><rect x="120" y="80" width="378" height="22" fill="#84cc16"/><text x="20" y="96" fill="#e3e2e6" font-size="12" font-family="sans-serif">Framework B — 94.5%</text><text x="20" y="130" fill="#8b947d" font-size="12" font-family="sans-serif">84.5% aur 94.5% accuracies jaise padhte hain, error rates jaise nahi.</text></svg></div><p class="fig-cap">Fig 13.1 — Object detection results: ek framework 84.5%, doosra 94.5% — heading "Error rate (%)" ke bawjood ye accuracies lagti hain.</p></div>
+<div class="tbl-wrap"><table><thead><tr><th>Model</th><th>Learning rate</th><th>Accuracy</th><th>Wrong</th></tr></thead><tbody>
+<tr><td>VGG-19</td><td>0.1</td><td>2.00%</td><td>936</td></tr>
+<tr><td>VGG-19</td><td>0.2</td><td>1.02%</td><td>—</td></tr>
+<tr><td>VGG-19</td><td>0.3</td><td>1.01%</td><td>—</td></tr>
+<tr><td><strong>VGG-19</strong></td><td><strong>0.4</strong></td><td><strong>91.05%</strong></td><td><strong>78</strong></td></tr>
+<tr><td>VGG-19</td><td>0.5 / 0.6</td><td>71.40%</td><td>—</td></tr>
+<tr><td>Unnamed model</td><td>0.4</td><td>92.86%</td><td>69</td></tr>
+<tr><td>Unnamed model</td><td>0.5</td><td>67.30%</td><td>—</td></tr>
+<tr><td>Inception-V3</td><td>0.4</td><td>91.80%</td><td>—</td></tr>
+<tr><td><strong>Inception-V3</strong></td><td><strong>0.5</strong></td><td><strong>93.59% (best)</strong></td><td><strong>62</strong></td></tr>
+<tr><td>Inception-V3</td><td>0.6</td><td>84.05%</td><td>—</td></tr>
+</tbody></table></div>
+<p>VGG-19 ki accuracy learning rate 0.3 par 1.01% se 0.4 par 91.05% ho jaati hai — achanak jump. Inception-V3 ki best accuracy 93.59% hai (learning rate 0.5, 62 wrong); text kehta hai ye previous best se aage hai.</p>
+<h3 id="c13-3">13.3 Methods aur metrics</h3>
+<p><strong>Methods:</strong> R-CNN, Fast R-CNN, Faster R-CNN, YOLO, SSD, Mask R-CNN. <strong>Evaluation:</strong> IoU, mAP, precision aur recall.</p>
+<p>Chapter: pp. 277–293 · 13 figures · 4 tables · 72 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c14" data-doc data-title="Ch. 14 — AI in Mental Health Care">
+
+<div class="sec-meta"><span class="num-chip">15</span><span class="sec-group">Applications</span></div>
+<h1>Ch. 14 — Role of AI in Mental Health Care</h1>
+<p class="lead">Screening se chatbots tak — mental health me AI kahan madad karta hai aur kahan rukna chahiye. Seekho ki clinician-in-the-loop design kyun zaroori hai.</p>
+<h3 id="c14-1">14.1 Screening — Table 14.1</h3>
+<p>2020–2022 ki studies: ML EHRs, voice aur social media par depression, anxiety, PTSD aur suicide risk ko flag karta hai.</p>
+<h3 id="c14-2">14.2 Digital therapeutics aur chatbots</h3>
+<p><strong>Digital therapeutics (Table 14.2):</strong> app-based CBT, VR exposure therapy, sleep aur mood tracking.</p>
+<p><strong>Chatbots (Table 14.3, 2022 studies):</strong> do mashhoor mental-health chatbot apps aur un jaise tools — 24/7 support, triage aur psychoeducation ke liye.</p>
+<h3 id="c14-3">14.3 Risks</h3>
+<p>Biased training data, sensitive records ki privacy, automation par over-reliance, empathy ki kami, aur clinician-in-the-loop design ki zaroorat.</p>
+<p>Chapter: pp. 295–326 · 1 figure · 3 tables · 104 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c15" data-doc data-title="Ch. 15 — Application Areas of CV and AI">
+
+<div class="sec-meta"><span class="num-chip">16</span><span class="sec-group">Applications</span></div>
+<h1>Ch. 15 — Application Areas of Computer Vision and AI in Intelligent Automation Systems</h1>
+<p class="lead">Manufacturing se smart cities tak — CV + AI ka poora survey, 15 tables aur 137 references ke saath. Seekho ki model history kya kehti hai.</p>
+<h3 id="c15-1">15.1 Survey — 7 domains</h3>
+<p>CV + AI ka survey: manufacturing, healthcare, agriculture, retail, logistics, security aur smart cities. Applications: defect detection, predictive maintenance, crop monitoring, medical imaging, autonomous vehicles, facial recognition, inventory tracking.</p>
+<h3 id="c15-2">15.2 Model history — Table 15.1</h3>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 150" width="100%" role="img" aria-label="Model history timeline"><line x1="30" y1="75" x2="530" y2="75" stroke="#84cc16" stroke-width="3"/><circle cx="60" cy="75" r="7" fill="#9ee939"/><text x="60" y="55" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">2012</text><text x="60" y="100" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">AlexNet</text><circle cx="160" cy="75" r="7" fill="#9ee939"/><text x="160" y="55" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">2014</text><text x="160" y="100" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">GoogLeNet</text><circle cx="260" cy="75" r="7" fill="#9ee939"/><text x="260" y="55" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">2015</text><text x="260" y="100" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">VGGNet</text><circle cx="360" cy="75" r="7" fill="#9ee939"/><text x="360" y="55" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">2016</text><text x="360" y="100" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">ResNet*</text><circle cx="460" cy="75" r="7" fill="#9ee939"/><text x="460" y="55" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">2017</text><text x="460" y="100" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Inception V3</text><text x="280" y="135" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">*Ch. 10 ResNet ko 2015 batata hai — Trust Check me dekho</text></svg></div><p class="fig-cap">Fig 15.1 — Model history: AlexNet 2012 se Inception V3 2017 tak (Table 15.1 ke saal; ResNet ki date par chapters me farq hai).</p></div>
+<div class="tbl-wrap"><table><thead><tr><th>Model</th><th>Saal (Table 15.1)</th></tr></thead><tbody>
+<tr><td>AlexNet</td><td>2012</td></tr>
+<tr><td>VGGNet</td><td>2015</td></tr>
+<tr><td>GoogLeNet</td><td>2014</td></tr>
+<tr><td>Inception V1</td><td>2014</td></tr>
+<tr><td>ResNet</td><td>2016</td></tr>
+<tr><td>DenseNet</td><td>2016</td></tr>
+<tr><td>Inception V3</td><td>2017</td></tr>
+<tr><td>LSTM / BLSTM / MobileNets</td><td>2017</td></tr>
+</tbody></table></div>
+<h3 id="c15-3">15.3 Claims aur future trends</h3>
+<p>Claims: ek badi car company ke robots "97% problems accurately solve karte hain" — lekin chapter ke andar iska source nahi diya gaya. Table 15.13 me 10 AI models ko complexity (1–10), citations aur parameters par rate kiya gaya hai; Tables 15.14–15.15 techniques aur future trends summarise karte hain — edge AI, explainability, multimodal learning.</p>
+<p>Chapter: pp. 327–369 · 8 figures · 15 tables · 137 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c16" data-doc data-title="Ch. 16 — Real-Time Speech-Text Conversion">
+
+<div class="sec-meta"><span class="num-chip">17</span><span class="sec-group">Applications</span></div>
+<h1>Ch. 16 — A Real-Time Speech-Text Conversion System Using Deep Learning Technique</h1>
+<p class="lead">65,000 one-second clips, 30 command classes — CNN spectrograms se speech ko text me badalta hai, 91.24% accuracy ke saath. Seekho ki real-time speech-to-text kaise banta hai.</p>
+<h3 id="c16-1">16.1 Dataset — 65,000 clips</h3>
+<p>Dataset: 65,000 one-second speech clips, 30 command classes me; 44 kHz se downsample karke 8 kHz kiya gaya; experiment ke liye 10 commands select kiye gaye; lagbhag 4,000 validation samples.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Command</th><th>File count</th></tr></thead><tbody>
+<tr><td>"Go" (sabse zyada)</td><td>58,245</td></tr>
+<tr><td>"Down" (sabse kam)</td><td>14,055</td></tr>
+<tr><td><strong>Total (text ke hisaab se)</strong></td><td><strong>~65,000 samples</strong></td></tr>
+</tbody></table></div>
+<h3 id="c16-2">16.2 Model — CNN aur MFCC</h3>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 120" width="100%" role="img" aria-label="Speech to text pipeline"><rect x="10" y="35" width="120" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="70" y="65" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Speech clip</text><rect x="145" y="35" width="120" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="205" y="65" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Spectrogram / MFCC</text><rect x="280" y="35" width="120" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="340" y="65" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">CNN</text><rect x="415" y="35" width="135" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="482" y="65" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Text output</text></svg></div><p class="fig-cap">Fig 16.1 — Speech-to-text pipeline: clip → spectrogram/MFCC features → CNN → text.</p></div>
+<p>Model: spectrograms / MFCC features par CNN; training me Adam optimiser aur categorical cross-entropy loss. Algorithm prose steps me diya gaya hai — kitab me 0 code listings hain.</p>
+<h3 id="c16-3">16.3 Result — 91.24%</h3>
+<p>Result: unknown samples par <strong>91.24% accuracy</strong>. Evaluation confusion matrix se hoti hai — TP, TN, FP aur FN ke saath. (Note: false-negative ki definition text me "False positive is the result..." se shuru hoti hai — galat shuruaat, Trust Check me dekho.)</p>
+<p>Chapter: pp. 371–388 · 15 figures · 1 table · 21 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c17" data-doc data-title="Ch. 17 — NLP in IAS">
+
+<div class="sec-meta"><span class="num-chip">18</span><span class="sec-group">Applications</span></div>
+<h1>Ch. 17 — Transforming the Evaluation: The Crucial Role of Natural Language Processing in Intelligent Automation System</h1>
+<p class="lead">Sentiment analysis se chatbots tak — NLP IAS me kahan kaam aata hai. Seekho ki text se meaning kaise nikala jata hai.</p>
+<h3 id="c17-1">17.1 NLP tasks</h3>
+<p>NLP tasks IAS me: sentiment analysis, chatbots, document summarisation, entity recognition, machine translation, speech recognition, question answering.</p>
+<h3 id="c17-2">17.2 Techniques</h3>
+<p>Tokenisation, stemming/lemmatisation, TF-IDF, word embeddings, transformers, BERT, GPT. Table 17.1 me 17 studies review ki gayi hain — chatbots, sentiment analysis aur document automation par.</p>
+<h3 id="c17-3">17.3 Challenges aur future</h3>
+<p>Challenges: ambiguity, multilingual data, domain adaptation, bias, privacy, explainability. Future work: multimodal NLP aur low-resource languages.</p>
+<p class="note">TF-IDF ka expansion chapter me "frequency-inverse document frequency" diya gaya hai. §17.4.6 "Explainable AI" ka text §17.4.5 ke domain-adaptation text ko repeat karta hai. Dono Trust Check me hain.</p>
+<p>Chapter: pp. 389–406 · 3 figures · 1 table · 41 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c18" data-doc data-title="Ch. 18 — IAS and Its Impact in Neuroscience">
+
+<div class="sec-meta"><span class="num-chip">19</span><span class="sec-group">Neuroscience</span></div>
+<h1>Ch. 18 — IAS and Its Impact in Neuroscience</h1>
+<p class="lead">MRI se EEG tak — AI brain imaging ko kaise padhta hai, aur generalisation ki sabse badi kamzori kya hai. Seekho ki neuroscience me AI kahan khada hai.</p>
+<h3 id="c18-1">18.1 Brain imaging aur AI</h3>
+<p>AI brain imaging — MRI, CT, PET, EEG, fMRI — ko analyse karta hai: tumour detection, Alzheimer's aur Parkinson's classification, stroke prediction.</p>
+<p>Key finding: cited review ke original papers me sirf <strong>29.4%</strong> ne external validation use kiya tha — isliye generalisation hi sabse badi kamzori hai.</p>
+<h3 id="c18-2">18.2 Tools</h3>
+<p>CNNs image analysis ke liye, RNNs EEG time series ke liye, radiomics tumour characterisation ke liye; MR radiomics ko CT se superior bataya gaya hai.</p>
+<h3 id="c18-3">18.3 Ethics aur generalisation gap</h3>
+<p>Ethics: brain-data privacy, consent, algorithmic bias, aur automated diagnoses par over-trust ka risk.</p>
+<p>Chapter: pp. 407–421 · 4 figures · 0 tables · 28 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c19" data-doc data-title="Ch. 19 — IAS and Its Application in Neuroscience">
+
+<div class="sec-meta"><span class="num-chip">20</span><span class="sec-group">Neuroscience</span></div>
+<h1>Ch. 19 — Intelligent Automation Systems (IAS) and Its Application in Neuroscience</h1>
+<p class="lead">Ch. 18 ke baad doosra neuroscience chapter — is baar neural computation, BCI aur neuromorphic hardware ke angle se. Seekho ki dimaag aur machine kaise judte hain.</p>
+<h3 id="c19-1">19.1 History aur neuromorphic hardware</h3>
+<p>"Decade of the Brain" (1990–2000). Neuromorphic chips jaise TrueNorth (2014), SpiNNaker aur BrainScaleS; memristor-based hardware bhi cover hai.</p>
+<h3 id="c19-2">19.2 BCI pipeline</h3>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 120" width="100%" role="img" aria-label="BCI pipeline"><rect x="10" y="35" width="120" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="70" y="65" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Signal acquisition</text><rect x="145" y="35" width="120" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="205" y="65" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Feature extraction</text><rect x="280" y="35" width="120" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="340" y="65" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Translation</text><rect x="415" y="35" width="135" height="50" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="482" y="65" text-anchor="middle" fill="#e3e2e6" font-size="11" font-family="sans-serif">Device output</text></svg></div><p class="fig-cap">Fig 19.1 — Brain–computer interface pipeline: signal acquisition → feature extraction → translation → device output.</p></div>
+<p>BCI pipeline: signal acquisition → feature extraction → translation → device output. Types: invasive, semi-invasive aur non-invasive.</p>
+<h3 id="c19-3">19.3 Applications aur challenges</h3>
+<p><strong>Applications:</strong> motor rehabilitation, locked-in patients ke liye communication, emotion recognition, cognitive load monitoring.</p>
+<p><strong>Challenges:</strong> signal noise, individual variability, ethics.</p>
+<p>Chapter: pp. 423–447 · 12 figures · 0 tables · 33 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c20" data-doc data-title="Ch. 20 — Neuromarketing Framework">
+
+<div class="sec-meta"><span class="num-chip">21</span><span class="sec-group">Neuroscience</span></div>
+<h1>Ch. 20 — A Neuromarketing Framework for Data-Driven Intelligent Automation in Marketing</h1>
+<p class="lead">EEG, eye-tracking aur facial expressions se marketing decisions — 4-module framework. Seekho ki neuromarketing surveys se kya alag batata hai.</p>
+<h3 id="c20-1">20.1 Framework — 4 modules</h3>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Neuromarketing framework"><rect x="20" y="20" width="120" height="60" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="80" y="45" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">1. Data collection</text><text x="80" y="65" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">EEG, eye-tracking</text><rect x="160" y="20" width="120" height="60" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="220" y="45" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">2. Processing</text><text x="220" y="65" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">FFT, PCA</text><rect x="300" y="20" width="120" height="60" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="360" y="45" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">3. Information</text><text x="360" y="65" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">SVM, random forest</text><rect x="440" y="20" width="100" height="60" rx="8" fill="#1b1b1f" stroke="#84cc16" stroke-width="2"/><text x="490" y="45" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">4. Decision</text><text x="490" y="65" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Trees, RL, rules</text><path d="M 280 100 C 280 150, 280 150, 280 165" fill="none" stroke="#7bd0ff" stroke-width="2"/><text x="280" y="185" text-anchor="middle" fill="#7bd0ff" font-size="12" font-family="sans-serif">Feedback loop — decision se wapas data collection tak</text></svg></div><p class="fig-cap">Fig 20.1 — Neuromarketing framework: 4 modules (collection → processing → information → decision) plus feedback loop.</p></div>
+<p>Framework ke 4 modules: <strong>data collection</strong> (EEG, eye-tracking, facial-expression CNNs), <strong>processing</strong> (FFT, PCA, normalisation), <strong>information gathering</strong> (SVM, random forest, RNN, SHAP/LIME explanation ke saath), <strong>decision</strong> (decision trees, reinforcement learning, rule-based systems) — plus ek feedback loop.</p>
+<h3 id="c20-2">20.2 Algorithm 1 — 6 steps</h3>
+<p>Algorithm 1 ke 6 steps: (1) neurophysiological data collect karo, (2) preprocess karo, (3) features nikalo, (4) classifiers train karo, (5) insights generate karo, (6) real time me marketing optimise karo.</p>
+<h3 id="c20-3">20.3 Tables aur limits</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Tool type</th><th>Examples</th></tr></thead><tbody>
+<tr><td>Neuroimaging (Table 20.1)</td><td>EEG, fMRI, MEG, fNIRS</td></tr>
+<tr><td>Non-neuroimaging (Table 20.2)</td><td>Eye-tracking, GSR, facial coding, IRT</td></tr>
+</tbody></table></div>
+<p>Tables 20.3–20.5: neurographic segmentation ke benefits, real-time optimisation, aur doosri applications (pricing, packaging, advertising, product design).</p>
+<p>Claims: neuromarketing subconscious preferences batata hai jo surveys miss kar dete hain. Limits: cost, chhote samples, privacy aur consent ki zaroorat.</p>
+<p>Chapter: pp. 449–469 · 5 figures · 5 tables · 43 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c21" data-doc data-title="Ch. 21 — Neuroscience and IAS">
+
+<div class="sec-meta"><span class="num-chip">22</span><span class="sec-group">Neuroscience</span></div>
+<h1>Ch. 21 — Neuroscience and Intelligent Automation System</h1>
+<p class="lead">Teesra neuroscience chapter — brain-inspired computing, cognitive architectures aur emotion-aware systems. Seekho ki dimaag se inspired machines kaise banti hain.</p>
+<h3 id="c21-1">21.1 Brain-inspired computing</h3>
+<p>Brain-inspired computing, cognitive architectures (LIDA, CHREST), human–machine interaction aur emotion-aware systems.</p>
+<h3 id="c21-2">21.2 Hardware — DaDianNao</h3>
+<p>Hardware: DaDianNao ko ek single GPU se <strong>450.65× faster</strong> bataya gaya hai. Neuromorphic chips (TrueNorth, SpiNNaker) spiking neurons ko mimic karte hain.</p>
+<p>ANN vs biological neural networks ki comparison: learning, energy efficiency, fault tolerance aur adaptability par.</p>
+<h3 id="c21-3">21.3 Applications aur future</h3>
+<p><strong>Applications:</strong> brain–computer interfaces, neurofeedback, neuromarketing, cognitive robotics. <strong>Future directions:</strong> BRAIN Initiative aur neuroergonomics.</p>
+<p class="note">Chapter ki ek heading "21.6 Neuron Networks" likhi hai — "Neural Networks" ki jagah. Ek footnote 12 baar cite hua hai. Dono Trust Check me hain.</p>
+<p>Chapter: pp. 471–492 · 7 figures · 0 tables · 34 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-c22" data-doc data-title="Ch. 22 — AI-Powered Computer Vision">
+
+<div class="sec-meta"><span class="num-chip">23</span><span class="sec-group">Neuroscience</span></div>
+<h1>Ch. 22 — Unveiling the Visual World Through AI-Powered Computer Vision</h1>
+<p class="lead">Aankh ki anatomy se lekar autonomous vehicles tak — AI-powered computer vision ka poora safar. Seekho ki machines duniya ko kaise "dekhti" hain.</p>
+<h3 id="c22-1">22.1 Eye anatomy</h3>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 170" width="100%" role="img" aria-label="Eye anatomy"><circle cx="280" cy="85" r="65" fill="#1b1b1f" stroke="#84cc16" stroke-width="3"/><circle cx="280" cy="85" r="30" fill="#343538" stroke="#7bd0ff" stroke-width="2"/><circle cx="280" cy="85" r="12" fill="#121316"/><text x="280" y="170" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Cornea — refractive power ka ~70%</text><text x="60" y="30" fill="#8b947d" font-size="12" font-family="sans-serif">Cornea: 11–12 mm horizontal</text><text x="60" y="48" fill="#8b947d" font-size="12" font-family="sans-serif">9–11 mm vertical · 40–44 dioptres</text><text x="380" y="30" fill="#8b947d" font-size="12" font-family="sans-serif">Sclera: 85% external structure</text><text x="380" y="48" fill="#8b947d" font-size="12" font-family="sans-serif">Eyeball length: 24–25 mm</text></svg></div><p class="fig-cap">Fig 22.1 — Eye anatomy: cornea refractive power ka lagbhag 70% deti hai; eyeball length 24–25 mm.</p></div>
+<ul>
+<li><strong>Cornea:</strong> 11–12 mm horizontal, 9–11 mm vertical, 40–44 dioptres, refractive power ka ~70% (usi section me "two-thirds" bhi likha hai — Trust Check me dekho).</li>
+<li><strong>Sclera:</strong> external structure ka 85%.</li>
+<li><strong>Eyeball length:</strong> 24–25 mm.</li>
+<li>Lagbhag <strong>1.5 million log</strong> har saal apni sight khote hain; glaucoma irreversible blindness ki sabse common wajah hai.</li>
+</ul>
+<h3 id="c22-2">22.2 Vision pipeline</h3>
+<p>Pipeline: image acquisition → preprocessing → feature extraction → object recognition → scene understanding. Techniques: CNNs, YOLO, segmentation aur depth estimation.</p>
+<h3 id="c22-3">22.3 Applications aur challenges</h3>
+<p><strong>Applications:</strong> medical imaging (retinal disease, glaucoma detection), autonomous vehicles, industrial inspection, agriculture, surveillance, visually impaired logon ke liye assistive tech.</p>
+<p><strong>Challenges:</strong> data quality, lighting aur occlusion, real-time processing, adversarial attacks, privacy aur bias. Future work: multimodal aur edge-based vision.</p>
+<p>Chapter: pp. 493–510 · 5 figures · 0 tables · 54 references.</p>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-end" data-doc data-title="End Matter — Index aur EULA">
+
+<div class="sec-meta"><span class="num-chip">24</span><span class="sec-group">End Matter</span></div>
+<h1>End Matter — Index aur EULA</h1>
+<p class="lead">Index, EULA aur kitab ka overall hisaab. Seekho ki kitab ke end me kya hai aur kya nahi.</p>
+<h3 id="idx-1">24.1 Index (pp. 511–516)</h3>
+<p>Index alphabetical A–Z entries ke saath hai, page links ke saath. Is SPA me Index ka sample diya gaya hai — poori list nahi, kyunki Index ki entries hazaaron me hain. Sample entries: automation systems, computer vision, deep learning, facial recognition, Industry 5.0, neural networks, neuromarketing, object detection, robotics, speech-to-text.</p>
+<p>Index me bhi typos hain — "Neuroimaing analysis", ek optimisation algorithm ka naam galat spellings ke saath, aur "Activating function". Teeno Trust Check me hain.</p>
+<h3 id="eula-1">24.2 EULA (p. 517)</h3>
+<p>EULA sirf ek line hai jo publisher ke EULA page ki taraf point karti hai. Poora EULA text reader me nahi hai — isliye yahan sirf pointer diya gaya hai, text nahi.</p>
+<h3>Kitab ka overall hisaab</h3>
+<ul>
+<li><strong>22 chapters</strong> — pp. 1–510, front matter roman xxii tak.</li>
+<li><strong>172 figures, 49 tables, 0 code listings</strong> — koi List of Code nahi, kisi chapter me code blocks nahi; Ch. 16 apna algorithm prose steps me deta hai.</li>
+<li><strong>Lagbhag 1,148 reference entries</strong> — duplicates samet.</li>
+<li>Sirf 6 chapters me original experiments hain: Ch. 3 (robot trajectory), Ch. 4 (distributed data flow, 40M records), Ch. 5 (180-student VR survey), Ch. 8 (PGAN, 1,000 epochs, qualitative), Ch. 13 (object-detection accuracy tables), Ch. 16 (speech-to-text, 91.24%). Baaki chapters zyada tar literature review aur survey hain.</li>
+</ul>
+<div class="source-box"><span class="source-tag">Source</span> Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence — O'Reilly: <a href="https://learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/">learning.oreilly.com/library/view/handbook-of-intelligent/9781394302673/</a></div>
+
+</section>
+<section class="section" id="sec-labs" data-title="Labs — Khud Aazmao">
+
+<div class="sec-meta"><span class="num-chip">25</span><span class="sec-group">Interactive</span></div>
+<h1>Labs — Khud Aazmao</h1>
+<p class="lead">8 interactive labs — kitab ke concepts par based. Har lab me khud try karo, seekho. Labs concept interactives hain — kitab me 0 code listings hain, isliye ye book code nahi hain.</p>
+<div class="lab" id="lab-1"><div class="lab-head"><span class="lab-badge">LAB 1</span><span>IAS components pehchano</span></div>
+<p>Application chuno — dekho usme IAS ke kaun se components kaam karte hain.</p>
+<div class="lab-controls">
+<label>Application<select class="lab-select" id="l1-app"><option value="maint">Predictive maintenance — aircraft engines</option><option value="fraud">Fraud detection aur credit scoring</option><option value="retail">Retail recommendations aur dynamic pricing</option><option value="health">Mammogram analysis — breast cancer</option><option value="logi">Route optimisation — logistics</option><option value="chat">24/7 chatbots — customer service</option></select></label>
+</div><button class="run-check" type="button" onclick="lab1App()">Dikhao</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l1-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 1 — IAS components: ML, NLP, CV, RPA.</p></div>
+<div class="lab" id="lab-2"><div class="lab-head"><span class="lab-badge">LAB 2</span><span>Industry 4.0 ya 5.0?</span></div>
+<p>Statement chuno — ye Industry 4.0 ki pehchan hai ya 5.0 ki?</p>
+<div class="lab-controls">
+<label>Statement<select class="lab-select" id="l2-st"><option value="5">Human-centric design, sustainability aur resilience</option><option value="4">Sirf automated production, efficiency pe focus</option><option value="5b">Humans aur machines collaborate karte hain</option><option value="4b">Insaan sirf operator / supervisor hai</option><option value="5c">Operator 5.0 — knowledge, judgment, creativity</option><option value="4c">Production automate karna hi main goal hai</option></select></label>
+</div><button class="run-check" type="button" onclick="lab2Side()">Check karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l2-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 2 — Industry 5.0 vs 4.0.</p></div>
+<div class="lab" id="lab-3"><div class="lab-head"><span class="lab-badge">LAB 3</span><span>Robot path checker</span></div>
+<p>Room 100 × 100 hai, 5 obstacles hain. Koi point daalo — dekho wo obstacle ke paas hai ya saaf rasta hai.</p>
+<div class="lab-controls">
+<label>X <input class="lab-input" type="number" id="l3-x" value="50" min="0" max="100"></label>
+<label>Y <input class="lab-input" type="number" id="l3-y" value="50" min="0" max="100"></label>
+</div><button class="run-check" type="button" onclick="lab3Obs()">Check karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l3-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 3 — Obstacles: (15,15), (25,45), (45,45), (70,60), (85,35). Start [1,1], goal [100,100].</p></div>
+<div class="lab" id="lab-4"><div class="lab-head"><span class="lab-badge">LAB 4</span><span>Distributed scaling calculator</span></div>
+<p>Nodes chuno — 40M records par kitna time lagega, kitab ke experiment se dekho.</p>
+<div class="lab-controls">
+<label>Nodes<select class="lab-select" id="l4-n"><option value="1">1 node</option><option value="2">2 nodes</option><option value="13">13 nodes</option><option value="26">26 nodes</option><option value="49">49 nodes</option></select></label>
+</div><button class="run-check" type="button" onclick="lab4Scale()">Dikhao</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l4-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 4 — Gains lagbhag 13 nodes ke baad flat ho jaate hain.</p></div>
+<div class="lab" id="lab-5"><div class="lab-head"><span class="lab-badge">LAB 5</span><span>Survey mean calculator</span></div>
+<p>Gender counts daalo (1 = pehla group, 2 = doosra group) — mean nikalo aur kitab ke 1.54 se milao.</p>
+<div class="lab-controls">
+<label>Pehla group <input class="lab-input" type="number" id="l5-a" value="82"></label>
+<label>Doosra group <input class="lab-input" type="number" id="l5-b" value="97"></label>
+</div><button class="run-check" type="button" onclick="lab5Mean()">Calculate karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l5-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 5 — Kitab ka mean 1.54 hai; counts 82 + 97 = 179 hote hain, stated N = 180 nahi.</p></div>
+<div class="lab" id="lab-6"><div class="lab-head"><span class="lab-badge">LAB 6</span><span>Face recognition pipeline order</span></div>
+<p>Step chuno — uske baad pipeline me kya aata hai?</p>
+<div class="lab-controls">
+<label>Step<select class="lab-select" id="l6-st"><option value="det">Face detection</option><option value="feat">Feature extraction</option><option value="match">Face matching</option></select></label>
+</div><button class="run-check" type="button" onclick="lab6Step()">Dikhao</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l6-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 7 — Pipeline: detection → feature extraction → matching.</p></div>
+<div class="lab" id="lab-7"><div class="lab-head"><span class="lab-badge">LAB 7</span><span>Object detection — learning rate vs accuracy</span></div>
+<p>Learning rate chuno — VGG-19 ki accuracy (Table 13.2) dekho. Jump par dhyaan do!</p>
+<div class="lab-controls">
+<label>Learning rate<select class="lab-select" id="l7-lr"><option value="0.1">0.1</option><option value="0.2">0.2</option><option value="0.3">0.3</option><option value="0.4">0.4</option><option value="0.5">0.5 / 0.6</option></select></label>
+</div><button class="run-check" type="button" onclick="lab7LR()">Dikhao</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l7-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 13 — VGG-19: 0.3 par 1.01%, 0.4 par 91.05%.</p></div>
+<div class="lab" id="lab-8"><div class="lab-head"><span class="lab-badge">LAB 8</span><span>Quiz — poori kitab</span></div>
+<p>8 sawaal — har ek ka sahi jawaab chuno, phir score dekho.</p>
+<div class="lab-controls">
+<label>1. IAS ka full form kya hai?<select class="lab-select" id="l8-q1"><option value="">Chuno…</option><option value="a">Intelligent Automation Systems</option><option value="b">Integrated AI Solutions</option><option value="c">Internet Automation Services</option></select></label>
+<label>2. Industry 5.0 ki pehchan kya hai?<select class="lab-select" id="l8-q2"><option value="">Chuno…</option><option value="a">Sirf automation</option><option value="b">Human-centric design + sustainability + resilience</option><option value="c">Sirf robots</option></select></label>
+<label>3. 40M records par 13 nodes kitna time lete hain?<select class="lab-select" id="l8-q3"><option value="">Chuno…</option><option value="a">23.25 s</option><option value="b">7.23 s</option><option value="c">1.33 s</option></select></label>
+<label>4. Face recognition pipeline ka pehla step?<select class="lab-select" id="l8-q4"><option value="">Chuno…</option><option value="a">Face matching</option><option value="b">Face detection</option><option value="c">Feature extraction</option></select></label>
+<label>5. GAN me discriminator kya karta hai?<select class="lab-select" id="l8-q5"><option value="">Chuno…</option><option value="a">Image banata hai</option><option value="b">Real vs fake judge karta hai</option><option value="c">Data store karta hai</option></select></label>
+<label>6. Speech-to-text ki accuracy kitni thi?<select class="lab-select" id="l8-q6"><option value="">Chuno…</option><option value="a">71.24%</option><option value="b">91.24%</option><option value="c">97.24%</option></select></label>
+<label>7. BCI pipeline ka aakhri step?<select class="lab-select" id="l8-q7"><option value="">Chuno…</option><option value="a">Signal acquisition</option><option value="b">Feature extraction</option><option value="c">Device output</option></select></label>
+<label>8. Cornea refractive power ka kitna hissa deti hai?<select class="lab-select" id="l8-q8"><option value="">Chuno…</option><option value="a">~70%</option><option value="b">~30%</option><option value="c">~10%</option></select></label>
+</div><button class="run-check" type="button" onclick="lab8Quiz()">Score dekho</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l8-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Poori kitab — 8 sawaal, 8 marks.</p></div>
+
+</section>
+<section class="section" id="sec-faqs" data-title="FAQs — 36 Sawaal-Jawaab">
+
+<div class="sec-meta"><span class="num-chip">26</span><span class="sec-group">End Matter</span></div>
+<h1>FAQs — 36 Sawaal-Jawaab</h1>
+<p class="lead">Poori kitab ke 36 sawaal — har chapter se. Kisi sawaal par click karo, jawaab khulega. Seekho aur revise karo.</p>
+<details class="faq"><summary class="faq-q"><span class="faq-num">1</span> IAS kya hai?</summary><div class="faq-a"><p>Intelligent Automation Systems — jise cognitive automation bhi kaha jata hai — AI, business process management aur RPA ko jodkar decision-making ko streamline aur scale karta hai. Iske components hain ML, NLP, CV aur RPA.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">2</span> IAS aur RPA me kya farq hai?</summary><div class="faq-a"><p>RPA rule-based bots se repetitive tasks automate karta hai. IAS usse aage hai — AI se seekhna, prediction aur decision-making bhi karta hai.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">3</span> Industry 5.0, Industry 4.0 se kaise alag hai?</summary><div class="faq-a"><p>Industry 4.0 ne production automate kiya. Industry 5.0 usme human-centric design, sustainability aur resilience jodta hai — insaan aur machines collaborate karte hain.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">4</span> Operator 5.0 kya hai?</summary><div class="faq-a"><p>Operator 5.0 me insaan ki skills — knowledge, judgment, creativity — smart machines aur collaborative robots (cobots) se complement hoti hain.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">5</span> 3-DOF robot kya hota hai?</summary><div class="faq-a"><p>3 degrees of freedom wala robot — teen independent movements kar sakta hai. Chapter me ise Denavit–Hartenberg parameters se model kiya gaya hai.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">6</span> Robot ki triangular trajectory kitne time me poori hoti hai?</summary><div class="faq-a"><p>40 seconds me — teen segments me split, har segment lagbhag 13.33 seconds ka, point Pc = (1.0, 0.95, 0.5) se hokar, radius 0.25.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">7</span> Path planning me kaun se planners compare kiye gaye?</summary><div class="faq-a"><p>Artificial potential field, dynamic potential field, Voronoi diagram aur visibility graph — 100 × 100 room me 5 obstacles ke saath.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">8</span> Input–output linearization ki tracking error zero kyun nahi hoti?</summary><div class="faq-a"><p>Kyunki |b| — robot ke centre se uske reference point tak ki doori — non-zero hai. Isliye error sabse chhoti rehti hai, lekin zero nahi hoti.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">9</span> Distributed system me nodes badhane se time hamesha kyun nahi girta?</summary><div class="faq-a"><p>40M records par 1 node 23.25 s leta hai, 13 nodes 1.33 s — lekin 13 se 49 nodes tak time sirf 1.33 s se 0.77 s hota hai. Gains lagbhag 13 nodes ke baad flat ho jaate hain.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">10</span> 40M records experiment ka main result kya tha?</summary><div class="faq-a"><p>Nodes badhane se time girta hai lekin fayda flat ho jata hai; per-node record limit bhi girti hai — 20M (1 node) se 0.816M (26 nodes).</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">11</span> Neural-network quantile model best kyun tha?</summary><div class="faq-a"><p>Uska MAE 0.6019 aur RMSE 0.6595 tha — linear regression ke 3.7212 / 5.3273 se bahut behtar.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">12</span> VR engineering education me kaise madad karta hai?</summary><div class="faq-a"><p>Unity 3D simulations se labs (pulleys, gear trains, engines, pumps, boilers, lathe, CNC, robots, PLC, CATIA, ANSYS) — students complex processes visualise karke safely practice kar sakte hain.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">13</span> Survey me 71% aur mean 1.99 ka contradiction kya hai?</summary><div class="faq-a"><p>71% students kehte hain VR jaante hain, lekin 'have you ever used VR?' ka mean 1.99 hai — agar 1 = yes aur 2 = no ho to ye 'no' ke paas hai. Dono values kitab me aisi hi chhapi hain.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">14</span> AI bias ka sabse mashhoor example kaun sa hai?</summary><div class="faq-a"><p>Ek bade online retailer ka recruiting tool jo 10 saal ke male-dominated resumes par train hua tha, aur 2015 me ek bade tech company ki photo app ka galat labelling incident.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">15</span> GDPR me breach notification kitne hours me deni hoti hai?</summary><div class="faq-a"><p>72 hours ke andar.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">16</span> Facial recognition pipeline ke steps kya hain?</summary><div class="faq-a"><p>Face detection → feature extraction → face matching against a database. Metrics: accuracy, false acceptance rate (FAR) aur false rejection rate (FRR).</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">17</span> FAR aur FRR kya hain?</summary><div class="faq-a"><p>False acceptance rate — galat vyakti ko accept kar lena; false rejection rate — sahi vyakti ko reject kar dena. Dono jitne kam, system utna behtar.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">18</span> GAN aur PGAN me kya farq hai?</summary><div class="faq-a"><p>GAN me generator image banata hai aur discriminator real vs fake judge karta hai. PGAN dono networks ko progressively low se high resolution tak grow karta hai — training stable hoti hai aur detail sharp hoti hai.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">19</span> Sign language recognition ke approaches kaun se hain?</summary><div class="faq-a"><p>Vision-based (cameras, CNNs), sensor-based (gloves, accelerometers) aur hybrid systems. Features: hand shape, movement, orientation aur facial expression.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">20</span> Computer vision pipeline ke steps kya hain?</summary><div class="faq-a"><p>Image acquisition → preprocessing → feature extraction → classification/detection → decision.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">21</span> ResNet ki date par chapters me farq kyun hai?</summary><div class="faq-a"><p>Table 15.1 ResNet ko 2016 batata hai, jabki Ch. 10 ResNet ko 2015 batata hai. Dono values kitab me aisi hi hain — Trust Check me dono taraf se di gayi hain.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">22</span> CV IAS ko 'eyes' kaise deta hai?</summary><div class="faq-a"><p>Quality inspection, defect detection, autonomous navigation aur surveillance se — AI usme learning, prediction aur decision-making jodta hai.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">23</span> RNN, CNN aur LSTM me kya farq hai?</summary><div class="faq-a"><p>RNN sequences ke liye hai, CNN images ke liye hai, LSTM long-term dependencies ke liye hai — RNN ka hi ek behtar version.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">24</span> Vanishing gradient se kaise bacha jata hai?</summary><div class="faq-a"><p>Dropout, batch normalisation aur transfer learning se — ye training ki common remedies hain.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">25</span> Object detection me IoU aur mAP kya hain?</summary><div class="faq-a"><p>IoU (Intersection over Union) batata hai predicted box aur real box kitne overlap karte hain; mAP (mean Average Precision) overall detection accuracy ka measure hai. Precision aur recall bhi use hote hain.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">26</span> VGG-19 ki accuracy 1.01% se 91.05% kaise jump kar gayi?</summary><div class="faq-a"><p>Learning rate 0.3 par accuracy 1.01% thi aur 0.4 par 91.05% ho gayi. Ye kitab me aisa hi chhapa hai — achanak jump ek discrepancy hai, Trust Check me dekho.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">27</span> AI mental health me kahan use hota hai?</summary><div class="faq-a"><p>Screening (EHRs, voice, social media se depression/anxiety/PTSD/suicide risk flag karna), digital therapeutics (app-based CBT, VR exposure therapy) aur chatbots (24/7 support, triage, psychoeducation).</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">28</span> Kya chatbots therapy ki jagah le sakte hain?</summary><div class="faq-a"><p>Nahi — chapter kehta hai over-reliance, empathy ki kami aur biased data risks hain. Clinician-in-the-loop design zaroori hai.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">29</span> Car company ke robots wala 97% claim kyun questionable hai?</summary><div class="faq-a"><p>Abstract me claim hai ki robots '97% problems accurately solve karte hain', lekin chapter ke andar iska source nahi diya gaya.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">30</span> Speech-to-text me MFCC kya hai?</summary><div class="faq-a"><p>Mel-frequency cepstral coefficients — speech signal se nikale gaye features, jin par CNN train hota hai. Spectrograms bhi use hote hain.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">31</span> 91.24% accuracy ka matlab kya hai?</summary><div class="faq-a"><p>Speech-to-text model ne unknown samples par 91.24% sahi pehchana. Dataset 65,000 one-second clips ka tha, 30 command classes me.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">32</span> TF-IDF kya hai?</summary><div class="faq-a"><p>Text ko numbers me badalne ki technique — words ki importance measure karti hai. Chapter me iska expansion alag diya gaya hai (Trust Check me dekho).</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">33</span> Sirf 29.4% papers ne external validation kyun use kiya?</summary><div class="faq-a"><p>Cited review ke original papers me sirf 29.4% ne external validation incorporate kiya tha — isliye generalisation neuroscience AI ki sabse badi kamzori hai.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">34</span> BCI ke types kaun se hain?</summary><div class="faq-a"><p>Invasive, semi-invasive aur non-invasive. Pipeline: signal acquisition → feature extraction → translation → device output.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">35</span> Neuromarketing framework ke 4 modules kaun se hain?</summary><div class="faq-a"><p>Data collection (EEG, eye-tracking, facial-expression CNNs), processing (FFT, PCA, normalisation), information gathering (SVM, random forest, RNN, SHAP/LIME) aur decision (decision trees, reinforcement learning, rule-based systems) — plus feedback loop.</p></div></details><details class="faq"><summary class="faq-q"><span class="faq-num">36</span> Cornea refractive power ka kitna hissa deti hai?</summary><div class="faq-a"><p>Lagbhag 70% — lekin usi section me 'two-thirds' bhi likha hai. Dono values Trust Check me hain.</p></div></details>
+</section>
+<section class="section" id="sec-trust" data-title="Trust Check">
+
+<div class="sec-meta"><span class="num-chip">27</span><span class="sec-group">End Matter</span></div>
+<h1>Trust Check</h1>
+<p class="lead">Trust Check — is page ne kitab ko kitna cover kiya, ye khud check karo. Neeche ke numbers live page se gine gaye hain, aur self-check button poora page scan karke PASS/FAIL batata hai. Seekho ki kya cover hua aur kya genuinely bahar hai.</p>
+<div class="tc-cards">
+<div class="tc-card"><div class="tc-num" id="tc-sections">24</div><div class="tc-lbl">Sections</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sidebar">108</div><div class="tc-lbl">Sidebar entries</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sources">24</div><div class="tc-lbl">Source boxes</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-pages">544</div><div class="tc-lbl">Book pages</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-faqs">36</div><div class="tc-lbl">FAQs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-labs">8</div><div class="tc-lbl">Labs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-figs">16</div><div class="tc-lbl">Figures</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-tables">13</div><div class="tc-lbl">Tables</div></div>
+</div>
+<button class="run-check" type="button" id="run-check-btn">Run self-check — abhi check karo</button>
+<div class="check-result" id="check-result" style="display:none"></div>
+<h3>Cross-check — Contents vs is page ke sections</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Book — Contents entry</th><th>SPA section</th><th>SPA title</th><th>Status</th></tr></thead><tbody>
+<tr><td>Front Matter</td><td>01</td><td>Front Matter</td><td>MATCH</td></tr><tr><td>Ch. 1 — Toward a Smarter Future</td><td>02</td><td>Ch. 1 — Toward a Smarter Future</td><td>MATCH</td></tr><tr><td>Ch. 2 — Industry 5.0</td><td>03</td><td>Ch. 2 — Industry 5.0</td><td>MATCH</td></tr><tr><td>Ch. 3 — Mobile and Industrial Robotics</td><td>04</td><td>Ch. 3 — Mobile and Industrial Robotics</td><td>MATCH</td></tr><tr><td>Ch. 4 — Data Flow Management</td><td>05</td><td>Ch. 4 — Data Flow Management</td><td>MATCH</td></tr><tr><td>Ch. 5 — RPA and VR in Engineering Education</td><td>06</td><td>Ch. 5 — RPA and VR in Engineering Education</td><td>MATCH</td></tr><tr><td>Ch. 6 — Ethical Issues</td><td>07</td><td>Ch. 6 — Ethical Issues</td><td>MATCH</td></tr><tr><td>Ch. 7 — IAS and Facial Recognition System</td><td>08</td><td>Ch. 7 — IAS and Facial Recognition System</td><td>MATCH</td></tr><tr><td>Ch. 8 — PGAN Image Synthesis</td><td>09</td><td>Ch. 8 — PGAN Image Synthesis</td><td>MATCH</td></tr><tr><td>Ch. 9 — Sign Language Recognition</td><td>10</td><td>Ch. 9 — Sign Language Recognition</td><td>MATCH</td></tr><tr><td>Ch. 10 — Computer Vision for Autonomous Systems</td><td>11</td><td>Ch. 10 — Computer Vision for Autonomous Systems</td><td>MATCH</td></tr><tr><td>Ch. 11 — CV and AI for IAS</td><td>12</td><td>Ch. 11 — CV and AI for IAS</td><td>MATCH</td></tr><tr><td>Ch. 12 — Neural Network Approaches for Decision-Making</td><td>13</td><td>Ch. 12 — Neural Network Approaches for Decision-Making</td><td>MATCH</td></tr><tr><td>Ch. 13 — Object Detection with Deep Learning</td><td>14</td><td>Ch. 13 — Object Detection with Deep Learning</td><td>MATCH</td></tr><tr><td>Ch. 14 — AI in Mental Health Care</td><td>15</td><td>Ch. 14 — AI in Mental Health Care</td><td>MATCH</td></tr><tr><td>Ch. 15 — Application Areas of CV and AI in IAS</td><td>16</td><td>Ch. 15 — Application Areas of CV and AI in IAS</td><td>MATCH</td></tr><tr><td>Ch. 16 — Real-Time Speech-Text Conversion</td><td>17</td><td>Ch. 16 — Real-Time Speech-Text Conversion</td><td>MATCH</td></tr><tr><td>Ch. 17 — NLP in IAS</td><td>18</td><td>Ch. 17 — NLP in IAS</td><td>MATCH</td></tr><tr><td>Ch. 18 — IAS and Its Impact in Neuroscience</td><td>19</td><td>Ch. 18 — IAS and Its Impact in Neuroscience</td><td>MATCH</td></tr><tr><td>Ch. 19 — IAS and Its Application in Neuroscience</td><td>20</td><td>Ch. 19 — IAS and Its Application in Neuroscience</td><td>MATCH</td></tr><tr><td>Ch. 20 — Neuromarketing Framework</td><td>21</td><td>Ch. 20 — Neuromarketing Framework</td><td>MATCH</td></tr><tr><td>Ch. 21 — Neuroscience and IAS</td><td>22</td><td>Ch. 21 — Neuroscience and IAS</td><td>MATCH</td></tr><tr><td>Ch. 22 — AI-Powered Computer Vision</td><td>23</td><td>Ch. 22 — AI-Powered Computer Vision</td><td>MATCH</td></tr><tr><td>Index + EULA</td><td>24</td><td>End Matter — Index aur EULA</td><td>MATCH</td></tr>
+</tbody></table></div>
+<h3>Discrepancies — dono taraf se, kabhi reconcile nahi kiye</h3>
+<p>Kitab ke andar jo mismatches mile, wo yahan dono values ke saath diye gaye hain. Koi bhi value "correct" karke nahi dikhayi gayi — jo chhapa hai, wahi hai.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Kahan</th><th>Pehla hisaab</th><th>Doosra hisaab</th></tr></thead><tbody id="disc-body">
+<tr><td>Editors</td><td>Assignment me 3 naam diye gaye hain</td><td>Book page / cover / title page par 4 editors naam hain</td></tr><tr><td>Dates</td><td>Book page: August 2025</td><td>Copyright: 'first published 2025' / © 2025; Preface: June 2025</td></tr><tr><td>Pages</td><td>Book page: 544 pages</td><td>Andar last numbered page 517 hai (EULA)</td></tr><tr><td>Reading time</td><td>Book page: 19 hours</td><td>Reader Ch. 2 par 'Approx. 18 hours left', Ch. 6 par 'Approx. 19 hours left' dikhata hai; Ch. 6 par '0% complete' jabki internal progressbar value 0.3138 hai</td></tr><tr><td>Ch. 2 references</td><td>Reference number 93 ek entry ke liye use hua hai</td><td>Wahi number 93 doosri entry ke liye bhi use hua hai</td></tr><tr><td>Ch. 3 — joint angle</td><td>Text: θ1 ≅ 3.5 rad</td><td>Usi derivation me: θ = 3.8 + λ·2π</td></tr><tr><td>Ch. 4 — Table 4.6</td><td>Title: 'Comparison of the error between measured and predicted time for the logistic regression model'</td><td>Contents: neural-network results hain</td></tr><tr><td>Ch. 4 — Fig 4.2</td><td>Caption Fig 4.1 jaisi hai: 'general architecture of a distributed computing system'</td><td>Figure internal distribution mechanism ki hai</td></tr><tr><td>Ch. 4 — spelling</td><td>'GTJ' likha hai</td><td>Wahan HDT meant hai</td></tr><tr><td>Ch. 4 — wording</td><td>'internal grafting' likha hai</td><td>'internal distribution' hona chahiye</td></tr><tr><td>Ch. 5 — VR survey</td><td>71% students kehte hain VR jaante hain</td><td>'Have you ever used VR?' ka mean 1.99 hai (1 = yes, 2 = no ho to ye 'no' ke paas hai)</td></tr><tr><td>Ch. 5 — sample size</td><td>Stated N = 180</td><td>Gender counts 82 + 97 = 179 hote hain</td></tr><tr><td>Ch. 5 — heading</td><td>Heading: '5.6 110 Results'</td><td>Page number heading ke andar embedded hai</td></tr><tr><td>Ch. 6 — repeat</td><td>§6.2.3 'Business Process Management'</td><td>§6.1.6 ka topic repeat karta hai</td></tr><tr><td>Ch. 9 — date</td><td>Chinese Sign Language Five-Year Plan ki date '(2207–2012)' chhapi hai</td><td>Saal ulta/galat chhapa hai</td></tr><tr><td>Ch. 9 — ORCID</td><td>Do chapter authors ko ek hi ORCID value di gayi hai</td><td>Har author ki alag ORCID honi chahiye (value yahan nahi di gayi)</td></tr><tr><td>Ch. 11 — references</td><td>References 46 aur 47 alag-alag list hain</td><td>Dono ek hi entry hain, do baar list hui</td></tr><tr><td>Ch. 12 — Fig 12.2</td><td>Caption: 'Architecture of RNN'</td><td>Image ek hidden Markov model diagram hai</td></tr><tr><td>Ch. 12 — §12.5</td><td>Title: 'Comparative Analysis of Different Architectures'</td><td>Compare karta hai automation-system architectures (centralized/distributed/hierarchical/networked/cloud), neural-network architectures nahi</td></tr><tr><td>Ch. 12 — references</td><td>References 10 aur 21 alag hain</td><td>Dono ek doosre ke duplicate hain</td></tr><tr><td>Ch. 12 — references</td><td>References 12 aur 23 alag hain</td><td>Dono ek doosre ke duplicate hain</td></tr><tr><td>Ch. 13 — Table 13.1</td><td>Column heading: 'Error rate (%)'</td><td>Values 84.5% aur 94.5% accuracies jaise padhte hain</td></tr><tr><td>Ch. 13 — titles</td><td>Tables 13.1, 13.2 aur 13.3 ke alag titles hone chahiye</td><td>Teeno ka title ek hi hai: 'Comparison of the object detection system'</td></tr><tr><td>Ch. 13 — VGG-19 jump</td><td>Learning rate 0.3 par accuracy 1.01%</td><td>Learning rate 0.4 par accuracy 91.05%</td></tr><tr><td>Ch. 13 — VGG-19 params</td><td>'55144 million parameters' likha hai</td><td>Lagbhag 144 million parameters hone chahiye</td></tr><tr><td>Ch. 13 — Fig 13.11</td><td>Caption: 'Activation function of a neural network'</td><td>Figure ek accuracy bar chart hai</td></tr><tr><td>Ch. 13 — spelling</td><td>'CAFFE' likha hai</td><td>'CAFÉ' bhi likha hai — spelling vary karti hai</td></tr><tr><td>Ch. 13 — references</td><td>References 38/39 alag hain</td><td>References 29/30 ke duplicate hain</td></tr><tr><td>Ch. 13 — references</td><td>References 47/49 alag hain</td><td>Reference 31 ke duplicate hain</td></tr><tr><td>Ch. 13 — references</td><td>Reference 50 alag hai</td><td>Reference 32 ka duplicate hai</td></tr><tr><td>Ch. 14 — footnote</td><td>Footnote 49 §14.7 me use hua hai</td><td>Wahi footnote 49 §14.8 me bhi use hua hai</td></tr><tr><td>Ch. 14 — footnote</td><td>Footnote 51 ek paper ke liye use hua hai</td><td>Wahi footnote 51 doosre paper ke liye bhi use hua hai</td></tr><tr><td>Ch. 14 — references</td><td>References 90 aur 103 alag hain</td><td>Dono ek doosre ke duplicate hain</td></tr><tr><td>Ch. 14 — references</td><td>References 91 aur 104 alag hain</td><td>Dono ek doosre ke duplicate hain</td></tr><tr><td>Ch. 15 vs Ch. 10</td><td>Table 15.1 ResNet aur DenseNet ko 2016 batata hai</td><td>Ch. 10 ResNet ko 2015 batata hai</td></tr><tr><td>Ch. 15 — claim</td><td>Abstract: car company ke robots '97% problems accurately solve karte hain'</td><td>Chapter ke andar is claim ka source nahi diya gaya</td></tr><tr><td>Ch. 16 — email</td><td>Corresponding-author ka email ek naam ka hai</td><td>Wo naam author list me kahin nahi hai (email yahan nahi diya gaya)</td></tr><tr><td>Ch. 16 — definition</td><td>False-negative ki definition 'False positive is the result...' se shuru hoti hai</td><td>Shuruaat galat hai — false negative ki definition false positive se shuru nahi honi chahiye</td></tr><tr><td>Ch. 17 — TF-IDF</td><td>Chapter me expansion 'frequency-inverse document frequency' diya gaya hai</td><td>TF-IDF ka standard expansion 'term frequency–inverse document frequency' hai</td></tr><tr><td>Ch. 17 — repeat</td><td>§17.4.6 'Explainable AI'</td><td>§17.4.5 ke domain-adaptation text ko repeat karta hai</td></tr><tr><td>Ch. 17 — reference</td><td>Ek reference me editor ka surname galat spell hua hai</td><td>Sahi spelling title page par hai (galat spelling yahan nahi di gayi)</td></tr><tr><td>Ch. 18 — references</td><td>Reference numbering 2 se 4 par jump karti hai</td><td>Reference 3 nahi hai</td></tr><tr><td>Ch. 18 — stray text</td><td>'29.4% of original papers incorporated external validation'</td><td>Uske baad ek stray '113' chhapa hai</td></tr><tr><td>Ch. 19 — references</td><td>References 3, 6, 26 aur 31 list me hain</td><td>Ye sirf bare URLs hain — na author, na title, na journal</td></tr><tr><td>Ch. 20 — footnotes</td><td>Footnotes [19] aur [20] hain</td><td>Har ek 4–7 baar repeat hua hai</td></tr><tr><td>Ch. 20 — footnotes</td><td>Footnotes [12] aur [17] hain</td><td>Har ek do baar use hua hai</td></tr><tr><td>Ch. 21 — heading</td><td>Heading: '21.6 Neuron Networks'</td><td>'Neural Networks' hona chahiye</td></tr><tr><td>Ch. 21 — footnote</td><td>Ek footnote 12 baar cite hua hai</td><td>Baaki footnotes ek-do baar cite hue hain</td></tr><tr><td>Ch. 22 — cornea</td><td>Cornea refractive power ka '~70%' deti hai</td><td>Usi section me 'two-thirds' bhi likha hai</td></tr><tr><td>Ch. 22 — reference</td><td>Ek reference author ka naam ek spelling me hai</td><td>Wahi naam galat spell kiya gaya hai (na sahi, na galat spelling yahan di gayi)</td></tr><tr><td>Index — typos</td><td>Index me 'Neuroimaing analysis' aur 'Activating function' chhapa hai, aur ek optimisation algorithm ka naam galat spellings ke saath</td><td>Sahi spellings honi chahiye thi — galat spellings aisi hi chhapi hain</td></tr><tr><td>Preface — parts</td><td>Preface kehta hai kitab ke 'two parts' hain</td><td>Reader ki Table of Contents me koi Part I / Part II headings nahi hain</td></tr><tr><td>Headings — page numbers</td><td>Chapter headings saaf hone chahiye</td><td>Headings me page numbers embedded hain (e.g. '7.3 148 Understanding...', '8.7.2 175 Data Preprocessing', '14.7 303', '16.3 375', '19.2.3 433', '21.2 473', '22.4 504')</td></tr><tr><td>Ch. 4 — split</td><td>518 data points, 90/10 train/test split</td><td>Test set 51.8 points ka hota hai — poora number nahi</td></tr><tr><td>Ch. 1 — claim</td><td>'$1.5 trillion in productivity by 2030' ka claim hai</td><td>Chapter ke andar iska source nahi diya gaya</td></tr>
+</tbody></table></div>
+<h3>Out of scope — jo genuinely is page me nahi hai</h3>
+<ul>
+<li><strong>Figures:</strong> kitab me 172 figures hain — sirf 16 SVG/CSS recreations banaye gaye hain. Baaki figures prose me cover hain, kuch bhi invent nahi kiya gaya.</li>
+<li><strong>Tables:</strong> kitab me 49 tables hain — 13 full tables banaye gaye hain. Baaki tables ke values prose me hain.</li>
+<li><strong>References:</strong> lagbhag 1,148 reference entries reproduce nahi kiye gaye — sirf counts aur duplicate-reference discrepancies note kiye gaye hain.</li>
+<li><strong>Code:</strong> kitab me 0 code listings hain. Ch. 16 ka algorithm prose steps me diya gaya hai. Labs concept interactives hain, book code nahi.</li>
+<li><strong>Index:</strong> sample entries hi diye gaye hain, poori A–Z list nahi.</li>
+<li><strong>EULA:</strong> sirf pointer diya gaya hai — poora EULA text reader me nahi hai.</li>
+<li><strong>Series Page:</strong> usi series ki 7 books sirf title se list hain — author names nahi diye gaye.</li>
+<li><strong>Names:</strong> editors, chapter authors, series editor, reference authors, ORCID values aur email addresses — kisi ka bhi naam is page par nahi hai. Discrepancy rows me bhi naam wali cheezein generically describe ki gayi hain.</li>
+<li><strong>Home facts table:</strong> phone width par table apne container ke andar sideways scroll karta hai — page-level overflow 0 hai.</li>
+</ul>
+
+</section>
+</div></main>
+<script>
+var L1_COMP = {
+  'maint': 'Predictive maintenance (aircraft engines): ML (failure prediction) + CV (visual inspection) + RPA (maintenance scheduling).',
+  'fraud': 'Fraud detection aur credit scoring: ML (anomaly detection) + NLP (document analysis) + RPA (alerts aur workflows).',
+  'retail': 'Retail recommendations aur dynamic pricing: ML (recommendation models) + NLP (reviews aur chat) + CV (shelf/inventory vision).',
+  'health': 'Mammogram analysis (breast cancer): CV (image analysis) + ML (classification) — human expert ke saath, uski jagah nahi.',
+  'logi': 'Route optimisation (logistics): ML (prediction) + RPA (dispatch automation) + CV (package/vehicle vision).',
+  'chat': '24/7 chatbots (customer service): NLP (samajhna aur jawaab dena) + ML (intent) + RPA (backend actions).'
+};
+function lab1App(){
+  var v = document.getElementById('l1-app').value;
+  document.getElementById('l1-out').textContent = L1_COMP[v];
+}
+function lab2Side(){
+  var v = document.getElementById('l2-st').value;
+  var box = document.getElementById('l2-out');
+  if(v.charAt(0) === '5'){ box.textContent = 'SAHI — Ye Industry 5.0 ki pehchan hai: human-centric design, sustainability, resilience, humans + machines saath.'; }
+  else { box.textContent = 'SAHI — Ye Industry 4.0 ki pehchan hai: automated production, efficiency pe focus, insaan operator/supervisor.'; }
+}
+var L3_OBS = [[15,15],[25,45],[45,45],[70,60],[85,35]];
+function lab3Obs(){
+  var x = Number(document.getElementById('l3-x').value);
+  var y = Number(document.getElementById('l3-y').value);
+  var best = null, bd = 1e9;
+  L3_OBS.forEach(function(o){
+    var d = Math.sqrt((x-o[0])*(x-o[0]) + (y-o[1])*(y-o[1]));
+    if(d < bd){ bd = d; best = o; }
+  });
+  var out = 'Point (' + x + ', ' + y + ') — sabse nazdeek obstacle (' + best[0] + ', ' + best[1] + '), doori ' + bd.toFixed(1) + ' units.\n';
+  if(bd < 10){ out += 'OBSTACLE KE PAAS — rasta badlo, planner ko dobara chalao.'; }
+  else { out += 'SAAF RASTA — is point se aage badh sakte ho. Goal [100,100] hai.'; }
+  document.getElementById('l3-out').textContent = out;
+}
+var L4_SCALE = {'1': '23.25 s (per-node limit 20M records)', '2': '7.23 s (per-node limit 3.079M records)', '13': '1.33 s (per-node limit 1.538M records)', '26': '0.82 s (per-node limit 0.816M records)', '49': '0.77 s'};
+function lab4Scale(){
+  var n = document.getElementById('l4-n').value;
+  var out = n + ' node(s) — 40M records: ' + L4_SCALE[n] + '.\n';
+  if(n === '1' || n === '2'){ out += 'Scaling abhi tez hai — nodes badhao, time girega.'; }
+  else if(n === '13'){ out += 'Sweet spot ke paas — iske baad fayda flat hone lagta hai.'; }
+  else { out += 'Flat zone — 13 se 49 nodes tak time sirf 1.33 s se 0.77 s hua.'; }
+  document.getElementById('l4-out').textContent = out;
+}
+function lab5Mean(){
+  var a = Number(document.getElementById('l5-a').value) || 0;
+  var b = Number(document.getElementById('l5-b').value) || 0;
+  var n = a + b;
+  var mean = n ? (a*1 + b*2) / n : 0;
+  var out = 'Total N = ' + a + ' + ' + b + ' = ' + n + '\nMean = (' + a + '×1 + ' + b + '×2) ÷ ' + n + ' = ' + mean.toFixed(2) + '\nKitab ka mean: 1.54';
+  if(n === 180){ out += '\nTotal 180 se match karta hai.'; }
+  else { out += '\nDHYAAN DO: total ' + n + ' hai, stated N = 180 nahi — ye kitab ki discrepancy hai (Trust Check me dekho).'; }
+  document.getElementById('l5-out').textContent = out;
+}
+function lab6Step(){
+  var v = document.getElementById('l6-st').value;
+  var box = document.getElementById('l6-out');
+  if(v === 'det'){ box.textContent = 'Face detection ke baad: FEATURE EXTRACTION — chehre ki pehchan wali features nikalo (eigenfaces, LBPH, CNN).'; }
+  else if(v === 'feat'){ box.textContent = 'Feature extraction ke baad: FACE MATCHING — features ko database se milao. Metrics: accuracy, FAR, FRR.'; }
+  else { box.textContent = 'Face matching pipeline ka AAKHRI step hai — iske baad decision hota hai: match mila ya nahi.'; }
+}
+var L7_LR = {'0.1': '2.00% accuracy (936 wrong)', '0.2': '1.02% accuracy', '0.3': '1.01% accuracy', '0.4': '91.05% accuracy (78 wrong)', '0.5': '71.40% accuracy'};
+function lab7LR(){
+  var v = document.getElementById('l7-lr').value;
+  var out = 'VGG-19, learning rate ' + v + ' — ' + L7_LR[v] + '.';
+  if(v === '0.4'){ out += '\nJUMP! 0.3 par sirf 1.01% thi — 0.4 par achanak 91.05%. Ye kitab me aisa hi chhapa hai.'; }
+  document.getElementById('l7-out').textContent = out;
+}
+var L8_ANS = {'l8-q1': 'a', 'l8-q2': 'b', 'l8-q3': 'c', 'l8-q4': 'b', 'l8-q5': 'b', 'l8-q6': 'b', 'l8-q7': 'c', 'l8-q8': 'a'};
+function lab8Quiz(){
+  var score = 0, done = 0;
+  Object.keys(L8_ANS).forEach(function(id){
+    var el = document.getElementById(id);
+    if(el && el.value){ done++; if(el.value === L8_ANS[id]){ score++; } }
+  });
+  var verdict = score === 8 ? 'PERFECT — poori kitab yaad hai!' : score >= 6 ? 'Badhiya — thoda aur revise karo.' : score >= 4 ? 'Theek hai — chapters dobara padho.' : 'Shuruaat se dobara padho — sidebar se chapter chuno.';
+  document.getElementById('l8-out').textContent = 'Score: ' + score + ' / 8 (jawab diye: ' + done + ')\n' + verdict;
+}
+
+</script>
+<script>
+var sections = Array.prototype.slice.call(document.querySelectorAll(".section"));
+var links = Array.prototype.slice.call(document.querySelectorAll(".sb-link"));
+var byId = {};
+sections.forEach(function(s){ byId[s.id.replace("sec-","")] = s; });
+var order = sections.map(function(s){ return s.id.replace("sec-",""); });
+var sidebar = document.getElementById("sidebar");
+var scrim = document.getElementById("scrim");
+function closeDrawer(){ sidebar.classList.remove("open"); scrim.classList.remove("on"); }
+document.getElementById("menu-btn").addEventListener("click", function(){
+  var open = sidebar.classList.toggle("open"); scrim.classList.toggle("on", open);
+});
+scrim.addEventListener("click", closeDrawer);
+function show(slug, anchor){
+  if(!byId[slug]) slug = "home";
+  sections.forEach(function(s){ s.hidden = s.id !== "sec-" + slug; });
+  links.forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === slug); });
+  var act = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+  if(act && window.innerWidth > 900){ act.scrollIntoView({block:"nearest"}); }
+  var idx = order.indexOf(slug);
+  document.getElementById("progress-bar").style.width = (order.length > 1 ? (idx/(order.length-1))*100 : 0) + "%";
+  var tb = document.getElementById("tb-current");
+  if(tb){ var sec = byId[slug]; tb.textContent = sec ? (sec.getAttribute("data-title") || "Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence") : "Handbook of Intelligent Automation Systems Using Computer Vision and Artificial Intelligence"; }
+  window.scrollTo(0,0);
+  closeDrawer();
+  if(anchor){
+    var t = document.getElementById(anchor);
+    if(t){ setTimeout(function(){ t.scrollIntoView({block:"start"}); }, 80); }
+  }
+}
+function route(){
+  var h = location.hash.replace(/^#\/?/, "");
+  var parts = h.split("/");
+  var slug = parts[0] || "home";
+  var anchor = parts[1] || null;
+  if(!anchor){
+    var link = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+    anchor = link ? link.getAttribute("data-anchor") : null;
+  }
+  show(slug, anchor);
+}
+window.addEventListener("hashchange", route);
+var search = document.getElementById("sb-search-input");
+search.addEventListener("input", function(){
+  var q = search.value.trim().toLowerCase();
+  links.forEach(function(a){
+    var hay = a.getAttribute("data-search") || "";
+    a.classList.toggle("hidden", q !== "" && hay.indexOf(q) === -1);
+  });
+  document.querySelectorAll(".sb-group").forEach(function(g){
+    var any = g.querySelector(".sb-link:not(.hidden)");
+    g.style.display = any ? "" : "none";
+  });
+});
+document.addEventListener("keydown", function(e){
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); search.focus(); if(window.innerWidth<=900){ sidebar.classList.add("open"); scrim.classList.add("on"); } }
+});
+function count(sel){ return document.querySelectorAll(sel).length; }
+function refreshCounts(){
+  var set = function(id, v){ var el = document.getElementById(id); if(el) el.textContent = v; };
+  set('tc-sections', count('section[data-doc]'));
+  set('tc-sidebar', count('.sb-link[data-nav]'));
+  set('tc-sources', count('.source-box'));
+  set('tc-figs', count('.fig'));
+  set('tc-tables', count('table'));
+  set('tc-labs', count('.lab'));
+  set('tc-faqs', count('.faq'));
+}
+var EXP = {"sections": 24, "sidebar": 108, "sources": 24, "figs": 16, "tables": 13, "labs": 8, "faqs": 36};
+function runTrustCheck(){
+  var checks = [];
+  checks.push(['Doc sections: ' + count('section[data-doc]') + ' / ' + EXP.sections, count('section[data-doc]') === EXP.sections]);
+  checks.push(['Sidebar entries: ' + count('.sb-link[data-nav]') + ' / ' + EXP.sidebar, count('.sb-link[data-nav]') === EXP.sidebar]);
+  checks.push(['Source boxes: ' + count('.source-box') + ' / ' + EXP.sources, count('.source-box') === EXP.sources]);
+  checks.push(['Figures (class fig): ' + count('.fig') + ' / ' + EXP.figs, count('.fig') === EXP.figs]);
+  checks.push(['Tables: ' + count('table') + ' / ' + EXP.tables, count('table') === EXP.tables]);
+  checks.push(['Labs: ' + count('.lab') + ' / 8', count('.lab') === 8]);
+  checks.push(['FAQs: ' + count('.faq') + ' / 36', count('.faq') === 36]);
+  checks.push(['Figures par lazy-load attribute nahi (' + count('.fig[loading]') + ' mile)', count('.fig[loading]') === 0]);
+  var ph = false;
+  document.querySelectorAll('.faq-q').forEach(function(el){
+    var t = (el.textContent || '').trim();
+    if (/^(q|a)$/i.test(t) || /^(placeholder|lorem|todo)/i.test(t)) { ph = true; }
+  });
+  checks.push(['Placeholder FAQs nahi hain', !ph]);
+  var badAnchor = false;
+  document.querySelectorAll('.sb-link[data-nav]').forEach(function(a){
+    var slug = a.getAttribute('data-nav');
+    if(!document.getElementById('sec-' + slug)) { badAnchor = true; }
+    var an = a.getAttribute('data-anchor');
+    if(an && !document.getElementById(an)) { badAnchor = true; }
+  });
+  checks.push(['Saare sidebar links resolve hote hain', !badAnchor]);
+  var bt = document.body.textContent || '';
+  checks.push(['Hinglish text maujood hai (poora page scan)', bt.indexOf('hai') > -1 && bt.indexOf('seekho') > -1 && bt.indexOf('karo') > -1]);
+  checks.push(['Main element maujood hai', !!document.getElementById('main')]);
+  var urls = {};
+  document.querySelectorAll('.source-box a').forEach(function(a){ urls[a.getAttribute('href')] = true; });
+  var nUrls = Object.keys(urls).length;
+  checks.push(['Source URL sirf 1 hai (distinct: ' + nUrls + ')', nUrls === 1]);
+  var pass = 0;
+  var items = '';
+  checks.forEach(function(c){ if(c[1]) { pass++; items += '<li>\u2713 ' + c[0] + '</li>'; } else { items += '<li>\u2717 ' + c[0] + '</li>'; } });
+  var box = document.getElementById('check-result');
+  box.style.display = '';
+  var ok = pass === checks.length;
+  box.className = 'check-result ' + (ok ? 'pass' : 'fail');
+  box.innerHTML = '<strong>' + (ok ? '\u2713 PASS' : '\u2717 FAIL') + ' — ' + pass + '/' + checks.length + ' checks pass</strong><ul>' + items + '</ul>';
+  return ok;
+}
+var runBtn = document.getElementById('run-check-btn');
+if(runBtn){ runBtn.addEventListener('click', runTrustCheck); }
+refreshCounts();
+route();
+
+</script></body></html>

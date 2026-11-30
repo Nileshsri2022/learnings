@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-Assisted Programming — Hinglish Learning SPA</title>
+<style>
+
+
+:root{
+  color-scheme: dark;
+  --bg:#121316; --surface-lowest:#0d0e11; --surface-low:#1b1b1f; --surface:#1f1f23;
+  --surface-high:#292a2d; --surface-highest:#343538; --bright:#38393c;
+  --text:#e3e2e6; --text-var:#c1cab0; --muted:#8b947d; --outline-var:#424936;
+  --lime:#9ee939; --lime-strong:#84cc16; --lime-dim:#334f00; --on-lime:#1f3700;
+  --blue:#7bd0ff; --blue-soft:#a1dbff;
+  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-soft)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-high);padding:.1em .38em;border-radius:4px;color:var(--lime);word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+strong{color:#fff}
+::selection{background:rgba(132,204,22,.35)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:36px}
+/* ---------- layout ---------- */
+#topbar{display:none}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:300px;background:var(--surface-low);border-right:1px solid var(--surface-highest);z-index:60;display:flex;flex-direction:column}
+.sb-top{padding:16px 16px 10px;border-bottom:1px solid var(--surface-high)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sb-logo{width:34px;height:34px;border-radius:8px;background:var(--lime-strong);color:var(--on-lime);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;flex:none}
+.sb-brand h2{font-family:var(--font-head);font-size:17px;margin:0;letter-spacing:-.01em}
+.sb-brand small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.sb-search{position:relative}
+.sb-search input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:8px 12px 8px 34px;font-family:var(--font-body);font-size:13.5px;min-height:38px}
+.sb-search input:focus{outline:none;border-color:var(--lime-strong)}
+.sb-search span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px 20px;scrollbar-width:thin;scrollbar-color:var(--surface-highest) transparent}
+.sb-group{margin-bottom:14px}
+.sb-group-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.sb-count{background:var(--surface-high);color:var(--text-var);border-radius:99px;padding:1px 8px;font-size:10.5px}
+.sb-group-intro{display:none}
+.sb-link{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;color:var(--text-var);text-decoration:none;font-size:13.5px;line-height:1.35;border-left:2px solid transparent;min-height:36px}
+.sb-link:hover{background:var(--surface);color:var(--text)}
+.sb-link.active{background:var(--surface-high);color:var(--lime);font-weight:600;border-left-color:var(--lime-strong)}
+.sb-num{font-family:var(--font-mono);font-size:10.5px;background:var(--surface-highest);color:var(--text-var);border-radius:5px;padding:2px 5px;min-width:27px;text-align:center;flex:none}
+.sb-link.active .sb-num{background:var(--lime-strong);color:var(--on-lime)}
+.sb-link.hidden{display:none}
+.sb-foot{padding:10px 16px;background:var(--surface-lowest);border-top:1px solid var(--surface-high);font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.sb-dot{width:8px;height:8px;border-radius:99px;background:var(--lime);display:inline-block;margin-right:7px;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+#scrim{display:none}
+#content{margin-left:300px;min-height:100vh}
+#progress{position:fixed;top:0;left:300px;right:0;height:3px;background:transparent;z-index:70}
+#progress-bar{height:100%;width:0;background:var(--lime-strong);transition:width .25s}
+.wrap{max-width:880px;margin:0 auto;padding:34px 28px 70px}
+/* ---------- sections ---------- */
+.section h1{font-family:var(--font-head);font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 14px;font-weight:700}
+.section h3{font-family:var(--font-head);font-size:20px;margin:30px 0 10px;letter-spacing:-.01em;color:#fff}
+.section h4{font-family:var(--font-head);font-size:16.5px;margin:22px 0 8px;color:var(--text)}
+.section p{margin:10px 0;color:#d6d8ce}
+.section ul,.section ol{margin:10px 0;padding-left:22px;color:#d6d8ce}
+.section li{margin:5px 0}
+.section li>ul,.section li>ol{margin:4px 0}
+.sec-meta{display:flex;align-items:center;gap:10px}
+.num-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--lime-strong);color:var(--on-lime);border-radius:6px;padding:3px 9px}
+.num-chip.lab-chip{background:var(--blue);color:#00354a}
+.sec-group{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:17px;line-height:1.6;color:var(--text);background:var(--surface-low);border:1px solid var(--surface-high);border-radius:10px;padding:14px 16px;margin:14px 0 20px}
+.lead strong{color:var(--lime)}
+.codeblock{background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:10px;margin:14px 0;overflow:hidden}
+.codeblock-head{display:flex;justify-content:space-between;align-items:center;background:var(--surface-high);padding:5px 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.codeblock pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;color:#d9e7c8}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--surface-highest);border-radius:10px;background:var(--surface-low)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:480px}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);background:var(--surface-high);padding:9px 12px}
+td{padding:8px 12px;border-top:1px solid var(--surface-high);vertical-align:top;color:#d6d8ce}
+td code{white-space:nowrap}
+.note{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--text-var)}
+.livecheck{background:#1d2410;border:1px solid var(--lime-dim);border-radius:10px;padding:13px 16px;margin:16px 0}
+.livecheck-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.livecheck p{margin:4px 0;color:#e6efc9}
+.source-box{display:flex;gap:10px;align-items:flex-start;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:13px 16px;margin:28px 0 8px;font-size:13.5px;word-break:break-all}
+.source-tag{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;background:var(--lime-strong);color:var(--on-lime);border-radius:5px;padding:3px 7px;flex:none}
+.source-box a{color:var(--blue-soft);text-decoration:none}
+.source-box a:hover{text-decoration:underline}
+.pn-nav{display:flex;gap:12px;margin-top:22px}
+.pn-btn{flex:1;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center}
+.pn-btn:hover{border-color:var(--lime-strong)}
+.pn-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pn-title{color:var(--text);font-weight:600;font-size:14.5px}
+.pn-btn:last-child{text-align:right}
+.pn-spacer{flex:1}
+/* ---------- labs ---------- */
+.lab{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:18px;margin:18px 0}
+.lab-head{display:flex;gap:10px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+.lab-badge{background:var(--blue);color:#00354a;font-weight:700;border-radius:5px;padding:3px 8px;letter-spacing:.05em}
+.lab-label{display:block;font-size:13px;color:var(--text-var);margin-bottom:6px}
+.lab-input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.lab-input:focus{outline:none;border-color:var(--lime-strong)}
+.mono{font-family:var(--font-mono)}
+.lab-select{background:var(--surface);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;padding:7px 10px;font-size:13.5px;font-family:var(--font-mono);max-width:100%}
+.lab-controls{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.lab-controls label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-var);font-family:var(--font-mono)}
+.lab-controls label.lab-check{flex-direction:row;align-items:center;gap:8px;font-family:var(--font-body);font-size:13.5px;min-height:36px}
+.lab-check input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.lab-range{accent-color:var(--lime-strong);width:170px;min-height:36px}
+.lab-color{width:56px;height:38px;border:1px solid var(--surface-highest);border-radius:8px;background:var(--surface);padding:3px}
+.lab-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip-btn{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.chip-btn:hover{border-color:var(--lime-strong);color:var(--lime)}
+.chip-btn.on{background:var(--lime-strong);color:var(--on-lime);font-weight:600}
+.lab-stage{background:#0a0b0d;border:1px dashed var(--surface-highest);border-radius:10px;padding:18px;margin:12px 0;min-height:110px}
+.lab-out{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:12px 14px;margin-top:12px}
+.lab-out-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.lab-css{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:#d9e7c8;white-space:pre-wrap;word-break:break-word}
+.lab-note{font-size:13.5px;color:var(--text-var);margin-top:10px}
+.demo-box{background:var(--lime-strong);color:var(--on-lime);font-family:var(--font-mono);font-weight:700;border-radius:8px;display:flex;align-items:center;justify-content:center;min-width:52px;min-height:52px;padding:10px}
+.demo-box.tall{min-height:84px}
+.fx-stage{display:flex;min-height:150px;background:var(--surface);border-radius:8px;padding:10px}
+.gr-stage{display:grid;background:var(--surface);border-radius:8px;padding:10px}
+.sp-stage{display:flex;justify-content:center}
+#sp-box{background:rgba(132,204,22,.22);border:1px solid var(--lime-dim);border-radius:6px;transition:padding .15s}
+.sp-inner{background:var(--surface-high);border-radius:6px;padding:16px 20px;text-align:center}
+.rp-box{border-radius:10px;padding:26px;text-align:center;font-family:var(--font-mono);font-weight:700;color:#12100a;transition:background .2s}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.st-cell{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.st-cell code{align-self:flex-start}
+.st-btn-hover{background:#0369a1;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-hover:hover{background:#075985}
+.st-input{width:100%;background:var(--bg);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.st-input:focus{outline:none;border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.55)}
+.st-btn-active{background:#65a30d;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-active:active{background:#3f6212}
+.st-btn-disabled{background:#525252;color:#d4d4d4;border:none;border-radius:8px;padding:10px 16px;opacity:.5;cursor:not-allowed;font-size:14px}
+.st-group{cursor:pointer}
+.st-group-inner{border:1px solid var(--surface-highest);border-radius:8px;padding:12px;width:100%}
+.st-group:hover .st-group-inner{color:var(--lime);border-color:var(--lime-dim)}
+.st-peer-label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.st-peer-label input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.st-peer-msg{visibility:hidden;background:#450a0a;color:#fca5a5;border-radius:6px;padding:8px 10px;font-size:13px}
+.st-peer-msg.show{visibility:visible}
+.dk-card{background:#fff;color:#374151;border-radius:12px;padding:22px;box-shadow:0 1px 6px rgba(0,0,0,.35);transition:background .25s,color .25s}
+.dk-card .dk-title{font-family:var(--font-head);font-weight:700;font-size:18px;color:#111827;margin-bottom:6px}
+.dk-card.dark{background:#1f2937;color:#9ca3af}
+.dk-card.dark .dk-title{color:#f9fafb}
+.mo-stage{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.mo-box{width:92px;height:92px;background:var(--blue);color:#00354a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;cursor:pointer}
+.mo-box:hover{transform:scale(1.18) rotate(8deg)}
+.mo-anim{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mo-dot{width:34px;height:34px;border-radius:99px;background:var(--lime-strong);display:block}
+.mo-anim-label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.mo-spin{animation:mspin 1.4s linear infinite;border-radius:8px}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.mo-pulse{animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mo-bounce{animation:mbounce 1.2s ease-in-out infinite}
+@keyframes mbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.mo-ping{animation:mping 1.2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes mping{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+.gd-box{height:130px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;color:rgba(0,0,0,.55)}
+.th-swatches{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.th-swatch{border-radius:10px;padding:18px 14px;font-family:var(--font-mono);font-size:12.5px;flex:1;min-width:140px;text-align:center;background:var(--surface);border:1px solid var(--surface-high)}
+/* ---------- faq / sources / trust ---------- */
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.faq{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px}
+.faq summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq-q{font-weight:600;font-size:15px}
+.faq-num{font-family:var(--font-mono);font-size:11px;color:var(--lime);background:var(--surface-high);border-radius:5px;padding:2px 6px;margin-right:8px}
+.faq-a{padding:2px 16px 16px;color:#d6d8ce;font-size:14.5px}
+.src-list{list-style:none;padding:0;margin:6px 0 18px}
+.src-list li{padding:6px 0;border-bottom:1px solid var(--surface-high);display:flex;gap:10px;align-items:baseline}
+.src-num{font-family:var(--font-mono);font-size:11px;color:var(--muted);flex:none}
+.src-list a{font-family:var(--font-mono);font-size:12.5px;word-break:break-all;text-decoration:none}
+.src-list a:hover{text-decoration:underline}
+.cnt{font-family:var(--font-mono);font-size:11px;background:var(--surface-high);border-radius:99px;padding:2px 8px;color:var(--text-var)}
+.tc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.tc-card{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:14px;text-align:center}
+.tc-num{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--lime)}
+.tc-lbl{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.tc-n{font-family:var(--font-mono)}
+.tc-ok{color:var(--lime);font-family:var(--font-mono);font-size:12px;font-weight:700}
+.run-check{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:9px;padding:11px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)}
+.run-check:hover{background:var(--lime)}
+.check-result{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.check-result.pass{background:#1d2410;border:1px solid var(--lime-dim);color:#e6efc9}
+.check-result.fail{background:#2a1215;border:1px solid #7f1d1d;color:#fecaca}
+.check-result ul{margin:8px 0 0;padding-left:20px}
+.oos li{margin:8px 0}
+/* ---------- home ---------- */
+.home-hero{padding:12px 0 6px}
+.home-hero h1{font-size:38px;margin-bottom:10px}
+.home-stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.home-stat{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px}
+.home-stat b{font-family:var(--font-head);font-size:21px;color:var(--lime);display:block}
+.home-stat span{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.home-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.home-group{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px;text-decoration:none;color:var(--text);display:block}
+.home-group:hover{border-color:var(--lime-strong)}
+.home-group h3{margin:0 0 6px;font-size:16.5px;color:#fff}
+.home-group p{margin:0;font-size:13.5px;color:var(--text-var)}
+.home-group .cnt{float:right}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  #sidebar{display:none;width:300px;max-width:88vw}
+  #sidebar.open{display:flex;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+  #scrim.on{display:block}
+  #content{margin-left:0}
+  #progress{left:0}
+  #topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;background:rgba(18,19,22,.92);backdrop-filter:blur(8px);padding:10px 16px;border-bottom:1px solid var(--surface-high)}
+  #topbar .tb-title{font-family:var(--font-head);font-weight:700;font-size:16px}
+  #topbar .tb-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #menu-btn{background:var(--surface-high);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+  .wrap{padding:22px 16px 60px}
+  .section h1{font-size:26px}
+  .home-hero h1{font-size:29px}
+  .pn-nav{flex-direction:column}
+  .pn-btn:last-child{text-align:left}
+  td code{white-space:normal}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .mo-spin,.mo-pulse,.mo-bounce,.mo-ping,.sb-dot{animation:none}
+}
+
+
+</style>
+
+<style>
+
+
+.fig{border:1px solid #343538;border-radius:10px;padding:14px;margin:14px 0;background:#1b1b1f}
+.fig-title{font-weight:700;color:#e3e2e6;margin:0 0 4px;font-size:15px}
+.fig-cap{color:#a8a8b0;font-size:13px;margin:8px 0 0}
+.fig-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.fig-cell{border:1px solid #343538;border-radius:8px;padding:10px;background:#292a2d;color:#e3e2e6}
+.fig-cell .fc-t{font-weight:700;color:#9ee939}
+.fig-cell .fc-s{color:#a8a8b0;font-size:13px}
+.fig-svg{width:100%;height:auto;display:block}
+.warn{border:1px solid #eab308;border-left:4px solid #eab308;background:#292a2d;border-radius:8px;padding:12px 14px;margin:14px 0}
+.callout{border:1px solid #7bd0ff;border-left:4px solid #7bd0ff;background:#1b1b1f;border-radius:8px;padding:12px 14px;margin:14px 0}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.stat{border:1px solid #343538;border-radius:8px;padding:12px;background:#292a2d}
+.stat .st-n{font-size:22px;font-weight:800;color:#9ee939}
+.stat .st-l{color:#a8a8b0;font-size:13px}
+.anskey{border:1px solid #343538;border-radius:8px;padding:12px;background:#1b1b1f;margin:14px 0;font-size:14px}
+.disclaimer{border:1px dashed #7bd0ff;border-radius:8px;padding:12px 14px;margin:14px 0;color:#a1dbff;font-size:13.5px}
+.sb-sub{display:flex;gap:8px;align-items:baseline;padding:5px 12px 5px 46px;color:#c9c9cf;text-decoration:none;font-size:13.5px;line-height:1.45;border-left:2px solid transparent}
+.sb-sub:hover{background:#292a2d;color:#e3e2e6}
+.sb-sub.active{color:#9ee939;border-left-color:#9ee939;background:#1b1b1f}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.kpi .kpi-num{font-size:24px;font-weight:800;color:#9ee939}
+.kpi .kpi-label{color:#a8a8b0;font-size:13px}
+.tc-label{color:#a8a8b0;font-size:13px}
+.sb-title{flex:1}
+.tb-current{font-weight:600;color:#e3e2e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fig-cap{margin-top:8px}
+.tbl-cap{color:#a8a8b0;font-size:13px;margin:10px 0 4px}
+.sub{color:#a8a8b0;font-size:13.5px}
+.btn{background:#9ee939;color:#121316;border:none;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;margin:8px 0}
+.btn:hover{background:#84cc16}
+.lab-q{border:1px solid #343538;border-radius:8px;padding:12px;margin:10px 0;background:#1b1b1f}
+.lab-out{margin-top:10px}
+.lab-input{background:#292a2d;color:#e3e2e6;border:1px solid #343538;border-radius:6px;padding:7px 10px;margin:2px 0;max-width:220px}
+.codeblock{background:#1b1b1f;border:1px solid #343538;border-radius:8px;padding:12px 14px;margin:14px 0;overflow-x:auto}
+.codeblock pre{margin:0;color:#e3e2e6;font-size:13.5px;line-height:1.5}
+@media (min-width:901px){.topbar{display:none}}
+
+
+</style>
+</head>
+<body>
+<aside id="sidebar">
+<div class="sb-brand"><span class="sb-brand-t">AI-Assisted Programming</span><span class="sb-brand-s">AI-Assisted Programming — Hinglish notes</span></div>
+<div class="sb-search"><input id="sb-search-input" placeholder="Search karo… (Ctrl+K)" aria-label="Search"></div>
+<nav id="sb-nav">
+<div class="sb-group"><div class="sb-group-head">Shuruaat <span class="sb-count">3</span></div><a class="sb-link" href="#/home" data-nav="home" data-search="home ai-assisted programming overview"><span class="sb-num">00</span><span class="sb-title">Home — AI-Assisted Programming</span></a><a class="sb-link" href="#/foreword" data-nav="foreword" data-search="foreword enterprise ai company founder hiring"><span class="sb-num">01</span><span class="sb-title">Foreword — force multiplier</span></a><a class="sb-sub" href="#/foreword/fw-career" data-nav="foreword" data-search="career university ibm vmware pivotal emc startups"><span class="sb-num">01.1</span><span class="sb-title">Career — academia se startups tak</span></a><a class="sb-sub" href="#/foreword/fw-force" data-nav="foreword" data-search="force multiplier agile nimble growth aisera"><span class="sb-num">01.2</span><span class="sb-title">AI — force multiplier</span></a><a class="sb-sub" href="#/foreword/fw-hiring" data-nav="foreword" data-search="hiring developers ai tools tedious work creative"><span class="sb-num">01.3</span><span class="sb-title">Hiring aur naya skillset</span></a><a class="sb-link" href="#/preface" data-nav="preface" data-search="preface chatgpt 30 november 2022 research"><span class="sb-num">02</span><span class="sb-title">Preface — pehli baar ChatGPT</span></a><a class="sb-sub" href="#/preface/pre-first" data-nav="preface" data-search="first chatgpt november 2022 copilot codewhisperer duet"><span class="sb-num">02.1</span><span class="sb-title">Pehli baar ChatGPT — 30 Nov 2022</span></a><a class="sb-sub" href="#/preface/pre-map" data-nav="preface" data-search="ten chapters planning coding testing general tools"><span class="sb-num">02.2</span><span class="sb-title">10 chapters ka map</span></a><a class="sb-sub" href="#/preface/pre-note" data-nav="preface" data-search="reader note title page copyright dedication foreword"><span class="sb-num">02.3</span><span class="sb-title">Reader note — title page nahi</span></a></div><div class="sb-group"><div class="sb-group-head">Ch 1–3 — Buniyaad <span class="sb-count">3</span></div><a class="sb-link" href="#/ch1" data-nav="ch1" data-search="chapter 1 new world developers chatgpt copilot"><span class="sb-num">03</span><span class="sb-title">Ch 1 — New World for Developers</span></a><a class="sb-sub" href="#/ch1/ch1-tools" data-nav="ch1" data-search="chatgpt 100 million copilot codex june 2021 2022"><span class="sb-num">03.1</span><span class="sb-title">ChatGPT aur Copilot — timeline</span></a><a class="sb-sub" href="#/ch1/ch1-tables" data-nav="ch1" data-search="tables tasks benefits drawbacks tools"><span class="sb-num">03.2</span><span class="sb-title">Tables 1-1 se 1-4</span></a><a class="sb-sub" href="#/ch1/ch1-prod" data-nav="ch1" data-search="productivity 55 faster 46 accepted 50 faster"><span class="sb-num">03.3</span><span class="sb-title">Productivity figures</span></a><a class="sb-sub" href="#/ch1/ch1-newway" data-nav="ch1" data-search="new way reviewing prompting guiding replace"><span class="sb-num">03.4</span><span class="sb-title">Developers ka naya tareeka</span></a><a class="sb-link" href="#/ch2" data-nav="ch2" data-search="chapter 2 how ai coding technology works tokens"><span class="sb-num">04</span><span class="sb-title">Ch 2 — How AI Coding Technology Works</span></a><a class="sb-sub" href="#/ch2/ch2-emb" data-nav="ch2" data-search="embeddings vectors transformer attention 2017 paper"><span class="sb-num">04.1</span><span class="sb-title">Embeddings aur transformers</span></a><a class="sb-sub" href="#/ch2/ch2-models" data-nav="ch2" data-search="llms gpt-3 gpt-4 codex llama palm claude 128000"><span class="sb-num">04.2</span><span class="sb-title">LLMs aur GPT-4</span></a><a class="sb-sub" href="#/ch2/ch2-prices" data-nav="ch2" data-search="prices gpt-3.5 turbo 0.0015 gpt-4 0.03 turbo 0.01"><span class="sb-num">04.3</span><span class="sb-title">Table 2-3 — token prices</span></a><a class="sb-sub" href="#/ch2/ch2-rag" data-nav="ch2" data-search="fine tuning rag retrieval augmented generation"><span class="sb-num">04.4</span><span class="sb-title">Fine-tuning aur RAG</span></a><a class="sb-link" href="#/ch3" data-nav="ch3" data-search="chapter 3 prompt engineering context instructions"><span class="sb-num">05</span><span class="sb-title">Ch 3 — Prompt Engineering</span></a><a class="sb-sub" href="#/ch3/ch3-parts" data-nav="ch3" data-search="prompt context instructions input format figure 3-1"><span class="sb-num">05.1</span><span class="sb-title">Prompt ke 4 hisse</span></a><a class="sb-sub" href="#/ch3/ch3-best" data-nav="ch3" data-search="best practices specific examples delimiters chain of thought"><span class="sb-num">05.2</span><span class="sb-title">Best practices aur CoT</span></a><a class="sb-sub" href="#/ch3/ch3-hall" data-nav="ch3" data-search="hallucinations grounding rag sources temperature"><span class="sb-num">05.3</span><span class="sb-title">Hallucinations kam karo</span></a><a class="sb-sub" href="#/ch3/ch3-agents" data-nav="ch3" data-search="agents autogpt babyagi autogen 130000 salary"><span class="sb-num">05.4</span><span class="sb-title">Autonomous agents aur salary</span></a></div><div class="sb-group"><div class="sb-group-head">Ch 4–6 — Tools <span class="sb-count">3</span></div><a class="sb-link" href="#/ch4" data-nav="ch4" data-search="chapter 4 github copilot pricing chat"><span class="sb-num">06</span><span class="sb-title">Ch 4 — GitHub Copilot</span></a><a class="sb-sub" href="#/ch4/ch4-price" data-nav="ch4" data-search="pricing individual 10 business 19 enterprise 39"><span class="sb-num">06.1</span><span class="sb-title">Pricing — $10 / $19 / $39</span></a><a class="sb-sub" href="#/ch4/ch4-chat" data-nav="ch4" data-search="copilot chat slash explain fix tests doc optimize"><span class="sb-num">06.2</span><span class="sb-title">Chat aur slash commands</span></a><a class="sb-sub" href="#/ch4/ch4-ws" data-nav="ch4" data-search="workspace enterprise partner program limitations"><span class="sb-num">06.3</span><span class="sb-title">Workspace aur Enterprise</span></a><a class="sb-link" href="#/ch5" data-nav="ch5" data-search="chapter 5 other tools codewhisperer tabnine cursor"><span class="sb-num">07</span><span class="sb-title">Ch 5 — Other AI-Assisted Programming Tools</span></a><a class="sb-sub" href="#/ch5/ch5-aws" data-nav="ch5" data-search="codewhisperer amazon duet gemini google cloud"><span class="sb-num">07.1</span><span class="sb-title">CodeWhisperer aur Duet AI</span></a><a class="sb-sub" href="#/ch5/ch5-ides" data-nav="ch5" data-search="tabnine replit ghostwriter codegpt cody codewp warp bito"><span class="sb-num">07.2</span><span class="sb-title">Tabnine, Replit, CodeGPT, Cody</span></a><a class="sb-sub" href="#/ch5/ch5-open" data-nav="ch5" data-search="code llama 7b 13b 34b starcoder wizardcoder deepseek"><span class="sb-num">07.3</span><span class="sb-title">Open models — Code Llama</span></a><a class="sb-link" href="#/ch6" data-nav="ch6" data-search="chapter 6 chatgpt general purpose llms gemini claude"><span class="sb-num">08</span><span class="sb-title">Ch 6 — ChatGPT aur General-Purpose LLMs</span></a><a class="sb-sub" href="#/ch6/ch6-gpt4" data-nav="ch6" data-search="chatgpt plus 20 gpt-4 turbo 128000 april 2023"><span class="sb-num">08.1</span><span class="sb-title">ChatGPT aur GPT-4</span></a><a class="sb-sub" href="#/ch6/ch6-plugins" data-nav="ch6" data-search="plugins store gpts custom bing browsing"><span class="sb-num">08.2</span><span class="sb-title">Plugins aur GPTs</span></a><a class="sb-sub" href="#/ch6/ch6-other" data-nav="ch6" data-search="gemini bard claude 200000 tokens anthropic"><span class="sb-num">08.3</span><span class="sb-title">Gemini aur Claude</span></a></div><div class="sb-group"><div class="sb-group-head">Ch 7–10 — Kaam me AI <span class="sb-count">4</span></div><a class="sb-link" href="#/ch7" data-nav="ch7" data-search="chapter 7 ideas planning requirements figma miro"><span class="sb-num">09</span><span class="sb-title">Ch 7 — Ideas, Planning, aur Requirements</span></a><a class="sb-sub" href="#/ch7/ch7-idea" data-nav="ch7" data-search="brainstorming 10 ideas market research google trends"><span class="sb-num">09.1</span><span class="sb-title">Brainstorming aur market research</span></a><a class="sb-sub" href="#/ch7/ch7-req" data-nav="ch7" data-search="requirements user stories acceptance criteria"><span class="sb-num">09.2</span><span class="sb-title">Requirements likhna</span></a><a class="sb-sub" href="#/ch7/ch7-tools" data-nav="ch7" data-search="figma miro trello notion jira agile scrum kanban"><span class="sb-num">09.3</span><span class="sb-title">Planning tools — Figma se Jira</span></a><a class="sb-link" href="#/ch8" data-nav="ch8" data-search="chapter 8 coding palindrome fibonacci oop"><span class="sb-num">10</span><span class="sb-title">Ch 8 — Coding</span></a><a class="sb-sub" href="#/ch8/ch8-reality" data-nav="ch8" data-search="reality check judgment calls learning comments"><span class="sb-num">10.1</span><span class="sb-title">Reality check — AI galat bhi hota hai</span></a><a class="sb-sub" href="#/ch8/ch8-func" data-nav="ch8" data-search="palindrome reverse sorting fibonacci recursive"><span class="sb-num">10.2</span><span class="sb-title">Functions — palindrome, sort, Fibonacci</span></a><a class="sb-sub" href="#/ch8/ch8-oop" data-nav="ch8" data-search="oop programing flask django react pandas mobile"><span class="sb-num">10.3</span><span class="sb-title">OOP, frameworks, frontend/backend</span></a><a class="sb-link" href="#/ch9" data-nav="ch9" data-search="chapter 9 debugging testing deployment vercel"><span class="sb-num">11</span><span class="sb-title">Ch 9 — Debugging, Testing, aur Deployment</span></a><a class="sb-sub" href="#/ch9/ch9-debug" data-nav="ch9" data-search="debugging error messages documentation code review"><span class="sb-num">11.1</span><span class="sb-title">Debugging aur code review</span></a><a class="sb-sub" href="#/ch9/ch9-tests" data-nav="ch9" data-search="unit tests average 1 2 3 4 5 equals 3 empty list"><span class="sb-num">11.2</span><span class="sb-title">Unit tests — calculate_average</span></a><a class="sb-sub" href="#/ch9/ch9-deploy" data-nav="ch9" data-search="deployment vercel netlify heroku aws google azure"><span class="sb-num">11.3</span><span class="sb-title">Table 9-1 — deployment platforms</span></a><a class="sb-link" href="#/ch10" data-nav="ch10" data-search="chapter 10 takeaways human plus ai"><span class="sb-num">12</span><span class="sb-title">Ch 10 — Takeaways</span></a><a class="sb-sub" href="#/ch10/ch10-take" data-nav="ch10" data-search="takeaways tool not replacement review output keep learning"><span class="sb-num">12.1</span><span class="sb-title">Table 10-1 — key takeaways</span></a></div><div class="sb-group"><div class="sb-group-head">End Matter <span class="sb-count">4</span></div><a class="sb-link" href="#/end" data-nav="end" data-search="end matter index about author roles"><span class="sb-num">13</span><span class="sb-title">End Matter — Index aur About the Author</span></a><a class="sb-sub" href="#/end/end-index" data-nav="end" data-search="index alphabetical symbols z entries"><span class="sb-num">13.1</span><span class="sb-title">Index — Symbols se Z tak</span></a><a class="sb-sub" href="#/end/end-author" data-nav="end" data-search="about author writer entrepreneur california"><span class="sb-num">13.2</span><span class="sb-title">About the Author — roles</span></a><a class="sb-sub" href="#/end/end-struct" data-nav="end" data-search="structure foreword preface chapters index no appendices"><span class="sb-num">13.3</span><span class="sb-title">Kitaab ka structure</span></a><a class="sb-link" href="#/labs" data-nav="labs" data-search="labs interactive practice"><span class="sb-num">14</span><span class="sb-title">Labs — haath se karke seekho</span></a><a class="sb-sub" href="#/labs/lab1" data-nav="labs" data-search="lab 1 prompt parts context instructions input format"><span class="sb-num">L1</span><span class="sb-title">Lab 1 — Prompt ke 4 hisse pehchano</span></a><a class="sb-sub" href="#/labs/lab2" data-nav="labs" data-search="lab 2 token cost gpt-3.5 gpt-4 turbo pricing"><span class="sb-num">L2</span><span class="sb-title">Lab 2 — Token cost calculator</span></a><a class="sb-sub" href="#/labs/lab3" data-nav="labs" data-search="lab 3 copilot pricing 10 19 39 individual business enterprise"><span class="sb-num">L3</span><span class="sb-title">Lab 3 — Copilot plan chuno</span></a><a class="sb-sub" href="#/labs/lab4" data-nav="labs" data-search="lab 4 calculate average list sum len"><span class="sb-num">L4</span><span class="sb-title">Lab 4 — Average nikalo</span></a><a class="sb-sub" href="#/labs/lab5" data-nav="labs" data-search="lab 5 prompt vague specific best practices"><span class="sb-num">L5</span><span class="sb-title">Lab 5 — Behtar prompt chuno</span></a><a class="sb-sub" href="#/labs/lab6" data-nav="labs" data-search="lab 6 tool chooser copilot chatgpt codewhisperer cursor"><span class="sb-num">L6</span><span class="sb-title">Lab 6 — Tool chooser</span></a><a class="sb-sub" href="#/labs/lab7" data-nav="labs" data-search="lab 7 deployment vercel netlify heroku aws azure"><span class="sb-num">L7</span><span class="sb-title">Lab 7 — Deployment platform chuno</span></a><a class="sb-sub" href="#/labs/lab8" data-nav="labs" data-search="lab 8 hallucination grounding rag verification"><span class="sb-num">L8</span><span class="sb-title">Lab 8 — Hallucination guard</span></a><a class="sb-link" href="#/faqs" data-nav="faqs" data-search="faqs interview questions answers"><span class="sb-num">15</span><span class="sb-title">FAQs — interview-style sawaal-jawaab</span></a><a class="sb-link" href="#/trust" data-nav="trust" data-search="trust check live counts pass fail discrepancies"><span class="sb-num">16</span><span class="sb-title">Trust Check — sab kuch hai ya nahi?</span></a></div></nav>
+<div class="sb-foot"><span><span class="sb-dot"></span>Live — 17 sections</span><span>#130</span></div>
+</aside>
+<div id="scrim"></div>
+<header class="topbar"><button id="menu-btn" aria-label="Menu">☰</button><span id="tb-current">Home — AI-Assisted Programming</span><div id="progress-bar"></div></header>
+<main id="content">
+<section class="section" id="sec-home" data-doc="1" data-url="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/" data-title="AI-Assisted Programming"><div class="sec-meta"><span class="num-chip">00</span><span class="sec-group">Shuruaat</span></div><h1>AI-Assisted Programming</h1>
+<div class="home-hero">
+<p class="lead">AI coding tools aaye to developers ka kaam badal gaya — planning se lekar coding, testing aur deployment tak. Ye kitaab <strong>ek tool ki guide nahi hai</strong> — ye AI-assisted programming ka poora map hai: kaise kaam karta hai, prompt kaise likhein, kaun sa tool kab use karein, aur AI ke output ko <strong>verify kaise karein</strong>.</p>
+</div>
+<div class="home-stats">
+<div class="home-stat"><b>224</b><span>pages (book page)</span></div>
+<div class="home-stat"><b>5h 45m</b><span>reading time</span></div>
+<div class="home-stat"><b>10</b><span>chapters</span></div>
+<div class="home-stat"><b>April 2024</b><span>book page date</span></div>
+<div class="home-stat"><b>Beginner to intermediate</b><span>level</span></div>
+<div class="home-stat"><b>2.9 / 5</b><span>rating — 13 reviews</span></div>
+</div>
+<h3>Kitaab ke baare me — facts</h3>
+<ul>
+<li><strong>Publisher:</strong> O&rsquo;Reilly Media, Inc. <strong>Level:</strong> Beginner to intermediate (sirf book page par — kitaab ke andar level stated nahi hai). <strong>Skill:</strong> Generative AI (sirf book page par).</li>
+<li><strong>Subtitle:</strong> “Better Planning, Coding, Testing, and Deployment.” <strong>Rating:</strong> 2.9 out of 5 stars, 13 reviews ke basis par.</li>
+<li><strong>ISBN — dono tareeke se:</strong> O&rsquo;Reilly URL number <strong>9781098164553</strong> hai; kitaab ke andar Preface attribution me printed ISBN <strong>978-1-098-16456-0</strong> hai. Dono ko reconcile nahi kiya gaya — Trust Check me dono likhe hain.</li>
+<li><strong>Publication date — dono tareeke se:</strong> book page “April 2024” kehta hai; kitaab ke andar sirf “Copyright 2024” likha hai, koi month stated nahi hai.</li>
+<li><strong>Page count:</strong> 224 print pages sirf book page par listed hain — online reader me page numbers dikhte hi nahi, isliye andar se verify nahi ho saka. Ye discrepancy Trust Check me hai.</li>
+<li><strong>Appendices nahi hain:</strong> table of contents me Foreword, Preface, Chapters 1–10, Index, About the Author hain — koi appendix nahi. Ye bhi Trust Check me hai.</li>
+<li><strong>Reader note:</strong> reader ke table of contents me koi alag title page, copyright page ya dedication page nahi hai — Start Reading seedha Foreword par khulta hai. Copyright aur ISBN ki details Preface attribution se li gayi hain, jaise wahan printed hain.</li>
+<li><strong>Is SPA me 10 discrepancies hain</strong> — ISBN, dates, Netlify ke customer count, Copilot productivity figures, Chapter 8 heading ki spelling, aur GPT-4 ke parameter count — sab Trust Check ki table me <strong>dono taraf se</strong> likhe gaye hain, kisi ko reconcile nahi kiya gaya hai.</li>
+</ul>
+<h3>Kaise padhein — is SPA ka map</h3>
+<div class="home-groups">
+<a class="home-group" href="#/foreword"><span class="cnt">01</span><h3>Foreword</h3><p>Ek enterprise AI company ke founder ka nazariya — AI kyun force multiplier hai.</p></a>
+<a class="home-group" href="#/preface"><span class="cnt">02</span><h3>Preface</h3><p>Pehli baar ChatGPT — 30 November 2022 — aur ek saal se zyada ki research.</p></a>
+<a class="home-group" href="#/ch1"><span class="cnt">03–05</span><h3>Ch 1–3 — Buniyaad</h3><p>Nayi duniya, technology kaise kaam karti hai, aur prompt engineering.</p></a>
+<a class="home-group" href="#/ch4"><span class="cnt">06–08</span><h3>Ch 4–6 — Tools</h3><p>Copilot, baaki AI tools, ChatGPT aur general-purpose LLMs.</p></a>
+<a class="home-group" href="#/ch7"><span class="cnt">09–10</span><h3>Ch 7–8 — Kaam me AI</h3><p>Ideas aur planning, phir coding — functions, OOP, frameworks.</p></a>
+<a class="home-group" href="#/ch9"><span class="cnt">11–12</span><h3>Ch 9–10 — Testing aur takeaways</h3><p>Debugging, testing, deployment — aur aakhri takeaways.</p></a>
+<a class="home-group" href="#/end"><span class="cnt">13</span><h3>End Matter</h3><p>Index aur lekhak ke roles — bina personal names ke.</p></a>
+<a class="home-group" href="#/labs"><span class="cnt">L1–L8</span><h3>Labs</h3><p>8 interactive labs — prompt parts, token cost, Copilot plan, average, tool chooser, aur bhi.</p></a>
+</div>
+<div class="note"><strong>Dhyan dein:</strong> figures kitaab ki original images nahi hain — notes ke descriptions se SVG/CSS recreations hain. Code snippets descriptions se reconstruct kiye gaye hain — short key excerpts ke saath, verbatim claim nahi kiya gaya.</div>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/">https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/</a></div></div></section>
+
+<section class="section" id="sec-foreword" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/" data-title="Foreword — force multiplier"><div class="sec-meta"><span class="num-chip">01</span><span class="sec-group">Shuruaat</span></div><h1>Foreword — force multiplier</h1>
+<p class="lead">Foreword ek enterprise AI company ke founder ne likha hai — jo khud <strong>AI-assisted programming se apni company ko zyada agile aur nimble</strong> bana chuke hain.</p>
+<h2 id="fw-career">01.1 Career — academia se startups tak</h2>
+<p>Foreword likhne wale ne 1990s ke shuru me ek bade American university se graduate kiya tha — pehle academic career ka plan tha, phir tech me aa gaye. Bade tech companies me kaam kiya — IBM, phir VMware, Pivotal, EMC, SGI — aur phir kai startups found kiye.</p>
+<p>Unki latest company enterprise ke liye generative-AI solutions banati hai: customer service, employee experience, enterprise search, IT service desk aur AIOps.</p>
+<h2 id="fw-force">01.2 AI — force multiplier</h2>
+<p>Unhone internet, cloud, mobile aur deep learning ko tech badalte dekha — lekin software development decades tak dheere badla, aur engineering bottlenecks founders ko frustrate karte rahe.</p>
+<p>AI-assisted programming ne unki company ko <strong>zyada agile aur nimble</strong> bana diya — wo ise growth ke liye <strong>force multiplier</strong> kehte hain.</p>
+<h2 id="fw-hiring">01.3 Hiring aur naya skillset</h2>
+<p>Developers hire karte waqt wo ab poochte hain: <strong>AI ka use karke tedious kaam aur coding fast kaise karte ho?</strong></p>
+<p>Unka conclusion: in tools ko samajhna ek <strong>critical skillset</strong> hai. Foreword me ek bade tech company ke CEO ka hawala bhi diya gaya hai — unke mutabiq ye tools standard practice ban jayenge — aur AI developers ko creative problem-solving par focus karne dega.</p>
+<p class="sub">Foreword me personal names share-block rule ke kaaran nahi likhe gaye — roles aur background generic tareeke se diye gaye hain.</p>
+<div class="pn-nav"><a class="pn-btn" href="#/home"><span class="pn-label">← Pichla</span><span class="pn-title">Home</span></a><a class="pn-btn" href="#/preface"><span class="pn-label">Agla →</span><span class="pn-title">Preface — pehli baar ChatGPT</span></a></div><div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/">https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/</a></div></div></section>
+
+<section class="section" id="sec-preface" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/" data-title="Preface — pehli baar ChatGPT"><div class="sec-meta"><span class="num-chip">02</span><span class="sec-group">Shuruaat</span></div><h1>Preface — pehli baar ChatGPT</h1>
+<p class="lead">Preface lekhak ki apni kahani se shuru hoti hai: <strong>30 November 2022</strong> ko pehli baar ChatGPT use kiya — aur uski breadth aur depth dekh kar hairan reh gaye.</p>
+<h2 id="pre-first">02.1 Pehli baar ChatGPT — 30 Nov 2022</h2>
+<p>Lekhak ne GitHub Copilot, ChatGPT, Amazon CodeWhisperer, Google Duet AI aur baaki tools try kiye — aur programming me <strong>bade fayde</strong> dekhe.</p>
+<p>Kitaab likhne me <strong>ek saal se zyada</strong> research aur likhai lagi.</p>
+<h2 id="pre-map">02.2 10 chapters ka map</h2>
+<p>Kitaab ke 10 chapters ka maksad: dikhana ki AI <strong>planning, coding aur testing</strong> me kaise madad karta hai.</p>
+<ul>
+<li><strong>Ek tool ki guide nahi:</strong> AI-assisted programming generally cover ki gayi hai — sirf ek tool nahi — isliye naye aur experienced, dono developers ke kaam aayegi.</li>
+<li><strong>Beginners ke liye bhi:</strong> lekhak zor dete hain ki AI tools beginners ko programming seekhne me madad kar sakte hain.</li>
+<li><strong>Ek warning:</strong> Preface me pehle se bataya gaya hai ki Chapter 3 me ek salary survey firm ka prompt engineer salary figure <strong>$130,000</strong> cite kiya gaya hai.</li>
+</ul>
+<h2 id="pre-note">02.3 Reader note — title page nahi</h2>
+<p>Reader ke table of contents me <strong>koi alag title page, copyright page ya dedication page nahi hai</strong> — Start Reading seedha Foreword par khulta hai.</p>
+<p><strong>Acknowledgments:</strong> Preface parivaar ke members ko encouragement aur support ke liye dhanyavaad deta hai — personal names share-block rule ke kaaran yahan nahi likhe gaye.</p>
+<p><strong>Attribution (jaise kitaab me printed hai):</strong> Copyright 2024; ISBN 978-1-098-16456-0. URL wala ISBN alag hai — ye discrepancy Trust Check me hai.</p>
+<div class="pn-nav"><a class="pn-btn" href="#/foreword"><span class="pn-label">← Pichla</span><span class="pn-title">Foreword — force multiplier</span></a><a class="pn-btn" href="#/ch1"><span class="pn-label">Agla →</span><span class="pn-title">Ch 1 — New World for Developers</span></a></div><div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/">https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/</a></div></div></section>
+
+<section class="section" id="sec-ch1" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/" data-title="Ch 1 — New World for Developers"><div class="sec-meta"><span class="num-chip">03</span><span class="sec-group">Ch 1–3 — Buniyaad</span></div><h1>Ch 1 — New World for Developers</h1>
+<p class="lead">Ye chapter kitaab ki thesis rakhta hai: software development <strong>decades me pehli baar tezi se badal raha hai</strong> — aur AI-assisted programming hi wo badlaav hai.</p>
+<h2 id="ch1-tools">03.1 ChatGPT aur Copilot — timeline</h2>
+<p><strong>ChatGPT:</strong> 30 November 2022 ko launch hua; lagbhag <strong>do mahine me 100 million users</strong> — us waqt ka sabse tezi se badhne wala consumer application.</p>
+<p><strong>GitHub Copilot:</strong> June 2021 me technical preview ke roop me launch hua, <strong>June 2022 me generally available</strong> hua; OpenAI Codex par bana, public code par train hua.</p>
+<p><strong>Generative AI</strong> = tools jo prompts se code, text aur aur content generate karte hain; bade datasets par train hote hain aur likely outputs predict karte hain.</p>
+<div class="fig" id="fig-1-1"><p class="fig-title">Figure 1-1 — Copilot code completion — Python</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Developer likhta hai</div><div class="fc-s">function ka naam ya comment</div></div><div class="fig-cell"><div class="fc-t">Copilot suggest karta hai</div><div class="fc-s">grey ghost text</div></div><div class="fig-cell"><div class="fc-t">Tab dabao</div><div class="fc-s">suggestion accept karo</div></div><div class="fig-cell"><div class="fc-t">Aage badho</div><div class="fc-s">agla hissa likho</div></div></div><p class="fig-cap">Figure 1-1: Copilot editor me Python code completion dikhata hai — grey text me suggestion, Tab se accept.</p></div><div class="fig" id="fig-1-2"><p class="fig-title">Figure 1-2 — ChatGPT se coding sawaal</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Sawaal likho</div><div class="fc-s">plain English me</div></div><div class="fig-cell"><div class="fc-t">ChatGPT jawaab deta hai</div><div class="fc-s">code + explanation</div></div><div class="fig-cell"><div class="fc-t">Follow-up poochho</div><div class="fc-s">refine karo</div></div><div class="fig-cell"><div class="fc-t">Code copy karo</div><div class="fc-s">apne project me use karo</div></div></div><p class="fig-cap">Figure 1-2: ChatGPT ek coding sawaal ka jawaab code ke saath deta hai.</p></div>
+<h2 id="ch1-tables">03.2 Tables 1-1 se 1-4</h2>
+<h3 class="tbl-cap">Table 1-1 — AI kin tasks me madad karta hai</h3><div class="tbl-wrap"><table><thead><tr><th>Task</th></tr></thead><tbody><tr><td>Code generation</td></tr><tr><td>Code completion</td></tr><tr><td>Code translation</td></tr><tr><td>Code explanation</td></tr><tr><td>Code refactoring</td></tr><tr><td>Code review</td></tr><tr><td>Documentation</td></tr><tr><td>Testing</td></tr><tr><td>Debugging</td></tr><tr><td>Learning</td></tr></tbody></table></div><h3 class="tbl-cap">Table 1-2 — Fayde</h3><div class="tbl-wrap"><table><thead><tr><th>Fayda</th></tr></thead><tbody><tr><td>Increased productivity</td></tr><tr><td>Faster development</td></tr><tr><td>Reduced errors</td></tr><tr><td>Improved code quality</td></tr><tr><td>Learning</td></tr><tr><td>Focus on creative work</td></tr><tr><td>Reduced costs</td></tr><tr><td>Improved collaboration</td></tr></tbody></table></div><h3 class="tbl-cap">Table 1-3 — Nuksaan</h3><div class="tbl-wrap"><table><thead><tr><th>Nuksaan</th></tr></thead><tbody><tr><td>Code quality issues</td></tr><tr><td>Security risks</td></tr><tr><td>Privacy concerns</td></tr><tr><td>Over-reliance</td></tr><tr><td>Lack of context</td></tr><tr><td>Bias</td></tr><tr><td>Legal and licensing issues</td></tr><tr><td>Cost</td></tr></tbody></table></div><h3 class="tbl-cap">Table 1-4 — Tools</h3><div class="tbl-wrap"><table><thead><tr><th>Tool</th></tr></thead><tbody><tr><td>GitHub Copilot</td></tr><tr><td>ChatGPT</td></tr><tr><td>Amazon CodeWhisperer</td></tr><tr><td>Google Duet AI</td></tr><tr><td>Tabnine</td></tr><tr><td>Replit Ghostwriter</td></tr><tr><td>CodeGPT</td></tr><tr><td>Cody</td></tr><tr><td>CodeWP</td></tr><tr><td>Warp</td></tr><tr><td>Bito AI</td></tr><tr><td>Cursor</td></tr><tr><td>Code Llama</td></tr></tbody></table></div>
+<p class="sub">Table 1-4 me “aur bhi” tools hain — kitaab “and others” likhti hai, poori list yahan nahi hai.</p>
+<h2 id="ch1-prod">03.3 Productivity figures</h2>
+<p>Teen alag studies, teen alag metrics — dhyan dein, ye ek hi cheez nahi measure karte (ye discrepancy Trust Check me hai):</p>
+<ul>
+<li>Ek GitHub study me Copilot users ne tasks <strong>lagbhag 55% faster</strong> complete kiye.</li>
+<li>Ek aur study me Copilot ne <strong>lagbhag 46% suggestions</strong> accept kiye.</li>
+<li>Baaki studies me <strong>lagbhag 50% faster</strong> completion report hua.</li>
+</ul>
+<p><strong>Drawbacks:</strong> AI galat, insecure ya biased code generate kar sakta hai; APIs aur libraries hallucinate kar sakta hai; licensed code reproduce kar sakta hai — <strong>developers ko sab kuch review karna hi padega</strong>.</p>
+<h2 id="ch1-newway">03.4 Developers ka naya tareeka</h2>
+<p>Developers har line likhne se hat kar <strong>review, prompt aur guide</strong> karne ki taraf shift ho rahe hain — prompt engineering ek core skill ban gayi hai.</p>
+<p><strong>Conclusion:</strong> AI developers ko replace nahi karega — lekin <strong>AI use karne wale developers, AI na use karne walon ko replace kar denge</strong>.</p>
+<p class="sub">Chapter 1 ke figures 1-3 (ChatGPT plugins sidebar) aur 1-4 (Copilot in Visual Studio Code) bhi kitaab me hain — unhe prose me describe kiya gaya hai; recreate kiye gaye figures 1-1 aur 1-2 hain.</p>
+<div class="pn-nav"><a class="pn-btn" href="#/preface"><span class="pn-label">← Pichla</span><span class="pn-title">Preface — pehli baar ChatGPT</span></a><a class="pn-btn" href="#/ch2"><span class="pn-label">Agla →</span><span class="pn-title">Ch 2 — How AI Coding Technology Works</span></a></div><div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/">https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/</a></div></div></section>
+
+<section class="section" id="sec-ch2" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/" data-title="Ch 2 — How AI Coding Technology Works"><div class="sec-meta"><span class="num-chip">04</span><span class="sec-group">Ch 1–3 — Buniyaad</span></div><h1>Ch 2 — How AI Coding Technology Works</h1>
+<p class="lead">Tools use karne se pehle samajhna zaroori hai ki <strong>wo andar se kaise kaam karte hain</strong> — tokens, context windows, embeddings aur transformers.</p>
+<h2 id="ch2-emb">04.1 Embeddings aur transformers</h2>
+<p><strong>Machine learning</strong> data se patterns seekhta hai; <strong>deep learning</strong> multi-layer neural networks use karta hai; <strong>LLMs</strong> massive text aur code corpora par train hote hain.</p>
+<p><strong>Natural language processing (NLP):</strong> tokenisation text ko tokens me todti hai; <strong>embeddings</strong> words ko vectors ke roop me represent karte hain — meaning aur relationships capture karte hue.</p>
+<div class="fig" id="fig-2-1"><p class="fig-title">Figure 2-1 — Embeddings — words as vectors</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Word</div><div class="fc-s">jaise “king”</div></div><div class="fig-cell"><div class="fc-t">Vector me badlo</div><div class="fc-s">numbers ki list</div></div><div class="fig-cell"><div class="fc-t">Meaning capture hota hai</div><div class="fc-s">paas wale words = similar meaning</div></div></div><p class="fig-cap">Figure 2-1: embeddings diagram — words vectors me map hote hain, similar meaning wale words paas hote hain.</p></div><div class="fig" id="fig-2-2"><p class="fig-title">Figure 2-2 — Transformer architecture</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Input tokens</div><div class="fc-s">text to tokens</div></div><div class="fig-cell"><div class="fc-t">Self-attention</div><div class="fc-s">har word ka context weigh karo</div></div><div class="fig-cell"><div class="fc-t">Layers</div><div class="fc-s">kai layers se guzro</div></div><div class="fig-cell"><div class="fc-t">Output</div><div class="fc-s">agle token ki prediction</div></div></div><p class="fig-cap">Figure 2-2: transformer architecture diagram, attention mechanisms ke saath. Transformers 2017 ke paper “Attention Is All You Need” me introduce hue the — self-attention se models context me alag words ki relevance weigh karte hain.</p></div>
+<h2 id="ch2-models">04.2 LLMs aur GPT-4</h2>
+<p><strong>LLMs:</strong> GPT-3, GPT-3.5, GPT-4, Codex, Llama, PaLM, Claude aur baaki — billions of parameters par train hote hain.</p>
+<p><strong>GPT-4:</strong> 14 March 2023 ko release hua; multimodal (text aur images); <strong>context window 128,000 tokens tak</strong> GPT-4 Turbo ke liye; GPT-3.5 Turbo <strong>16,385 tokens</strong> tak.</p>
+<p class="sub">GPT-4 ke parameter count ke baare me kitaab me 1.8 trillion ka figure <strong>rumour/reported</strong> ke roop me diya gaya hai — OpenAI ne figure disclose nahi kiya hai. Ye discrepancy Trust Check me hai.</p>
+<h3 class="tbl-cap">Table 2-1 — Model comparison</h3><div class="tbl-wrap"><table><thead><tr><th>Model</th><th>Context window / khaas baat</th></tr></thead><tbody><tr><td>GPT-3.5 Turbo</td><td>16,385 tokens</td></tr><tr><td>GPT-4</td><td>Multimodal, strong reasoning</td></tr><tr><td>GPT-4 Turbo</td><td>128,000 tokens</td></tr><tr><td>Claude</td><td>Long context windows</td></tr><tr><td>Llama 2</td><td>Open model</td></tr><tr><td>PaLM 2</td><td>Google ka model</td></tr></tbody></table></div><h3 class="tbl-cap">Table 2-2 — Tokenisers</h3><div class="tbl-wrap"><table><thead><tr><th>Tokeniser</th><th>Kaun use karta hai</th></tr></thead><tbody><tr><td>tiktoken</td><td>OpenAI models</td></tr><tr><td>SentencePiece</td><td>Kai open models</td></tr><tr><td>WordPiece</td><td>Kai models</td></tr></tbody></table></div>
+<h2 id="ch2-prices">04.3 Table 2-3 — token prices (jaise kitaab me printed hain)</h2>
+<h3 class="tbl-cap">Table 2-3 — Token costs (per 1,000 tokens, book prices)</h3><div class="tbl-wrap"><table><thead><tr><th>Model</th><th>Input</th><th>Output</th></tr></thead><tbody><tr><td>GPT-3.5 Turbo</td><td>$0.0015</td><td>$0.002</td></tr><tr><td>GPT-4</td><td>$0.03</td><td>$0.06</td></tr><tr><td>GPT-4 Turbo</td><td>$0.01</td><td>$0.03</td></tr></tbody></table></div>
+<p class="sub">Ye prices kitaab me printed hain — aaj ke prices alag ho sakte hain; hamesha current pricing check karo.</p>
+<h2 id="ch2-rag">04.4 Fine-tuning aur RAG</h2>
+<p><strong>Fine-tuning:</strong> base model ko specific data se adapt karna — specialised tasks, styles ya domains ke liye.</p>
+<p><strong>Retrieval-augmented generation (RAG):</strong> LLM ko ek retrieval system ke saath combine karta hai jo answer generate karne se pehle relevant documents fetch karta hai.</p>
+<p><strong>Code example — step by step:</strong> ek Python function <code>calculate_average</code> numbers ki list leta hai, unhe sum karta hai, count se divide karta hai, aur average return karta hai. Key tokens: <code>def calculate_average(numbers):</code>, <code>sum(numbers) / len(numbers)</code>.</p>
+<div class="codeblock"><pre><code>def calculate_average(numbers):
+    return sum(numbers) / len(numbers)</code></pre></div><p class="sub">Ye code descriptions se reconstruct kiya gaya hai — short key excerpts ke saath, verbatim claim nahi kiya gaya.</p>
+<p class="sub">Chapter 2 ke figures 2-3 (OpenAI Playground), 2-4 (GPT-4 API reference), 2-5 (CodeGPT settings) aur 2-6 (CodeGPT model selection) bhi kitaab me hain — unhe prose me describe kiya gaya hai.</p>
+<p><strong>Conclusion:</strong> tokens, context windows, embeddings aur transformers samajhna developers ko tools effectively use karne aur sahi model chunne me madad karta hai.</p>
+<div class="pn-nav"><a class="pn-btn" href="#/ch1"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 1 — New World for Developers</span></a><a class="pn-btn" href="#/ch3"><span class="pn-label">Agla →</span><span class="pn-title">Ch 3 — Prompt Engineering</span></a></div><div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/">https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/</a></div></div></section>
+
+<section class="section" id="sec-ch3" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/" data-title="Ch 3 — Prompt Engineering"><div class="sec-meta"><span class="num-chip">05</span><span class="sec-group">Ch 1–3 — Buniyaad</span></div><h1>Ch 3 — Prompt Engineering</h1>
+<p class="lead">Prompting <strong>iterative</strong> hai — achhe prompts clear, specific aur contextual hote hain; kharab prompts vague ya galat output dete hain.</p>
+<h2 id="ch3-parts">05.1 Prompt ke 4 hisse</h2>
+<div class="fig" id="fig-3-1"><p class="fig-title">Figure 3-1 — Prompt — 4 components</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Context</div><div class="fc-s">tum kaun ho, kya kar rahe ho</div></div><div class="fig-cell"><div class="fc-t">Instructions</div><div class="fc-s">kya karna hai, kaise karna hai</div></div><div class="fig-cell"><div class="fc-t">Input of Content</div><div class="fc-s">code, data, examples</div></div><div class="fig-cell"><div class="fc-t">Format</div><div class="fc-s">code, table, JSON, Markdown</div></div></div><p class="fig-cap">Figure 3-1: prompt ke chaar components — Context, Instructions, Input of Content, Format.</p></div><h3 class="tbl-cap">Table 3-1 — Context</h3><div class="tbl-wrap"><table><thead><tr><th>Context me kya daalo</th></tr></thead><tbody><tr><td>Who you are</td></tr><tr><td>What you are doing</td></tr><tr><td>Background information</td></tr><tr><td>Constraints</td></tr></tbody></table></div><h3 class="tbl-cap">Table 3-2 — Instructions</h3><div class="tbl-wrap"><table><thead><tr><th>Instructions me kya daalo</th></tr></thead><tbody><tr><td>What to do</td></tr><tr><td>How to do it</td></tr><tr><td>What not to do</td></tr><tr><td>Examples</td></tr></tbody></table></div><h3 class="tbl-cap">Table 3-3 — Input of Content</h3><div class="tbl-wrap"><table><thead><tr><th>Input me kya daalo</th></tr></thead><tbody><tr><td>Code</td></tr><tr><td>Data</td></tr><tr><td>Documents</td></tr><tr><td>Examples</td></tr><tr><td>Error messages</td></tr></tbody></table></div><h3 class="tbl-cap">Table 3-4 — Format</h3><div class="tbl-wrap"><table><thead><tr><th>Format options</th></tr></thead><tbody><tr><td>Code</td></tr><tr><td>Table</td></tr><tr><td>List</td></tr><tr><td>JSON</td></tr><tr><td>Markdown</td></tr><tr><td>Plain text</td></tr></tbody></table></div>
+<h2 id="ch3-best">05.2 Best practices aur CoT</h2>
+<p><strong>Best practices:</strong> specific raho; examples do; complex tasks ko steps me todo; delimiters use karo; model se step-by-step sochne ko kaho; iterate aur refine karo.</p>
+<p><strong>Chain-of-thought (CoT) prompting:</strong> model se step-by-step reason karne ko kehna; 2022 ke ek Google paper me introduce hua; reasoning tasks par accuracy badhata hai.</p>
+<div class="fig" id="fig-3-2"><p class="fig-title">Figure 3-2 — ChatGPT vs GPT-4 — performance bar chart</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">ChatGPT</div><div class="fc-s">tasks par score</div></div><div class="fig-cell"><div class="fc-t">GPT-4</div><div class="fc-s">zyada score — har task par aage</div></div></div><p class="fig-cap">Figure 3-2: bar chart — tasks par ChatGPT aur GPT-4 ki performance compare karta hai, GPT-4 aage hai.</p></div>
+<h2 id="ch3-hall">05.3 Hallucinations kam karo</h2>
+<p><strong>Challenges:</strong> hallucinations, context ki kami, ambiguity, bias, security aur privacy risks.</p>
+<p><strong>Hallucinations kam karne ke tareeke:</strong> context do, RAG use karo, sources maango, outputs verify karo, lower temperature settings use karo.</p>
+<h3 class="tbl-cap">Table 3-5 — Best practices summary</h3><div class="tbl-wrap"><table><thead><tr><th>Practice</th></tr></thead><tbody><tr><td>Clarity</td></tr><tr><td>Specificity</td></tr><tr><td>Examples</td></tr><tr><td>Iteration</td></tr><tr><td>Verification</td></tr></tbody></table></div><h3 class="tbl-cap">Table 3-6 — Hallucination reduction</h3><div class="tbl-wrap"><table><thead><tr><th>Tareeka</th></tr></thead><tbody><tr><td>Grounding</td></tr><tr><td>Retrieval</td></tr><tr><td>Verification</td></tr><tr><td>Constraints</td></tr></tbody></table></div>
+<p><strong>Security aur Privacy:</strong> prompts me secrets, credentials, proprietary code ya personal data mat daalo; vendor ki data policies check karo; jahan ho sake enterprise tiers use karo.</p>
+<h2 id="ch3-agents">05.4 Autonomous agents aur salary</h2>
+<p><strong>Autonomous AI agents:</strong> agents jo khud plan karte hain, act karte hain aur tools use karte hain — examples: AutoGPT, BabyAGI aur Microsoft AutoGen.</p>
+<div class="fig" id="fig-3-4"><p class="fig-title">Figure 3-4 — AutoGen Agents studio</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Agent 1</div><div class="fc-s">planner</div></div><div class="fig-cell"><div class="fc-t">Agent 2</div><div class="fc-s">coder</div></div><div class="fig-cell"><div class="fc-t">Agent 3</div><div class="fc-s">reviewer</div></div><div class="fig-cell"><div class="fc-t">Conversation</div><div class="fc-s">agents aapas me baat karte hain</div></div></div><p class="fig-cap">Figure 3-4: AutoGen Agents studio interface — kai agents ek saath kaam karte hain.</p></div><div class="fig" id="fig-3-5"><p class="fig-title">Figure 3-5 — AutoGen agent conversation flow</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">User task</div><div class="fc-s">kaam do</div></div><div class="fig-cell"><div class="fc-t">Agent plans</div><div class="fc-s">steps banao</div></div><div class="fig-cell"><div class="fc-t">Agent acts</div><div class="fc-s">tools chalao</div></div><div class="fig-cell"><div class="fc-t">Result</div><div class="fc-s">jawaab do</div></div></div><p class="fig-cap">Figure 3-5: AutoGen agent conversation flow — plan, act, result ka loop.</p></div>
+<p><strong>Prompt engineer role:</strong> ek salary survey firm ke mutabiq cited salary <strong>$130,000</strong> hai; role me prompts design, test aur optimise karna aata hai.</p>
+<p class="sub">Chapter 3 ka Figure 3-3 (ek bade tech conference ka AutoGen screenshot) bhi kitaab me hai — use prose me describe kiya gaya hai.</p>
+<p><strong>Conclusion:</strong> prompt engineering ek seekhne layak skill hai; behtareen prompts me context, clear instructions, relevant input aur specified output format — chaaron hote hain.</p>
+<div class="pn-nav"><a class="pn-btn" href="#/ch2"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 2 — How AI Coding Technology Works</span></a><a class="pn-btn" href="#/ch4"><span class="pn-label">Agla →</span><span class="pn-title">Ch 4 — GitHub Copilot</span></a></div><div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/">https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/</a></div></div></section>
+
+<section class="section" id="sec-ch4" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/" data-title="Ch 4 — GitHub Copilot"><div class="sec-meta"><span class="num-chip">06</span><span class="sec-group">Ch 4–6 — Tools</span></div><h1>Ch 4 — GitHub Copilot</h1>
+<p class="lead">GitHub Copilot <strong>sabse zyada use hone wala AI coding assistant</strong> hai — code completion se lekar chat aur workspace tak.</p>
+<h2 id="ch4-price">06.1 Pricing — $10 / $19 / $39</h2>
+<h3 class="tbl-cap">Copilot pricing (jaise kitaab me printed hai)</h3><div class="tbl-wrap"><table><thead><tr><th>Plan</th><th>Price</th></tr></thead><tbody><tr><td>Individual</td><td>$10 per month</td></tr><tr><td>Business</td><td>$19 per user per month</td></tr><tr><td>Enterprise</td><td>$39 per user per month</td></tr></tbody></table></div>
+<p><strong>Getting Started:</strong> Copilot extension install karo — Visual Studio Code, Visual Studio, JetBrains IDEs, Neovim ya GitHub.com me; GitHub se sign in karo; extension accept karo.</p>
+<h2 id="ch4-chat">06.2 Chat aur slash commands</h2>
+<p><strong>Features:</strong> code completion (grey ghost text, Tab se accept karo), Copilot Chat (sawaal poochho, code explain karo, tests generate karo, bugs fix karo), inline chat, slash commands, code review.</p>
+<p><strong>Slash commands:</strong> <code>/explain</code>, <code>/fix</code>, <code>/tests</code>, <code>/doc</code>, <code>/optimize</code>, <code>/help</code>, <code>/clear</code> aur baaki — chat me specific actions trigger karte hain.</p>
+<p><strong>Copilot Chat:</strong> VS Code, Visual Studio aur GitHub.com me available hai — code explain kar sakta hai, unit tests generate kar sakta hai, refactor kar sakta hai, errors fix kar sakta hai aur codebase ke baare me sawaalon ka jawaab de sakta hai.</p>
+<div class="fig" id="fig-4-6"><p class="fig-title">Figure 4-6 — Copilot Chat user interface</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Sawaal likho</div><div class="fc-s">chat box me</div></div><div class="fig-cell"><div class="fc-t">Copilot jawaab deta hai</div><div class="fc-s">code + explanation</div></div><div class="fig-cell"><div class="fc-t">Follow-up</div><div class="fc-s">aur poochho</div></div><div class="fig-cell"><div class="fc-t">Code accept karo</div><div class="fc-s">editor me daalo</div></div></div><p class="fig-cap">Figure 4-6: Copilot Chat user interface — chat se code aur explanation milta hai.</p></div><div class="fig" id="fig-4-9"><p class="fig-title">Figure 4-9 — Slash commands in Copilot Chat</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">/ likho</div><div class="fc-s">slash type karo</div></div><div class="fig-cell"><div class="fc-t">Command chuno</div><div class="fc-s">/explain, /fix, /tests…</div></div><div class="fig-cell"><div class="fc-t">Action hota hai</div><div class="fc-s">Copilot wo kaam karta hai</div></div></div><p class="fig-cap">Figure 4-9: slash commands — / likhte hi commands ki list aati hai.</p></div>
+<h2 id="ch4-ws">06.3 Workspace aur Enterprise</h2>
+<p><strong>Copilot Workspace:</strong> AI-native development environment jo GitHub issue se plan, code aur test karta hai.</p>
+<p><strong>Copilot Enterprise:</strong> organisation-wide Copilot — internal repositories, knowledge bases aur pull-request summaries tak access; <strong>$39 per user per month</strong>.</p>
+<p><strong>Copilot Partner Program:</strong> partners Copilot ko apne tools aur services me integrate karte hain.</p>
+<p><strong>Limitations:</strong> suggestions galat, insecure ya outdated ho sakte hain; context limited hota hai; licensed code suggest kar sakta hai — <strong>developers ko saara output review karna hi padega</strong>.</p>
+<p class="sub">Chapter 4 ke baaki figures bhi kitaab me hain — 4-1 (Extensions Marketplace), 4-2 aur 4-3 (Marketplace listing aur item page), 4-4 (individual settings page), 4-5 (VS Code setup), 4-7 (VS Code settings), 4-8 (inline chat), 4-10 (Chat search), 4-11 (Docs page), 4-12 (CLI interface), 4-13 (Workspace interface), 4-14 (Enterprise page) — unhe prose me describe kiya gaya hai; recreate kiye gaye figures 4-6 aur 4-9 hain.</p>
+<p><strong>Conclusion:</strong> Copilot sabse zyada use hone wala AI coding assistant hai; ye tab best kaam karta hai jab developers use clear context dete hain aur uske suggestions review karte hain.</p>
+<div class="pn-nav"><a class="pn-btn" href="#/ch3"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 3 — Prompt Engineering</span></a><a class="pn-btn" href="#/ch5"><span class="pn-label">Agla →</span><span class="pn-title">Ch 5 — Other AI-Assisted Programming Tools</span></a></div><div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/">https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/</a></div></div></section>
+
+<section class="section" id="sec-ch5" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/" data-title="Ch 5 — Other AI-Assisted Programming Tools"><div class="sec-meta"><span class="num-chip">07</span><span class="sec-group">Ch 4–6 — Tools</span></div><h1>Ch 5 — Other AI-Assisted Programming Tools</h1>
+<p class="lead">Copilot ke alawa bhi <strong>poora landscape</strong> hai — tool landscape tezi se badalta hai, isliye kai tools try karo aur apne workflow ke hisaab se chuno.</p>
+<h2 id="ch5-aws">07.1 CodeWhisperer aur Duet AI</h2>
+<p><strong>Amazon CodeWhisperer:</strong> AWS code assistant; individual use ke liye free; Python, Java, JavaScript aur baaki languages support karta hai; VS Code, JetBrains, AWS Cloud9 aur Lambda console ke saath integrate hota hai; security scanner bhi included hai.</p>
+<div class="fig" id="fig-5-1"><p class="fig-title">Figure 5-1 — CodeWhisperer in the AWS console / IDE</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Code likho</div><div class="fc-s">IDE me</div></div><div class="fig-cell"><div class="fc-t">CodeWhisperer suggest karta hai</div><div class="fc-s">inline suggestions</div></div><div class="fig-cell"><div class="fc-t">Security scan</div><div class="fc-s">scanner check karta hai</div></div><div class="fig-cell"><div class="fc-t">Accept karo</div><div class="fc-s">Tab se</div></div></div><p class="fig-cap">Figure 5-1: CodeWhisperer AWS console / IDE me — suggestions ke saath security scanner bhi.</p></div>
+<p><strong>Google Duet AI (baad me Gemini for Google Cloud):</strong> Google Cloud aur VS Code ke liye AI assistant; code likhne, test karne aur deploy karne me madad karta hai; <strong>20+ languages</strong> support karta hai.</p>
+<div class="fig" id="fig-5-2"><p class="fig-title">Figure 5-2 — Google Duet AI interface</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Google Cloud console</div><div class="fc-s">ya VS Code</div></div><div class="fig-cell"><div class="fc-t">Duet AI</div><div class="fc-s">code + deploy help</div></div><div class="fig-cell"><div class="fc-t">20+ languages</div><div class="fc-s">support</div></div></div><p class="fig-cap">Figure 5-2: Google Duet AI interface.</p></div>
+<h2 id="ch5-ides">07.2 Tabnine, Replit, CodeGPT, Cody</h2>
+<ul>
+<li><strong>Tabnine:</strong> AI code completion; kai languages aur IDEs support karta hai; private deployment aur team ke code par train kiye gaye custom models offer karta hai.</li>
+<li><strong>Replit Ghostwriter / Replit AI:</strong> Replit online IDE me AI — code completion, generation, explanation, debugging aur transformation; kai languages support karta hai.</li>
+<li><strong>CodeGPT:</strong> VS Code extension jo kai LLM providers se connect karta hai — OpenAI, Anthropic, Google aur Ollama samet; users models aur providers chun sakte hain.</li>
+<li><strong>Sourcegraph Cody:</strong> AI assistant jo poori codebase samajhta hai; code search aur context use karke sawaalon ka jawaab deta hai, code generate aur fix karta hai.</li>
+<li><strong>CodeWP:</strong> WordPress development ke liye AI tool; PHP, JavaScript, CSS aur WordPress-specific code generate karta hai.</li>
+<li><strong>Warp:</strong> AI-powered terminal; natural-language commands, code completion aur shell commands ki explanations.</li>
+<li><strong>Bito AI:</strong> developers ke liye AI assistant; code generation, explanation, testing aur documentation; VS Code aur JetBrains ke saath integrate hota hai.</li>
+<li><strong>Cursor:</strong> AI-first code editor, VS Code par based; chat, code generation, refactoring aur codebase-aware jawaab.</li>
+</ul>
+<h2 id="ch5-open">07.3 Open models — Code Llama</h2>
+<p><strong>Code Llama:</strong> ek bade social-media company ka open-source LLM code ke liye, August 2023 me release hua; <strong>7B, 13B aur 34B</strong> parameter versions me available hai; Python, C++, Java, PHP aur baaki languages support karta hai.</p>
+<div class="fig" id="fig-5-8"><p class="fig-title">Figure 5-8 — Code Llama model page</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">7B</div><div class="fc-s">chhota, fast</div></div><div class="fig-cell"><div class="fc-t">13B</div><div class="fc-s">beech ka</div></div><div class="fig-cell"><div class="fc-t">34B</div><div class="fc-s">sabse capable</div></div></div><p class="fig-cap">Figure 5-8: Code Llama model page — 7B, 13B aur 34B versions.</p></div>
+<p><strong>Baaki open-source models:</strong> StarCoder, WizardCoder, Phind-CodeLlama, DeepSeek-Coder aur baaki — open models locally run kiye ja sakte hain aur fine-tune kiye ja sakte hain.</p>
+<p><strong>Enterprise software companies:</strong> bade vendors (Microsoft, Google, Amazon, IBM, Salesforce aur baaki) apne platforms me AI coding assistants embed kar rahe hain.</p>
+<p class="sub">Chapter 5 ke baaki figures bhi kitaab me hain — 5-3 (CodeGPT interface), 5-4 (Replit Ghostwriter), 5-5 (Replit AI interface), 5-6 (CodiumAI test generation interface), 5-7 (CodeGPT Marketplace listing) — unhe prose me describe kiya gaya hai; recreate kiye gaye figures 5-1, 5-2 aur 5-8 hain.</p>
+<p><strong>Conclusion:</strong> tool landscape tezi se badalta hai; developers ko kai tools try karne chahiye — pricing, language support, IDE support, privacy aur security check karo — aur apne workflow ke liye best fit chuno.</p>
+<div class="pn-nav"><a class="pn-btn" href="#/ch4"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 4 — GitHub Copilot</span></a><a class="pn-btn" href="#/ch6"><span class="pn-label">Agla →</span><span class="pn-title">Ch 6 — ChatGPT aur General-Purpose LLMs</span></a></div><div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/">https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/</a></div></div></section>
+
+<section class="section" id="sec-ch6" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/" data-title="Ch 6 — ChatGPT aur General-Purpose LLMs"><div class="sec-meta"><span class="num-chip">08</span><span class="sec-group">Ch 4–6 — Tools</span></div><h1>Ch 6 — ChatGPT aur General-Purpose LLMs</h1>
+<p class="lead">General-purpose LLMs <strong>code-specific tools ko complement</strong> karte hain — ChatGPT planning, learning, debugging aur boilerplate ke liye useful hai, jabki Copilot in-editor completion me behtar hai.</p>
+<h2 id="ch6-gpt4">08.1 ChatGPT aur GPT-4</h2>
+<p><strong>ChatGPT:</strong> 30 November 2022 ko launch hua OpenAI chatbot; free tier GPT-3.5 use karta hai, <strong>Plus ($20/month) GPT-4</strong> use karta hai; web, mobile aur API access.</p>
+<p><strong>GPT-4:</strong> March 2023 me release hua; multimodal; GPT-3.5 se behtar reasoning, coding aur accuracy; GPT-4 Turbo ka context window bada hai (<strong>128,000 tokens</strong>) aur knowledge cut-off <strong>April 2023</strong> hai.</p>
+<div class="fig" id="fig-6-3"><p class="fig-title">Figure 6-3 — ChatGPT interface</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Chat history</div><div class="fc-s">purane chats</div></div><div class="fig-cell"><div class="fc-t">Model picker</div><div class="fc-s">GPT-3.5 ya GPT-4 chuno</div></div><div class="fig-cell"><div class="fc-t">New chat</div><div class="fc-s">sawaal likho</div></div><div class="fig-cell"><div class="fc-t">Jawaab</div><div class="fc-s">code + text</div></div></div><p class="fig-cap">Figure 6-3: ChatGPT interface — chat history, model picker aur naye chats.</p></div><div class="fig" id="fig-6-4"><p class="fig-title">Figure 6-4 — ChatGPT conversation</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">User</div><div class="fc-s">sawaal</div></div><div class="fig-cell"><div class="fc-t">ChatGPT</div><div class="fc-s">jawaab</div></div><div class="fig-cell"><div class="fc-t">User</div><div class="fc-s">follow-up</div></div><div class="fig-cell"><div class="fc-t">ChatGPT</div><div class="fc-s">refined jawaab</div></div></div><p class="fig-cap">Figure 6-4: ChatGPT conversation — back-and-forth chat ka example.</p></div>
+<p><strong>Navigating ChatGPT:</strong> chat history, naye chats, custom instructions, model picker, plugins, GPTs, data controls, sharing.</p>
+<p><strong>Browse with Bing:</strong> ChatGPT ko current web information tak access deta hai; recent libraries, documentation aur news ke liye useful hai.</p>
+<p><strong>Tedious Tasks:</strong> documents summarise karna, emails likhna, tables banana, formats convert karna, boilerplate generate karna, error messages explain karna.</p>
+<p><strong>Cross-Browser Compatibility:</strong> ChatGPT aisa HTML, CSS aur JavaScript generate kar sakta hai jo browsers me kaam kare; example code ek responsive page layout generate karta hai.</p>
+<p><strong>Code example — step by step:</strong> HTML structure — header, main content aur footer; CSS layout aur responsive design ke liye; JavaScript interactivity ke liye.</p>
+<p><strong>Bash Commands:</strong> ChatGPT shell commands aur scripts likh sakta hai; example: <code>curl</code> command se URL fetch karna, headers aur output ke flags ke saath.</p>
+<p><strong>GitHub Actions:</strong> ChatGPT CI/CD ke liye YAML workflows generate kar sakta hai; example workflow push par trigger hota hai, tests run karta hai aur deploy karta hai.</p>
+<h2 id="ch6-plugins">08.2 Plugins aur GPTs</h2>
+<p><strong>Plugins:</strong> third-party plugins ChatGPT ko extend karte hain (web browsing, code execution, data analysis, travel, shopping); plugins plugin store se install hote hain.</p>
+<div class="fig" id="fig-6-7"><p class="fig-title">Figure 6-7 — ChatGPT plugins store</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Plugin store kholo</div><div class="fc-s">browse karo</div></div><div class="fig-cell"><div class="fc-t">Plugin install karo</div><div class="fc-s">enable karo</div></div><div class="fig-cell"><div class="fc-t">Chat me use karo</div><div class="fc-s">browsing, code execution…</div></div></div><p class="fig-cap">Figure 6-7: ChatGPT plugins store.</p></div>
+<p><strong>GPTs:</strong> ChatGPT ke custom versions — instructions, knowledge files aur actions ke saath banaye jaate hain; users GPTs bana aur GPT Store me share kar sakte hain.</p>
+<div class="fig" id="fig-6-8"><p class="fig-title">Figure 6-8 — GPTs interface / GPT Store</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">GPT banao</div><div class="fc-s">instructions + files</div></div><div class="fig-cell"><div class="fc-t">GPT Store</div><div class="fc-s">share karo</div></div><div class="fig-cell"><div class="fc-t">Doosre use karein</div><div class="fc-s">custom ChatGPT</div></div></div><p class="fig-cap">Figure 6-8: GPTs interface / GPT Store.</p></div>
+<h2 id="ch6-other">08.3 Gemini aur Claude</h2>
+<p><strong>Google Gemini (pehle Bard):</strong> Google ka multimodal LLM; free tier aur Advanced tier; Google Workspace aur Android ke saath integrate hota hai.</p>
+<p><strong>Claude:</strong> ek AI research company ka LLM; long context windows ke liye jaana jaata hai (<strong>200,000 tokens tak</strong> Claude 2.1 ke liye) aur strong reasoning; web aur API se available hai.</p>
+<p class="sub">Chapter 6 ke baaki figures bhi kitaab me hain — 6-1 aur 6-2 (plugins sidebar aur example), 6-5 (Bing browsing) aur 6-6 (Bash command example) — unhe prose me describe kiya gaya hai; recreate kiye gaye figures 6-3, 6-4, 6-7 aur 6-8 hain.</p>
+<p><strong>Conclusion:</strong> general-purpose LLMs code-specific tools ko complement karte hain; ChatGPT planning, learning, debugging aur boilerplate ke liye useful hai, jabki Copilot in-editor completion me behtar hai.</p>
+<div class="pn-nav"><a class="pn-btn" href="#/ch5"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 5 — Other AI-Assisted Programming Tools</span></a><a class="pn-btn" href="#/ch7"><span class="pn-label">Agla →</span><span class="pn-title">Ch 7 — Ideas, Planning, aur Requirements</span></a></div><div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/">https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/</a></div></div></section>
+
+<section class="section" id="sec-ch7" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/" data-title="Ch 7 — Ideas, Planning, aur Requirements"><div class="sec-meta"><span class="num-chip">09</span><span class="sec-group">Ch 7–10 — Kaam me AI</span></div><h1>Ch 7 — Ideas, Planning, aur Requirements</h1>
+<p class="lead">AI sabse pehle stages me bhi madad karta hai — <strong>ideation, research aur planning</strong> — lekin kya banana hai, ye faisla human judgment ka hai.</p>
+<h2 id="ch7-idea">09.1 Brainstorming aur market research</h2>
+<p><strong>Brainstorming:</strong> ChatGPT aur baaki LLMs se product ideas, names, features aur user stories generate karo; 10 ideas maango, phir behtareen ko refine aur combine karo.</p>
+<div class="fig" id="fig-7-1"><p class="fig-title">Figure 7-1 — Ideation / brainstorming with ChatGPT</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">10 ideas maango</div><div class="fc-s">broad list</div></div><div class="fig-cell"><div class="fc-t">Refine karo</div><div class="fc-s">behtareen chuno</div></div><div class="fig-cell"><div class="fc-t">Combine karo</div><div class="fc-s">best parts jodo</div></div><div class="fig-cell"><div class="fc-t">User stories banao</div><div class="fc-s">features likho</div></div></div><p class="fig-cap">Figure 7-1: ideation / brainstorming with ChatGPT — 10 ideas se user stories tak.</p></div>
+<p><strong>Market Research:</strong> LLMs se market size, trends, competitors, customer segments aur pricing poochho; <strong>saare figures primary sources se verify karo</strong>.</p>
+<div class="fig" id="fig-7-2"><p class="fig-title">Figure 7-2 — Google Trends chart</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Search term daalo</div><div class="fc-s">jaise “AI coding”</div></div><div class="fig-cell"><div class="fc-t">Trend dekho</div><div class="fc-s">interest over time</div></div><div class="fig-cell"><div class="fc-t">Compare karo</div><div class="fc-s">doosre terms se</div></div><div class="fig-cell"><div class="fc-t">Decide karo</div><div class="fc-s">kya demand hai</div></div></div><p class="fig-cap">Figure 7-2: Google Trends chart ek search term ke liye — interest over time dikhata hai.</p></div>
+<p><strong>Competition:</strong> competitors ke features, pricing, strengths aur weaknesses analyse karo; LLMs se reviews aur documentation summarise karwao.</p>
+<h2 id="ch7-req">09.2 Requirements likhna</h2>
+<p><strong>Requirements:</strong> user stories, acceptance criteria, functional aur non-functional requirements likho; LLMs se draft, review aur improve karwao.</p>
+<p><strong>Approaches to Project Planning:</strong> Agile, Scrum, Kanban, Waterfall — AI backlogs, sprint plans, timelines aur task breakdowns banane me madad kar sakta hai.</p>
+<h2 id="ch7-tools">09.3 Planning tools — Figma se Jira</h2>
+<div class="fig" id="fig-7-3"><p class="fig-title">Figure 7-3 — Figma interface — design aur prototyping</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Design banao</div><div class="fc-s">frames + components</div></div><div class="fig-cell"><div class="fc-t">Prototype</div><div class="fc-s">interactions jodo</div></div><div class="fig-cell"><div class="fc-t">Share karo</div><div class="fc-s">team review kare</div></div><div class="fig-cell"><div class="fc-t">Handoff</div><div class="fc-s">developers ko do</div></div></div><p class="fig-cap">Figure 7-3: Figma interface for design and prototyping.</p></div><div class="fig" id="fig-7-4"><p class="fig-title">Figure 7-4 — Figma plugins</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Plugins browse karo</div><div class="fc-s">store se</div></div><div class="fig-cell"><div class="fc-t">Install karo</div><div class="fc-s">workspace me</div></div><div class="fig-cell"><div class="fc-t">Use karo</div><div class="fc-s">design me madad</div></div></div><p class="fig-cap">Figure 7-4: Figma plugins.</p></div><div class="fig" id="fig-7-5"><p class="fig-title">Figure 7-5 — Miro AI — whiteboarding</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Board kholo</div><div class="fc-s">canvas</div></div><div class="fig-cell"><div class="fc-t">Miro AI</div><div class="fc-s">ideas cluster kare</div></div><div class="fig-cell"><div class="fc-t">Brainstorm</div><div class="fc-s">team ke saath</div></div><div class="fig-cell"><div class="fc-t">Plan banao</div><div class="fc-s">action items</div></div></div><p class="fig-cap">Figure 7-5: Miro AI for whiteboarding and brainstorming.</p></div><div class="fig" id="fig-7-6"><p class="fig-title">Figure 7-6 — Trello board — project planning</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">To Do</div><div class="fc-s">backlog</div></div><div class="fig-cell"><div class="fc-t">Doing</div><div class="fc-s">kaam chal raha</div></div><div class="fig-cell"><div class="fc-t">Done</div><div class="fc-s">complete</div></div></div><p class="fig-cap">Figure 7-6: Trello board for project planning — Kanban columns.</p></div>
+<p><strong>Tools discussed:</strong> Figma (design), Miro (whiteboarding), Trello (Kanban boards), Notion (documentation aur planning), Jira (issue tracking).</p>
+<p><strong>Code example — step by step:</strong> ek Python <code>main.py</code> file project starter ke liye — imports, ek main function, aur ek guard jo file ko directly run karne par main function chalata hai.</p>
+<div class="codeblock"><pre><code># main.py — project starter (descriptions se reconstruct)
+import sys
+
+def main():
+    print("Project shuru!")
+
+if __name__ == "__main__":
+    main()</code></pre></div><p class="sub">Ye code descriptions se reconstruct kiya gaya hai — short key excerpts ke saath, verbatim claim nahi kiya gaya.</p>
+<p><strong>Conclusion:</strong> AI sabse pehle stages me madad karta hai — ideation, research aur planning — lekin human judgment zaroori hai kya banana hai chunne aur real users se validate karne ke liye.</p>
+<div class="pn-nav"><a class="pn-btn" href="#/ch6"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 6 — ChatGPT aur General-Purpose LLMs</span></a><a class="pn-btn" href="#/ch8"><span class="pn-label">Agla →</span><span class="pn-title">Ch 8 — Coding</span></a></div><div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/">https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/</a></div></div></section>
+
+<section class="section" id="sec-ch8" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/" data-title="Ch 8 — Coding"><div class="sec-meta"><span class="num-chip">10</span><span class="sec-group">Ch 7–10 — Kaam me AI</span></div><h1>Ch 8 — Coding</h1>
+<p class="lead">AI coding ko <strong>tez</strong> karta hai — lekin developers ko code samajhna, test karna aur uski zimmedari leni hi padegi.</p>
+<h2 id="ch8-reality">10.1 Reality check — AI galat bhi hota hai</h2>
+<p><strong>Reality Check:</strong> AI code hamesha sahi nahi hota; developers ko use test karna, review karna aur samajhna padega; AI ek starting point hai, finished product nahi.</p>
+<p><strong>Judgment Calls:</strong> architecture, trade-offs, security aur performance ke faisle developers karte hain; AI ye faisle unke liye nahi kar sakta.</p>
+<p><strong>Learning:</strong> AI se concepts explain karwao, examples generate karwao aur sawaal poochho; use code line-by-line explain karne ko kaho.</p>
+<p><strong>Comments:</strong> AI comments generate aur explain kar sakta hai; achhe comments <strong>kyun</strong> batate hain, sirf <strong>kya</strong> nahi.</p>
+<div class="fig" id="fig-8-1"><p class="fig-title">Figure 8-1 — Copilot comment completion</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Comment likho</div><div class="fc-s"># sort the list</div></div><div class="fig-cell"><div class="fc-t">Copilot code suggest karta hai</div><div class="fc-s">grey text</div></div><div class="fig-cell"><div class="fc-t">Tab dabao</div><div class="fc-s">accept karo</div></div></div><p class="fig-cap">Figure 8-1: Copilot comment completion — comment se code suggestion.</p></div><div class="fig" id="fig-8-2"><p class="fig-title">Figure 8-2 — Copilot code completions</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Code likho</div><div class="fc-s">pehla line</div></div><div class="fig-cell"><div class="fc-t">Copilot poora function suggest karta hai</div><div class="fc-s">ghost text</div></div><div class="fig-cell"><div class="fc-t">Accept ya edit</div><div class="fc-s">Tab ya type karo</div></div></div><p class="fig-cap">Figure 8-2: Copilot code completions editor me.</p></div>
+<p><strong>Modular Programming:</strong> code ko chhote, reusable functions aur modules me todo; AI bade functions split karne aur module structure suggest karne me madad kar sakta hai.</p>
+<p><strong>Starting a Project:</strong> AI naya project scaffold kar sakta hai — folder structure, configuration files aur starter code generate karke.</p>
+<p><strong>Autofill:</strong> Copilot aur aise tools type karte waqt lines, functions aur boilerplate complete karte hain.</p>
+<p><strong>Refactoring:</strong> AI variables rename kar sakta hai, functions extract kar sakta hai, logic simplify kar sakta hai aur code modernise kar sakta hai; refactoring ke baad <strong>hamesha test karo</strong>.</p>
+<div class="fig" id="fig-8-5"><p class="fig-title">Figure 8-5 — Refactoring example in the editor</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Bada function</div><div class="fc-s">lamba, messy</div></div><div class="fig-cell"><div class="fc-t">AI refactor karta hai</div><div class="fc-s">extract + rename</div></div><div class="fig-cell"><div class="fc-t">Chhote functions</div><div class="fc-s">clean, testable</div></div><div class="fig-cell"><div class="fc-t">Tests run karo</div><div class="fc-s">verify karo</div></div></div><p class="fig-cap">Figure 8-5: refactoring example in the editor.</p></div>
+<h2 id="ch8-func">10.2 Functions — palindrome, sort, Fibonacci</h2>
+<p><strong>Functions:</strong> AI descriptions se functions generate kar sakta hai. Examples, step by step:</p>
+<div class="codeblock"><pre><code>def is_palindrome(string):
+    return string == string[::-1]
+
+# sorting function — list leta hai, sort karke sorted list return karta hai
+def sort_list(items):
+    return sorted(items)
+
+# Fibonacci — recursive, base cases 0 aur 1
+def fibonacci(n):
+    if n == 0:
+        return 0
+    if n == 1:
+        return 1
+    return fibonacci(n - 1) + fibonacci(n - 2)</code></pre></div><p class="sub">Ye code descriptions se reconstruct kiya gaya hai — short key excerpts ke saath, verbatim claim nahi kiya gaya. Palindrome checker: string apne reverse (string[::-1]) ke barabar ho to True, warna False.</p>
+<h2 id="ch8-oop">10.3 OOP, frameworks, frontend/backend</h2>
+<p><strong>Object-Oriented Programming</strong> — kitaab me chapter heading ki spelling <strong>“Object-Oriented Programing”</strong> hai (ek “m” ke saath) — ye discrepancy Trust Check me hai. Concepts: classes, objects, inheritance, encapsulation aur polymorphism; example class <code>Dog</code> — attributes <code>name</code> aur <code>age</code>, method <code>bark</code> jo greeting print karta hai.</p>
+<p><strong>Frameworks aur Libraries:</strong> AI frameworks suggest aur explain kar sakta hai; examples — Python web apps ke liye Flask aur Django, JavaScript front ends ke liye React.</p>
+<p><strong>Data:</strong> AI data cleaning, transformation, analysis aur visualisation me madad kar sakta hai; example me pandas se dataframes use hote hain.</p>
+<p><strong>Frontend Development:</strong> AI HTML, CSS aur JavaScript generate karta hai; example ek responsive landing page banata hai — header, hero section aur call-to-action button ke saath.</p>
+<div class="fig" id="fig-8-4"><p class="fig-title">Figure 8-4 — ChatGPT generating front-end code</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Prompt</div><div class="fc-s">“landing page banao”</div></div><div class="fig-cell"><div class="fc-t">ChatGPT code deta hai</div><div class="fc-s">HTML + CSS + JS</div></div><div class="fig-cell"><div class="fc-t">Browser me dekho</div><div class="fc-s">responsive layout</div></div><div class="fig-cell"><div class="fc-t">Refine karo</div><div class="fc-s">colours, spacing</div></div></div><p class="fig-cap">Figure 8-4: ChatGPT generating front-end code.</p></div><div class="fig" id="fig-8-6"><p class="fig-title">Figure 8-6 — CodePen interface</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">HTML pane</div><div class="fc-s">structure</div></div><div class="fig-cell"><div class="fc-t">CSS pane</div><div class="fc-s">styling</div></div><div class="fig-cell"><div class="fc-t">JS pane</div><div class="fc-s">logic</div></div><div class="fig-cell"><div class="fc-t">Live preview</div><div class="fc-s">turant dikhta hai</div></div></div><p class="fig-cap">Figure 8-6: CodePen interface for front-end experiments.</p></div><div class="fig" id="fig-8-7"><p class="fig-title">Figure 8-7 — GitHub Copilot Workspace</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">GitHub issue</div><div class="fc-s">kaam define karo</div></div><div class="fig-cell"><div class="fc-t">Workspace plan karta hai</div><div class="fc-s">steps banao</div></div><div class="fig-cell"><div class="fc-t">Code + tests</div><div class="fc-s">generate karo</div></div><div class="fig-cell"><div class="fc-t">Review karo</div><div class="fc-s">PR banao</div></div></div><p class="fig-cap">Figure 8-7: GitHub Copilot Workspace.</p></div>
+<p><strong>Backend Development:</strong> AI APIs, database queries aur server logic banane me madad karta hai; example Flask app — GET aur POST requests ke liye routes.</p>
+<p><strong>Mobile Development:</strong> AI Swift, Kotlin, Flutter aur React Native code me madad kar sakta hai.</p>
+<p class="sub">Chapter 8 ka Figure 8-3 (editor me Python file) bhi kitaab me hai — use prose me describe kiya gaya hai.</p>
+<p><strong>Conclusion:</strong> AI coding ko tez karta hai, lekin developers ko code samajhna, test karna aur uski zimmedari leni hi padegi.</p>
+<div class="pn-nav"><a class="pn-btn" href="#/ch7"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 7 — Ideas, Planning, aur Requirements</span></a><a class="pn-btn" href="#/ch9"><span class="pn-label">Agla →</span><span class="pn-title">Ch 9 — Debugging, Testing, aur Deployment</span></a></div><div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/">https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/</a></div></div></section>
+
+<section class="section" id="sec-ch9" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/" data-title="Ch 9 — Debugging, Testing, aur Deployment"><div class="sec-meta"><span class="num-chip">11</span><span class="sec-group">Ch 7–10 — Kaam me AI</span></div><h1>Ch 9 — Debugging, Testing, aur Deployment</h1>
+<p class="lead">Code likhna aadhi kahani hai — <strong>debugging, testing aur deployment</strong> hi software ko reliable banate hain.</p>
+<h2 id="ch9-debug">11.1 Debugging aur code review</h2>
+<p><strong>Debugging:</strong> AI error messages explain kar sakta hai, fixes suggest kar sakta hai aur likely causes identify kar sakta hai; use error, code aur context — teeno do.</p>
+<div class="fig" id="fig-9-1"><p class="fig-title">Figure 9-1 — Copilot suggesting a fix for an error</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Error aaya</div><div class="fc-s">red underline</div></div><div class="fig-cell"><div class="fc-t">Copilot fix suggest karta hai</div><div class="fc-s">explanation ke saath</div></div><div class="fig-cell"><div class="fc-t">Apply karo</div><div class="fc-s">ya edit karo</div></div><div class="fig-cell"><div class="fc-t">Dobara run karo</div><div class="fc-s">verify karo</div></div></div><p class="fig-cap">Figure 9-1: Copilot suggesting a fix for an error.</p></div><div class="fig" id="fig-9-2"><p class="fig-title">Figure 9-2 — Debugging in the editor with AI assistance</p><div class="fig-grid"><div class="fig-cell"><div class="fc-t">Breakpoint lagao</div><div class="fc-s">ruk jao</div></div><div class="fig-cell"><div class="fc-t">Variables dekho</div><div class="fc-s">state check karo</div></div><div class="fig-cell"><div class="fc-t">AI se poochho</div><div class="fc-s">ye value kyun galat hai?</div></div><div class="fig-cell"><div class="fc-t">Fix karo</div><div class="fc-s">aage badho</div></div></div><p class="fig-cap">Figure 9-2: debugging in the editor with AI assistance.</p></div>
+<p><strong>Documentation:</strong> AI docstrings, README files, API docs aur comments generate kar sakta hai; accuracy ke liye review karo.</p>
+<p><strong>Code Review:</strong> AI pull requests review kar sakta hai, improvements suggest kar sakta hai, bugs pakad sakta hai aur style check kar sakta hai; <strong>human review phir bhi zaroori hai</strong>.</p>
+<h2 id="ch9-tests">11.2 Unit tests — calculate_average</h2>
+<p><strong>Unit Tests:</strong> AI functions ke liye tests generate kar sakta hai. Example, step by step — <code>calculate_average</code> ka test: <code>test_calculate_average</code> assert karta hai ki <code>[1, 2, 3, 4, 5]</code> ka average <strong>3</strong> hai, aur edge cases test karta hai jaise <strong>empty list</strong>.</p>
+<div class="codeblock"><pre><code>def test_calculate_average():
+    assert calculate_average([1, 2, 3, 4, 5]) == 3
+    # edge case: empty list — sum([])/len([]) par kya hota hai?</code></pre></div><p class="sub">Ye code descriptions se reconstruct kiya gaya hai — short key excerpts ke saath, verbatim claim nahi kiya gaya. (Empty list par len 0 hota hai — division by zero! Lab 4 me ise try karo.)</p>
+<p><strong>Pull Requests:</strong> AI changes summarise kar sakta hai, PR descriptions likh sakta hai aur diffs review kar sakta hai.</p>
+<h2 id="ch9-deploy">11.3 Table 9-1 — deployment platforms</h2>
+<h3 class="tbl-cap">Table 9-1 — Deployment platforms (jaise kitaab me printed hai)</h3><div class="tbl-wrap"><table><thead><tr><th>Platform</th><th>Users / customers</th><th>Khaas baat</th></tr></thead><tbody><tr><td>Vercel</td><td>1,000,000+ developers</td><td>Free tier available, kai frameworks support karta hai</td></tr><tr><td>Netlify</td><td>400,000+ businesses</td><td>Free tier, Jamstack focus</td></tr><tr><td>Heroku</td><td>13,000,000+ developers</td><td>Paid plans, easy deployment</td></tr><tr><td>AWS</td><td>1,000,000+ customers</td><td>Pay-as-you-go, broad services</td></tr><tr><td>Google Cloud</td><td>1,000,000+ customers</td><td>Pay-as-you-go</td></tr><tr><td>Microsoft Azure</td><td>1,000,000+ customers</td><td>Pay-as-you-go</td></tr></tbody></table></div>
+<p class="sub">Dhyan dein: Netlify ka count body text me <strong>“more than 150,000 businesses”</strong> hai, jabki Table 9-1 me <strong>“400,000+ businesses”</strong> hai — ye discrepancy Trust Check me hai.</p>
+<p><strong>Deployment:</strong> AI CI/CD, Docker, cloud configuration aur monitoring me madad kar sakta hai; platform chuno — cost, scale aur ease of use ke basis par.</p>
+<p><strong>User Feedback:</strong> launch ke baad feedback collect karo, fixes aur features prioritise karo, AI se reviews aur support tickets summarise karwao.</p>
+<p><strong>The Launch:</strong> launch checklist plan karo, errors aur performance monitor karo, real usage ke basis par jaldi iterate karo.</p>
+<p><strong>Conclusion:</strong> AI debugging, testing aur deployment me madad karta hai, lekin reliable software ke liye thorough testing aur monitoring zaroori hai.</p>
+<div class="pn-nav"><a class="pn-btn" href="#/ch8"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 8 — Coding</span></a><a class="pn-btn" href="#/ch10"><span class="pn-label">Agla →</span><span class="pn-title">Ch 10 — Takeaways</span></a></div><div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/">https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/</a></div></div></section>
+
+<section class="section" id="sec-ch10" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/" data-title="Ch 10 — Takeaways"><div class="sec-meta"><span class="num-chip">12</span><span class="sec-group">Ch 7–10 — Kaam me AI</span></div><h1>Ch 10 — Takeaways</h1>
+<p class="lead">Aakhri chapter poori kitaab ko <strong>ek table</strong> me samet deta hai — aur ek final message deta hai.</p>
+<h2 id="ch10-take">12.1 Table 10-1 — key takeaways summary</h2>
+<h3 class="tbl-cap">Table 10-1 — Key takeaways</h3><div class="tbl-wrap"><table><thead><tr><th>Takeaway</th></tr></thead><tbody><tr><td>AI is a tool, not a replacement</td></tr><tr><td>Prompt engineering matters</td></tr><tr><td>Review all AI output</td></tr><tr><td>Use AI for planning, coding, testing and deployment</td></tr><tr><td>Keep learning as tools evolve</td></tr></tbody></table></div>
+<p>AI software development ko badlega, lekin <strong>developers creativity, judgment aur responsibility ke liye zaroori rahenge</strong>.</p>
+<p>Behtareen developers wo honge jo <strong>AI ke saath kaam karna</strong> seekhte hain, uske against nahi.</p>
+<p><strong>Practical advice:</strong> chhote se start karo, ek waqt par ek tool try karo, AI output review karne ki aadat banao, apni skills sharp rakho, aur naye tools ke baare me curious raho.</p>
+<p><strong>Final message:</strong> programming ka future <strong>human plus AI</strong> hai; AI ko apnane wale developers zyada productive aur creative honge.</p>
+<div class="pn-nav"><a class="pn-btn" href="#/ch9"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 9 — Debugging, Testing, aur Deployment</span></a><a class="pn-btn" href="#/end"><span class="pn-label">Agla →</span><span class="pn-title">End Matter — Index aur About the Author</span></a></div><div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/">https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/</a></div></div></section>
+
+<section class="section" id="sec-end" hidden data-doc="1" data-url="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/" data-title="End Matter — Index aur About the Author"><div class="sec-meta"><span class="num-chip">13</span><span class="sec-group">End Matter</span></div><h1>End Matter — Index aur About the Author</h1>
+<p class="lead">Kitaab ka back matter: <strong>Index</strong> aur <strong>About the Author</strong>. Koi appendix nahi hai — TOC Foreword, Preface, Ch 1–10, Index, About the Author par khatam hota hai.</p>
+<h2 id="end-index">13.1 Index — Symbols se Z tak</h2>
+<p><strong>Full alphabetical index, Symbols se Z tak</strong> — topics ke page references ke saath. Sampled entries: <strong>A</strong> (AI-assisted programming, Amazon CodeWhisperer), <strong>C</strong> (ChatGPT, Claude, Code Llama, Copilot), <strong>G</strong> (Gemini, GitHub Copilot, GPT-4), <strong>P</strong> (prompt engineering, Python), <strong>T</strong> (Tabnine, testing) aur <strong>Z</strong> entries.</p>
+<p class="sub">Poora A–Z index word-by-word retype nahi kiya gaya — sampled entries aur main topics ke saath lookup-only coverage hai; index me printed page numbers hain, lekin reader me page numbers dikhte nahi.</p>
+<h2 id="end-author">13.2 About the Author — roles</h2>
+<p>Personal names share-block rule ke kaaran yahan nahi likhe gaye — roles aur background generic tareeke se diye gaye hain:</p>
+<ul>
+<li><strong>Lekhak</strong> ek writer aur entrepreneur hain; artificial intelligence par kitaabein likhte hain.</li>
+<li>Ek prasiddh business magazine aur baaki publications ke liye likhte hain.</li>
+<li>California me rehte hain.</li>
+</ul>
+<h2 id="end-struct">13.3 Kitaab ka structure</h2>
+<ul>
+<li><strong>Front matter:</strong> Foreword, Preface (reader me koi alag title page, copyright page ya dedication page nahi hai).</li>
+<li><strong>Chapters:</strong> 1–10 — planning se lekar coding, testing aur deployment tak.</li>
+<li><strong>Back matter:</strong> Index (Symbols–Z), About the Author.</li>
+<li><strong>Appendices:</strong> koi nahi — TOC me appendix nahi hai.</li>
+<li><strong>Figures:</strong> kitaab me kul 60 figures hain (Ch 1: 4, Ch 2: 6, Ch 3: 5, Ch 4: 14, Ch 5: 8, Ch 6: 8, Ch 7: 6, Ch 8: 7, Ch 9: 2) — is SPA me 31 recreate kiye gaye hain, baaki 29 prose me describe kiye gaye hain.</li>
+<li><strong>Tables:</strong> kitaab ki kul 15 tables hain (Ch 1: 4, Ch 2: 3, Ch 3: 6, Ch 9: 1, Ch 10: 1) — saari 15 SPA me hain, plus Ch 4 ki Copilot pricing table — kul 16 tables.</li>
+</ul>
+<div class="pn-nav"><a class="pn-btn" href="#/ch10"><span class="pn-label">← Pichla</span><span class="pn-title">Ch 10 — Takeaways</span></a><a class="pn-btn" href="#/labs"><span class="pn-label">Agla →</span><span class="pn-title">Labs — haath se karke seekho</span></a></div><div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/">https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/</a></div></div></section>
+
+<section class="section" id="sec-labs" hidden data-doc="0" data-url="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/" data-title="Labs"><div class="sec-meta"><span class="num-chip">14</span><span class="sec-group">Labs</span></div><h1>Labs — haath se karke seekho</h1>
+<p class="lead">Ye 8 labs kitaab ke concepts ko practice me laate hain. Saare labs browser me hi chalte hain — koi server nahi, koi API key nahi chahiye.</p>
+
+<div class="lab" id="lab1" data-lab="1"><h2>Lab 1 — Prompt ke 4 hisse pehchano</h2>
+<p>Ek prompt ka hissa chuno — SPA batayega ye Context, Instructions, Input ya Format hai.</p>
+<div class="lab-q"><label for="lab1-sel">Prompt ka hissa:</label><br>
+<select id="lab1-sel" class="lab-input">
+<option value="context">“Tum ek Python developer ho jo ek fintech startup me kaam karta hai”</option>
+<option value="instructions">“Function ko step-by-step samjhao, aur galtiyan mat chhupao”</option>
+<option value="input">“Ye raha code: def calculate_average(numbers): …”</option>
+<option value="format">“Jawaab JSON me do, keys: result aur explanation”</option>
+</select></div>
+<button class="btn" type="button" onclick="lab1_update()">Hissa batao</button>
+<div class="lab-out" id="lab1-out"></div></div>
+
+<div class="lab" id="lab2" data-lab="1"><h2>Lab 2 — Token cost calculator</h2>
+<p>Model chuno aur input/output tokens daalo — kitaab ke Table 2-3 prices se cost niklega.</p>
+<div class="lab-q"><label for="lab2-model">Model:</label><br>
+<select id="lab2-model" class="lab-input">
+<option value="35">GPT-3.5 Turbo — $0.0015 in / $0.002 out (per 1k tokens)</option>
+<option value="4">GPT-4 — $0.03 in / $0.06 out (per 1k tokens)</option>
+<option value="4t">GPT-4 Turbo — $0.01 in / $0.03 out (per 1k tokens)</option>
+</select><br>
+<label for="lab2-in">Input tokens:</label><br>
+<input id="lab2-in" class="lab-input" type="number" value="2000" min="0" step="100"><br>
+<label for="lab2-out-tokens">Output tokens:</label><br>
+<input id="lab2-out-tokens" class="lab-input" type="number" value="1000" min="0" step="100">
+</div>
+<button class="btn" type="button" onclick="lab2_update()">Cost nikalo</button>
+<div class="lab-out" id="lab2-out"></div></div>
+
+<div class="lab" id="lab3" data-lab="1"><h2>Lab 3 — Copilot plan chuno</h2>
+<p>Apni situation chuno — kaun sa Copilot plan fit baithta hai?</p>
+<div class="lab-q"><label for="lab3-sel">Situation:</label><br>
+<select id="lab3-sel" class="lab-input">
+<option value="solo">Akela developer hoon — bas apne liye chahiye</option>
+<option value="team">Chhoti team hai — per-user billing chahiye</option>
+<option value="org">Badi company hai — internal repos aur PR summaries chahiye</option>
+</select></div>
+<button class="btn" type="button" onclick="lab3_update()">Plan batao</button>
+<div class="lab-out" id="lab3-out"></div></div>
+
+<div class="lab" id="lab4" data-lab="1"><h2>Lab 4 — Average nikalo</h2>
+<p>Numbers comma se alag karke daalo — SPA calculate_average chalakar average batayega. Empty list try karo — kya hota hai?</p>
+<div class="lab-q"><label for="lab4-nums">Numbers (comma se alag):</label><br>
+<input id="lab4-nums" class="lab-input" type="text" value="1, 2, 3, 4, 5">
+</div>
+<button class="btn" type="button" onclick="lab4_update()">Average nikalo</button>
+<div class="lab-out" id="lab4-out"></div></div>
+
+<div class="lab" id="lab5" data-lab="1"><h2>Lab 5 — Behtar prompt chuno</h2>
+<p>Do prompts me se behtar chuno — SPA batayega kyun.</p>
+<div class="lab-q"><label for="lab5-sel">Prompt:</label><br>
+<select id="lab5-sel" class="lab-input">
+<option value="vague">“Mujhe code likh do”</option>
+<option value="good">“Python me ek function likho jo numbers ki list ka average nikale; empty list par error message return kare; code ke saath ek line me samjhao”</option>
+<option value="mid">“Average ka function likho”</option>
+</select></div>
+<button class="btn" type="button" onclick="lab5_update()">Rate karo</button>
+<div class="lab-out" id="lab5-out"></div></div>
+
+<div class="lab" id="lab6" data-lab="1"><h2>Lab 6 — Tool chooser</h2>
+<p>Scenario chuno — kaun sa tool fit baithta hai?</p>
+<div class="lab-q"><label for="lab6-sel">Scenario:</label><br>
+<select id="lab6-sel" class="lab-input">
+<option value="editor">Editor ke andar code likhte waqt completion chahiye</option>
+<option value="plan">Product idea aur planning ke liye brainstorming chahiye</option>
+<option value="aws">AWS console me code likhna hai, security scan bhi chahiye</option>
+<option value="local">Open model locally run karna hai aur fine-tune karna hai</option>
+<option value="codebase">Poori codebase samajhne wala assistant chahiye</option>
+</select></div>
+<button class="btn" type="button" onclick="lab6_update()">Tool batao</button>
+<div class="lab-out" id="lab6-out"></div></div>
+
+<div class="lab" id="lab7" data-lab="1"><h2>Lab 7 — Deployment platform chuno</h2>
+<p>Apni zaroorat chuno — Table 9-1 ke hisaab se kaun sa platform fit hai?</p>
+<div class="lab-q"><label for="lab7-sel">Zaroorat:</label><br>
+<select id="lab7-sel" class="lab-input">
+<option value="jamstack">Jamstack site hai — free tier chahiye</option>
+<option value="easy">Sabse easy deployment chahiye — paid plans chalenge</option>
+<option value="broad">Broad services chahiye — pay-as-you-go theek hai</option>
+<option value="frameworks">Kai frameworks support chahiye, free tier ke saath</option>
+</select></div>
+<button class="btn" type="button" onclick="lab7_update()">Platform batao</button>
+<div class="lab-out" id="lab7-out"></div></div>
+
+<div class="lab" id="lab8" data-lab="1"><h2>Lab 8 — Hallucination guard</h2>
+<p>Jo practices tum follow karte ho, unhe tick karo — SPA batayega hallucination risk kitna kam hua.</p>
+<div class="lab-q">
+<label><input type="checkbox" id="lab8-c1"> Context deta hoon (grounding)</label><br>
+<label><input type="checkbox" id="lab8-c2"> RAG / retrieval use karta hoon</label><br>
+<label><input type="checkbox" id="lab8-c3"> Sources maangta hoon</label><br>
+<label><input type="checkbox" id="lab8-c4"> Outputs verify karta hoon</label><br>
+<label><input type="checkbox" id="lab8-c5"> Lower temperature settings use karta hoon</label><br>
+<label><input type="checkbox" id="lab8-c6"> Constraints lagata hoon</label>
+</div>
+<button class="btn" type="button" onclick="lab8_update()">Risk check karo</button>
+<div class="lab-out" id="lab8-out"></div></div>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/">https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/</a></div></div></section>
+
+<section class="section" id="sec-faqs" hidden data-doc="0" data-title="FAQs"><div class="sec-meta"><span class="num-chip">15</span><span class="sec-group">End Matter</span></div><h1>FAQs — interview-style sawaal-jawaab</h1><p class="lead">36 sawaal — har chapter se. Ye wohi sawaal hain jo interview ya discussion me pooche ja sakte hain, aur jawaab kitaab ke content par based hain.</p><div class="faq-list"><details class="faq" data-faq="1"><summary><span class="faq-num">Q01</span><span class="faq-q">AI-assisted programming kya hai?</span></summary><div class="faq-a">AI tools ka use karke planning, coding, testing aur deployment karna — code completion, boilerplate generation, documentation, testing, debugging, refactoring aur translation, sab AI se.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q02</span><span class="faq-q">ChatGPT kab launch hua aur kitni tezi se badha?</span></summary><div class="faq-a">30 November 2022 ko launch hua; lagbhag do mahine me 100 million users — us waqt ka sabse tezi se badhne wala consumer application.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q03</span><span class="faq-q">GitHub Copilot kab aaya?</span></summary><div class="faq-a">June 2021 me technical preview, June 2022 me generally available hua; OpenAI Codex par bana, public code par train hua.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q04</span><span class="faq-q">Copilot users kitne faster the?</span></summary><div class="faq-a">Ek GitHub study me Copilot users ne tasks lagbhag 55% faster complete kiye; ek aur study me lagbhag 46% suggestions accept hue; baaki studies me lagbhag 50% faster completion report hua — alag studies, alag metrics.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q05</span><span class="faq-q">AI code ke drawbacks kya hain?</span></summary><div class="faq-a">Galat, insecure ya biased code; hallucinated APIs aur libraries; licensed code reproduce kar sakta hai; over-reliance, context ki kami, privacy aur legal issues — isliye har output review karna zaroori hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q06</span><span class="faq-q">Kya AI developers ko replace kar dega?</span></summary><div class="faq-a">Nahi — kitaab ka conclusion hai ki AI developers ko replace nahi karega, lekin AI use karne wale developers, AI na use karne walon ko replace kar denge.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q07</span><span class="faq-q">Tokens kya hote hain?</span></summary><div class="faq-a">Tokenisation text ko tokens me todti hai — tokens hi woh units hain jinpar LLM kaam karta hai. Context window tokens me measure hoti hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q08</span><span class="faq-q">Embeddings kya hain?</span></summary><div class="faq-a">Embeddings words ko vectors (numbers ki list) ke roop me represent karte hain — meaning aur relationships capture karte hue. Similar meaning wale words vectors me paas hote hain.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q09</span><span class="faq-q">Transformer kya hai?</span></summary><div class="faq-a">2017 ke paper “Attention Is All You Need” me introduce hua architecture; self-attention se models context me alag words ki relevance weigh karte hain.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q10</span><span class="faq-q">GPT-4 ka context window kitna hai?</span></summary><div class="faq-a">GPT-4 Turbo ka context window 128,000 tokens tak hai; GPT-3.5 Turbo ka 16,385 tokens tak hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q11</span><span class="faq-q">GPT-4 ke token prices kya hain (kitaab ke mutabiq)?</span></summary><div class="faq-a">Table 2-3 ke mutabiq: GPT-3.5 Turbo $0.0015 input / $0.002 output; GPT-4 $0.03 / $0.06; GPT-4 Turbo $0.01 / $0.03 — per 1,000 tokens. Ye kitaab me printed prices hain.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q12</span><span class="faq-q">RAG kya hai?</span></summary><div class="faq-a">Retrieval-augmented generation — LLM ko ek retrieval system ke saath combine karta hai jo answer generate karne se pehle relevant documents fetch karta hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q13</span><span class="faq-q">Fine-tuning kya hai?</span></summary><div class="faq-a">Base model ko specific data se adapt karna — specialised tasks, styles ya domains ke liye.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q14</span><span class="faq-q">Prompt ke 4 hisse kaun se hain?</span></summary><div class="faq-a">Context (tum kaun ho, kya kar rahe ho), Instructions (kya karna hai, kaise karna hai), Input of Content (code, data, examples), Format (code, table, JSON, Markdown).</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q15</span><span class="faq-q">Achha prompt kaise likhein?</span></summary><div class="faq-a">Specific raho; examples do; complex tasks ko steps me todo; delimiters use karo; model se step-by-step sochne ko kaho; iterate aur refine karo.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q16</span><span class="faq-q">Chain-of-thought prompting kya hai?</span></summary><div class="faq-a">Model se step-by-step reason karne ko kehna; 2022 ke ek Google paper me introduce hua; reasoning tasks par accuracy badhata hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q17</span><span class="faq-q">Hallucinations kaise kam karein?</span></summary><div class="faq-a">Context do, RAG use karo, sources maango, outputs verify karo, lower temperature settings use karo, constraints lagao — Table 3-6.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q18</span><span class="faq-q">Prompt engineer ki salary kitni cite ki gayi hai?</span></summary><div class="faq-a">Ek salary survey firm ke mutabiq $130,000 cite kiya gaya hai (Chapter 3).</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q19</span><span class="faq-q">Autonomous AI agents kya hain?</span></summary><div class="faq-a">Agents jo khud plan karte hain, act karte hain aur tools use karte hain — examples: AutoGPT, BabyAGI aur Microsoft AutoGen.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q20</span><span class="faq-q">Copilot ki pricing kya hai?</span></summary><div class="faq-a">Individual $10 per month; Business $19 per user per month; Enterprise $39 per user per month — jaise kitaab me printed hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q21</span><span class="faq-q">Copilot ke slash commands kaun se hain?</span></summary><div class="faq-a">/explain, /fix, /tests, /doc, /optimize, /help, /clear aur baaki — chat me specific actions trigger karte hain.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q22</span><span class="faq-q">Copilot Workspace kya hai?</span></summary><div class="faq-a">AI-native development environment jo GitHub issue se plan, code aur test karta hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q23</span><span class="faq-q">Copilot Enterprise me kya extra milta hai?</span></summary><div class="faq-a">Organisation-wide Copilot — internal repositories, knowledge bases aur pull-request summaries tak access; $39 per user per month.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q24</span><span class="faq-q">Amazon CodeWhisperer kya hai?</span></summary><div class="faq-a">AWS code assistant; individual use ke liye free; Python, Java, JavaScript aur baaki languages; VS Code, JetBrains, AWS Cloud9 aur Lambda console ke saath; security scanner included hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q25</span><span class="faq-q">Google Duet AI kya hai?</span></summary><div class="faq-a">Google Cloud aur VS Code ke liye AI assistant; code likhne, test karne aur deploy karne me madad karta hai; 20+ languages support karta hai. Baad me iska naam Gemini for Google Cloud hua.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q26</span><span class="faq-q">Code Llama kya hai?</span></summary><div class="faq-a">Ek bade social-media company ka open-source LLM code ke liye, August 2023 me release hua; 7B, 13B aur 34B parameter versions me; Python, C++, Java, PHP aur baaki languages.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q27</span><span class="faq-q">ChatGPT Plus kitne ka hai aur kya milta hai?</span></summary><div class="faq-a">Plus $20/month hai aur GPT-4 use karta hai; free tier GPT-3.5 use karta hai. Web, mobile aur API access milta hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q28</span><span class="faq-q">GPTs kya hain?</span></summary><div class="faq-a">ChatGPT ke custom versions — instructions, knowledge files aur actions ke saath banaye jaate hain; users GPTs bana aur GPT Store me share kar sakte hain.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q29</span><span class="faq-q">Claude kyun khaas hai?</span></summary><div class="faq-a">Long context windows ke liye jaana jaata hai — 200,000 tokens tak Claude 2.1 ke liye — aur strong reasoning ke liye; web aur API se available hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q30</span><span class="faq-q">AI planning me kaise madad karta hai?</span></summary><div class="faq-a">Brainstorming (10 ideas maango, refine karo), market research, competition analysis, requirements aur user stories likhna, backlogs aur sprint plans banana — Figma, Miro, Trello, Notion, Jira jaise tools ke saath.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q31</span><span class="faq-q">Palindrome checker kaise kaam karta hai?</span></summary><div class="faq-a">def is_palindrome(string): string apne reverse (string[::-1]) ke barabar ho to True return karta hai, warna False.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q32</span><span class="faq-q">Chapter 8 heading ki spelling me kya khaas hai?</span></summary><div class="faq-a">Kitaab me heading “Object-Oriented Programing” likhi hai — ek “m” ke saath — jabki standard spelling “Programming” hai. Ye discrepancy Trust Check me hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q33</span><span class="faq-q">calculate_average ka test kya check karta hai?</span></summary><div class="faq-a">test_calculate_average assert karta hai ki [1, 2, 3, 4, 5] ka average 3 hai, aur edge cases test karta hai jaise empty list — jahan sum 0 aur len 0 hota hai, isliye division by zero ka dhyan rakhna padta hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q34</span><span class="faq-q">Deployment platforms kaun se hain (Table 9-1)?</span></summary><div class="faq-a">Vercel (1,000,000+ developers, free tier), Netlify (400,000+ businesses — body text me 150,000+), Heroku (13,000,000+ developers), AWS, Google Cloud aur Microsoft Azure (har ek 1,000,000+ customers).</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q35</span><span class="faq-q">Kitaab ke final takeaways kya hain?</span></summary><div class="faq-a">Table 10-1: AI is a tool, not a replacement; prompt engineering matters; review all AI output; use AI for planning, coding, testing and deployment; keep learning as tools evolve. Final message: programming ka future human plus AI hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-num">Q36</span><span class="faq-q">GPT-4 Turbo ka knowledge cut-off kya hai?</span></summary><div class="faq-a">GPT-4 Turbo ka knowledge cut-off April 2023 hai — uske baad ki jaankari ke liye Browse with Bing jaisi web-access features use karni padti hain.</div></details></div><div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/">https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/</a></div></div></section>
+<section class="section" id="sec-trust" hidden data-title="Trust Check"><div class="sec-meta"><span class="num-chip">16</span><span class="sec-group">End Matter</span></div><h1>Trust Check — is SPA me sab kuch hai ya nahi?</h1>
+<p class="lead">Ye section live counts dikhata hai — page ko scan karke. <strong>Check karo</strong> button dabao aur dekho: PASS ya FAIL.</p>
+<div class="tc-cards">
+<div class="tc-card"><div class="tc-num" id="tc-sections">—</div><div class="tc-label">Doc sections</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sidebar">—</div><div class="tc-label">Sidebar entries</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sources">—</div><div class="tc-label">Source boxes</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-urls">—</div><div class="tc-label">Alag-alag Source URLs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-faqs">—</div><div class="tc-label">FAQs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-labs">—</div><div class="tc-label">Labs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-figs">—</div><div class="tc-label">Figures</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-tables">—</div><div class="tc-label">Tables</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-hinglish">—</div><div class="tc-label">Hinglish markers</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-names">—</div><div class="tc-label">Personal names</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-placeholder">—</div><div class="tc-label">Placeholder FAQs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-lazy">—</div><div class="tc-label">loading="lazy" attributes</div></div>
+</div>
+<button class="run-check" type="button" id="run-check">Check karo — PASS ya FAIL?</button>
+<div id="check-result" class="check-result" hidden></div>
+<h2>Cross-check — notes vs SPA</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Item</th><th>Notes me</th><th>SPA me</th></tr></thead><tbody>
+<tr><td>Doc sections</td><td>14</td><td>14</td></tr>
+<tr><td>Chapters</td><td>10</td><td>10</td></tr>
+<tr><td>Appendices</td><td>0 — kitaab me koi appendix nahi</td><td>0</td></tr>
+<tr><td>Figures (book total)</td><td>60</td><td>31 recreated as SVG/CSS, baaki 29 prose me describe kiye gaye</td></tr>
+<tr><td>Tables (book total)</td><td>15</td><td>16 (15 book tables + 1 Copilot pricing table, Ch 4 prose se)</td></tr>
+<tr><td>Discrepancies</td><td>10</td><td>10</td></tr>
+<tr><td>Labs</td><td>8</td><td>8</td></tr>
+<tr><td>FAQs</td><td>36</td><td>36</td></tr>
+<tr><td>Sidebar entries</td><td>65</td><td>65</td></tr>
+<tr><td>Key numbers</td><td>ISBN URL 9781098164553 vs printed 978-1-098-16456-0; April 2024 / Copyright 2024 (no month); 224 pages (book page only); 5h 45m; 2.9/5 — 13 reviews; ChatGPT 30 Nov 2022, 100M users ~2 months; Copilot June 2021 preview / June 2022 GA; 55% faster, 46% accepted, ~50% faster; GPT-4 14 Mar 2023, 128,000 tokens Turbo, 16,385 GPT-3.5 Turbo; prices GPT-3.5 $0.0015/$0.002, GPT-4 $0.03/$0.06, Turbo $0.01/$0.03 per 1k tokens; prompt engineer $130,000; Copilot $10/$19/$39; ChatGPT Plus $20/month; Claude 200,000 tokens; Code Llama 7B/13B/34B, Aug 2023; Duet AI 20+ languages; calculate_average [1,2,3,4,5] = 3; Vercel 1,000,000+ devs, Netlify 400,000+ (body 150,000+), Heroku 13,000,000+ devs, AWS/GCP/Azure 1,000,000+ customers</td><td>Saare cover hain</td></tr>
+</tbody></table></div>
+<h2>Discrepancies — kitaab me dono tareeke se kya likha hai</h2>
+<p>Ye 10 discrepancies kitaab me <strong>jaise likha hai waise</strong> report ki gayi hain — dono taraf ki baat likhi hai, kisi ko reconcile nahi kiya gaya.</p>
+<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Kahan</th><th>Ek jagah</th><th>Doosri jagah</th></tr></thead><tbody><tr><td>1</td><td>ISBN</td><td>O’Reilly URL number 9781098164553 hai</td><td>Kitaab ke andar Preface attribution me printed ISBN 978-1-098-16456-0 hai</td></tr><tr><td>2</td><td>Publication date</td><td>Book page “April 2024” kehta hai</td><td>Kitaab ke andar sirf “Copyright 2024” likha hai — koi month stated nahi hai</td></tr><tr><td>3</td><td>Time to complete</td><td>Book page 5 hours 45 minutes kehta hai</td><td>Reader panel “Approx. 5 hours left” dikhata hai (0% complete par)</td></tr><tr><td>4</td><td>Netlify customer count</td><td>Chapter 9 body text: “more than 150,000 businesses”</td><td>Table 9-1: “400,000+ businesses”</td></tr><tr><td>5</td><td>Copilot productivity figures</td><td>“About 55% faster” (GitHub study)</td><td>“About 46% of suggestions accepted” aur “nearly 50% faster” — alag studies/metrics, ek hi chapter me</td></tr><tr><td>6</td><td>Chapter 8 heading spelling</td><td>Table of contents aur chapter heading me “Object-Oriented Programing” (ek “m”)</td><td>Standard spelling “Programming” kitaab me baaki har jagah hai</td></tr><tr><td>7</td><td>Chapter 1 title casing</td><td>Table of contents me “New World For Developers”</td><td>Chapter heading me “New World for Developers”</td></tr><tr><td>8</td><td>Appendices</td><td>Assignment me appendices expected the</td><td>Table of contents me koi appendix nahi hai — Foreword, Preface, Ch 1–10, Index, About the Author</td></tr><tr><td>9</td><td>Page count vs reader</td><td>Book page 224 pages kehta hai</td><td>Reader me page numbers dikhte hi nahi — sirf sections aur progress percentages</td></tr><tr><td>10</td><td>GPT-4 parameter count</td><td>1.8 trillion parameters ka figure diya gaya hai</td><td>Kitaab me ise rumoured/reported ke roop me present kiya gaya hai — OpenAI ne figure disclose nahi kiya hai</td></tr></tbody></table></div>
+<h2>Kya genuinely out of scope hai</h2>
+<ul>
+<li><strong>Index:</strong> poora A–Z index word-by-word retype nahi kiya gaya — sampled entries aur main topics ke saath lookup-only coverage hai; index me printed page numbers hain, lekin reader me page numbers dikhte nahi.</li>
+<li><strong>About the Author:</strong> personal names share-block rule ke kaaran nahi likhe gaye — roles aur background ka generic summary diya gaya hai.</li>
+<li><strong>Figures:</strong> kitaab ki kul 60 figures hain — is SPA me 31 recreate kiye gaye hain (SVG/CSS). Baaki 29 figures prose me describe kiye gaye hain (kaun si figure kya dikhati hai), unke values invent nahi kiye gaye.</li>
+<li><strong>Tables:</strong> kitaab ki kul 15 tables SPA me hain — Ch 1 ki 4, Ch 2 ki 3, Ch 3 ki 6, Ch 9 ki 1 aur Ch 10 ki 1 — plus Ch 4 ki Copilot pricing table (Ch 4 prose se banayi gayi), kul 16 tables. Table 1-4 me “and others” ke tools ki poori list notes me nahi thi, isliye wahi likha hai jo notes me tha.</li>
+<li><strong>Code:</strong> code snippets descriptions se reconstruct kiye gaye hain — short key excerpts ke saath, verbatim claim nahi kiya gaya.</li>
+<li><strong>Page numbers:</strong> online reader me page numbers dikhte hi nahi, isliye 224 pages ka count andar se verify nahi ho saka — book page ka figure likha hai.</li>
+<li><strong>Level / skill:</strong> Beginner to intermediate aur Generative AI sirf book page par hain, kitaab ke andar stated nahi hain — dono jagah ki baat likhi hai.</li>
+<li><strong>Prices:</strong> token prices aur Copilot pricing kitaab me printed hain (2024 ke) — aaj ke prices alag ho sakte hain; SPA me ye saaf likha hai.</li>
+</ul>
+<div class="source-box"><span class="source-tag">SOURCE</span><div>Source: O&rsquo;Reilly book page — <a href="https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/">https://learning.oreilly.com/library/view/ai-assisted-programming/9781098164553/</a></div></div></section>
+</main>
+<noscript><p style="padding:20px">Is SPA ke liye JavaScript chahiye — sections, labs aur Trust Check JS se chalte hain.</p></noscript>
+<script>
+
+
+
+var sections = Array.prototype.slice.call(document.querySelectorAll(".section"));
+var navLinks = Array.prototype.slice.call(document.querySelectorAll(".sb-link, .sb-sub"));
+var byId = {};
+sections.forEach(function(s){ byId[s.id.replace("sec-","")] = s; });
+var order = sections.map(function(s){ return s.id.replace("sec-",""); });
+var sidebar = document.getElementById("sidebar");
+var scrim = document.getElementById("scrim");
+function closeDrawer(){ sidebar.classList.remove("open"); scrim.classList.remove("on"); }
+document.getElementById("menu-btn").addEventListener("click", function(){
+  var open = sidebar.classList.toggle("open"); scrim.classList.toggle("on", open);
+});
+scrim.addEventListener("click", closeDrawer);
+function show(slug, anchor){
+  if(!byId[slug]) slug = "home";
+  sections.forEach(function(s){ s.hidden = s.id !== "sec-" + slug; });
+  navLinks.forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === slug); });
+  var act = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+  if(act && window.innerWidth > 900){ act.scrollIntoView({block:"nearest"}); }
+  var idx = order.indexOf(slug);
+  document.getElementById("progress-bar").style.width = (order.length > 1 ? (idx/(order.length-1))*100 : 0) + "%";
+  var tb = document.getElementById("tb-current");
+  if(tb){ var sec = byId[slug]; tb.textContent = sec ? (sec.getAttribute("data-title") || "AI-Assisted Programming") : "AI-Assisted Programming"; }
+  if(anchor){
+    var el = document.getElementById(anchor);
+    if(el){ var y = el.getBoundingClientRect().top + window.scrollY - 76; window.scrollTo(0, y); }
+    else { window.scrollTo(0,0); }
+  } else { window.scrollTo(0,0); }
+  closeDrawer();
+}
+function route(){
+  var h = location.hash.replace(/^#\/?/, "");
+  var parts = h.split("/");
+  show(parts[0] || "home", parts[1] || null);
+}
+window.addEventListener("hashchange", route);
+var search = document.getElementById("sb-search-input");
+search.addEventListener("input", function(){
+  var q = search.value.trim().toLowerCase();
+  navLinks.forEach(function(a){
+    var hay = a.getAttribute("data-search") || "";
+    a.classList.toggle("hidden", q !== "" && hay.indexOf(q) === -1);
+  });
+  document.querySelectorAll(".sb-group").forEach(function(g){
+    var any = g.querySelector(".sb-link:not(.hidden), .sb-sub:not(.hidden)");
+    g.style.display = any ? "" : "none";
+  });
+});
+document.addEventListener("keydown", function(e){
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); search.focus(); if(window.innerWidth<=900){ sidebar.classList.add("open"); scrim.classList.add("on"); } }
+});
+route();
+
+window.lab1_update = function () {
+  var v = document.getElementById("lab1-sel").value;
+  var m = {
+    context: ["Context", "“Tum kaun ho, kya kar rahe ho” — ye Context hai. Prompt ka pehla hissa: background aur constraints."],
+    instructions: ["Instructions", "“Kya karna hai, kaise karna hai” — ye Instructions hain. Prompt ka doosra hissa."],
+    input: ["Input of Content", "Code, data ya example jo model ko dete ho — ye Input of Content hai."],
+    format: ["Format", "“Jawaab JSON me do” — output ka format batana hai. Ye Format hai."]
+  };
+  var r = m[v];
+  document.getElementById("lab1-out").innerHTML = "<strong>" + r[0] + "</strong><br>" + r[1];
+};
+window.lab1_init = function () {};
+
+window.lab2_update = function () {
+  var model = document.getElementById("lab2-model").value;
+  var tin = parseFloat(document.getElementById("lab2-in").value);
+  var tout = parseFloat(document.getElementById("lab2-out-tokens").value);
+  if (isNaN(tin) || isNaN(tout) || tin < 0 || tout < 0) { document.getElementById("lab2-out").innerHTML = "Tokens 0 ya zyada daalo."; return; }
+  var p = { "35": [0.0015, 0.002, "GPT-3.5 Turbo"], "4": [0.03, 0.06, "GPT-4"], "4t": [0.01, 0.03, "GPT-4 Turbo"] }[model];
+  var cost = (tin / 1000) * p[0] + (tout / 1000) * p[1];
+  document.getElementById("lab2-out").innerHTML = "<strong>" + p[2] + " — kul cost: $" + cost.toFixed(4) + "</strong><br>Input: " + tin + " tokens × $" + p[0] + " = $" + ((tin / 1000) * p[0]).toFixed(4) + "<br>Output: " + tout + " tokens × $" + p[1] + " = $" + ((tout / 1000) * p[1]).toFixed(4) + "<br>Ye kitaab ke Table 2-3 prices hain (per 1,000 tokens) — aaj ke prices alag ho sakte hain.";
+};
+window.lab2_init = function () {};
+
+window.lab3_update = function () {
+  var v = document.getElementById("lab3-sel").value;
+  var m = {
+    solo: ["Individual — $10 per month", "Akela developer — Individual plan kaafi hai."],
+    team: ["Business — $19 per user per month", "Chhoti team — Business plan per-user billing deta hai."],
+    org: ["Enterprise — $39 per user per month", "Badi company — Enterprise me internal repositories, knowledge bases aur pull-request summaries milte hain."]
+  };
+  var r = m[v];
+  document.getElementById("lab3-out").innerHTML = "<strong>" + r[0] + "</strong><br>" + r[1];
+};
+window.lab3_init = function () {};
+
+window.lab4_update = function () {
+  var raw = document.getElementById("lab4-nums").value;
+  var parts = raw.split(",").map(function(s){ return s.trim(); }).filter(function(s){ return s !== ""; });
+  var out = document.getElementById("lab4-out");
+  if (parts.length === 0) {
+    out.innerHTML = "<strong>Empty list!</strong><br>sum([]) = 0 aur len([]) = 0 — 0 / 0 par <strong>ZeroDivisionError</strong> aata hai. Ye wahi edge case hai jo kitaab ke Ch 9 test example me cover hai — test me empty list check karna zaroori hai.";
+    return;
+  }
+  var nums = parts.map(function(s){ return parseFloat(s); });
+  if (nums.some(function(n){ return isNaN(n); })) { out.innerHTML = "Sirf numbers daalo, comma se alag karke."; return; }
+  var sum = nums.reduce(function(a, b){ return a + b; }, 0);
+  var avg = sum / nums.length;
+  out.innerHTML = "<strong>Average = " + avg + "</strong><br>sum(" + nums.join(", ") + ") = " + sum + ", len = " + nums.length + " → " + sum + " / " + nums.length + " = " + avg + "<br>Kitaab ka example: [1, 2, 3, 4, 5] ka average 3 hota hai.";
+};
+window.lab4_init = function () {};
+
+window.lab5_update = function () {
+  var v = document.getElementById("lab5-sel").value;
+  var m = {
+    vague: ["Kamzor prompt — 1/5", "“Mujhe code likh do” — na context, na instructions, na input, na format. Model guess karega aur vague output dega."],
+    mid: ["Beech ka prompt — 3/5", "“Average ka function likho” — task to clear hai, lekin context, input aur format missing hain."],
+    good: ["Behtareen prompt — 5/5", "Isme chaaron hisse hain: Context (Python function), Instructions (empty list par error message), Input (numbers ki list), Format (code + ek line ki samajh). Best practices: specific, example, format specified."]
+  };
+  var r = m[v];
+  document.getElementById("lab5-out").innerHTML = "<strong>" + r[0] + "</strong><br>" + r[1];
+};
+window.lab5_init = function () {};
+
+window.lab6_update = function () {
+  var v = document.getElementById("lab6-sel").value;
+  var m = {
+    editor: ["GitHub Copilot", "Editor ke andar completion ke liye Copilot sabse behtar hai — grey ghost text, Tab se accept."],
+    plan: ["ChatGPT", "Brainstorming aur planning ke liye general-purpose LLM — ChatGPT ideas, market research aur requirements me madad karta hai."],
+    aws: ["Amazon CodeWhisperer", "AWS console me code + security scanner — individual use ke liye free."],
+    local: ["Open models — Code Llama / StarCoder", "Locally run aur fine-tune karne ke liye open models — Code Llama 7B/13B/34B, StarCoder, DeepSeek-Coder."],
+    codebase: ["Sourcegraph Cody", "Poori codebase samajhne wala assistant — code search aur context se sawaalon ka jawaab deta hai."]
+  };
+  var r = m[v];
+  document.getElementById("lab6-out").innerHTML = "<strong>" + r[0] + "</strong><br>" + r[1];
+};
+window.lab6_init = function () {};
+
+window.lab7_update = function () {
+  var v = document.getElementById("lab7-sel").value;
+  var m = {
+    jamstack: ["Netlify", "Jamstack focus, free tier — Table 9-1: 400,000+ businesses (body text me 150,000+ — discrepancy hai, Trust Check dekho)."],
+    easy: ["Heroku", "Easy deployment, paid plans — Table 9-1: 13,000,000+ developers."],
+    broad: ["AWS / Google Cloud / Microsoft Azure", "Broad services, pay-as-you-go — teeno ke 1,000,000+ customers hain (Table 9-1)."],
+    frameworks: ["Vercel", "Kai frameworks support karta hai, free tier available — Table 9-1: 1,000,000+ developers."]
+  };
+  var r = m[v];
+  document.getElementById("lab7-out").innerHTML = "<strong>" + r[0] + "</strong><br>" + r[1];
+};
+window.lab7_init = function () {};
+
+window.lab8_update = function () {
+  var boxes = ["lab8-c1","lab8-c2","lab8-c3","lab8-c4","lab8-c5","lab8-c6"];
+  var n = 0;
+  boxes.forEach(function(id){ if (document.getElementById(id).checked) n++; });
+  var msg;
+  if (n === 6) msg = "<strong>6/6 — Hallucination risk sabse kam.</strong><br>Table 3-6 ke saare tareeke use kar rahe ho: grounding, retrieval, verification, constraints, sources aur low temperature.";
+  else if (n >= 4) msg = "<strong>" + n + "/6 — Achha guard hai.</strong><br>Baaki practices bhi add karo — khaas taur par outputs verify karna aur sources maangna.";
+  else if (n >= 2) msg = "<strong>" + n + "/6 — Aadha guard hai.</strong><br>Hallucination risk abhi bhi zyada hai — grounding aur verification sabse pehle add karo.";
+  else msg = "<strong>" + n + "/6 — Risk zyada hai.</strong><br>AI output ko bina verify kiye mat use karo — context do, RAG use karo, sources maango.";
+  document.getElementById("lab8-out").innerHTML = msg;
+};
+window.lab8_init = function () {};
+
+
+function tcCount(sel){ return document.querySelectorAll(sel).length; }
+function tcAllText(){
+  var c = document.getElementById("content");
+  var sb = document.getElementById("sidebar");
+  return (c ? c.textContent : "") + " " + (sb ? sb.textContent : "");
+}
+function tcHinglishCount(){
+  var bodyText = tcAllText();
+  var hits = bodyText.match(/\b(hai|ka|ki|ke|me|se|aur|yeh|ye|woh|karo|karna|hain|tha|thi|the|bhi|nahi|kya|kaise|kab|kahan|jo|toh|par|liye|saath|baad|pehle|aaj|ab|is|us|in|un|apna|apne|tum|aap|hum|vo)\b/gi);
+  return hits ? hits.length : 0;
+}
+function tcBannedFound(){
+  var bodyText = tcAllText();
+  var banned = ["Taulli","Sudhakar","Wall","Alanna","Nadella","Muddu","Tom","Susan","Willis","Watson","Towers"];
+  var found = [];
+  banned.forEach(function(n){ if(bodyText.indexOf(n) !== -1) found.push(n); });
+  return found;
+}
+function tcPlaceholderCount(){
+  var faqs = document.querySelectorAll("[data-faq] .faq-q");
+  var ph = 0;
+  faqs.forEach(function(q){
+    var t = (q.textContent || "").trim();
+    if(/^(q|a)$/i.test(t) || /^(placeholder|lorem|todo)/i.test(t)) ph++;
+  });
+  return ph;
+}
+function tcRefresh(){
+  var docs = document.querySelectorAll('[data-doc="1"]');
+  var urls = {};
+  docs.forEach(function(d){ urls[d.getAttribute("data-url")] = true; });
+  function set(id, v){ var el = document.getElementById(id); if(el) el.textContent = v; }
+  set("tc-sections", docs.length);
+  set("tc-sidebar", tcCount(".sb-link, .sb-sub"));
+  set("tc-sources", tcCount('[data-doc="1"] .source-box'));
+  set("tc-urls", Object.keys(urls).length);
+  set("tc-faqs", tcCount("[data-faq]"));
+  set("tc-labs", tcCount("[data-lab]"));
+  set("tc-figs", tcCount('[data-doc="1"] .fig'));
+  set("tc-tables", tcCount('[data-doc="1"] table'));
+  set("tc-hinglish", tcHinglishCount());
+  var found = tcBannedFound();
+  set("tc-names", found.length ? found.join(", ") : "0 — koi personal name nahi");
+  set("tc-placeholder", tcPlaceholderCount());
+  set("tc-lazy", tcCount('[loading="lazy"]'));
+}
+tcRefresh();
+document.getElementById("run-check").addEventListener("click", function(){
+  tcRefresh();
+  var docs = document.querySelectorAll('[data-doc="1"]');
+  var urls = {}, noSrc = 0;
+  docs.forEach(function(d){
+    var u = d.getAttribute("data-url");
+    urls[u] = true;
+    var sb = d.querySelector(".source-box a");
+    if(!sb || sb.getAttribute("href") !== u) noSrc++;
+  });
+  var distinct = Object.keys(urls).length;
+  var checks = [];
+  checks.push([docs.length === 14, "Doc sections = 14 (mile: " + docs.length + ")"]);
+  checks.push([distinct === 1, "Alag-alag Source URLs = 1 — saare 14 doc sections ek hi book URL share karte hain (mile: " + distinct + ")"]);
+  checks.push([noSrc === 0, "Har section ke paas sahi Source line hai (bina Source wale: " + noSrc + ")"]);
+  checks.push([tcCount(".sb-link, .sb-sub") === 65, "Sidebar entries = 65 (mile: " + tcCount(".sb-link, .sb-sub") + ")"]);
+  checks.push([tcCount("[data-lab]") === 8, "Labs = 8 (mile: " + tcCount("[data-lab]") + ")"]);
+  checks.push([tcCount("[data-faq]") === 36, "FAQs = 36 (mile: " + tcCount("[data-faq]") + ")"]);
+  checks.push([tcCount('[data-doc="1"] .fig') === 31, "Figures = 31 (mile: " + tcCount('[data-doc="1"] .fig') + ")"]);
+  checks.push([tcCount('[data-doc="1"] table') === 16, "Tables = 16 (mile: " + tcCount('[data-doc="1"] table') + ")"]);
+  var found = tcBannedFound();
+  checks.push([found.length === 0, "Koi personal name nahi (mile: " + (found.length ? found.join(", ") : "0") + ")"]);
+  var ph = tcPlaceholderCount();
+  checks.push([ph === 0, "Koi placeholder FAQ nahi (mile: " + ph + ")"]);
+  checks.push([tcCount('[loading="lazy"]') === 0, 'loading="lazy" attributes = 0 (mile: ' + tcCount('[loading="lazy"]') + ")"]);
+  var hc = tcHinglishCount();
+  checks.push([hc >= 1200, "Hinglish markers >= 1200 (mile: " + hc + ")"]);
+  var pass = checks.every(function(c){ return c[0]; });
+  var res = document.getElementById("check-result");
+  res.hidden = false;
+  res.className = "check-result " + (pass ? "pass" : "fail");
+  res.innerHTML = "<strong>" + (pass ? "PASS — saare 14 doc sections, 10 chapters, 31 figures aur 16 tables is SPA me maujood hain." : "FAIL — neeche wali jaanch dekho.") + "</strong><ul>" +
+    checks.map(function(c){ return "<li>" + (c[0] ? "PASS " : "FAIL ") + c[1] + "</li>"; }).join("") + "</ul>";
+  res.scrollIntoView({behavior:"smooth", block:"center"});
+});
+
+</script>
+</body>
+</html>

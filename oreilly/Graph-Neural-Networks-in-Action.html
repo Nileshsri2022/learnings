@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph Neural Networks in Action — Hinglish Notes</title>
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#121316; --surface-lowest:#0d0e11; --surface-low:#1b1b1f; --surface:#1f1f23;
+  --surface-high:#292a2d; --surface-highest:#343538; --bright:#38393c;
+  --text:#e3e2e6; --text-var:#c1cab0; --muted:#8b947d; --outline-var:#424936;
+  --lime:#9ee939; --lime-strong:#84cc16; --lime-dim:#334f00; --on-lime:#1f3700;
+  --blue:#7bd0ff; --blue-soft:#a1dbff;
+  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-soft)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-high);padding:.1em .38em;border-radius:4px;color:var(--lime);word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+strong{color:#fff}
+::selection{background:rgba(132,204,22,.35)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:36px}
+/* ---------- layout ---------- */
+#topbar{display:none}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:300px;background:var(--surface-low);border-right:1px solid var(--surface-highest);z-index:60;display:flex;flex-direction:column}
+.sb-top{padding:16px 16px 10px;border-bottom:1px solid var(--surface-high)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sb-logo{width:34px;height:34px;border-radius:8px;background:var(--lime-strong);color:var(--on-lime);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;flex:none}
+.sb-brand h2{font-family:var(--font-head);font-size:17px;margin:0;letter-spacing:-.01em}
+.sb-brand small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.sb-search{position:relative}
+.sb-search input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:8px 12px 8px 34px;font-family:var(--font-body);font-size:13.5px;min-height:38px}
+.sb-search input:focus{outline:none;border-color:var(--lime-strong)}
+.sb-search span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px 20px;scrollbar-width:thin;scrollbar-color:var(--surface-highest) transparent}
+.sb-group{margin-bottom:14px}
+.sb-group-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.sb-count{background:var(--surface-high);color:var(--text-var);border-radius:99px;padding:1px 8px;font-size:10.5px}
+.sb-group-intro{display:none}
+.sb-link{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;color:var(--text-var);text-decoration:none;font-size:13.5px;line-height:1.35;border-left:2px solid transparent;min-height:36px}
+.sb-link:hover{background:var(--surface);color:var(--text)}
+.sb-link.active{background:var(--surface-high);color:var(--lime);font-weight:600;border-left-color:var(--lime-strong)}
+.sb-num{font-family:var(--font-mono);font-size:10.5px;background:var(--surface-highest);color:var(--text-var);border-radius:5px;padding:2px 5px;min-width:27px;text-align:center;flex:none}
+.sb-link.active .sb-num{background:var(--lime-strong);color:var(--on-lime)}
+.sb-link.hidden{display:none}
+.sb-foot{padding:10px 16px;background:var(--surface-lowest);border-top:1px solid var(--surface-high);font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.sb-dot{width:8px;height:8px;border-radius:99px;background:var(--lime);display:inline-block;margin-right:7px;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+#scrim{display:none}
+#main{margin-left:300px;min-height:100vh}
+#progress{position:fixed;top:0;left:300px;right:0;height:3px;background:transparent;z-index:70}
+#progress-bar{height:100%;width:0;background:var(--lime-strong);transition:width .25s}
+.wrap{max-width:880px;margin:0 auto;padding:34px 28px 70px}
+/* ---------- sections ---------- */
+.section h1{font-family:var(--font-head);font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 14px;font-weight:700}
+.section h3{font-family:var(--font-head);font-size:20px;margin:30px 0 10px;letter-spacing:-.01em;color:#fff}
+.section h4{font-family:var(--font-head);font-size:16.5px;margin:22px 0 8px;color:var(--text)}
+.section p{margin:10px 0;color:#d6d8ce}
+.section ul,.section ol{margin:10px 0;padding-left:22px;color:#d6d8ce}
+.section li{margin:5px 0}
+.section li>ul,.section li>ol{margin:4px 0}
+.sec-meta{display:flex;align-items:center;gap:10px}
+.num-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--lime-strong);color:var(--on-lime);border-radius:6px;padding:3px 9px}
+.num-chip.lab-chip{background:var(--blue);color:#00354a}
+.sec-group{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:17px;line-height:1.6;color:var(--text);background:var(--surface-low);border:1px solid var(--surface-high);border-radius:10px;padding:14px 16px;margin:14px 0 20px}
+.lead strong{color:var(--lime)}
+.codeblock{background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:10px;margin:14px 0;overflow:hidden}
+.codeblock-head{display:flex;justify-content:space-between;align-items:center;background:var(--surface-high);padding:5px 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.codeblock pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;color:#d9e7c8}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--surface-highest);border-radius:10px;background:var(--surface-low)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:480px}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);background:var(--surface-high);padding:9px 12px}
+td{padding:8px 12px;border-top:1px solid var(--surface-high);vertical-align:top;color:#d6d8ce}
+td code{white-space:nowrap}
+.note{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--text-var)}
+.livecheck{background:#1d2410;border:1px solid var(--lime-dim);border-radius:10px;padding:13px 16px;margin:16px 0}
+.livecheck-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.livecheck p{margin:4px 0;color:#e6efc9}
+.source-box{display:flex;gap:10px;align-items:flex-start;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:13px 16px;margin:28px 0 8px;font-size:13.5px;word-break:break-all}
+.source-tag{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;background:var(--lime-strong);color:var(--on-lime);border-radius:5px;padding:3px 7px;flex:none}
+.source-box a{color:var(--blue-soft);text-decoration:none}
+.source-box a:hover{text-decoration:underline}
+.pn-nav{display:flex;gap:12px;margin-top:22px}
+.pn-btn{flex:1;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center}
+.pn-btn:hover{border-color:var(--lime-strong)}
+.pn-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pn-title{color:var(--text);font-weight:600;font-size:14.5px}
+.pn-btn:last-child{text-align:right}
+.pn-spacer{flex:1}
+/* ---------- labs ---------- */
+.lab{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:18px;margin:18px 0}
+.lab-head{display:flex;gap:10px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+.lab-badge{background:var(--blue);color:#00354a;font-weight:700;border-radius:5px;padding:3px 8px;letter-spacing:.05em}
+.lab-label{display:block;font-size:13px;color:var(--text-var);margin-bottom:6px}
+.lab-input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.lab-input:focus{outline:none;border-color:var(--lime-strong)}
+.mono{font-family:var(--font-mono)}
+.lab-select{background:var(--surface);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;padding:7px 10px;font-size:13.5px;font-family:var(--font-mono);max-width:100%}
+.lab-controls{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.lab-controls label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-var);font-family:var(--font-mono)}
+.lab-controls label.lab-check{flex-direction:row;align-items:center;gap:8px;font-family:var(--font-body);font-size:13.5px;min-height:36px}
+.lab-check input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.lab-range{accent-color:var(--lime-strong);width:170px;min-height:36px}
+.lab-color{width:56px;height:38px;border:1px solid var(--surface-highest);border-radius:8px;background:var(--surface);padding:3px}
+.lab-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip-btn{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.chip-btn:hover{border-color:var(--lime-strong);color:var(--lime)}
+.chip-btn.on{background:var(--lime-strong);color:var(--on-lime);font-weight:600}
+.lab-stage{background:#0a0b0d;border:1px dashed var(--surface-highest);border-radius:10px;padding:18px;margin:12px 0;min-height:110px}
+.lab-out{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:12px 14px;margin-top:12px}
+.lab-out-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.lab-css{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:#d9e7c8;white-space:pre-wrap;word-break:break-word}
+.lab-note{font-size:13.5px;color:var(--text-var);margin-top:10px}
+.demo-box{background:var(--lime-strong);color:var(--on-lime);font-family:var(--font-mono);font-weight:700;border-radius:8px;display:flex;align-items:center;justify-content:center;min-width:52px;min-height:52px;padding:10px}
+.demo-box.tall{min-height:84px}
+.fx-stage{display:flex;min-height:150px;background:var(--surface);border-radius:8px;padding:10px}
+.gr-stage{display:grid;background:var(--surface);border-radius:8px;padding:10px}
+.sp-stage{display:flex;justify-content:center}
+#sp-box{background:rgba(132,204,22,.22);border:1px solid var(--lime-dim);border-radius:6px;transition:padding .15s}
+.sp-inner{background:var(--surface-high);border-radius:6px;padding:16px 20px;text-align:center}
+.rp-box{border-radius:10px;padding:26px;text-align:center;font-family:var(--font-mono);font-weight:700;color:#12100a;transition:background .2s}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.st-cell{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.st-cell code{align-self:flex-start}
+.st-btn-hover{background:#0369a1;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-hover:hover{background:#075985}
+.st-input{width:100%;background:var(--bg);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.st-input:focus{outline:none;border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.55)}
+.st-btn-active{background:#65a30d;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-active:active{background:#3f6212}
+.st-btn-disabled{background:#525252;color:#d4d4d4;border:none;border-radius:8px;padding:10px 16px;opacity:.5;cursor:not-allowed;font-size:14px}
+.st-group{cursor:pointer}
+.st-group-inner{border:1px solid var(--surface-highest);border-radius:8px;padding:12px;width:100%}
+.st-group:hover .st-group-inner{color:var(--lime);border-color:var(--lime-dim)}
+.st-peer-label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.st-peer-label input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.st-peer-msg{visibility:hidden;background:#450a0a;color:#fca5a5;border-radius:6px;padding:8px 10px;font-size:13px}
+.st-peer-msg.show{visibility:visible}
+.dk-card{background:#fff;color:#374151;border-radius:12px;padding:22px;box-shadow:0 1px 6px rgba(0,0,0,.35);transition:background .25s,color .25s}
+.dk-card .dk-title{font-family:var(--font-head);font-weight:700;font-size:18px;color:#111827;margin-bottom:6px}
+.dk-card.dark{background:#1f2937;color:#9ca3af}
+.dk-card.dark .dk-title{color:#f9fafb}
+.mo-stage{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.mo-box{width:92px;height:92px;background:var(--blue);color:#00354a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;cursor:pointer}
+.mo-box:hover{transform:scale(1.18) rotate(8deg)}
+.mo-anim{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mo-dot{width:34px;height:34px;border-radius:99px;background:var(--lime-strong);display:block}
+.mo-anim-label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.mo-spin{animation:mspin 1.4s linear infinite;border-radius:8px}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.mo-pulse{animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mo-bounce{animation:mbounce 1.2s ease-in-out infinite}
+@keyframes mbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.mo-ping{animation:mping 1.2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes mping{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+.gd-box{height:130px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;color:rgba(0,0,0,.55)}
+.th-swatches{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.th-swatch{border-radius:10px;padding:18px 14px;font-family:var(--font-mono);font-size:12.5px;flex:1;min-width:140px;text-align:center;background:var(--surface);border:1px solid var(--surface-high)}
+/* ---------- faq / sources / trust ---------- */
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.faq{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px}
+.faq summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq-q{font-weight:600;font-size:15px}
+.faq-num{font-family:var(--font-mono);font-size:11px;color:var(--lime);background:var(--surface-high);border-radius:5px;padding:2px 6px;margin-right:8px}
+.faq-a{padding:2px 16px 16px;color:#d6d8ce;font-size:14.5px}
+.src-list{list-style:none;padding:0;margin:6px 0 18px}
+.src-list li{padding:6px 0;border-bottom:1px solid var(--surface-high);display:flex;gap:10px;align-items:baseline}
+.src-num{font-family:var(--font-mono);font-size:11px;color:var(--muted);flex:none}
+.src-list a{font-family:var(--font-mono);font-size:12.5px;word-break:break-all;text-decoration:none}
+.src-list a:hover{text-decoration:underline}
+.cnt{font-family:var(--font-mono);font-size:11px;background:var(--surface-high);border-radius:99px;padding:2px 8px;color:var(--text-var)}
+.tc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.tc-card{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:14px;text-align:center}
+.tc-num{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--lime)}
+.tc-lbl{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.tc-n{font-family:var(--font-mono)}
+.tc-ok{color:var(--lime);font-family:var(--font-mono);font-size:12px;font-weight:700}
+.run-check{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:9px;padding:11px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)}
+.run-check:hover{background:var(--lime)}
+.check-result{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.check-result.pass{background:#1d2410;border:1px solid var(--lime-dim);color:#e6efc9}
+.check-result.fail{background:#2a1215;border:1px solid #7f1d1d;color:#fecaca}
+.check-result ul{margin:8px 0 0;padding-left:20px}
+.oos li{margin:8px 0}
+/* ---------- home ---------- */
+.home-hero{padding:12px 0 6px}
+.home-hero h1{font-size:38px;margin-bottom:10px}
+.home-stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.home-stat{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px}
+.home-stat b{font-family:var(--font-head);font-size:21px;color:var(--lime);display:block}
+.home-stat span{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.home-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.home-group{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px;text-decoration:none;color:var(--text);display:block}
+.home-group:hover{border-color:var(--lime-strong)}
+.home-group h3{margin:0 0 6px;font-size:16.5px;color:#fff}
+.home-group p{margin:0;font-size:13.5px;color:var(--text-var)}
+.home-group .cnt{float:right}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  #sidebar{display:none;width:300px;max-width:88vw}
+  #sidebar.open{display:flex;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+  #scrim.on{display:block}
+  #main{margin-left:0}
+  #progress{left:0}
+  #topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;background:rgba(18,19,22,.92);backdrop-filter:blur(8px);padding:10px 16px;border-bottom:1px solid var(--surface-high)}
+  #topbar .tb-title{font-family:var(--font-head);font-weight:700;font-size:16px}
+  #topbar .tb-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #menu-btn{background:var(--surface-high);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+  .wrap{padding:22px 16px 60px}
+  .section h1{font-size:26px}
+  .home-hero h1{font-size:29px}
+  .pn-nav{flex-direction:column}
+  .pn-btn:last-child{text-align:left}
+  td code{white-space:normal}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .mo-spin,.mo-pulse,.mo-bounce,.mo-ping,.sb-dot{animation:none}
+}
+
+
+.fig{margin:16px 0;background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:10px;padding:10px;overflow-x:auto}
+.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.fig figcaption{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+.eq{background:#0a0b0d;border:1px solid var(--surface-highest);border-left:3px solid var(--lime-strong);border-radius:8px;padding:10px 14px;margin:12px 0;font-family:var(--font-mono);font-size:13.5px;color:#d9e7c8;overflow-x:auto}
+.sb-sub{padding-left:26px;font-size:12.5px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:14px;text-align:center}
+.stat-num{font-family:var(--font-mono);font-size:26px;font-weight:700;color:var(--lime)}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.05em}
+.lab-out{background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:8px;padding:10px 14px;margin-top:10px;font-family:var(--font-mono);font-size:13px;white-space:pre-wrap;word-break:break-word;color:#d9e7c8}
+#run-self-check{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:8px;padding:10px 22px;font-weight:700;font-size:15px;cursor:pointer;margin:10px 0}
+#run-self-check:hover{filter:brightness(1.1)}
+details{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:8px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:600;color:var(--text)}
+details p{margin:8px 0 2px;color:var(--text-var)}
+.tbl-wrap{overflow-x:auto;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{border:1px solid var(--surface-highest);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--surface-high);color:var(--lime)}
+
+</style>
+
+</head>
+<body>
+<div id="progress"><div id="progress-bar"></div></div>
+<header id="topbar"><button id="menu-btn" aria-label="Menu">&#9776;</button><span class="tb-title" id="tb-current">Graph Neural Networks in Action</span><span class="tb-sub">Hinglish Notes</span></header>
+<div id="scrim"></div>
+<aside id="sidebar">
+<div class="sb-top"><div class="sb-brand"><span class="sb-logo">GN</span><div><h2>Graph Neural Networks in Action</h2><small>Hinglish Notes · Manning</small></div></div>
+<div class="sb-search"><span>&#8981;</span><input id="sb-search-input" type="search" placeholder="Search — Ctrl+K" aria-label="Search"></div>
+</div>
+<nav class="sb-nav">
+<div class="sb-group"><div class="sb-group-head"><span>Shuruaat</span></div>
+<a class="sb-link" href="#home" data-nav="home" data-search="home — graph neural networks in action "><span class="sb-num">00</span> <span class="sb-title">Home — Graph Neural Networks in Action</span></a>
+<a class="sb-link" href="#front-matter" data-nav="front-matter" data-search="front matter — kitaab se pehchan title page aur copyright preface — kitaab ka maksad kaun padhe — about this book cover ki tasveer"><span class="sb-num">01</span> <span class="sb-title">Front Matter — Kitaab se pehchan</span></a>
+<a class="sb-link sb-sub" href="#front-matter" data-nav="front-matter" data-sub="fm-title" data-search="title page aur copyright front matter — kitaab se pehchan"><span class="sb-num">01.1</span> <span class="sb-title">Title page aur copyright</span></a>
+<a class="sb-link sb-sub" href="#front-matter" data-nav="front-matter" data-sub="fm-preface" data-search="preface — kitaab ka maksad front matter — kitaab se pehchan"><span class="sb-num">01.2</span> <span class="sb-title">Preface — kitaab ka maksad</span></a>
+<a class="sb-link sb-sub" href="#front-matter" data-nav="front-matter" data-sub="fm-reader" data-search="kaun padhe — about this book front matter — kitaab se pehchan"><span class="sb-num">01.3</span> <span class="sb-title">Kaun padhe — About This Book</span></a>
+<a class="sb-link sb-sub" href="#front-matter" data-nav="front-matter" data-sub="fm-cover" data-search="cover ki tasveer front matter — kitaab se pehchan"><span class="sb-num">01.4</span> <span class="sb-title">Cover ki tasveer</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Part 1 — First Steps</span></div>
+<a class="sb-link" href="#ch1" data-nav="ch1" data-search="ch 1 — discovering graph neural networks gnn kya hai graph kya hai graphs vs grids vs sequences asli duniya me gnns sahi gnn kaise chunein pehla gnn hands-on"><span class="sb-num">02</span> <span class="sb-title">Ch 1 — Discovering Graph Neural Networks</span></a>
+<a class="sb-link sb-sub" href="#ch1" data-nav="ch1" data-sub="ch1-what" data-search="gnn kya hai ch 1 — discovering graph neural networks"><span class="sb-num">02.1</span> <span class="sb-title">GNN kya hai</span></a>
+<a class="sb-link sb-sub" href="#ch1" data-nav="ch1" data-sub="ch1-graph" data-search="graph — relationships ka data structure ch 1 — discovering graph neural networks"><span class="sb-num">02.2</span> <span class="sb-title">Graph — relationships ka data structure</span></a>
+<a class="sb-link sb-sub" href="#ch1" data-nav="ch1" data-sub="ch1-vs" data-search="graphs vs grids vs sequences ch 1 — discovering graph neural networks"><span class="sb-num">02.3</span> <span class="sb-title">Graphs vs grids vs sequences</span></a>
+<a class="sb-link sb-sub" href="#ch1" data-nav="ch1" data-sub="ch1-real" data-search="asli duniya me gnns ch 1 — discovering graph neural networks"><span class="sb-num">02.4</span> <span class="sb-title">Asli duniya me GNNs</span></a>
+<a class="sb-link sb-sub" href="#ch1" data-nav="ch1" data-sub="ch1-choose" data-search="sahi gnn kaise chunein ch 1 — discovering graph neural networks"><span class="sb-num">02.5</span> <span class="sb-title">Sahi GNN kaise chunein</span></a>
+<a class="sb-link sb-sub" href="#ch1" data-nav="ch1" data-sub="ch1-first" data-search="pehla gnn hands-on ch 1 — discovering graph neural networks"><span class="sb-num">02.6</span> <span class="sb-title">Pehla GNN — hands-on</span></a>
+<a class="sb-link" href="#ch2" data-nav="ch2" data-search="ch 2 — graph embeddings embeddings kya hain shallow methods node2vec deepwalk line gnn se embeddings embeddings evaluate karna"><span class="sb-num">03</span> <span class="sb-title">Ch 2 — Graph Embeddings</span></a>
+<a class="sb-link sb-sub" href="#ch2" data-nav="ch2" data-sub="ch2-what" data-search="embeddings kya hain ch 2 — graph embeddings"><span class="sb-num">03.1</span> <span class="sb-title">Embeddings kya hain</span></a>
+<a class="sb-link sb-sub" href="#ch2" data-nav="ch2" data-sub="ch2-shallow" data-search="shallow methods node2vec deepwalk line ch 2 — graph embeddings"><span class="sb-num">03.2</span> <span class="sb-title">Shallow methods</span></a>
+<a class="sb-link sb-sub" href="#ch2" data-nav="ch2" data-sub="ch2-gnn" data-search="gnn se embeddings ch 2 — graph embeddings"><span class="sb-num">03.3</span> <span class="sb-title">GNN se embeddings</span></a>
+<a class="sb-link sb-sub" href="#ch2" data-nav="ch2" data-sub="ch2-eval" data-search="embeddings evaluate karna ch 2 — graph embeddings"><span class="sb-num">03.4</span> <span class="sb-title">Embeddings evaluate karna</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Part 2 — Graph Neural Networks</span></div>
+<a class="sb-link" href="#ch3" data-nav="ch3" data-search="ch 3 — graph convolutional networks and graphsage graph convolutions spectral vs spatial gcn layer graphsage amazon case study gcn vs graphsage"><span class="sb-num">04</span> <span class="sb-title">Ch 3 — Graph Convolutional Networks and GraphSAGE</span></a>
+<a class="sb-link sb-sub" href="#ch3" data-nav="ch3" data-sub="ch3-conv" data-search="graph convolutions kaise kaam karte hain ch 3 — graph convolutional networks and graphsage"><span class="sb-num">04.1</span> <span class="sb-title">Graph convolutions kaise kaam karte hain</span></a>
+<a class="sb-link sb-sub" href="#ch3" data-nav="ch3" data-sub="ch3-sage" data-search="graphsage inductive learning ch 3 — graph convolutional networks and graphsage"><span class="sb-num">04.2</span> <span class="sb-title">GraphSAGE — inductive learning</span></a>
+<a class="sb-link sb-sub" href="#ch3" data-nav="ch3" data-sub="ch3-amazon" data-search="case study amazon products ch 3 — graph convolutional networks and graphsage"><span class="sb-num">04.3</span> <span class="sb-title">Case study — Amazon products</span></a>
+<a class="sb-link sb-sub" href="#ch3" data-nav="ch3" data-sub="ch3-choose" data-search="gcn vs graphsage chunna ch 3 — graph convolutional networks and graphsage"><span class="sb-num">04.4</span> <span class="sb-title">GCN vs GraphSAGE — kya chunein</span></a>
+<a class="sb-link" href="#ch4" data-nav="ch4" data-search="ch 4 — graph attention networks attention kya hai yelp fraud case study gatv2 gat vs gatv2 vs gcn"><span class="sb-num">05</span> <span class="sb-title">Ch 4 — Graph Attention Networks</span></a>
+<a class="sb-link sb-sub" href="#ch4" data-nav="ch4" data-sub="ch4-attn" data-search="attention kya hai ch 4 — graph attention networks"><span class="sb-num">05.1</span> <span class="sb-title">Attention kya hai</span></a>
+<a class="sb-link sb-sub" href="#ch4" data-nav="ch4" data-sub="ch4-yelp" data-search="case study yelp fraud ch 4 — graph attention networks"><span class="sb-num">05.2</span> <span class="sb-title">Case study — Yelp fraud</span></a>
+<a class="sb-link sb-sub" href="#ch4" data-nav="ch4" data-sub="ch4-v2" data-search="gatv2 static attention fix ch 4 — graph attention networks"><span class="sb-num">05.3</span> <span class="sb-title">GATv2 — static attention fix</span></a>
+<a class="sb-link sb-sub" href="#ch4" data-nav="ch4" data-sub="ch4-compare" data-search="gat vs gatv2 vs gcn ch 4 — graph attention networks"><span class="sb-num">05.4</span> <span class="sb-title">GAT vs GATv2 vs GCN</span></a>
+<a class="sb-link" href="#ch5" data-nav="ch5" data-search="ch 5 — graph autoencoders gae kya hai variational gae vgae amazon recommendations molecules banana"><span class="sb-num">06</span> <span class="sb-title">Ch 5 — Graph Autoencoders</span></a>
+<a class="sb-link sb-sub" href="#ch5" data-nav="ch5" data-sub="ch5-gae" data-search="graph autoencoders kya hain ch 5 — graph autoencoders"><span class="sb-num">06.1</span> <span class="sb-title">Graph autoencoders kya hain</span></a>
+<a class="sb-link sb-sub" href="#ch5" data-nav="ch5" data-sub="ch5-vgae" data-search="variational gae vgae ch 5 — graph autoencoders"><span class="sb-num">06.2</span> <span class="sb-title">Variational GAEs</span></a>
+<a class="sb-link sb-sub" href="#ch5" data-nav="ch5" data-sub="ch5-amazon" data-search="case study amazon recommendations ch 5 — graph autoencoders"><span class="sb-num">06.3</span> <span class="sb-title">Case study — Amazon recommendations</span></a>
+<a class="sb-link sb-sub" href="#ch5" data-nav="ch5" data-sub="ch5-mol" data-search="molecules banana vgae ch 5 — graph autoencoders"><span class="sb-num">06.4</span> <span class="sb-title">Molecules banana</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Part 3 — Advanced Topics</span></div>
+<a class="sb-link" href="#ch6" data-nav="ch6" data-search="ch 6 — dynamic graphs spatiotemporal gnns dynamic graphs rnn lstm gru gnn plus rnn t-gcn traffic nri"><span class="sb-num">07</span> <span class="sb-title">Ch 6 — Dynamic Graphs: Spatiotemporal GNNs</span></a>
+<a class="sb-link sb-sub" href="#ch6" data-nav="ch6" data-sub="ch6-dyn" data-search="dynamic graphs kya hain ch 6 — dynamic graphs spatiotemporal gnns"><span class="sb-num">07.1</span> <span class="sb-title">Dynamic graphs kya hain</span></a>
+<a class="sb-link sb-sub" href="#ch6" data-nav="ch6" data-sub="ch6-rnn" data-search="rnn lstm gru sequences ch 6 — dynamic graphs spatiotemporal gnns"><span class="sb-num">07.2</span> <span class="sb-title">RNNs — sequences ke liye</span></a>
+<a class="sb-link sb-sub" href="#ch6" data-nav="ch6" data-sub="ch6-combo" data-search="gnn plus rnn gcrn t-gcn ch 6 — dynamic graphs spatiotemporal gnns"><span class="sb-num">07.3</span> <span class="sb-title">GNN + RNN — GCRN aur T-GCN</span></a>
+<a class="sb-link sb-sub" href="#ch6" data-nav="ch6" data-sub="ch6-traffic" data-search="case study traffic t-gcn ch 6 — dynamic graphs spatiotemporal gnns"><span class="sb-num">07.4</span> <span class="sb-title">Case study — Traffic (T-GCN)</span></a>
+<a class="sb-link sb-sub" href="#ch6" data-nav="ch6" data-sub="ch6-nri" data-search="case study nri interactions ch 6 — dynamic graphs spatiotemporal gnns"><span class="sb-num">07.5</span> <span class="sb-title">Case study — NRI interactions</span></a>
+<a class="sb-link" href="#ch7" data-nav="ch7" data-search="ch 7 — learning and inference at scale scale kyun sampling partitioning coarsening distributed training ogbn-products"><span class="sb-num">08</span> <span class="sb-title">Ch 7 — Learning and Inference at Scale</span></a>
+<a class="sb-link sb-sub" href="#ch7" data-nav="ch7" data-sub="ch7-why" data-search="scale kyun matter karta hai ch 7 — learning and inference at scale"><span class="sb-num">08.1</span> <span class="sb-title">Scale kyun matter karta hai</span></a>
+<a class="sb-link sb-sub" href="#ch7" data-nav="ch7" data-sub="ch7-sample" data-search="sampling node-wise layer-wise subgraph ch 7 — learning and inference at scale"><span class="sb-num">08.2</span> <span class="sb-title">Sampling</span></a>
+<a class="sb-link sb-sub" href="#ch7" data-nav="ch7" data-sub="ch7-part" data-search="partitioning metis ch 7 — learning and inference at scale"><span class="sb-num">08.3</span> <span class="sb-title">Partitioning</span></a>
+<a class="sb-link sb-sub" href="#ch7" data-nav="ch7" data-sub="ch7-coarse" data-search="coarsening ch 7 — learning and inference at scale"><span class="sb-num">08.4</span> <span class="sb-title">Coarsening</span></a>
+<a class="sb-link sb-sub" href="#ch7" data-nav="ch7" data-sub="ch7-dist" data-search="distributed training federated learning ch 7 — learning and inference at scale"><span class="sb-num">08.5</span> <span class="sb-title">Distributed training</span></a>
+<a class="sb-link sb-sub" href="#ch7" data-nav="ch7" data-sub="ch7-ogbn" data-search="case study ogbn-products scaling ch 7 — learning and inference at scale"><span class="sb-num">08.6</span> <span class="sb-title">Case study — ogbn-products</span></a>
+<a class="sb-link sb-sub" href="#ch7" data-nav="ch7" data-sub="ch7-together" data-search="sab kuch ek saath ch 7 — learning and inference at scale"><span class="sb-num">08.7</span> <span class="sb-title">Sab kuch ek saath</span></a>
+<a class="sb-link" href="#ch8" data-nav="ch8" data-search="ch 8 — considerations for gnn projects problem framing data model selection evaluation deployment referral hiring case study"><span class="sb-num">09</span> <span class="sb-title">Ch 8 — Considerations for GNN Projects</span></a>
+<a class="sb-link sb-sub" href="#ch8" data-nav="ch8" data-sub="ch8-frame" data-search="problem framing ch 8 — considerations for gnn projects"><span class="sb-num">09.1</span> <span class="sb-title">Problem framing</span></a>
+<a class="sb-link sb-sub" href="#ch8" data-nav="ch8" data-sub="ch8-data" data-search="data cleaning features missing data bias fairness ch 8 — considerations for gnn projects"><span class="sb-num">09.2</span> <span class="sb-title">Data</span></a>
+<a class="sb-link sb-sub" href="#ch8" data-nav="ch8" data-sub="ch8-model" data-search="model selection evaluation baselines ch 8 — considerations for gnn projects"><span class="sb-num">09.3</span> <span class="sb-title">Model selection aur evaluation</span></a>
+<a class="sb-link sb-sub" href="#ch8" data-nav="ch8" data-sub="ch8-deploy" data-search="deployment monitoring retraining ch 8 — considerations for gnn projects"><span class="sb-num">09.4</span> <span class="sb-title">Deployment aur maintenance</span></a>
+<a class="sb-link sb-sub" href="#ch8" data-nav="ch8" data-sub="ch8-referral" data-search="case study referral hiring ch 8 — considerations for gnn projects"><span class="sb-num">09.5</span> <span class="sb-title">Case study — Referral hiring</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>End Matter</span></div>
+<a class="sb-link" href="#appa" data-nav="appa" data-search="appendix a — discovering graphs graph kya hai represent karna properties algorithms networkx"><span class="sb-num">10</span> <span class="sb-title">Appendix A — Discovering Graphs</span></a>
+<a class="sb-link sb-sub" href="#appa" data-nav="appa" data-sub="appa-what" data-search="graph kya hai appendix a — discovering graphs"><span class="sb-num">10.1</span> <span class="sb-title">Graph kya hai</span></a>
+<a class="sb-link sb-sub" href="#appa" data-nav="appa" data-sub="appa-rep" data-search="graphs represent karna appendix a — discovering graphs"><span class="sb-num">10.2</span> <span class="sb-title">Graphs represent karna</span></a>
+<a class="sb-link sb-sub" href="#appa" data-nav="appa" data-sub="appa-prop" data-search="graph properties degree centrality appendix a — discovering graphs"><span class="sb-num">10.3</span> <span class="sb-title">Graph properties</span></a>
+<a class="sb-link sb-sub" href="#appa" data-nav="appa" data-sub="appa-algo" data-search="graph algorithms bfs dfs shortest paths appendix a — discovering graphs"><span class="sb-num">10.4</span> <span class="sb-title">Graph algorithms</span></a>
+<a class="sb-link sb-sub" href="#appa" data-nav="appa" data-sub="appa-nx" data-search="networkx appendix a — discovering graphs"><span class="sb-num">10.5</span> <span class="sb-title">NetworkX ke saath kaam</span></a>
+<a class="sb-link" href="#appb" data-nav="appb" data-search="appendix b — installing and configuring pytorch geometric pyg install karna"><span class="sb-num">11</span> <span class="sb-title">Appendix B — Installing PyTorch Geometric</span></a>
+<a class="sb-link sb-sub" href="#appb" data-nav="appb" data-sub="appb-install" data-search="pytorch geometric install karna appendix b — installing and configuring pytorch geometric"><span class="sb-num">11.1</span> <span class="sb-title">PyG install karna</span></a>
+<a class="sb-link" href="#further" data-nav="further" data-search="further reading aage padhne ke liye"><span class="sb-num">12</span> <span class="sb-title">Further Reading</span></a>
+<a class="sb-link" href="#refs" data-nav="refs" data-search="references hawale"><span class="sb-num">13</span> <span class="sb-title">References</span></a>
+<a class="sb-link" href="#index" data-nav="index" data-search="index index kaise use karein sample entries"><span class="sb-num">14</span> <span class="sb-title">Index</span></a>
+<a class="sb-link sb-sub" href="#index" data-nav="index" data-sub="idx-how" data-search="index kaise use karein index"><span class="sb-num">14.1</span> <span class="sb-title">Index kaise use karein</span></a>
+<a class="sb-link sb-sub" href="#index" data-nav="index" data-sub="idx-sample" data-search="sample entries index"><span class="sb-num">14.2</span> <span class="sb-title">Sample entries</span></a>
+<a class="sb-link" href="#labs" data-nav="labs" data-search="labs — khud karke dekho "><span class="sb-num">L</span> <span class="sb-title">Labs — Khud karke dekho</span></a>
+<a class="sb-link sb-sub" href="#labs" data-nav="labs" data-sub="lab-karate" data-search="lab 1 message passing karate club labs — khud karke dekho"><span class="sb-num">L1</span> <span class="sb-title">Lab 1 — Message passing</span></a>
+<a class="sb-link sb-sub" href="#labs" data-nav="labs" data-sub="lab-gcn" data-search="lab 2 pehla gcn labs — khud karke dekho"><span class="sb-num">L2</span> <span class="sb-title">Lab 2 — Pehla GCN</span></a>
+<a class="sb-link sb-sub" href="#labs" data-nav="labs" data-sub="lab-walk" data-search="lab 3 random walk node2vec labs — khud karke dekho"><span class="sb-num">L3</span> <span class="sb-title">Lab 3 — Random walk</span></a>
+<a class="sb-link sb-sub" href="#labs" data-nav="labs" data-sub="lab-embed" data-search="lab 4 embeddings compare labs — khud karke dekho"><span class="sb-num">L4</span> <span class="sb-title">Lab 4 — Embeddings compare</span></a>
+<a class="sb-link sb-sub" href="#labs" data-nav="labs" data-sub="lab-gat" data-search="lab 5 attention weights labs — khud karke dekho"><span class="sb-num">L5</span> <span class="sb-title">Lab 5 — Attention weights</span></a>
+<a class="sb-link sb-sub" href="#labs" data-nav="labs" data-sub="lab-gae" data-search="lab 6 link prediction gae labs — khud karke dekho"><span class="sb-num">L6</span> <span class="sb-title">Lab 6 — Link prediction</span></a>
+<a class="sb-link sb-sub" href="#labs" data-nav="labs" data-sub="lab-tgcn" data-search="lab 7 traffic horizon t-gcn labs — khud karke dekho"><span class="sb-num">L7</span> <span class="sb-title">Lab 7 — Traffic horizon</span></a>
+<a class="sb-link sb-sub" href="#labs" data-nav="labs" data-sub="lab-scale" data-search="lab 8 neighbourhood explosion labs — khud karke dekho"><span class="sb-num">L8</span> <span class="sb-title">Lab 8 — Neighbourhood explosion</span></a>
+<a class="sb-link" href="#faqs" data-nav="faqs" data-search="faqs — 36 sawaal-jawaab "><span class="sb-num">F</span> <span class="sb-title">FAQs — 36 sawaal-jawaab</span></a>
+<a class="sb-link" href="#discrepancies" data-nav="discrepancies" data-search="discrepancies — kitaab me mile farq "><span class="sb-num">D</span> <span class="sb-title">Discrepancies — Kitaab me mile farq</span></a>
+<a class="sb-link" href="#trust" data-nav="trust" data-search="trust check — khud verify karo "><span class="sb-num">T</span> <span class="sb-title">Trust Check — Khud verify karo</span></a>
+</div>
+
+</nav>
+<div class="sb-foot"><span><span class="sb-dot"></span>392 pages · 12h 9m</span><span>14 sections</span></div>
+</aside>
+<main id="main"><div class="wrap">
+<section class="section" id="sec-home" data-title="Home — Graph Neural Networks in Action">
+<h1>Graph Neural Networks in Action</h1>
+<p class="lead">Graphs har jagah hain — doston ke beech connections, roads, molecules, products jo log saath me khareedte hain. Ye kitaab sikhata hai ki graphs par neural networks kaise banaye jaayein, step by step, haath se code karke.</p>
+<div class="stat-grid">
+<div class="stat"><div class="stat-num">392</div><div class="stat-label">Print pages</div></div>
+<div class="stat"><div class="stat-num">12h 9m</div><div class="stat-label">Reading time (book page)</div></div>
+<div class="stat"><div class="stat-num">8</div><div class="stat-label">Chapters</div></div>
+<div class="stat"><div class="stat-num">3</div><div class="stat-label">Parts</div></div>
+<div class="stat"><div class="stat-num">14</div><div class="stat-label">Doc sections</div></div>
+<div class="stat"><div class="stat-num">78</div><div class="stat-label">Sidebar entries</div></div>
+<div class="stat"><div class="stat-num">8</div><div class="stat-label">Labs</div></div>
+<div class="stat"><div class="stat-num">36</div><div class="stat-label">FAQs</div></div>
+</div>
+<h2>Kitaab kya sikhati hai</h2>
+<ul>
+<li><strong>Part 1 — First Steps:</strong> Graph kya hai, GNN kya hai, aur embeddings — nodes ko vectors me badalna.</li>
+<li><strong>Part 2 — Graph Neural Networks:</strong> GCN, GraphSAGE, GAT aur GAEs — chaar bade model parivaar, har ek ka case study.</li>
+<li><strong>Part 3 — Advanced Topics:</strong> Dynamic graphs, scale par training, aur apne GNN project ko shuru se deploy tak le jaana.</li>
+</ul>
+<h2>Kitaab ke facts</h2>
+<ul>
+<li><strong>Publisher:</strong> Manning Publications, book page par February 2025; inside copyright ©2025 (kitaab ke andar koi month nahi diya).</li>
+<li><strong>Level:</strong> Intermediate to advanced; skill: Deep Learning. Rating: 4/5, 1 review.</li>
+<li><strong>ISBN:</strong> Copyright page par sirf ek printed ISBN hai — <strong>9781617299056</strong> — jo O'Reilly URL ka number bhi hai (match karta hai). Koi doosra/ebook ISBN print nahi hai.</li>
+<li><strong>Audiobook:</strong> Audiobook version bhi available hai.</li>
+<li><strong>Code repo:</strong> <a href="https://github.com/GraphNeuralNetworksinAction/GraphNeuralNetworksinAction">github.com/GraphNeuralNetworksinAction/GraphNeuralNetworksinAction</a> — kitaab ka code yahan hai; is SPA me repo ka code embed nahi kiya gaya, sirf link diya gaya hai.</li>
+<li><strong>Reading time:</strong> Book page 12h 9m kehta hai; reader 0% par "Approx. 12 hours left" aur 3% par "Approx. 11 hours left" kehta hai — dono values yahan dikhayi gayi hain.</li>
+</ul>
+<div class="note"><strong>Kaise padhein:</strong> Sidebar se chapter chuno ya search karo (Ctrl+K). Har section ke end me Source line hai. Labs me khud karke dekho, FAQs me 36 sawaal-jawaab hain, aur Trust Check me live counts hain.</div>
+
+</section>
+<section class="section" id="sec-front-matter" data-title="Front Matter — Kitaab se pehchan" data-page="Front matter" hidden>
+<h1>Front Matter — Kitaab se pehchan</h1>
+<p class="lead">Kitaab shuru hone se pehle — ye kis ke liye hai, kyun likhi gayi, aur cover par kya dikhaya gaya hai.</p>
+<h3 id="fm-title">01.1 Title page aur copyright</h3>
+<ul>
+<li><strong>Title:</strong> Graph Neural Networks in Action (koi subtitle nahi hai).</li>
+<li><strong>Publisher:</strong> Manning Publications Co.</li>
+<li><strong>Copyright:</strong> ©2025 by Manning Publications Co. — kitaab ke andar koi month nahi diya gaya hai. Book page par February 2025 likha hai.</li>
+<li><strong>ISBN:</strong> Copyright page par sirf ek printed ISBN hai — <strong>9781617299056</strong>. Ye O'Reilly URL ka number bhi hai, isliye match karta hai. Koi doosra ya ebook ISBN print nahi hai.</li>
+<li><strong>Pages:</strong> 392 print pages. Book page par reading time 12h 9m diya hai; reader 0% par "Approx. 12 hours left" aur 3% par "Approx. 11 hours left" kehta hai.</li>
+<li><strong>Level:</strong> Intermediate to advanced; skill: Deep Learning. Rating 4/5, 1 review.</li>
+<li><strong>Audiobook:</strong> Audiobook version bhi available hai.</li>
+<li><strong>Code repo:</strong> <a href="https://github.com/GraphNeuralNetworksinAction/GraphNeuralNetworksinAction">github.com/GraphNeuralNetworksinAction/GraphNeuralNetworksinAction</a> — kitaab ka saara code yahan hai; is SPA me repo code embed nahi kiya gaya.</li>
+<li><strong>Contents ki ek khaas baat:</strong> Contents list me Index dikhaya gaya hai, lekin reader ke TOC sidebar me Index ka entry nahi hai. Contents me Dedication, Copyright aur Title page bhi nahi dikhaye gaye — woh reader me alag sections ke roop me hain. Aur Contents me order hai References phir Further Reading, jabki reader TOC me order hai Further Reading phir References.</li>
+</ul>
+<h3 id="fm-preface">01.2 Preface — kitaab ka maksad</h3>
+<ul>
+<li>Preface me kaha gaya hai: GNNs ab sirf research topic nahi rahe — ye production systems me use ho rahe hain (recommendations, fraud detection, traffic, drug discovery).</li>
+<li>Kitaab ka approach "learn by doing" hai: har chapter me pehle concept, phir code, phir real case study.</li>
+<li>Preface ye bhi kehta hai ki GNNs ke liye deep learning ka basic knowledge helpful hai, lekin graph theory ka koi pehle se knowledge zaroori nahi — Appendix A graphs ki basics cover karta hai.</li>
+<li>Kitaab me har chapter ke end me Summary hai aur aage padhne ke liye Further Reading hai.</li>
+</ul>
+<h3 id="fm-reader">01.3 Kaun padhe — About This Book</h3>
+<ul>
+<li><strong>Kis ke liye:</strong> Data scientists, ML engineers aur developers jo graphs par kaam karna chahte hain. Intermediate to advanced level hai.</li>
+<li><strong>Kya chahiye:</strong> Python aana chahiye aur basic machine learning samajhna chahiye. PyTorch ki jaankari helpful hai, lekin kitaab PyTorch Geometric (PyG) ko Appendix B me install karna sikhati hai.</li>
+<li><strong>Kaise padhein:</strong> Chapters order me padhne ke liye banaye gaye hain — Part 1 basics, Part 2 models, Part 3 advanced topics. Lekin har chapter ka case study alag se bhi padha ja sakta hai.</li>
+<li><strong>Code:</strong> Saare examples Python me hain, PyTorch Geometric ke saath. Code repo ka link upar diya gaya hai.</li>
+</ul>
+<h3 id="fm-cover">01.4 Cover ki tasveer</h3>
+<ul>
+<li>Cover par ek graph dikhaya gaya hai — nodes aur edges ka network, jo kitaab ke subject ko dikhata hai.</li>
+<li>Manning ki "in Action" series ki pehchan: cover par ek historical figure ki tasveer hoti hai — is kitaab ke cover par bhi wahi style hai.</li>
+</ul>
+<p class="source">Source: <a href="https://learning.oreilly.com/library/view/graph-neural-networks/9781617299056/">Graph Neural Networks in Action (O'Reilly)</a></p>
+</section>
+<section class="section" id="sec-ch1" data-title="Ch 1 — Discovering Graph Neural Networks" data-page="Ch 1 — Discovering Graph Neural Networks" hidden>
+<h1>Ch 1 — Discovering Graph Neural Networks</h1>
+<p class="lead">Duniya ka data aksar table ya image nahi hota — woh connections hota hai. Ye chapter batata hai ki graph kya hai, GNN kya hai, aur pehla GNN kaise banaya jata hai.</p>
+<h3 id="ch1-what">02.1 GNN kya hai</h3>
+<ul>
+<li><strong>Graph Neural Network (GNN)</strong> ek aisa neural network hai jo graph-structured data par kaam karta hai — nodes aur unke beech ke edges par.</li>
+<li>Normal neural networks (CNN, RNN) grids aur sequences par kaam karte hain. Graphs ka koi fixed order nahi hota — har node ke alag-alag neighbours hote hain. GNN isi irregular structure ko handle karta hai.</li>
+<li>GNN ka core idea hai <strong>message passing</strong>: har node apne neighbours se information leta hai, use apne saath milata hai, aur apna representation update karta hai. Ye process kuch layers tak repeat hota hai.</li>
+<li>Message passing ke baad har node ko apne neighbourhood ka context mil jata hai — sirf apni features nahi, apne doston ki features bhi.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Message passing diagram"><rect x="0" y="0" width="400" height="180" fill="#1b1b1f"/><circle cx="200" cy="90" r="26" fill="#9ee939"/><text x="200" y="95" text-anchor="middle" font-size="13" fill="#121316">Node A</text><circle cx="90" cy="50" r="20" fill="#7bd0ff"/><text x="90" y="55" text-anchor="middle" font-size="11" fill="#121316">B</text><circle cx="90" cy="135" r="20" fill="#7bd0ff"/><text x="90" y="140" text-anchor="middle" font-size="11" fill="#121316">C</text><circle cx="310" cy="50" r="20" fill="#7bd0ff"/><text x="310" y="55" text-anchor="middle" font-size="11" fill="#121316">D</text><circle cx="310" cy="135" r="20" fill="#7bd0ff"/><text x="310" y="140" text-anchor="middle" font-size="11" fill="#121316">E</text><line x1="110" y1="60" x2="175" y2="80" stroke="#e3e2e6" stroke-width="2"/><line x1="110" y1="125" x2="175" y2="100" stroke="#e3e2e6" stroke-width="2"/><line x1="290" y1="60" x2="225" y2="80" stroke="#e3e2e6" stroke-width="2"/><line x1="290" y1="125" x2="225" y2="100" stroke="#e3e2e6" stroke-width="2"/><text x="200" y="170" text-anchor="middle" font-size="12" fill="#e3e2e6">Neighbours B, C, D, E apne messages Node A ko bhejte hain</text></svg><figcaption>Figure — Message passing: har node apne neighbours se information lekar apna representation update karta hai.</figcaption></figure>
+<h3 id="ch1-graph">02.2 Graph — relationships ka data structure</h3>
+<ul>
+<li><strong>Graph</strong> do cheezon se banta hai: <strong>nodes</strong> (entities — log, products, papers) aur <strong>edges</strong> (unke beech ke relationships — dosti, khareed, citation).</li>
+<li>Nodes aur edges ke <strong>features</strong> bhi ho sakte hain — jaise ek user node ki age, ya ek edge ka weight (kitna strong connection hai).</li>
+<li>Graphs alag-alag tarah ke hote hain (Table 1.1 dekho) — directed (edge ki direction hoti hai), undirected, weighted, aur heterogeneous (alag-alag tarah ke nodes/edges).</li>
+<li><strong>Adjacency matrix</strong> graph ko represent karne ka ek tareeka hai: matrix ki entry (i, j) batati hai ki node i aur node j ke beech edge hai ya nahi. Appendix A me is par detail hai.</li>
+</ul>
+<div class="tbl-wrap"><table><caption>Table 1.1 — Types of graphs (kitaab ke hisaab se)</caption><thead><tr><th>Graph type</th><th>Kya hota hai</th><th>Example</th></tr></thead><tbody>
+<tr><td>Undirected</td><td>Edge ki koi direction nahi</td><td>Social network ki dosti</td></tr>
+<tr><td>Directed</td><td>Edge ki direction hoti hai</td><td>Citations (paper A, paper B ko cite karta hai)</td></tr>
+<tr><td>Weighted</td><td>Har edge ka ek weight hota hai</td><td>Road network (distance)</td></tr>
+<tr><td>Heterogeneous</td><td>Alag-alag tarah ke nodes aur edges</td><td>Recommender system (users + products)</td></tr>
+<tr><td>Homogeneous</td><td>Sab nodes ek hi tarah ke</td><td>Karate Club (sirf members)</td></tr>
+</tbody></table></div>
+<h3 id="ch1-vs">02.3 Graphs vs grids vs sequences</h3>
+<ul>
+<li><strong>Grids (images):</strong> CNN kaam karta hai kyunki har pixel ke fixed neighbours hote hain (upar-neeche, left-right). Order fixed hai.</li>
+<li><strong>Sequences (text, time series):</strong> RNN/Transformer kaam karte hain kyunki order fixed hai — pehle kya aaya, phir kya.</li>
+<li><strong>Graphs:</strong> Na fixed order hai, na fixed neighbours. Ek node ke 2 neighbours ho sakte hain, doosre ke 200. Isi liye CNN/RNN yahan seedha nahi lagte — GNN chahiye.</li>
+<li>GNN ka ek aur faayda: <strong>permutation invariance</strong> — neighbours ka order badalne se output nahi badalta. Aggregation (mean/sum/max) order-independent hota hai.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three ML tasks on graphs"><rect x="0" y="0" width="400" height="150" fill="#1b1b1f"/><text x="66" y="20" text-anchor="middle" font-size="12" fill="#9ee939">Node task</text><circle cx="66" cy="60" r="14" fill="#9ee939"/><circle cx="40" cy="95" r="10" fill="#7bd0ff"/><circle cx="95" cy="95" r="10" fill="#7bd0ff"/><line x1="60" y1="73" x2="48" y2="86" stroke="#e3e2e6" stroke-width="2"/><line x1="72" y1="73" x2="88" y2="86" stroke="#e3e2e6" stroke-width="2"/><text x="66" y="135" text-anchor="middle" font-size="11" fill="#e3e2e6">Node classify karo</text><text x="200" y="20" text-anchor="middle" font-size="12" fill="#9ee939">Link task</text><circle cx="180" cy="70" r="12" fill="#7bd0ff"/><circle cx="225" cy="70" r="12" fill="#7bd0ff"/><line x1="192" y1="70" x2="213" y2="70" stroke="#9ee939" stroke-width="3" stroke-dasharray="5,4"/><text x="200" y="135" text-anchor="middle" font-size="11" fill="#e3e2e6">Link hoga ya nahi?</text><text x="333" y="20" text-anchor="middle" font-size="12" fill="#9ee939">Graph task</text><circle cx="333" cy="70" r="30" fill="none" stroke="#9ee939" stroke-width="2"/><circle cx="322" cy="62" r="7" fill="#7bd0ff"/><circle cx="345" cy="62" r="7" fill="#7bd0ff"/><circle cx="333" cy="82" r="7" fill="#7bd0ff"/><text x="333" y="135" text-anchor="middle" font-size="11" fill="#e3e2e6">Poora graph classify karo</text></svg><figcaption>Figure — Graphs par teen tarah ke tasks: node-level, link-level aur graph-level.</figcaption></figure>
+<h3 id="ch1-real">02.4 Asli duniya me GNNs</h3>
+<ul>
+<li><strong>Recommendation systems:</strong> PinSage — ek bade platform par 400M monthly users, 18B pins, 1B+ boards. PinSage GCN ko scale karke recommendations deta hai.</li>
+<li><strong>Fraud detection:</strong> Transactions ka graph banao — fraud wale nodes apne neighbours se alag pattern dikhate hain (Ch 4 me detail).</li>
+<li><strong>Drug discovery:</strong> Molecules graphs hote hain (atoms = nodes, bonds = edges). GNN naye molecules generate kar sakta hai (Ch 5 me detail).</li>
+<li><strong>Traffic prediction:</strong> Sensors ka graph — har sensor apne paas wale sensors se connected (Ch 6 me detail).</li>
+<li><strong>Social networks:</strong> Communities detect karna, naye dost suggest karna.</li>
+</ul>
+<h3 id="ch1-choose">02.5 Sahi GNN kaise chunein</h3>
+<ul>
+<li><strong>Node classification</strong> karni hai (jaise paper ka topic batana)? GCN ya GraphSAGE achha start hai.</li>
+<li><strong>Kuch neighbours zyada important</strong> hain (jaise fraud me)? GAT — attention se important neighbours ko zyada weight do.</li>
+<li><strong>Naye nodes</strong> aate rehte hain (inductive setting)? GraphSAGE — woh naye nodes ke liye bhi embeddings bana sakta hai, bina poora model dobara train kiye.</li>
+<li><strong>Links predict</strong> karne hain (recommendations)? GAE/VGAE — encoder-decoder wala approach.</li>
+<li><strong>Time ke saath graph badalta</strong> hai? Spatiotemporal GNNs — GNN + RNN (Ch 6).</li>
+</ul>
+<h3 id="ch1-first">02.6 Pehla GNN — hands-on</h3>
+<ul>
+<li><strong>Karate Club dataset:</strong> Ek karate club ke 34 members (nodes), 78 dosti ke edges, 2 communities. Ye GNN ka "hello world" hai.</li>
+<li><strong>Dataset benchmarks:</strong> Cora — 2,708 nodes, 5,429 edges, 7 classes, 1,433 features. PubMed — 19,717 nodes, 44,338 edges, 3 classes, 500 features. Ye citation networks hain — papers nodes hain, citations edges hain.</li>
+<li><strong>Pehla GCN run:</strong> 2-layer GCN, 200 epochs, Adam optimizer (learning rate 0.01, weight decay 5e-4). Architecture: GCNConv 4→16, ReLU, dropout, GCNConv 16→2. Test accuracy <strong>~83%</strong>.</li>
+<li><strong>Training curves:</strong> Notes me Fig 1.15 aur Fig 1.16 ke order me farq mila — in-text description ke hisaab se Fig 1.15 accuracy by epoch dikhata hai aur Fig 1.16 accuracy vs loss, lekin figures ka order ulta lagta hai. Dono values Discrepancies section me dikhayi gayi hain.</li>
+<li><strong>PinSage architecture:</strong> Neeche simplified diagram — random walks se neighbours sample karo, phir GCN layers se embeddings banao, phir recommendations do.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PinSage simplified architecture"><rect x="0" y="0" width="400" height="140" fill="#1b1b1f"/><rect x="15" y="45" width="85" height="50" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="57" y="65" text-anchor="middle" font-size="11" fill="#e3e2e6">Random walks</text><text x="57" y="82" text-anchor="middle" font-size="11" fill="#e3e2e6">neighbours sample</text><rect x="155" y="45" width="85" height="50" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="197" y="65" text-anchor="middle" font-size="11" fill="#e3e2e6">GCN layers</text><text x="197" y="82" text-anchor="middle" font-size="11" fill="#e3e2e6">embeddings</text><rect x="295" y="45" width="90" height="50" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="340" y="65" text-anchor="middle" font-size="11" fill="#e3e2e6">Recommendations</text><text x="340" y="82" text-anchor="middle" font-size="11" fill="#e3e2e6">similar pins</text><line x1="100" y1="70" x2="155" y2="70" stroke="#e3e2e6" stroke-width="2"/><line x1="240" y1="70" x2="295" y2="70" stroke="#e3e2e6" stroke-width="2"/><text x="200" y="125" text-anchor="middle" font-size="12" fill="#e3e2e6">PinSage — 400M users, 18B pins, 1B+ boards par scale</text></svg><figcaption>Figure — PinSage (simplified): random walks → GCN embeddings → recommendations.</figcaption></figure>
+<div class="note"><strong>Yaad rakhne wali baat:</strong> GNN ka kaam hai neighbourhood ki information ko node ke representation me laana. Aggregation order-independent hona chahiye — isiliye mean, sum ya max use hota hai.</div>
+<p class="source">Source: <a href="https://learning.oreilly.com/library/view/graph-neural-networks/9781617299056/">Graph Neural Networks in Action (O'Reilly)</a></p>
+</section>
+<section class="section" id="sec-ch2" data-title="Ch 2 — Graph Embeddings" data-page="Ch 2 — Graph Embeddings" hidden>
+<h1>Ch 2 — Graph Embeddings</h1>
+<p class="lead">Nodes ko numbers me badlo — taaki machine learning un par chal sake. Embeddings woh vectors hain jinme graph ki structure chhupi hoti hai.</p>
+<h3 id="ch2-what">03.1 Embeddings kya hain</h3>
+<ul>
+<li><strong>Embedding</strong> ek node ka dense vector representation hai (jaise 16 ya 128 numbers). Paas wale nodes ke vectors paas hote hain — structure preserve hoti hai.</li>
+<li>Ek baar embeddings mil jaayein, to un par normal ML chal sakta hai — classification, clustering, visualization.</li>
+<li><strong>Political Books dataset:</strong> 105 nodes (books), 441 edges (co-purchases — logon ne saath me khareeda), 3 classes (political leaning). Ye chapter ka running example hai.</li>
+<li>Embeddings ka use: nodes ko 2-D me plot karke dekho (t-SNE se) — alag-alag classes alag clusters me dikhte hain.</li>
+</ul>
+<h3 id="ch2-shallow">03.2 Shallow methods</h3>
+<ul>
+<li><strong>Shallow embedding methods</strong> har node ke liye ek alag vector seekhte hain — node ki features use nahi karte, sirf graph structure dekhte hain.</li>
+<li><strong>Random walks:</strong> Graph par random walk karo — jaise sentences me words aate hain, waise hi walk me nodes aate hain. Phir word2vec jaisi technique se embeddings seekho. Yehi DeepWalk aur Node2Vec ka idea hai.</li>
+<li><strong>Node2Vec:</strong> Walk ko bias kiya jata hai do parameters se — <strong>p</strong> (return parameter — wapas jaane ki sambhavna) aur <strong>q</strong> (in-out parameter — door jaane vs paas rehne ki sambhavna). p = 1, q = 1 matlab unbiased walk.</li>
+<li><strong>LINE:</strong> First-order proximity (direct neighbours) aur second-order proximity (shared neighbours) dono ko preserve karta hai.</li>
+<li><strong>Kitaab ke Node2Vec run ke settings:</strong> Walk length 80, 10 walks per node, p = 1, q = 1, embedding dimension 16, context size 10.</li>
+<li><strong>Shallow methods ki kami:</strong> Ye <strong>transductive</strong> hote hain — naye node aaye to uska embedding nahi bana sakte, poora dobara train karna padta hai. Aur node features use nahi karte.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Node2Vec random walk bias"><rect x="0" y="0" width="400" height="160" fill="#1b1b1f"/><text x="200" y="18" text-anchor="middle" font-size="12" fill="#e3e2e6">Walk abhi node X par hai, pehle node Y se aaya tha</text><circle cx="200" cy="70" r="18" fill="#9ee939"/><text x="200" y="75" text-anchor="middle" font-size="12" fill="#121316">X</text><circle cx="110" cy="70" r="16" fill="#7bd0ff"/><text x="110" y="75" text-anchor="middle" font-size="11" fill="#121316">Y</text><circle cx="290" cy="45" r="16" fill="#7bd0ff"/><text x="290" y="50" text-anchor="middle" font-size="11" fill="#121316">A</text><circle cx="290" cy="100" r="16" fill="#7bd0ff"/><text x="290" y="105" text-anchor="middle" font-size="11" fill="#121316">B</text><line x1="126" y1="70" x2="182" y2="70" stroke="#e3e2e6" stroke-width="2"/><line x1="218" y1="62" x2="274" y2="50" stroke="#e3e2e6" stroke-width="2"/><line x1="218" y1="78" x2="274" y2="95" stroke="#e3e2e6" stroke-width="2"/><text x="110" y="135" text-anchor="middle" font-size="11" fill="#e3e2e6">Y wapas: weight 1/p</text><text x="290" y="135" text-anchor="middle" font-size="11" fill="#e3e2e6">A, B door: weight 1/q</text><text x="200" y="152" text-anchor="middle" font-size="11" fill="#e3e2e6">p=1, q=1 → unbiased walk</text></svg><figcaption>Figure — Node2Vec walk bias: p wapas jaane ko control karta hai, q door jaane ko.</figcaption></figure>
+<h3 id="ch2-gnn">03.3 GNN se embeddings</h3>
+<ul>
+<li>GNN embeddings <strong>features + structure dono</strong> use karte hain. Isliye ye shallow methods se behtar hote hain — aur <strong>inductive</strong> hote hain (naye nodes par bhi kaam karte hain).</li>
+<li>Chapter me ek 2-layer GCN train kiya gaya Political Books par — embeddings ko t-SNE se 2-D me plot kiya gaya to 3 classes ke alag clusters dikhe.</li>
+<li><strong>Direct 2-D GNN:</strong> Agar GNN ko seedha 2-D output dene ko kaho (bina t-SNE ke), to clusters utne saaf nahi bante — t-SNE wala version behtar dikhta hai. Notes me Listing 2.3 ka title "without t-SNE" kehta hai, jabki text t-SNE comparison describe karta hai — ye farq Discrepancies me diya gaya hai.</li>
+<li>Embeddings ka ek aur use: <strong>link prediction</strong> — do nodes ke embeddings ka dot product batata hai ki unke beech edge hone ki kitni sambhavna hai.</li>
+</ul>
+<h3 id="ch2-eval">03.4 Embeddings evaluate karna</h3>
+<ul>
+<li>Embeddings achhe hain ya nahi — ye <strong>downstream task</strong> se pata chalta hai: embeddings par classifier train karo aur accuracy dekho.</li>
+<li>Political Books par results (Table 2.2):</li>
+</ul>
+<div class="tbl-wrap"><table><caption>Table 2.2 — Embedding + classifier combinations (Political Books)</caption><thead><tr><th>Method</th><th>Accuracy</th></tr></thead><tbody>
+<tr><td>GNN end-to-end</td><td><strong>88.99%</strong></td></tr>
+<tr><td>Node2Vec + random forest</td><td>77.97%</td></tr>
+<tr><td>Node2Vec + logistic regression</td><td>71.43%</td></tr>
+<tr><td>Direct 2-D GNN (bina t-SNE)</td><td>64.71%</td></tr>
+</tbody></table></div>
+<ul>
+<li>GNN end-to-end sabse aage (88.99%) — kyunki woh embeddings aur classification ek saath seekhta hai.</li>
+<li>Table 2.2 ki values text se match karti hain (GNN 88.99%, Node2Vec+RF 77.97%) — yahan koi numeric farq nahi hai; farq sirf listing titles me hai (upar dekho).</li>
+<li>Ek aur baat: Listing 2.7 aur Listing 2.8 ka title ek jaisa hai — "Preprocessing: constructing training data" — lekin 2.7 random forest ke liye data banata hai aur 2.8 logistic regression ke liye.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Accuracy comparison bar chart"><rect x="0" y="0" width="400" height="170" fill="#1b1b1f"/><text x="200" y="18" text-anchor="middle" font-size="12" fill="#e3e2e6">Political Books — accuracy (%)</text><rect x="60" y="35" width="280" height="18" fill="#9ee939"/><text x="345" y="48" font-size="11" fill="#e3e2e6">88.99</text><text x="55" y="48" text-anchor="end" font-size="11" fill="#e3e2e6">GNN</text><rect x="60" y="60" width="245" height="18" fill="#7bd0ff"/><text x="310" y="73" font-size="11" fill="#e3e2e6">77.97</text><text x="55" y="73" text-anchor="end" font-size="11" fill="#e3e2e6">N2V+RF</text><rect x="60" y="85" width="225" height="18" fill="#7bd0ff"/><text x="290" y="98" font-size="11" fill="#e3e2e6">71.43</text><text x="55" y="98" text-anchor="end" font-size="11" fill="#e3e2e6">N2V+LR</text><rect x="60" y="110" width="204" height="18" fill="#7bd0ff"/><text x="269" y="123" font-size="11" fill="#e3e2e6">64.71</text><text x="55" y="123" text-anchor="end" font-size="11" fill="#e3e2e6">2-D GNN</text><text x="200" y="155" text-anchor="middle" font-size="11" fill="#e3e2e6">GNN end-to-end sabse behtar — features + structure dono use karta hai</text></svg><figcaption>Figure — Classifier comparison: GNN 88.99% vs Node2Vec combinations vs direct 2-D GNN 64.71%.</figcaption></figure>
+<div class="tbl-wrap"><table><caption>Table — Shallow vs GNN embeddings</caption><thead><tr><th>Baati</th><th>Shallow (Node2Vec etc.)</th><th>GNN embeddings</th></tr></thead><tbody>
+<tr><td>Node features</td><td>Use nahi karte</td><td>Use karte hain</td></tr>
+<tr><td>Naye nodes</td><td>Nahi (transductive)</td><td>Haan (inductive)</td></tr>
+<tr><td>Training</td><td>Embeddings alag se seekho</td><td>Task ke saath end-to-end</td></tr>
+<tr><td>Accuracy (Political Books)</td><td>77.97% (best shallow combo)</td><td>88.99%</td></tr>
+</tbody></table></div>
+<div class="note"><strong>Yaad rakhne wali baat:</strong> Embeddings ka matlab hai — graph ki structure ko vectors me daalna. Shallow methods sirf structure dekhte hain; GNN features bhi dekhta hai, isliye behtar karta hai.</div>
+<p class="source">Source: <a href="https://learning.oreilly.com/library/view/graph-neural-networks/9781617299056/">Graph Neural Networks in Action (O'Reilly)</a></p>
+</section>
+<section class="section" id="sec-ch3" data-title="Ch 3 — Graph Convolutional Networks and GraphSAGE" data-page="Ch 3 — Graph Convolutional Networks and GraphSAGE" hidden>
+<h1>Ch 3 — Graph Convolutional Networks and GraphSAGE</h1>
+<p class="lead">Ye chapter GNNs ke do sabse important models ko kholta hai — GCN aur GraphSAGE — aur Amazon products par dono ko aazma kar dikhata hai.</p>
+<h3 id="ch3-conv">04.1 Graph convolutions kaise kaam karte hain</h3>
+<ul>
+<li><strong>Convolution ka idea:</strong> Images me convolution ek pixel ke neighbours ka weighted sum leta hai. Graphs me bhi wahi idea hai — har node apne neighbours ka weighted sum lekar apna naya representation banata hai.</li>
+<li><strong>Spectral vs spatial:</strong> Spectral approach graph ko frequency domain me dekhta hai (graph Laplacian ke eigenvectors use karke). Spatial approach seedha neighbourhood me kaam karta hai — message passing. Kitaab §3.1 me GCN ko spatial tareeke se present karta hai, lekin chapter ke Summary me GCNs ko "spectral" aur GraphSAGE ko "spatial" kaha gaya hai — ye farq Discrepancies me diya gaya hai.</li>
+<li><strong>GCN layer ka formula:</strong> Har layer me — neighbours ke features ko normalize karke aggregate karo, phir ek weight matrix se transform karo, phir activation (ReLU) lagao. Normalization isliye zaroori hai taaki zyada degree wale nodes dominate na karein.</li>
+<li><strong>GCN ki kamzori:</strong> GCN <strong>transductive</strong> hai — poora graph training me chahiye, aur naye nodes ke liye dobara train karna padta hai. Yehi kami GraphSAGE door karta hai.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GCN layer"><rect x="0" y="0" width="400" height="150" fill="#1b1b1f"/><rect x="20" y="50" width="80" height="50" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="60" y="70" text-anchor="middle" font-size="11" fill="#e3e2e6">Node features</text><text x="60" y="86" text-anchor="middle" font-size="11" fill="#e3e2e6">X</text><rect x="160" y="50" width="80" height="50" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="200" y="70" text-anchor="middle" font-size="11" fill="#e3e2e6">Aggregate</text><text x="200" y="86" text-anchor="middle" font-size="11" fill="#e3e2e6">(neighbours)</text><rect x="300" y="50" width="80" height="50" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="340" y="70" text-anchor="middle" font-size="11" fill="#e3e2e6">Transform</text><text x="340" y="86" text-anchor="middle" font-size="11" fill="#e3e2e6">W · ReLU</text><line x1="100" y1="75" x2="160" y2="75" stroke="#e3e2e6" stroke-width="2"/><line x1="240" y1="75" x2="300" y2="75" stroke="#e3e2e6" stroke-width="2"/><text x="200" y="130" text-anchor="middle" font-size="12" fill="#e3e2e6">GCN layer: aggregate → transform → activate</text></svg><figcaption>Figure — Ek GCN layer: neighbours aggregate karo, weight matrix se transform karo, ReLU lagao.</figcaption></figure>
+<h3 id="ch3-sage">04.2 GraphSAGE — inductive learning</h3>
+<ul>
+<li><strong>GraphSAGE</strong> ka idea: har node ke liye neighbours ko <strong>sample</strong> karo (sab ko nahi, kuch ko), phir unhe <strong>aggregate</strong> karo, phir node ke apne features ke saath <strong>concatenate</strong> karo.</li>
+<li><strong>Aggregators:</strong> Mean aggregator (neighbours ka mean), LSTM aggregator (neighbours ko sequence ki tarah), aur pooling aggregator (har neighbour ko transform karke max pooling). Kitaab ke experiments me <strong>mean aggregator</strong> use hua.</li>
+<li><strong>Inductive:</strong> GraphSAGE aggregation functions seekhta hai, node embeddings nahi. Isliye naye nodes aayein to unke liye bhi embeddings bana sakta hai — bina dobara training ke.</li>
+<li><strong>Sampling:</strong> Fixed number of neighbours sample karne se bade graphs par bhi training possible hoti hai — ye Ch 7 ke scale wale ideas ki neev hai.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GraphSAGE sampling and aggregation"><rect x="0" y="0" width="400" height="160" fill="#1b1b1f"/><circle cx="200" cy="80" r="22" fill="#9ee939"/><text x="200" y="85" text-anchor="middle" font-size="12" fill="#121316">Target</text><circle cx="110" cy="45" r="15" fill="#7bd0ff"/><circle cx="110" cy="115" r="15" fill="#7bd0ff"/><circle cx="290" cy="45" r="15" fill="#7bd0ff"/><circle cx="290" cy="115" r="15" fill="#7bd0ff"/><circle cx="60" cy="80" r="11" fill="#343538" stroke="#e3e2e6"/><circle cx="340" cy="80" r="11" fill="#343538" stroke="#e3e2e6"/><line x1="125" y1="52" x2="180" y2="68" stroke="#e3e2e6" stroke-width="2"/><line x1="125" y1="108" x2="180" y2="92" stroke="#e3e2e6" stroke-width="2"/><line x1="275" y1="52" x2="220" y2="68" stroke="#e3e2e6" stroke-width="2"/><line x1="275" y1="108" x2="220" y2="92" stroke="#e3e2e6" stroke-width="2"/><text x="200" y="148" text-anchor="middle" font-size="11" fill="#e3e2e6">Sample kiye gaye neighbours (neela) aggregate hote hain; baaki (grey) skip</text></svg><figcaption>Figure — GraphSAGE: fixed neighbours sample karo, aggregate karo, khud ke features se jodo.</figcaption></figure>
+<h3 id="ch3-amazon">04.3 Case study — Amazon products</h3>
+<ul>
+<li><strong>Dataset:</strong> Amazon ogbn-products ka subset — experiment me <strong>13,752 nodes, 245,778 edges, 47 classes, 100 features</strong> use hue. (Section §3.3.1 me poora subset 2,449,029 nodes / 61,859,140 edges bataya gaya hai — experiment uska chhota hissa use karta hai.)</li>
+<li><strong>Task:</strong> Node classification — har product ki category (47 classes me se) predict karni hai.</li>
+<li><strong>GCN setup:</strong> 2 layers, 16 hidden units, 100 epochs, learning rate 0.01. Architecture: GCNConv 100→16→47, dropout 0.5.</li>
+<li><strong>GCN results (Table 3.2):</strong> F1 score <strong>0.781</strong>. Log loss ki value ko lekar farq hai — Table 3.2 me <strong>1.25</strong> aur Table 3.6 me <strong>1.42</strong> di gayi hai, F1 dono jagah 0.781 hi hai. Dono values Discrepancies me dikhayi gayi hain.</li>
+<li><strong>GraphSAGE results (Table 3.7):</strong> Model 2 (mean aggregator) ka F1 <strong>0.8876</strong> aur log loss 0.42. Lekin text me Model 2 ka F1 <strong>0.8828</strong> aur Model 3 ka log loss <strong>0.5764</strong> likha hai — table se alag. Dono values Discrepancies me hain.</li>
+<li><strong>Table 3.10 ki gadbad:</strong> Table 3.10 ka title "GCN formula" kehta hai, lekin uska content GraphSAGE ka hai.</li>
+</ul>
+<div class="tbl-wrap"><table><caption>Table 3.2 — GCN results (Amazon subset)</caption><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody>
+<tr><td>F1 score</td><td>0.781</td></tr>
+<tr><td>Log loss (Table 3.2)</td><td>1.25</td></tr>
+<tr><td>Log loss (Table 3.6)</td><td>1.42</td></tr>
+</tbody></table></div>
+<div class="tbl-wrap"><table><caption>Table 3.7 — GraphSAGE variants</caption><thead><tr><th>Model</th><th>F1 score</th><th>Log loss</th></tr></thead><tbody>
+<tr><td>Model 2 (mean aggregator)</td><td>0.8876 (text: 0.8828)</td><td>0.42</td></tr>
+<tr><td>Model 3</td><td>—</td><td>0.574 (text: 0.5764)</td></tr>
+</tbody></table></div>
+<figure class="fig"><svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GCN vs GraphSAGE F1 comparison"><rect x="0" y="0" width="400" height="150" fill="#1b1b1f"/><text x="200" y="18" text-anchor="middle" font-size="12" fill="#e3e2e6">Amazon products — F1 score</text><rect x="80" y="40" width="220" height="24" fill="#7bd0ff"/><text x="305" y="56" font-size="12" fill="#e3e2e6">GCN 0.781</text><rect x="80" y="75" width="250" height="24" fill="#9ee939"/><text x="335" y="91" font-size="12" fill="#e3e2e6">GraphSAGE 0.8876</text><text x="200" y="130" text-anchor="middle" font-size="11" fill="#e3e2e6">GraphSAGE (mean aggregator) GCN se behtar — inductive + sampling ka faayda</text></svg><figcaption>Figure — GCN vs GraphSAGE: F1 0.781 vs 0.8876 (Amazon products subset).</figcaption></figure>
+<h3 id="ch3-choose">04.4 GCN vs GraphSAGE — kya chunein</h3>
+<ul>
+<li><strong>Chhota, fixed graph</strong> hai aur saare nodes pehle se pata hain? GCN simple aur kaafi hai.</li>
+<li><strong>Naye nodes aate rehte hain</strong> ya graph bada hai? GraphSAGE — inductive hai aur sampling se scale karta hai.</li>
+<li><strong>Accuracy:</strong> Is case study me GraphSAGE ka F1 (0.8876) GCN (0.781) se behtar raha.</li>
+<li><strong>Cost:</strong> GraphSAGE me sampling ki wajah se training control me rehti hai, lekin aggregator ka chunav (mean/LSTM/pool) experiment se karna padta hai.</li>
+</ul>
+<div class="note"><strong>Yaad rakhne wali baat:</strong> GCN poora graph dekhta hai (transductive), GraphSAGE neighbours sample karke seekhta hai (inductive). Sampling hi woh idea hai jo bade graphs ko possible banata hai.</div>
+<p class="source">Source: <a href="https://learning.oreilly.com/library/view/graph-neural-networks/9781617299056/">Graph Neural Networks in Action (O'Reilly)</a></p>
+</section>
+<section class="section" id="sec-ch4" data-title="Ch 4 — Graph Attention Networks" data-page="Ch 4 — Graph Attention Networks" hidden>
+<h1>Ch 4 — Graph Attention Networks</h1>
+<p class="lead">Sab neighbours barabar nahi hote. Attention woh mechanism hai jo har neighbour ko uski importance ke hisaab se weight deta hai — aur fraud detection jaise kaam me yehi farq banata hai.</p>
+<h3 id="ch4-attn">05.1 Attention kya hai</h3>
+<ul>
+<li><strong>Attention:</strong> Har neighbour ko ek weight do — important neighbour ki awaaz zyada, bekar neighbour ki kam. Weights model khud seekhta hai.</li>
+<li><strong>GAT layer:</strong> Pehle har node ko transform karo (weight matrix W), phir har pair (node, neighbour) ke liye ek attention score compute karo (LeakyReLU ke saath), phir softmax se normalize karo, phir weighted sum se naya representation banao.</li>
+<li><strong>Multi-head attention:</strong> Ek hi layer me kai attention heads chalao (jaise 8 heads) — har head alag tarah ki importance dekh sakta hai. Kitaab ke Yelp experiment me <strong>8 heads, 8 hidden units, dropout 0.6</strong> use hue.</li>
+<li><strong>GAT vs GCN:</strong> GCN har neighbour ko barabar (degree se normalize karke) treat karta hai. GAT seekhta hai ki kaun important hai — isliye noisy graphs par behtar karta hai.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Single-head GAT layer"><rect x="0" y="0" width="400" height="170" fill="#1b1b1f"/><circle cx="200" cy="80" r="22" fill="#9ee939"/><text x="200" y="85" text-anchor="middle" font-size="12" fill="#121316">Target</text><circle cx="95" cy="45" r="16" fill="#7bd0ff"/><text x="95" y="50" text-anchor="middle" font-size="11" fill="#121316">N1</text><circle cx="95" cy="120" r="16" fill="#7bd0ff"/><text x="95" y="125" text-anchor="middle" font-size="11" fill="#121316">N2</text><circle cx="305" cy="80" r="16" fill="#7bd0ff"/><text x="305" y="85" text-anchor="middle" font-size="11" fill="#121316">N3</text><line x1="111" y1="52" x2="180" y2="68" stroke="#9ee939" stroke-width="4"/><line x1="111" y1="113" x2="180" y2="92" stroke="#9ee939" stroke-width="1.5"/><line x1="289" y1="80" x2="222" y2="80" stroke="#9ee939" stroke-width="2.5"/><text x="95" y="160" text-anchor="middle" font-size="11" fill="#e3e2e6">N1: 0.55</text><text x="200" y="160" text-anchor="middle" font-size="11" fill="#e3e2e6">N2: 0.15</text><text x="305" y="160" text-anchor="middle" font-size="11" fill="#e3e2e6">N3: 0.30</text><text x="200" y="20" text-anchor="middle" font-size="12" fill="#e3e2e6">Line ki motai = attention weight (example values)</text></svg><figcaption>Figure — Single-head GAT layer: har neighbour ka weight alag hota hai, model use seekhta hai.</figcaption></figure>
+<h3 id="ch4-yelp">05.2 Case study — Yelp fraud</h3>
+<ul>
+<li><strong>YelpChi dataset:</strong> <strong>45,954 nodes</strong> (reviews), <strong>32 features</strong> — 15 review features, 9 reviewer features, 8 business features. Fraud reviews <strong>~14.5% (6,677)</strong>.</li>
+<li><strong>Edges ka farq:</strong> §4.2 ke text aur Table 4.3 me edges <strong>3,892,933</strong> diye gaye hain, lekin Table 4.1 me <strong>3,846,979</strong> diye gaye hain. Largest connected component ke edges bhi do jagah alag hain — Table 4.5 me <strong>3,892,810</strong> aur Table 4.4 me <strong>"38,92810"</strong> chhapa hai (lagta hai comma galat jagah pada hai). Dono values Discrepancies me hain.</li>
+<li><strong>Features:</strong> §4.2.4 me Fig 4.3 sirf 15 review features me se 2 dikhata hai, jabki total 32 features hain.</li>
+<li><strong>GCN baseline:</strong> AUC <strong>75.90%</strong> (Table 4.6). Lekin text me logistic-regression baseline ka AUC <strong>76.12%</strong> likha hai, jabki Table 4.6 me wahi value <strong>75.90%</strong> hai. Dono values Discrepancies me hain.</li>
+<li><strong>GAT results:</strong> AUC <strong>95.10%</strong>, F1 <strong>0.809</strong>. GAT ko <strong>1,000 epochs</strong> train kiya gaya, jabki GCN ko sirf 100 epochs.</li>
+<li><strong>SMOTE:</strong> Class imbalance handle karne ke liye SMOTE try kiya gaya, lekin GAT par usse koi improvement nahi mila.</li>
+</ul>
+<div class="tbl-wrap"><table><caption>Table 4.1 — YelpChi dataset stats</caption><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody>
+<tr><td>Nodes (reviews)</td><td>45,954</td></tr>
+<tr><td>Features</td><td>32 (15 review + 9 reviewer + 8 business)</td></tr>
+<tr><td>Fraud reviews</td><td>~14.5% (6,677)</td></tr>
+<tr><td>Edges (§4.2 text, Table 4.3)</td><td>3,892,933</td></tr>
+<tr><td>Edges (Table 4.1)</td><td>3,846,979</td></tr>
+</tbody></table></div>
+<h3 id="ch4-v2">05.3 GATv2 — static attention fix</h3>
+<ul>
+<li><strong>GAT ki kami — static attention:</strong> GAT me attention score is tarah compute hota hai ki ranking sirf neighbour par depend karti hai, query node par nahi. Matlab har node ke liye neighbours ki ranking ek jaisi rehti hai — ye "static" hai.</li>
+<li><strong>GATv2 ka fix:</strong> Score compute karne ka order badal do — pehle transform, phir LeakyReLU, phir attention vector. Ab ranking query node par bhi depend karti hai — <strong>dynamic attention</strong>.</li>
+<li><strong>Yelp results:</strong> GATv2 AUC <strong>95.12%</strong>, precision <strong>0.145</strong>, recall <strong>1.0</strong>, F1 <strong>0.253</strong>. AUC GAT jaisa hi hai, lekin precision bahut kam aur recall poora — matlab model lagbhag sab ko fraud keh deta hai, isliye F1 gir jata hai.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GAT vs GATv2 attention"><rect x="0" y="0" width="400" height="150" fill="#1b1b1f"/><text x="100" y="20" text-anchor="middle" font-size="12" fill="#9ee939">GAT — static</text><text x="300" y="20" text-anchor="middle" font-size="12" fill="#9ee939">GATv2 — dynamic</text><rect x="40" y="40" width="120" height="60" rx="6" fill="#292a2d" stroke="#7bd0ff" stroke-width="1.5"/><text x="100" y="62" text-anchor="middle" font-size="11" fill="#e3e2e6">Ranking sirf</text><text x="100" y="78" text-anchor="middle" font-size="11" fill="#e3e2e6">neighbour par</text><rect x="240" y="40" width="120" height="60" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="300" y="62" text-anchor="middle" font-size="11" fill="#e3e2e6">Ranking query +</text><text x="300" y="78" text-anchor="middle" font-size="11" fill="#e3e2e6">neighbour dono par</text><text x="200" y="130" text-anchor="middle" font-size="11" fill="#e3e2e6">GATv2 me har query node apni ranking khud banata hai</text></svg><figcaption>Figure — GAT vs GATv2: static attention (ranking neighbour par) vs dynamic attention (ranking query par bhi).</figcaption></figure>
+<h3 id="ch4-compare">05.4 GAT vs GATv2 vs GCN</h3>
+<div class="tbl-wrap"><table><caption>Table 4.9 — Model comparison (Yelp fraud)</caption><thead><tr><th>Model</th><th>AUC</th><th>F1</th><th>Epochs</th></tr></thead><tbody>
+<tr><td>GCN (baseline)</td><td>75.90%</td><td>—</td><td>100</td></tr>
+<tr><td>GAT</td><td>95.10%</td><td>0.809</td><td>1,000</td></tr>
+<tr><td>GATv2</td><td>95.12%</td><td>0.253</td><td>—</td></tr>
+</tbody></table></div>
+<figure class="fig"><svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AUC comparison bar chart"><rect x="0" y="0" width="400" height="150" fill="#1b1b1f"/><text x="200" y="18" text-anchor="middle" font-size="12" fill="#e3e2e6">Yelp fraud — AUC (%)</text><rect x="80" y="40" width="200" height="24" fill="#7bd0ff"/><text x="285" y="56" font-size="12" fill="#e3e2e6">GCN 75.90</text><rect x="80" y="75" width="250" height="24" fill="#9ee939"/><text x="335" y="91" font-size="12" fill="#e3e2e6">GAT 95.10</text><rect x="80" y="110" width="250" height="24" fill="#9ee939"/><text x="335" y="126" font-size="12" fill="#e3e2e6">GATv2 95.12</text></svg><figcaption>Figure — AUC comparison: GCN 75.90% vs GAT 95.10% vs GATv2 95.12%.</figcaption></figure>
+<ul>
+<li><strong>AUC dekho to</strong> GAT aur GATv2 dono GCN se bahut aage hain (95% vs 76%).</li>
+<li><strong>Lekin F1 dekho to</strong> GAT (0.809) GATv2 (0.253) se behtar hai — GATv2 ka recall 1.0 hai lekin precision sirf 0.145, matlab bahut saare false positives.</li>
+<li><strong>Sabak:</strong> Sirf ek metric par bharosa mat karo. Fraud jaise imbalanced kaam me AUC ke saath precision, recall aur F1 bhi dekho.</li>
+</ul>
+<div class="note"><strong>Yaad rakhne wali baat:</strong> Attention ka matlab hai — har neighbour ko uski importance ke hisaab se suno. GATv2 is importance ki ranking ko query par depend bana kar static-attention problem fix karta hai.</div>
+<p class="source">Source: <a href="https://learning.oreilly.com/library/view/graph-neural-networks/9781617299056/">Graph Neural Networks in Action (O'Reilly)</a></p>
+</section>
+<section class="section" id="sec-ch5" data-title="Ch 5 — Graph Autoencoders" data-page="Ch 5 — Graph Autoencoders" hidden>
+<h1>Ch 5 — Graph Autoencoders</h1>
+<p class="lead">Encoder graph ko chhota vector bana de, decoder usse graph wapas bana de. Yehi autoencoder ka khel hai — aur isse links predict kiye ja sakte hain, aur naye molecules banaye ja sakte hain.</p>
+<h3 id="ch5-gae">06.1 Graph autoencoders kya hain</h3>
+<ul>
+<li><strong>GAE (Graph Autoencoder):</strong> Do hisse — <strong>encoder</strong> (GCN) graph ko embeddings (Z) me badalta hai, <strong>decoder</strong> embeddings se adjacency matrix wapas banata hai.</li>
+<li><strong>Decoder — inner product:</strong> Do nodes ke embeddings ka dot product + sigmoid = unke beech link hone ki probability. Simple aur effective.</li>
+<li><strong>Training:</strong> Reconstruction loss — decoder jo adjacency banata hai, woh asli adjacency se kitna milta hai. Saath me negative sampling bhi hoti hai (jo edges nahi hain, unhe bhi sikhao).</li>
+<li><strong>Link prediction:</strong> GAE ka main use — missing ya future links predict karna. Amazon Electronics par GAE ne 200 epochs ke baad link prediction me accuracy/AUC <strong>&gt;83%</strong> diya.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GAE architecture"><rect x="0" y="0" width="400" height="150" fill="#1b1b1f"/><rect x="20" y="50" width="90" height="50" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="65" y="70" text-anchor="middle" font-size="11" fill="#e3e2e6">Graph</text><text x="65" y="86" text-anchor="middle" font-size="11" fill="#e3e2e6">(X, A)</text><rect x="155" y="50" width="90" height="50" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="200" y="70" text-anchor="middle" font-size="11" fill="#e3e2e6">Encoder (GCN)</text><text x="200" y="86" text-anchor="middle" font-size="11" fill="#e3e2e6">→ Z</text><rect x="290" y="50" width="90" height="50" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="335" y="70" text-anchor="middle" font-size="11" fill="#e3e2e6">Decoder</text><text x="335" y="86" text-anchor="middle" font-size="11" fill="#e3e2e6">Z·Zᵀ → Â</text><line x1="110" y1="75" x2="155" y2="75" stroke="#e3e2e6" stroke-width="2"/><line x1="245" y1="75" x2="290" y2="75" stroke="#e3e2e6" stroke-width="2"/><text x="200" y="130" text-anchor="middle" font-size="12" fill="#e3e2e6">GAE: encoder embeddings banata hai, decoder graph wapas banata hai</text></svg><figcaption>Figure — GAE architecture: encoder (GCN) → embeddings Z → inner-product decoder → reconstructed adjacency.</figcaption></figure>
+<h3 id="ch5-vgae">06.2 Variational GAEs</h3>
+<ul>
+<li><strong>VGAE (Variational GAE):</strong> Encoder seedha embedding nahi deta — woh har node ke liye ek <strong>distribution</strong> deta hai (mean μ aur log-variance). Phir us distribution se sample karke embedding milti hai (reparameterization trick).</li>
+<li><strong>Loss = reconstruction loss + KL divergence:</strong> KL term latent distribution ko standard normal ke kareeb rakhta hai — isse latent space smooth banta hai.</li>
+<li><strong>Faayda:</strong> Smooth latent space se <strong>naye graphs sample</strong> kiye ja sakte hain — latent space me kisi bhi point se decode karke naya graph banao. Yehi generative power hai.</li>
+<li><strong>GAE vs VGAE:</strong> GAE sirf reconstruct karta hai; VGAE generate bhi kar sakta hai. Lekin VGAE train karna thoda mushkil hota hai (KL term balance karna padta hai).</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VGAE architecture"><rect x="0" y="0" width="400" height="150" fill="#1b1b1f"/><rect x="20" y="50" width="80" height="50" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="60" y="70" text-anchor="middle" font-size="11" fill="#e3e2e6">Encoder</text><text x="60" y="86" text-anchor="middle" font-size="11" fill="#e3e2e6">(GCN)</text><rect x="150" y="40" width="100" height="30" rx="6" fill="#292a2d" stroke="#7bd0ff" stroke-width="1.5"/><text x="200" y="59" text-anchor="middle" font-size="11" fill="#e3e2e6">μ (mean)</text><rect x="150" y="80" width="100" height="30" rx="6" fill="#292a2d" stroke="#7bd0ff" stroke-width="1.5"/><text x="200" y="99" text-anchor="middle" font-size="11" fill="#e3e2e6">log σ²</text><rect x="300" y="50" width="80" height="50" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="340" y="70" text-anchor="middle" font-size="11" fill="#e3e2e6">Sample Z</text><text x="340" y="86" text-anchor="middle" font-size="11" fill="#e3e2e6">→ decode</text><line x1="100" y1="65" x2="150" y2="55" stroke="#e3e2e6" stroke-width="2"/><line x1="100" y1="85" x2="150" y2="95" stroke="#e3e2e6" stroke-width="2"/><line x1="250" y1="55" x2="300" y2="65" stroke="#e3e2e6" stroke-width="2"/><line x1="250" y1="95" x2="300" y2="85" stroke="#e3e2e6" stroke-width="2"/><text x="200" y="135" text-anchor="middle" font-size="12" fill="#e3e2e6">VGAE: encoder distribution deta hai, usse sample karke decode karo</text></svg><figcaption>Figure — VGAE architecture: encoder μ aur log-variance deta hai, sample karke decode hota hai.</figcaption></figure>
+<div class="tbl-wrap"><table><caption>Table 5.1 — GAE vs VGAE</caption><thead><tr><th>Baati</th><th>GAE</th><th>VGAE</th></tr></thead><tbody>
+<tr><td>Encoder output</td><td>Seedha embedding Z</td><td>Distribution (μ, log σ²)</td></tr>
+<tr><td>Loss</td><td>Reconstruction</td><td>Reconstruction + KL divergence</td></tr>
+<tr><td>Generate kar sakta hai?</td><td>Nahi (sirf reconstruct)</td><td>Haan (latent se sample)</td></tr>
+<tr><td>Training</td><td>Simple</td><td>KL balance karna padta hai</td></tr>
+</tbody></table></div>
+<h3 id="ch5-amazon">06.3 Case study — Amazon recommendations</h3>
+<ul>
+<li><strong>Dataset:</strong> Amazon Electronics ka subset — <strong>7,650 nodes, 143,000+ edges, density 0.0049</strong>. Ye Ch 3 wale Amazon subset se alag hai (Ch 3 me 13,752 nodes / 245,778 edges the) — dono alag subsets hain, is baat ko Discrepancies me bhi likha gaya hai.</li>
+<li><strong>Task:</strong> Link prediction — kaun se products saath me khareede jayenge (co-purchase links).</li>
+<li><strong>Results:</strong> GAE ne 200 epochs ke baad accuracy/AUC <strong>&gt;83%</strong> diya. VGAE bhi similar perform karta hai.</li>
+<li><strong>Notes me ek chhoti gadbad:</strong> Fig 5.6 aur Fig 5.17 ka title ek jaisa hai — "Overall steps…" — dono figures ka title same chhapa hai. Aur Listing 5.7 me ek import <code>torch_geometrics</code> likha hai (extra "s") — sahi naam <code>torch_geometric</code> hai.</li>
+</ul>
+<h3 id="ch5-mol">06.4 Molecules banana</h3>
+<ul>
+<li><strong>Molecules graphs hote hain:</strong> Atoms = nodes, bonds = edges. Isliye VGAE jaise generative models molecules bana sakte hain.</li>
+<li><strong>QED score:</strong> Molecule ki "drug-likeness" ka score (0 se 1). Generated molecules ke QED scores dekhe gaye — best generated molecules ka QED <strong>~0.9+</strong> tha.</li>
+<li><strong>Process:</strong> Latent space se sample karo → decode karke graph banao → QED jaisi property se filter karo → achhe candidates chuno.</li>
+<li><strong>Ek aur baat:</strong> Further Reading me ek VAE wala paper do jagah cite hua hai — Ch 5 aur Ch 7 dono me. Ye bhi Discrepancies me likha hai.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QED distribution of generated molecules"><rect x="0" y="0" width="400" height="150" fill="#1b1b1f"/><text x="200" y="18" text-anchor="middle" font-size="12" fill="#e3e2e6">Generated molecules — QED score distribution</text><rect x="80" y="100" width="30" height="25" fill="#7bd0ff"/><rect x="115" y="85" width="30" height="40" fill="#7bd0ff"/><rect x="150" y="65" width="30" height="60" fill="#7bd0ff"/><rect x="185" y="50" width="30" height="75" fill="#9ee939"/><rect x="220" y="60" width="30" height="65" fill="#7bd0ff"/><rect x="255" y="80" width="30" height="45" fill="#7bd0ff"/><rect x="290" y="95" width="30" height="30" fill="#7bd0ff"/><line x1="70" y1="125" x2="330" y2="125" stroke="#e3e2e6" stroke-width="2"/><text x="80" y="140" font-size="10" fill="#e3e2e6">0.0</text><text x="185" y="140" font-size="10" fill="#e3e2e6">0.5</text><text x="300" y="140" font-size="10" fill="#e3e2e6">1.0</text><text x="200" y="140" text-anchor="middle" font-size="10" fill="#e3e2e6">QED →</text></svg><figcaption>Figure — Generated molecules ke QED scores: best molecules ka QED ~0.9+ tak gaya.</figcaption></figure>
+<div class="note"><strong>Yaad rakhne wali baat:</strong> Autoencoder graph ko compress karke wapas banata hai. VGAE is compression ko probabilistic bana kar naye graphs generate karne ki taakat deta hai.</div>
+<p class="source">Source: <a href="https://learning.oreilly.com/library/view/graph-neural-networks/9781617299056/">Graph Neural Networks in Action (O'Reilly)</a></p>
+</section>
+<section class="section" id="sec-ch6" data-title="Ch 6 — Dynamic Graphs: Spatiotemporal GNNs" data-page="Ch 6 — Dynamic Graphs: Spatiotemporal GNNs" hidden>
+<h1>Ch 6 — Dynamic Graphs: Spatiotemporal GNNs</h1>
+<p class="lead">Graph static nahi hota — traffic badalta hai, log aate-jaate hain, interactions hote rehte hain. Ye chapter time ke saath badalte graphs ko handle karna sikhata hai.</p>
+<h3 id="ch6-dyn">07.1 Dynamic graphs kya hain</h3>
+<ul>
+<li><strong>Dynamic graph:</strong> Aisa graph jo time ke saath badalta hai — naye nodes/edges aate hain, purane hatate hain, ya features badalte hain.</li>
+<li><strong>Do tarah ke changes:</strong> Structure badalna (edges aana-jaana) aur features badalna (node values time ke saath badalna).</li>
+<li><strong>Spatiotemporal:</strong> Space (graph structure) + Time (sequence) dono. Traffic iska sabse achha example hai — sensors ka graph (space) aur unki readings ka time series (time).</li>
+<li><strong>Snapshot approach:</strong> Graph ko time ke alag-alag snapshots me baanto — har snapshot ek static graph hai. Phir har snapshot par GNN aur snapshots ke beech RNN chalao.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spatiotemporal graph snapshots"><rect x="0" y="0" width="400" height="150" fill="#1b1b1f"/><text x="80" y="20" text-anchor="middle" font-size="11" fill="#9ee939">t = 1</text><circle cx="60" cy="70" r="12" fill="#7bd0ff"/><circle cx="100" cy="70" r="12" fill="#7bd0ff"/><line x1="72" y1="70" x2="88" y2="70" stroke="#e3e2e6" stroke-width="2"/><text x="200" y="20" text-anchor="middle" font-size="11" fill="#9ee939">t = 2</text><circle cx="180" cy="70" r="12" fill="#7bd0ff"/><circle cx="220" cy="70" r="12" fill="#9ee939"/><line x1="192" y1="70" x2="208" y2="70" stroke="#e3e2e6" stroke-width="2"/><text x="320" y="20" text-anchor="middle" font-size="11" fill="#9ee939">t = 3</text><circle cx="300" cy="70" r="12" fill="#9ee939"/><circle cx="340" cy="70" r="12" fill="#7bd0ff"/><line x1="312" y1="70" x2="328" y2="70" stroke="#e3e2e6" stroke-width="2"/><line x1="112" y1="70" x2="168" y2="70" stroke="#e3e2e6" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="232" y1="70" x2="288" y2="70" stroke="#e3e2e6" stroke-width="1.5" stroke-dasharray="4,3"/><text x="200" y="120" text-anchor="middle" font-size="11" fill="#e3e2e6">Har snapshot ek static graph; time ke saath node values badalte hain</text><text x="200" y="138" text-anchor="middle" font-size="11" fill="#e3e2e6">GNN space dekhta hai, RNN time dekhta hai</text></svg><figcaption>Figure — Spatiotemporal graph: time ke snapshots; har snapshot par GNN, snapshots ke beech RNN.</figcaption></figure>
+<h3 id="ch6-rnn">07.2 RNNs — sequences ke liye</h3>
+<ul>
+<li><strong>RNN:</strong> Sequence ko ek-ek karke padhta hai aur ek hidden state maintain karta hai — past ki yaad.</li>
+<li><strong>LSTM:</strong> RNN ka behtar version — gates (forget, input, output) se long-term dependencies yaad rakhta hai. Vanishing gradient problem ko kam karta hai.</li>
+<li><strong>GRU:</strong> LSTM ka simple version — kam gates, kam parameters, aksar utna hi achha.</li>
+<li><strong>Kyun zaroori:</strong> Traffic jaise kaam me sirf aaj ka graph nahi, pichhle kuch ghanton ka pattern bhi chahiye — isliye GNN ke saath RNN jodte hain.</li>
+<li><strong>Notes me ek farq:</strong> Fig 6.16 aur Fig 6.17 ke descriptions ulte hain — text Fig 6.16 ko RNN schematic aur Fig 6.17 ko NRI output kehta hai, lekin figures iske ulta dikhate hain. Detail Discrepancies me hai.</li>
+</ul>
+<h3 id="ch6-combo">07.3 GNN + RNN — GCRN aur T-GCN</h3>
+<ul>
+<li><strong>GCRN (Graph Convolutional Recurrent Network):</strong> GCN aur RNN ko jodta hai — har time step par GCN se spatial features nikalo, phir RNN se time pattern seekho.</li>
+<li><strong>T-GCN (Temporal GCN):</strong> GCN + GRU ka combination — traffic prediction ke liye banaya gaya. Har time step par GCN spatial dependencies pakadta hai, GRU temporal dependencies.</li>
+<li><strong>Architecture:</strong> Input = time steps × nodes × features. Output = aage ke time steps ki prediction (jaise agle 15/30/45/60 minute ki traffic speed).</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="T-GCN layer"><rect x="0" y="0" width="400" height="140" fill="#1b1b1f"/><rect x="20" y="45" width="100" height="50" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="70" y="65" text-anchor="middle" font-size="11" fill="#e3e2e6">GCN layer</text><text x="70" y="82" text-anchor="middle" font-size="11" fill="#e3e2e6">(spatial)</text><rect x="170" y="45" width="100" height="50" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="220" y="65" text-anchor="middle" font-size="11" fill="#e3e2e6">GRU layer</text><text x="220" y="82" text-anchor="middle" font-size="11" fill="#e3e2e6">(temporal)</text><rect x="310" y="45" width="70" height="50" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="345" y="65" text-anchor="middle" font-size="11" fill="#e3e2e6">Predict</text><text x="345" y="82" text-anchor="middle" font-size="11" fill="#e3e2e6">next steps</text><line x1="120" y1="70" x2="170" y2="70" stroke="#e3e2e6" stroke-width="2"/><line x1="270" y1="70" x2="310" y2="70" stroke="#e3e2e6" stroke-width="2"/><text x="200" y="125" text-anchor="middle" font-size="12" fill="#e3e2e6">T-GCN: GCN (space) + GRU (time) = traffic prediction</text></svg><figcaption>Figure — T-GCN layer: GCN spatial pattern pakadta hai, GRU time pattern, phir aage ki prediction.</figcaption></figure>
+<h3 id="ch6-traffic">07.4 Case study — Traffic (T-GCN)</h3>
+<ul>
+<li><strong>PeMSD7 dataset:</strong> California ke freeways ke <strong>228 sensors</strong>, har <strong>5 minute</strong> par reading, total <strong>12,672 time steps</strong>.</li>
+<li><strong>Split:</strong> 70% train / 20% validate / 10% test. Training <strong>3,000 epochs</strong>.</li>
+<li><strong>Model:</strong> GCN + GRU, 64 hidden units.</li>
+<li><strong>Metrics:</strong> RMSE aur MAE — aur dono hi <strong>horizon ke saath badhte hain</strong> (15 min → 30 → 45 → 60 min). Matlab aage ka waqt predict karna mushkil hota hai. Kitaab me exact numbers nahi diye gaye — sirf ye trend diya hai.</li>
+<li><strong>GRU baseline:</strong> Sirf GRU (bina GCN) wale baseline ka result reader me truncated hai — text adhoora chhapta hai ("found this model is able to get an a…") aur koi number nahi milta. Ye bhi Discrepancies me likha hai.</li>
+<li><strong>Listing 6.21:</strong> Text kehta hai ki <code>calculate_loss</code> Listing 6.14 me hai, lekin asal me woh Listing 6.11 me hai.</li>
+</ul>
+<h3 id="ch6-nri">07.5 Case study — NRI interactions</h3>
+<ul>
+<li><strong>NRI (Neural Relational Inference):</strong> Ye model sirf predict nahi karta — woh ye bhi infer karta hai ki kaun se particles ke beech interaction hai (kaun kisko affect kar raha hai).</li>
+<li><strong>Dataset:</strong> 5-body springs system — <strong>5 particles, 49 time steps, 10,000 training trajectories</strong>.</li>
+<li><strong>Kaise kaam karta hai:</strong> Encoder trajectories dekh kar edge types infer karta hai (interaction hai ya nahi, kis tarah ka hai), decoder us graph se aage ki trajectories predict karta hai.</li>
+<li><strong>Edge accuracy:</strong> Kitaab me NRI ki edge accuracy ko "impressive" kaha gaya hai, lekin koi exact number nahi diya gaya.</li>
+</ul>
+<div class="tbl-wrap"><table><caption>Table 6.1 — Dynamic-graph models comparison</caption><thead><tr><th>Model</th><th>Kya karta hai</th><th>Case study</th></tr></thead><tbody>
+<tr><td>GCRN</td><td>GCN + RNN</td><td>General spatiotemporal</td></tr>
+<tr><td>T-GCN</td><td>GCN + GRU, traffic ke liye</td><td>PeMSD7 (228 sensors)</td></tr>
+<tr><td>NRI</td><td>Interactions infer + predict</td><td>5-body springs</td></tr>
+</tbody></table></div>
+<div class="note"><strong>Yaad rakhne wali baat:</strong> Dynamic graphs me space aur time dono matter karte hain — GNN space sambhalta hai, RNN time. Dono ko jodne se traffic jaise real problems solve hote hain.</div>
+<p class="source">Source: <a href="https://learning.oreilly.com/library/view/graph-neural-networks/9781617299056/">Graph Neural Networks in Action (O'Reilly)</a></p>
+</section>
+<section class="section" id="sec-ch7" data-title="Ch 7 — Learning and Inference at Scale" data-page="Ch 7 — Learning and Inference at Scale" hidden>
+<h1>Ch 7 — Learning and Inference at Scale</h1>
+<p class="lead">Chhote graphs par sab kuch easy hai. Asli challenge tab aata hai jab graph me lakhon nodes aur croreon edges hon. Ye chapter scale par GNN chalane ke tareeke sikhata hai.</p>
+<h3 id="ch7-why">08.1 Scale kyun matter karta hai</h3>
+<ul>
+<li><strong>Neighbourhood explosion:</strong> Har node ke neighbours, unke neighbours, unke neighbours… k hops me neighbours lagbhag d<sup>k</sup> ho jate hain (d = average degree). 2-3 layers me hi poora graph ek node ke neighbourhood me aa jata hai.</li>
+<li><strong>Memory problem:</strong> Poora graph aur uske saare intermediate activations GPU memory me nahi aate. Bade graphs par full-batch training impossible ho jata hai.</li>
+<li><strong>ogbn-products:</strong> Table 7.1 me rounded numbers diye gaye hain — <strong>2.5M nodes / 61.9M edges</strong>. Exact numbers hain <strong>2,449,029 nodes / 61,859,140 edges</strong>. Dono values Discrepancies me hain.</li>
+<li><strong>Complexity:</strong> GCN ki complexity ko lekar bhi farq hai — Table 7.3 me <strong>O(Lnd²)</strong> aur §7.6 ke text me <strong>O(Lnd)</strong> diya hai. Dono values Discrepancies me hain.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Neighbourhood explosion"><rect x="0" y="0" width="400" height="160" fill="#1b1b1f"/><circle cx="60" cy="80" r="16" fill="#9ee939"/><text x="60" y="85" text-anchor="middle" font-size="11" fill="#121316">1</text><circle cx="140" cy="50" r="12" fill="#7bd0ff"/><circle cx="140" cy="110" r="12" fill="#7bd0ff"/><circle cx="140" cy="80" r="12" fill="#7bd0ff"/><circle cx="230" cy="30" r="9" fill="#e3e2e6"/><circle cx="230" cy="60" r="9" fill="#e3e2e6"/><circle cx="230" cy="90" r="9" fill="#e3e2e6"/><circle cx="230" cy="120" r="9" fill="#e3e2e6"/><circle cx="230" cy="145" r="9" fill="#e3e2e6"/><circle cx="320" cy="20" r="7" fill="#343538" stroke="#e3e2e6"/><circle cx="320" cy="45" r="7" fill="#343538" stroke="#e3e2e6"/><circle cx="320" cy="70" r="7" fill="#343538" stroke="#e3e2e6"/><circle cx="320" cy="95" r="7" fill="#343538" stroke="#e3e2e6"/><circle cx="320" cy="120" r="7" fill="#343538" stroke="#e3e2e6"/><circle cx="320" cy="145" r="7" fill="#343538" stroke="#e3e2e6"/><text x="60" y="140" text-anchor="middle" font-size="10" fill="#e3e2e6">hop 0</text><text x="140" y="140" text-anchor="middle" font-size="10" fill="#e3e2e6">hop 1</text><text x="230" y="160" text-anchor="middle" font-size="10" fill="#e3e2e6">hop 2</text><text x="320" y="160" text-anchor="middle" font-size="10" fill="#e3e2e6">hop 3 — explosion</text></svg><figcaption>Figure — Neighbourhood explosion: har hop par nodes degree se multiply hote hain (d^k).</figcaption></figure>
+<h3 id="ch7-sample">08.2 Sampling</h3>
+<ul>
+<li><strong>Node-wise sampling (GraphSAGE):</strong> Har node ke liye fixed number of neighbours sample karo. Simple aur effective.</li>
+<li><strong>Layer-wise sampling (FastGCN):</strong> Har layer ke liye nodes sample karo — poori layer ka sample ek saath. Isse variance badh sakta hai, lekin computation kam hota hai.</li>
+<li><strong>Subgraph sampling (Cluster-GCN, GraphSAINT):</strong> Graph ko chhote subgraphs me baanto aur har subgraph par train karo. Cluster-GCN graph ko clusters me baant ta hai; GraphSAINT random subgraphs sample karta hai.</li>
+<li><strong>Listing 7.1 ki gadbad:</strong> Listing 7.1 ka title "NeighborSampler" kehta hai, lekin code me <code>NeighborLoader</code> use hua hai. NeighborLoader PyG ka data loader hai jo sampling + batching dono karta hai — kitaab ke case study me batch size 1,024 aur har layer par 10 neighbours use hue.</li>
+</ul>
+<h3 id="ch7-part">08.3 Partitioning</h3>
+<ul>
+<li><strong>Partitioning:</strong> Bade graph ko chhote hisso me baanto taaki har hissa ek machine par fit ho. Har partition par alag se train karo.</li>
+<li><strong>METIS:</strong> Ek famous partitioning algorithm — graph ko is tarah baant ta hai ki partitions ke beech kam se kam edges katen (cut edges kam hon) aur partitions balanced hon.</li>
+<li><strong>Challenge:</strong> Partition ke beech ke edges (cut edges) ki information kho jati hai — boundary nodes ke neighbours doosre partition me hote hain. Isliye partitions ke beech communication chahiye hoti hai.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="METIS partitioning"><rect x="0" y="0" width="400" height="140" fill="#1b1b1f"/><circle cx="90" cy="45" r="13" fill="#9ee939"/><circle cx="90" cy="95" r="13" fill="#9ee939"/><circle cx="140" cy="70" r="13" fill="#9ee939"/><circle cx="310" cy="45" r="13" fill="#7bd0ff"/><circle cx="310" cy="95" r="13" fill="#7bd0ff"/><circle cx="260" cy="70" r="13" fill="#7bd0ff"/><line x1="103" y1="50" x2="127" y2="65" stroke="#e3e2e6" stroke-width="2"/><line x1="103" y1="90" x2="127" y2="75" stroke="#e3e2e6" stroke-width="2"/><line x1="297" y1="50" x2="273" y2="65" stroke="#e3e2e6" stroke-width="2"/><line x1="297" y1="90" x2="273" y2="75" stroke="#e3e2e6" stroke-width="2"/><line x1="153" y1="70" x2="247" y2="70" stroke="#e3e2e6" stroke-width="2" stroke-dasharray="5,4"/><text x="105" y="130" text-anchor="middle" font-size="11" fill="#e3e2e6">Partition 1</text><text x="295" y="130" text-anchor="middle" font-size="11" fill="#e3e2e6">Partition 2</text><text x="200" y="55" text-anchor="middle" font-size="10" fill="#e3e2e6">cut edge</text></svg><figcaption>Figure — Partitioning: graph ko hisso me baanto, beech ke cut edges kam se kam rakho.</figcaption></figure>
+<h3 id="ch7-coarse">08.4 Coarsening</h3>
+<ul>
+<li><strong>Coarsening:</strong> Graph ko chhota banao — paas wale nodes ko ek "super-node" me mila do. Chhote graph par train karo, phir result ko wapas bade graph par laao.</li>
+<li><strong>GeoGrid case study:</strong> Ek university ke campus grid ka example — coarsening se 34 nodes wala graph <strong>22 nodes</strong> ka ho gaya. Case study me ek jagah "her university" aur doosri jagah "he" likha hai — ye pronoun farq Discrepancies me hai.</li>
+<li><strong>Faayda:</strong> Chhote graph par training fast hoti hai aur memory kam lagti hai. Lekin detail kho jati hai — isliye coarsening aur accuracy ka balance chahiye.</li>
+</ul>
+<h3 id="ch7-dist">08.5 Distributed training</h3>
+<ul>
+<li><strong>Data parallelism:</strong> Graph ko partitions me baanto, har machine ek partition par train kare, phir gradients sync karo.</li>
+<li><strong>Model parallelism:</strong> Model ko hisso me baanto — bade models ke liye.</li>
+<li><strong>Federated learning:</strong> Data ek jagah nahi aata — har party apne data par locally train karti hai aur sirf model updates share karte hain. Privacy ke liye useful hai.</li>
+<li><strong>Communication cost:</strong> Distributed training me sabse bada kharch machines ke beech communication hai — isiliye partitioning aur sampling itne important hain.</li>
+</ul>
+<h3 id="ch7-ogbn">08.6 Case study — ogbn-products scaling</h3>
+<ul>
+<li><strong>Dataset:</strong> ogbn-products — <strong>2,449,029 nodes, 61,859,140 edges</strong> (Table 7.1 me rounded: 2.5M / 61.9M).</li>
+<li><strong>Setup:</strong> NeighborLoader, batch size <strong>1,024</strong>, har layer par <strong>10 neighbours</strong> sample.</li>
+<li><strong>Results:</strong> Sampling se training possible hui — bina sampling ke poora graph memory me nahi aata. Accuracy full-batch training ke kareeb rehti hai, lekin training time bahut kam hota hai.</li>
+</ul>
+<div class="tbl-wrap"><table><caption>Table 7.1 — Dataset sizes (rounded vs exact)</caption><thead><tr><th>Dataset</th><th>Nodes</th><th>Edges</th></tr></thead><tbody>
+<tr><td>ogbn-products (Table 7.1, rounded)</td><td>2.5M</td><td>61.9M</td></tr>
+<tr><td>ogbn-products (exact)</td><td>2,449,029</td><td>61,859,140</td></tr>
+<tr><td>Amazon subset (§3.3.1)</td><td>2,449,029</td><td>61,859,140</td></tr>
+<tr><td>Amazon experiment subset (Ch 3)</td><td>13,752</td><td>245,778</td></tr>
+</tbody></table></div>
+<div class="tbl-wrap"><table><caption>Table 7.3 — GCN complexity</caption><thead><tr><th>Source</th><th>Complexity</th></tr></thead><tbody>
+<tr><td>Table 7.3</td><td>O(Lnd²)</td></tr>
+<tr><td>§7.6 text</td><td>O(Lnd)</td></tr>
+</tbody></table></div>
+<h3 id="ch7-together">08.7 Sab kuch ek saath</h3>
+<ul>
+<li><strong>Real systems me sab techniques ek saath use hoti hain:</strong> Sampling + partitioning + distributed training — koi ek technique kaafi nahi hoti.</li>
+<li><strong>PinSage yaad karo (Ch 1):</strong> 400M users par recommendations — random walks se sampling, distributed training, aur efficient inference — sab ek saath.</li>
+<li><strong>Trade-offs:</strong> Speed vs accuracy, memory vs communication — har system me ye balance alag hota hai.</li>
+</ul>
+<div class="note"><strong>Yaad rakhne wali baat:</strong> Scale ka dushman neighbourhood explosion hai. Sampling, partitioning aur coarsening — teeno ka kaam hai graph ko itna chhota karna ki woh memory aur time me fit ho jaye.</div>
+<p class="source">Source: <a href="https://learning.oreilly.com/library/view/graph-neural-networks/9781617299056/">Graph Neural Networks in Action (O'Reilly)</a></p>
+</section>
+<section class="section" id="sec-ch8" data-title="Ch 8 — Considerations for GNN Projects" data-page="Ch 8 — Considerations for GNN Projects" hidden>
+<h1>Ch 8 — Considerations for GNN Projects</h1>
+<p class="lead">Model banana sirf aadha kaam hai. Asli project me problem framing, data, evaluation, deployment aur maintenance — sab kuch matter karta hai. Ye chapter poora lifecycle cover karta hai.</p>
+<h3 id="ch8-frame">09.1 Problem framing</h3>
+<ul>
+<li><strong>Pehle problem ko graph banao:</strong> Nodes kya honge? Edges kya honge? Ye faisla poore project ki direction tay karta hai. Galat framing se achha model bhi bekar ho jata hai.</li>
+<li><strong>Task type chuno:</strong> Node classification, link prediction, ya graph classification — teeno ke alag metrics aur alag models hote hain.</li>
+<li><strong>Baseline pehle:</strong> GNN banane se pehle simple baseline try karo (jaise logistic regression ya random forest). Agar baseline hi kaafi achha hai, to GNN ki zaroorat nahi.</li>
+<li><strong>Success metric tay karo:</strong> Business metric kya hai? Accuracy, AUC, F1 — ya kuch aur? Metric pehle se tay karo, baad me nahi.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GNN project lifecycle"><rect x="0" y="0" width="400" height="140" fill="#1b1b1f"/><rect x="15" y="50" width="65" height="40" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="47" y="66" text-anchor="middle" font-size="10" fill="#e3e2e6">Problem</text><text x="47" y="80" text-anchor="middle" font-size="10" fill="#e3e2e6">framing</text><rect x="100" y="50" width="65" height="40" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="132" y="66" text-anchor="middle" font-size="10" fill="#e3e2e6">Data</text><text x="132" y="80" text-anchor="middle" font-size="10" fill="#e3e2e6">prep</text><rect x="185" y="50" width="65" height="40" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="217" y="66" text-anchor="middle" font-size="10" fill="#e3e2e6">Model</text><text x="217" y="80" text-anchor="middle" font-size="10" fill="#e3e2e6">+ eval</text><rect x="270" y="50" width="65" height="40" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="1.5"/><text x="302" y="66" text-anchor="middle" font-size="10" fill="#e3e2e6">Deploy</text><text x="302" y="80" text-anchor="middle" font-size="10" fill="#e3e2e6">+ monitor</text><line x1="80" y1="70" x2="100" y2="70" stroke="#e3e2e6" stroke-width="2"/><line x1="165" y1="70" x2="185" y2="70" stroke="#e3e2e6" stroke-width="2"/><line x1="250" y1="70" x2="270" y2="70" stroke="#e3e2e6" stroke-width="2"/><text x="200" y="120" text-anchor="middle" font-size="12" fill="#e3e2e6">GNN project lifecycle — framing se monitoring tak</text></svg><figcaption>Figure — GNN project lifecycle: problem framing → data → model + evaluation → deployment + monitoring.</figcaption></figure>
+<h3 id="ch8-data">09.2 Data</h3>
+<ul>
+<li><strong>Data cleaning:</strong> Missing values, duplicate nodes/edges, galat labels — graph data me ye sab common hain. Safai ke bina model kachra seekhega.</li>
+<li><strong>Features:</strong> Node features aur edge features dono important hain. Features na hon to structural features (degree, centrality) use karo.</li>
+<li><strong>Missing data:</strong> Kuch nodes ki features missing ho sakti hain — unhe zero se bharo ya neighbour se estimate karo.</li>
+<li><strong>Bias aur fairness:</strong> Graph data me bias chhupa hota hai — jaise referral networks me kuch groups ke zyada connections hote hain. Model wahi bias seekh sakta hai. Isliye fairness check karna zaroori hai.</li>
+<li><strong>Train/validation/test split:</strong> Graphs me split karna tricky hai — random split se test nodes ke neighbours train me aa sakte hain (leakage). Inductive setting me naye nodes ka alag test set banao.</li>
+</ul>
+<h3 id="ch8-model">09.3 Model selection aur evaluation</h3>
+<ul>
+<li><strong>Baselines se compare karo:</strong> Har GNN ko simple baselines (logistic regression, random forest, MLP) se compare karo — tabhi pata chalega ki graph structure se faayda hua ya nahi.</li>
+<li><strong>Metrics task ke hisaab se:</strong> Node classification ke liye accuracy/F1, link prediction ke liye AUC, fraud jaise imbalanced kaam ke liye precision/recall/F1 — sirf accuracy dekhna dhokha de sakta hai.</li>
+</ul>
+<div class="tbl-wrap"><table><caption>Table 8.1 — Metrics by task</caption><thead><tr><th>Task</th><th>Metrics</th><th>Dhyan do</th></tr></thead><tbody>
+<tr><td>Node classification</td><td>Accuracy, F1</td><td>Class imbalance</td></tr>
+<tr><td>Link prediction</td><td>AUC, AP</td><td>Negative sampling</td></tr>
+<tr><td>Graph classification</td><td>Accuracy</td><td>Graph size variation</td></tr>
+<tr><td>Fraud detection</td><td>Precision, recall, F1, AUC</td><td>Sirf AUC kaafi nahi (Ch 4 dekho)</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>Overfitting:</strong> GNNs chhote graphs par aasani se overfit karte hain — dropout, weight decay aur early stopping use karo.</li>
+<li><strong>Reproducibility:</strong> Random seeds fix karo, data splits document karo — taaki results dobara mil sakein.</li>
+</ul>
+<h3 id="ch8-deploy">09.4 Deployment aur maintenance</h3>
+<ul>
+<li><strong>Inference:</strong> Production me naye nodes aate rehte hain — inductive models (GraphSAGE) yahan behtar hain, kyunki woh bina retraining ke naye nodes handle karte hain.</li>
+<li><strong>Monitoring:</strong> Model ki performance time ke saath gir sakti hai (data drift) — metrics ko continuously track karo.</li>
+<li><strong>Retraining:</strong> Kab retrain karna hai, ye pehle se tay karo — schedule par ya performance girne par.</li>
+<li><strong>Latency:</strong> Real-time systems me inference fast hona chahiye — sampling aur chhote models isme madad karte hain.</li>
+</ul>
+<h3 id="ch8-referral">09.5 Case study — Referral hiring</h3>
+<ul>
+<li><strong>Dataset:</strong> Referral dataset — <strong>1,933 candidates, 12,239 referrals, 219 connected components</strong>, sabse bade component ka <strong>diameter 10</strong>.</li>
+<li><strong>Task:</strong> Referral graph se predict karna — kaun se candidates hire hone ki zyada sambhavna rakhte hain.</li>
+<li><strong>Approach:</strong> Pehle problem frame karo (nodes = candidates, edges = referrals), phir features banao, phir baseline se compare karte hue GNN train karo.</li>
+<li><strong>Notes me chhoti gadbad:</strong> Listing 8.3 ka title "Create an edge list" kehta hai, lekin code adjacency list padhta hai. Listing 8.7 me <code>xrange(n)</code> likha hai — ye Python 2 ka function hai, jabki kitaab Python 3 ki hai. Aur §8.2.4 me numbering ajeeb tareeke se print hui hai (nested items ki numbering uljhi hui hai).</li>
+</ul>
+<div class="note"><strong>Yaad rakhne wali baat:</strong> GNN project me model sirf ek hissa hai. Problem framing, data safai, sahi metrics aur deployment planning — in sab ke bina achha model bhi fail ho sakta hai.</div>
+<p class="source">Source: <a href="https://learning.oreilly.com/library/view/graph-neural-networks/9781617299056/">Graph Neural Networks in Action (O'Reilly)</a></p>
+</section>
+<section class="section" id="sec-appa" data-title="Appendix A — Discovering Graphs" data-page="Appendix A — Discovering Graphs" hidden>
+<h1>Appendix A — Discovering Graphs</h1>
+<p class="lead">Graph theory ki basics — jo log pehli baar graphs se mil rahe hain, unke liye. Ye appendix Ch 1 ke concepts ki neev hai.</p>
+<h3 id="appa-what">10.1 Graph kya hai</h3>
+<ul>
+<li><strong>Graph G = (V, E):</strong> V = nodes (vertices) ka set, E = edges ka set. Har edge do nodes ko jodti hai.</li>
+<li><strong>Example:</strong> 5-node ka example — notes me ek chhota graph diya gaya hai jisme 5 nodes aur unke beech edges hain. Isi example par aage ke saare representations dikhaye gaye hain.</li>
+<li><strong>Directed vs undirected:</strong> Undirected edge dono taraf jaati hai; directed edge sirf ek taraf. Notes me 5-node wale example ko pehle "weighted undirected" kaha gaya hai aur phir "directed" — lekin uski matrix symmetric nahi hai, jo directed hone ki nishani hai. Ye farq Discrepancies me hai.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="5-node example graph"><rect x="0" y="0" width="400" height="160" fill="#1b1b1f"/><circle cx="200" cy="35" r="16" fill="#9ee939"/><text x="200" y="40" text-anchor="middle" font-size="11" fill="#121316">1</text><circle cx="110" cy="80" r="16" fill="#7bd0ff"/><text x="110" y="85" text-anchor="middle" font-size="11" fill="#121316">2</text><circle cx="290" cy="80" r="16" fill="#7bd0ff"/><text x="290" y="85" text-anchor="middle" font-size="11" fill="#121316">3</text><circle cx="150" cy="130" r="16" fill="#7bd0ff"/><text x="150" y="135" text-anchor="middle" font-size="11" fill="#121316">4</text><circle cx="250" cy="130" r="16" fill="#7bd0ff"/><text x="250" y="135" text-anchor="middle" font-size="11" fill="#121316">5</text><line x1="188" y1="45" x2="122" y2="70" stroke="#e3e2e6" stroke-width="2"/><line x1="212" y1="45" x2="278" y2="70" stroke="#e3e2e6" stroke-width="2"/><line x1="110" y1="96" x2="150" y2="114" stroke="#e3e2e6" stroke-width="2"/><line x1="290" y1="96" x2="250" y2="114" stroke="#e3e2e6" stroke-width="2"/><line x1="166" y1="130" x2="234" y2="130" stroke="#e3e2e6" stroke-width="2"/><text x="200" y="155" text-anchor="middle" font-size="11" fill="#e3e2e6">5-node example graph (Appendix A)</text></svg><figcaption>Figure — Appendix A ka 5-node example graph.</figcaption></figure>
+<h3 id="appa-rep">10.2 Graphs represent karna</h3>
+<ul>
+<li><strong>Adjacency matrix:</strong> n×n matrix — entry (i, j) = 1 agar edge hai, 0 agar nahi. Weighted graph me entry weight hoti hai. 5-node example ki matrix ki <strong>sparsity 0.6</strong> hai — matlab 60% entries zero hain.</li>
+<li><strong>Adjacency list:</strong> Har node ke liye uske neighbours ki list. Sparse graphs ke liye memory-efficient hai.</li>
+<li><strong>Edge list:</strong> Saare edges ki list — har edge ek pair (u, v) hai. Simple aur compact.</li>
+<li><strong>Node/edge attributes:</strong> Nodes aur edges ke saath extra data (features) bhi store kiya ja sakta hai.</li>
+</ul>
+<div class="tbl-wrap"><table><caption>Table — Graph representations</caption><thead><tr><th>Representation</th><th>Kya hai</th><th>Kab use karo</th></tr></thead><tbody>
+<tr><td>Adjacency matrix</td><td>n×n matrix, 1 = edge</td><td>Chhote, dense graphs; maths ke liye</td></tr>
+<tr><td>Adjacency list</td><td>Har node → neighbours ki list</td><td>Bade, sparse graphs</td></tr>
+<tr><td>Edge list</td><td>Edges ki list (u, v)</td><td>Simple storage, loading</td></tr>
+<tr><td>Attributes</td><td>Nodes/edges ke features</td><td>ML ke liye zaroori</td></tr>
+</tbody></table></div>
+<h3 id="appa-prop">10.3 Graph properties</h3>
+<ul>
+<li><strong>Degree:</strong> Ek node se kitne edges jude hain. Directed graphs me in-degree (aane wale) aur out-degree (jaane wale) alag hote hain.</li>
+<li><strong>Density:</strong> Kitne edges hain vs kitne ho sakte hain. Amazon Electronics ki density 0.0049 hai — bahut sparse.</li>
+<li><strong>Connected components:</strong> Graph ke woh hisse jo aapas me connected hain. Referral dataset me 219 components the.</li>
+<li><strong>Diameter:</strong> Do nodes ke beech sabse lamba shortest path. Referral dataset ke sabse bade component ka diameter 10 hai.</li>
+<li><strong>Centrality:</strong> Kaun sa node sabse "important" hai — degree centrality (kitne connections), betweenness (kitne shortest paths is se guzarte hain), closeness (sab nodes se kitna kareeb).</li>
+<li><strong>Clustering coefficient:</strong> Node ke neighbours aapas me kitne connected hain — community structure ka measure.</li>
+</ul>
+<div class="tbl-wrap"><table><caption>Table — Graph properties aur centrality</caption><thead><tr><th>Property</th><th>Matlab</th></tr></thead><tbody>
+<tr><td>Degree</td><td>Node se jude edges ki ginti</td></tr>
+<tr><td>Density</td><td>Actual edges / possible edges</td></tr>
+<tr><td>Diameter</td><td>Sabse lamba shortest path</td></tr>
+<tr><td>Degree centrality</td><td>Kitne connections hain</td></tr>
+<tr><td>Betweenness centrality</td><td>Kitne shortest paths is node se guzarte hain</td></tr>
+<tr><td>Clustering coefficient</td><td>Neighbours aapas me kitne connected hain</td></tr>
+</tbody></table></div>
+<h3 id="appa-algo">10.4 Graph algorithms</h3>
+<ul>
+<li><strong>BFS (Breadth-First Search):</strong> Pehle paas wale nodes, phir door wale — level by level. Shortest path (unweighted) nikalne ke liye.</li>
+<li><strong>DFS (Depth-First Search):</strong> Ek raaste me jitna door ja sakte ho jao, phir wapas aao. Components aur cycles dhoondhne ke liye.</li>
+<li><strong>Shortest path:</strong> Do nodes ke beech sabse chhota raasta — weighted graphs ke liye shortest-path algorithms use hote hain.</li>
+<li><strong>Community detection:</strong> Graph me groups dhoondhna — jaise Karate Club ki 2 communities.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BFS vs DFS"><rect x="0" y="0" width="400" height="150" fill="#1b1b1f"/><text x="100" y="20" text-anchor="middle" font-size="12" fill="#9ee939">BFS — level by level</text><circle cx="100" cy="55" r="14" fill="#9ee939"/><text x="100" y="60" text-anchor="middle" font-size="11" fill="#121316">1</text><circle cx="65" cy="95" r="12" fill="#7bd0ff"/><text x="65" y="100" text-anchor="middle" font-size="10" fill="#121316">2</text><circle cx="135" cy="95" r="12" fill="#7bd0ff"/><text x="135" y="100" text-anchor="middle" font-size="10" fill="#121316">3</text><circle cx="65" cy="130" r="10" fill="#7bd0ff"/><text x="65" y="134" text-anchor="middle" font-size="9" fill="#121316">4</text><circle cx="135" cy="130" r="10" fill="#7bd0ff"/><text x="135" y="134" text-anchor="middle" font-size="9" fill="#121316">5</text><text x="300" y="20" text-anchor="middle" font-size="12" fill="#9ee939">DFS — ek raaste me door tak</text><circle cx="300" cy="55" r="14" fill="#9ee939"/><text x="300" y="60" text-anchor="middle" font-size="11" fill="#121316">1</text><circle cx="265" cy="95" r="12" fill="#7bd0ff"/><text x="265" y="100" text-anchor="middle" font-size="10" fill="#121316">2</text><circle cx="335" cy="95" r="12" fill="#7bd0ff"/><text x="335" y="100" text-anchor="middle" font-size="10" fill="#121316">3</text><circle cx="265" cy="130" r="10" fill="#7bd0ff"/><text x="265" y="134" text-anchor="middle" font-size="9" fill="#121316">4</text><text x="300" y="145" text-anchor="middle" font-size="10" fill="#e3e2e6">DFS: 1 → 2 → 4, phir wapas</text></svg><figcaption>Figure — BFS (level by level) vs DFS (ek raaste me door tak).</figcaption></figure>
+<h3 id="appa-nx">10.5 NetworkX ke saath kaam</h3>
+<ul>
+<li><strong>NetworkX</strong> Python ki graph library hai — graphs banao, visualize karo, algorithms chalao.</li>
+<li><strong>BASIC ATTRIBUTES:</strong> Notes me BASIC ATTRIBUTES ki descriptions shifted mili hain — har attribute ki description ek jagah aage-peeche hai. Detail Discrepancies me hai.</li>
+<li><strong>CRUD operations:</strong> Create, read, update, delete — graph me nodes/edges jodne, padhne, badalne aur hatane ke operations. Notes me list "create, read, updated, delete" chhapi hai ("update" ki jagah "updated").</li>
+<li><strong>Karate Club:</strong> NetworkX me Karate Club dataset built-in hai — ek line me load karke GNN experiments shuru kiye ja sakte hain.</li>
+</ul>
+<p class="source">Source: <a href="https://learning.oreilly.com/library/view/graph-neural-networks/9781617299056/">Graph Neural Networks in Action (O'Reilly)</a></p>
+</section>
+<section class="section" id="sec-appb" data-title="Appendix B — Installing PyTorch Geometric" data-page="Appendix B — Installing PyTorch Geometric" hidden>
+<h1>Appendix B — Installing PyTorch Geometric</h1>
+<p class="lead">PyTorch Geometric (PyG) install karne ka guide — kitaab ke saare code examples isi par chalte hain.</p>
+<h3 id="appb-install">11.1 PyG install karna</h3>
+<ul>
+<li><strong>PyTorch pehle:</strong> PyG ke liye pehle PyTorch install karna hota hai. Kitaab me <strong>torch 1.13.1+cu117</strong> (CUDA 11.7 wala version) use hua hai.</li>
+<li><strong>PyG install:</strong> <code>pip install torch_geometric</code> se main package install hota hai.</li>
+<li><strong>Extension packages:</strong> Iske baad chaar extension packages install karne hote hain — <strong>torch-scatter, torch-sparse, torch-cluster, torch-spline-conv</strong>. Notes me ek farq mila: text pehle kehta hai ki sirf <code>pip install torch_geometric</code> kaafi hai, phir bhi chaar extension steps deta hai. Dono baatein Discrepancies me dikhayi gayi hain.</li>
+<li><strong>Version match:</strong> Extension packages ka version PyTorch ke version se match karna chahiye — nahi to import errors aate hain.</li>
+<li><strong>Verify:</strong> Install ke baad <code>import torch_geometric</code> karke check karo — aur ek chhota GCN layer bana kar dekho ki sab kaam kar raha hai.</li>
+</ul>
+<div class="note"><strong>Tip:</strong> Agar CUDA nahi hai to CPU wala PyTorch install karo — chhote datasets (Karate Club, Cora) CPU par bhi chal jate hain.</div>
+<p class="source">Source: <a href="https://learning.oreilly.com/library/view/graph-neural-networks/9781617299056/">Graph Neural Networks in Action (O'Reilly)</a></p>
+</section>
+<section class="section" id="sec-further" data-title="Further Reading" data-page="Further Reading" hidden>
+<h1>Further Reading</h1>
+<p class="lead">Har chapter ke baad aage padhne ke liye references — yahan unka saar diya gaya hai.</p>
+<ul>
+<li><strong>Ch 1:</strong> GNNs ke intro aur survey papers — graphs par deep learning ki shuruaat samajhne ke liye.</li>
+<li><strong>Ch 2:</strong> Embeddings par papers — random walks, Node2Vec aur shallow methods ki detail.</li>
+<li><strong>Ch 4:</strong> Attention mechanisms aur GAT par papers — attention kaise kaam karta hai, uski detail.</li>
+<li><strong>Ch 5:</strong> Autoencoders aur variational methods par papers — generative models ki neev. Ek VAE wala paper yahan bhi hai aur Ch 7 me bhi — dono jagah cite hua hai.</li>
+<li><strong>Ch 7:</strong> Scale aur sampling par papers — bade graphs par training ki techniques.</li>
+<li><strong>Ch 8:</strong> Real-world GNN projects aur deployment par reading.</li>
+<li><strong>Notes me farq:</strong> Further Reading me Ch 3, Ch 6 aur Appendix B ke liye koi headings nahi hain — in chapters ke liye alag Further Reading section nahi di gayi hai.</li>
+</ul>
+<p class="source">Source: <a href="https://learning.oreilly.com/library/view/graph-neural-networks/9781617299056/">Graph Neural Networks in Action (O'Reilly)</a></p>
+</section>
+<section class="section" id="sec-refs" data-title="References" data-page="References" hidden>
+<h1>References</h1>
+<p class="lead">Kitaab me kul <strong>92 references</strong> hain — yahan unka saar aur categories di gayi hain.</p>
+<ul>
+<li><strong>92 entries:</strong> References list me kul 92 entries hain. Appendix B ke liye koi reference nahi hai.</li>
+<li><strong>Categories:</strong> GNN models (GCN, GraphSAGE, GAT, GAE), embeddings (random walks, Node2Vec), attention, autoencoders, dynamic graphs, scale/sampling, aur applications (recommendations, fraud, traffic, molecules).</li>
+<li><strong>Ek duplicate:</strong> Ek VAE wala paper do baar cite hua hai — Ch 5 aur Ch 7 dono me.</li>
+<li><strong>Order ka farq:</strong> Contents me order hai References phir Further Reading, lekin reader TOC me order hai Further Reading phir References. Dono orders Discrepancies me dikhaye gaye hain.</li>
+<li><strong>Individual references:</strong> Har reference ka poora citation (title, venue, year) kitaab ke References section me hai — yahan sirf count aur categories di gayi hain, taaki ye SPA complete rahe bina 92 citations ko copy kiye.</li>
+</ul>
+<p class="source">Source: <a href="https://learning.oreilly.com/library/view/graph-neural-networks/9781617299056/">Graph Neural Networks in Action (O'Reilly)</a></p>
+</section>
+<section class="section" id="sec-index" data-title="Index" data-page="Index" hidden>
+<h1>Index</h1>
+<p class="lead">Kitaab ka Index reader me <code>/Text/index.html</code> par hai, A–Z, lagbhag <strong>753 references</strong> ke saath. Reader ke TOC sidebar me Index ka entry nahi hai — woh sirf Contents list me dikhaya gaya hai.</p>
+<h3 id="idx-how">14.1 Index kaise use karein</h3>
+<ul>
+<li>Index me terms alphabetical order me hain — koi concept dhoondhna ho to yahan se uska chapter/section pata chalta hai.</li>
+<li>Reader me Index entries ke saath page numbers nahi hain — isliye yahan sample entries di gayi hain, poora 753-entry index nahi.</li>
+</ul>
+<h3 id="idx-sample">14.2 Sample entries</h3>
+<div class="tbl-wrap"><table><caption>Table — Index sample entries</caption><thead><tr><th>Term</th><th>Kahan milega</th></tr></thead><tbody>
+<tr><td>Adjacency matrix</td><td>Ch 1, Appendix A</td></tr>
+<tr><td>Attention</td><td>Ch 4</td></tr>
+<tr><td>Autoencoder (GAE, VGAE)</td><td>Ch 5</td></tr>
+<tr><td>Embeddings</td><td>Ch 2</td></tr>
+<tr><td>GCN</td><td>Ch 1, Ch 3</td></tr>
+<tr><td>GraphSAGE</td><td>Ch 3, Ch 7</td></tr>
+<tr><td>GAT / GATv2</td><td>Ch 4</td></tr>
+<tr><td>Message passing</td><td>Ch 1</td></tr>
+<tr><td>Neighborhood explosion</td><td>Ch 7</td></tr>
+<tr><td>Node2Vec</td><td>Ch 2</td></tr>
+<tr><td>PyTorch Geometric</td><td>Appendix B</td></tr>
+<tr><td>Sampling</td><td>Ch 3, Ch 7</td></tr>
+<tr><td>T-GCN</td><td>Ch 6</td></tr>
+</tbody></table></div>
+<p class="source">Source: <a href="https://learning.oreilly.com/library/view/graph-neural-networks/9781617299056/">Graph Neural Networks in Action (O'Reilly)</a></p>
+</section>
+<section class="section" id="sec-labs" data-title="Labs — Khud karke dekho" hidden>
+<h1>Labs — Khud karke dekho</h1>
+<p class="lead">Padhna kaafi nahi — khud karke dekho. Har lab kitaab ke ek concept ko interactive banata hai.</p>
+<div class="lab" id="lab-karate">
+<h3>Lab 1 — Message passing (Karate Club style)</h3>
+<p>Ek chhote 6-node graph par ek message-passing round chalao. Har node apne neighbours ka mean lekar update hota hai.</p>
+<button onclick="labKarate()">Run message passing</button>
+<div class="lab-out" id="out-labKarate">Button dabao — ek round ke baad node values dikhengi.</div>
+</div>
+<div class="lab" id="lab-gcn">
+<h3>Lab 2 — Pehla GCN</h3>
+<p>Hidden size aur epochs chuno — architecture aur kitaab ke run ke numbers dekho.</p>
+<label>Hidden units: <select id="gcn-hidden"><option value="8">8</option><option value="16" selected>16</option><option value="32">32</option></select></label>
+<label>Epochs: <select id="gcn-epochs"><option value="100">100</option><option value="200" selected>200</option></select></label>
+<button onclick="labGCN()">Show GCN run</button>
+<div class="lab-out" id="out-labGCN">Kitaab ka run: GCNConv 4→16→2, 200 epochs, test accuracy ~83%.</div>
+</div>
+<div class="lab" id="lab-walk">
+<h3>Lab 3 — Random walk (Node2Vec)</h3>
+<p>p aur q chuno aur ek random walk chalao. Dekho walk kaise badalta hai.</p>
+<label>p (return): <select id="walk-p"><option value="0.5">0.5</option><option value="1" selected>1</option><option value="2">2</option></select></label>
+<label>q (in-out): <select id="walk-q"><option value="0.5">0.5</option><option value="1" selected>1</option><option value="2">2</option></select></label>
+<button onclick="labWalk()">Run random walk</button>
+<div class="lab-out" id="out-labWalk">Kitaab ke Node2Vec run: walk length 80, 10 walks/node, p = 1, q = 1.</div>
+</div>
+<div class="lab" id="lab-embed">
+<h3>Lab 4 — Embeddings compare karo</h3>
+<p>Embedding + classifier ka combo chuno aur Political Books par accuracy dekho.</p>
+<label>Combo: <select id="embed-combo"><option value="gnn">GNN end-to-end</option><option value="n2v-rf">Node2Vec + random forest</option><option value="n2v-lr">Node2Vec + logistic regression</option><option value="g2d">Direct 2-D GNN</option></select></label>
+<button onclick="labEmbed()">Show accuracy</button>
+<div class="lab-out" id="out-labEmbed">GNN end-to-end sabse aage hai — 88.99%.</div>
+</div>
+<div class="lab" id="lab-gat">
+<h3>Lab 5 — Attention weights</h3>
+<p>Teen neighbours ke raw scores se softmax attention weights compute karo.</p>
+<button onclick="labGAT()">Compute attention</button>
+<div class="lab-out" id="out-labGAT">Yelp fraud: GCN AUC 75.90%, GAT AUC 95.10%, GATv2 AUC 95.12%.</div>
+</div>
+<div class="lab" id="lab-gae">
+<h3>Lab 6 — Link prediction (GAE)</h3>
+<p>Do nodes ke embeddings ka inner product lekar link score nikalo.</p>
+<button onclick="labGAE()">Compute link score</button>
+<div class="lab-out" id="out-labGAE">GAE 200 epochs ke baad link prediction me accuracy/AUC &gt;83%.</div>
+</div>
+<div class="lab" id="lab-tgcn">
+<h3>Lab 7 — Traffic horizon (T-GCN)</h3>
+<p>Prediction horizon chuno aur dekho error kaise badhta hai.</p>
+<label>Horizon: <select id="tgcn-horizon"><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></label>
+<button onclick="labTGCN()">Show error trend</button>
+<div class="lab-out" id="out-labTGCN">Kitaab me exact numbers nahi hain — sirf ye trend hai ki error horizon ke saath badhta hai.</div>
+</div>
+<div class="lab" id="lab-scale">
+<h3>Lab 8 — Neighbourhood explosion</h3>
+<p>Average degree aur hops chuno — dekho kitne neighbours aa jate hain.</p>
+<label>Avg degree: <select id="scale-degree"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option></select></label>
+<label>Hops: <select id="scale-hops"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></label>
+<button onclick="labScale()">Count neighbours</button>
+<div class="lab-out" id="out-labScale">ogbn-products: 2,449,029 nodes / 61,859,140 edges — bina sampling ke training impossible hai.</div>
+</div>
+</section>
+<section class="section" id="sec-faqs" data-title="FAQs — 36 sawaal-jawaab" hidden>
+<h1>FAQs — 36 sawaal-jawaab</h1>
+<p class="lead">Kitaab padhte waqt jo sawaal aate hain, unke jawaab — Hinglish me.</p>
+<details><summary>GNN kya hai?</summary><p>Graph Neural Network — ek neural network jo graph-structured data (nodes + edges) par kaam karta hai. Message passing se har node apne neighbours ki information lekar apna representation update karta hai.</p></details>
+<details><summary>Graph kya hota hai?</summary><p>Nodes (entities) aur edges (unke beech relationships) ka collection. Example: social network me log nodes hain, dosti edges hain.</p></details>
+<details><summary>GNN normal neural network se alag kaise hai?</summary><p>CNN grids par aur RNN sequences par kaam karte hain — dono me order fixed hota hai. Graphs me na fixed order hai, na fixed neighbours — GNN isi irregular structure ko handle karta hai.</p></details>
+<details><summary>Message passing kya hai?</summary><p>Har node apne neighbours se messages (unki features) leta hai, unhe aggregate karta hai (mean/sum/max), aur apna representation update karta hai. Ye process kuch layers tak repeat hota hai.</p></details>
+<details><summary>Embedding kya hoti hai?</summary><p>Node ka dense vector representation (jaise 16 ya 128 numbers). Paas wale nodes ke vectors paas hote hain — graph ki structure vectors me chhupi hoti hai.</p></details>
+<details><summary>Node2Vec kya hai?</summary><p>Random walks par based shallow embedding method. Graph par random walk karo, phir word2vec jaisi technique se embeddings seekho. p aur q parameters walk ko bias karte hain.</p></details>
+<details><summary>p aur q kya control karte hain?</summary><p>p (return parameter) wapas jaane ki sambhavna control karta hai; q (in-out parameter) door jaane vs paas rehne ki sambhavna control karta hai. p=1, q=1 matlab unbiased walk.</p></details>
+<details><summary>Shallow methods ki kami kya hai?</summary><p>Ye transductive hote hain — naye node ke liye embedding nahi bana sakte, dobara train karna padta hai. Aur ye node features use nahi karte, sirf structure dekhte hain.</p></details>
+<details><summary>GCN kya hai?</summary><p>Graph Convolutional Network — har layer me neighbours ke features aggregate karke, weight matrix se transform karke, activation lagakar naya representation banata hai.</p></details>
+<details><summary>GraphSAGE GCN se alag kaise hai?</summary><p>GraphSAGE neighbours ko sample karta hai (sab ko nahi), aggregate karta hai, aur node ke apne features se concatenate karta hai. Ye inductive hai — naye nodes par bhi kaam karta hai.</p></details>
+<details><summary>Inductive aur transductive ka matlab kya hai?</summary><p>Transductive: model sirf training me dekhe gaye nodes par kaam karta hai (GCN). Inductive: model naye, unseen nodes par bhi kaam karta hai (GraphSAGE).</p></details>
+<details><summary>Attention kya hai?</summary><p>Har neighbour ko uski importance ke hisaab se weight dena. Important neighbour ki awaaz zyada, bekar ki kam. Weights model khud seekhta hai.</p></details>
+<details><summary>GAT kya hai?</summary><p>Graph Attention Network — GCN jaisa hi, lekin neighbours ko barabar treat karne ki jagah attention weights se treat karta hai. Multi-head attention me kai heads ek saath chalte hain.</p></details>
+<details><summary>GATv2 GAT se behtar kaise hai?</summary><p>GAT me attention static hota hai — ranking sirf neighbour par depend karti hai. GATv2 me ranking query node par bhi depend karti hai (dynamic attention), isliye zyada expressive hai.</p></details>
+<details><summary>Yelp fraud case me GAT itna behtar kyun raha?</summary><p>GCN AUC 75.90% vs GAT 95.10%. Fraud wale nodes ke kuch neighbours zyada important hote hain — attention unhe pehchan leta hai, jabki GCN sab ko barabar treat karta hai.</p></details>
+<details><summary>GAE kya hai?</summary><p>Graph Autoencoder — encoder (GCN) graph ko embeddings me badalta hai, decoder (inner product) embeddings se graph wapas banata hai. Link prediction ke liye use hota hai.</p></details>
+<details><summary>VGAE GAE se alag kaise hai?</summary><p>VGAE encoder seedha embedding nahi deta — woh ek distribution deta hai (mean aur log-variance), usse sample karke embedding milti hai. Isse naye graphs generate kiye ja sakte hain.</p></details>
+<details><summary>Link prediction kya hai?</summary><p>Do nodes ke beech edge hogi ya nahi, ye predict karna. Example: kaun se products saath me khareede jayenge, ya kaun kisko follow karega.</p></details>
+<details><summary>QED score kya hai?</summary><p>Molecule ki "drug-likeness" ka score (0 se 1). Generated molecules ko QED se filter kiya jata hai — best generated molecules ka QED ~0.9+ tha.</p></details>
+<details><summary>Dynamic graph kya hai?</summary><p>Aisa graph jo time ke saath badalta hai — naye nodes/edges aate hain ya features badalte hain. Example: traffic sensors ka graph.</p></details>
+<details><summary>T-GCN kya hai?</summary><p>Temporal GCN — GCN (spatial pattern) + GRU (time pattern) ka combination, traffic prediction ke liye. PeMSD7 dataset par use hua: 228 sensors, 5-min intervals.</p></details>
+<details><summary>NRI kya karta hai?</summary><p>Neural Relational Inference — sirf predict nahi karta, ye bhi infer karta hai ki kaun se particles ke beech interaction hai. 5-body springs system par test hua.</p></details>
+<details><summary>Neighbourhood explosion kya hai?</summary><p>Har hop par neighbours degree se multiply hote hain (d^k). 2-3 layers me hi poora graph ek node ke neighbourhood me aa jata hai — isliye bade graphs par full-batch training impossible hoti hai.</p></details>
+<details><summary>Sampling kyun zaroori hai?</summary><p>Bade graphs par har node ke saare neighbours process karna possible nahi. Sampling (GraphSAGE, FastGCN, Cluster-GCN) fixed neighbours ya subgraphs lekar training ko possible banati hai.</p></details>
+<details><summary>Partitioning kya hai?</summary><p>Bade graph ko chhote hisso me baantna taaki har hissa ek machine par fit ho. METIS ek famous partitioning algorithm hai jo cut edges kam rakhta hai.</p></details>
+<details><summary>Coarsening kya hai?</summary><p>Paas wale nodes ko ek "super-node" me milakar graph ko chhota banana. Chhote graph par training fast hoti hai, lekin detail kho jati hai.</p></details>
+<details><summary>ogbn-products kitna bada hai?</summary><p>2,449,029 nodes aur 61,859,140 edges. Table 7.1 me rounded numbers (2.5M / 61.9M) diye gaye hain.</p></details>
+<details><summary>GNN project me pehla step kya hai?</summary><p>Problem framing — nodes kya honge, edges kya honge, task kya hai (node classification, link prediction ya graph classification). Ye faisla poore project ki direction tay karta hai.</p></details>
+<details><summary>Baseline kyun zaroori hai?</summary><p>GNN banane se pehle simple baseline (logistic regression, random forest) try karo. Agar baseline hi kaafi achha hai, to GNN ki zaroorat nahi — aur tabhi pata chalega ki graph structure se faayda hua ya nahi.</p></details>
+<details><summary>Fraud detection me sirf AUC dekhna kaafi hai?</summary><p>Nahi. GATv2 ka AUC 95.12% tha lekin F1 sirf 0.253 (precision 0.145, recall 1.0). Imbalanced kaam me precision, recall aur F1 bhi dekho.</p></details>
+<details><summary>Karate Club dataset kya hai?</summary><p>Ek karate club ke 34 members (nodes), 78 dosti ke edges, 2 communities. GNN ka "hello world" dataset hai.</p></details>
+<details><summary>Cora aur PubMed datasets kya hain?</summary><p>Citation networks — papers nodes hain, citations edges hain. Cora: 2,708 nodes, 5,429 edges, 7 classes, 1,433 features. PubMed: 19,717 nodes, 44,338 edges, 3 classes, 500 features.</p></details>
+<details><summary>PinSage kya hai?</summary><p>Ek bade platform ka recommendation system — 400M monthly users, 18B pins, 1B+ boards. Random walks se neighbours sample karke GCN embeddings banata hai.</p></details>
+<details><summary>PyTorch Geometric kya hai?</summary><p>PyG — PyTorch par based GNN library. Kitaab ke saare code examples isi par hain. Appendix B me install karna sikhaya gaya hai (torch 1.13.1+cu117).</p></details>
+<details><summary>Kitaab ka code kahan milega?</summary><p>GitHub repo: github.com/GraphNeuralNetworksinAction/GraphNeuralNetworksinAction — is SPA me repo code embed nahi kiya gaya, sirf link diya gaya hai.</p></details>
+<details><summary>Ye kitaab kis ke liye hai?</summary><p>Intermediate to advanced level — data scientists, ML engineers aur developers jo graphs par kaam karna chahte hain. Python aur basic ML aana chahiye.</p></details>
+</section>
+<section class="section" id="sec-discrepancies" data-title="Discrepancies — Kitaab me mile farq" hidden>
+<h1>Discrepancies — Kitaab me mile farq</h1>
+<p class="lead">Notes padhte waqt kitaab me ye farq mile — <strong>dono values dikhayi gayi hain, kisi ko reconcile nahi kiya gaya</strong>. Kul 17 rows hain, notes ke DISCREPANCIES section ke hisaab se.</p>
+<ol>
+<li><strong>Publication date:</strong> Book page February 2025 kehta hai; inside copyright ©2025 hai, kitaab ke andar koi month nahi diya gaya.</li>
+<li><strong>Reading time:</strong> Book page 12h 9m kehta hai; reader 0% par "Approx. 12 hours left" aur 3% par "Approx. 11 hours left" kehta hai.</li>
+<li><strong>Reader progress:</strong> TOC panel progress 2.53% / 3% complete dikhata hai, jabki visited sections per-section 100% dikhate hain aur bottom bar shuruaat me 0% completed dikhata hai.</li>
+<li><strong>Contents ka order:</strong> Contents page me order hai References phir Further Reading; reader TOC sidebar me order hai Further Reading phir References.</li>
+<li><strong>Contents vs TOC:</strong> Contents page me Index list hai, lekin reader TOC sidebar me Index ka entry nahi hai (Index /Text/index.html par maujood hai). Contents ki main list me Dedication, Copyright aur Title ke entries nahi hain, jabki reader TOC me woh hain.</li>
+<li><strong>Ch 1 — Fig 1.15 / 1.16:</strong> Fig 1.15 ka caption accuracy by epoch kehta hai aur Fig 1.16 accuracy vs loss — lekin in-text references ulta cite karte hain (text 1.15 ko loss ke liye aur 1.16 ko accuracy ke liye cite karta hai).</li>
+<li><strong>Ch 2:</strong> Listing 2.7 aur Listing 2.8 ka title ek jaisa hai — "Preprocessing: constructing training data" — lekin 2.7 random-forest classifier hai aur 2.8 logistic regression. Listing 2.3 ka title "without t-SNE" kehta hai, jabki §2.3.2 ka text use t-SNE comparison describe karta hai. Table 2.2 ki values text se match karti hain (GNN 88.99%, Node2Vec+RF 77.97%) — yahan koi numeric farq nahi hai.</li>
+<li><strong>Ch 3:</strong> Table 3.2 me GCN log loss <strong>1.25</strong> hai, Table 3.6 me baseline GCN log loss <strong>1.42</strong> hai (F1 dono jagah 0.781). Table 3.7 me GraphSAGE Model 2 ka F1 <strong>0.8876</strong> hai, §3.3.4 ke text me <strong>0.8828</strong>; Model 3 ka log loss table me <strong>0.574</strong>, text me <strong>0.5764</strong>. §3.3.4 ki heading "Marcelina" hai, jabki baaki jagah "Marceline" likha hai. Table 3.10 ka title GCN embedding formula kehta hai, lekin content GraphSAGE formula hai. Summary kehta hai GCNs spectral aur GraphSAGE spatial convolution use karte hain, jabki §3.1 GCN ko spatial tareeke se present karta hai. Amazon size §3.3.1 me 2,449,029 nodes / 61,859,140 edges hai, jabki experiment subset 13,752 nodes / 245,778 edges hai.</li>
+<li><strong>Ch 4:</strong> YelpChi edges §4.2 ke text aur Table 4.3 me <strong>3,892,933</strong> hain, Table 4.1 me <strong>3,846,979</strong> hain. Largest-component edges Table 4.5 me <strong>3,892,810</strong> hain, Table 4.4 me <strong>"38,92810"</strong> chhapa hai. Logistic-regression AUC §4.2.3 ke text me <strong>76.12%</strong> hai, Table 4.6 me <strong>75.90%</strong> hai. §4.2.4 kehta hai Fig 4.3 15 review features me se 2 dikhata hai, jabki §4.2.1 kehta hai total 32 features hain (15 review + 9 reviewer + 8 business).</li>
+<li><strong>Ch 5:</strong> Fig 5.6 aur Fig 5.17 ka title ek jaisa hai — "Overall steps…". Listing 5.7 me import <code>torch_geometrics</code> likha hai (extra "s"), baaki jagah <code>torch_geometric</code> hai. Amazon Electronics yahan 7,650 nodes / 143,000+ edges hai, jabki Ch 3 ka Amazon subset 13,752 nodes / 245,778 edges hai — dono alag subsets hain, dono ko Amazon kaha gaya hai.</li>
+<li><strong>Ch 6:</strong> §6.5.1 ka text kehta hai "In figure 6.16, we showed schematic for RNN", lekin Fig 6.16 NRI output hai aur Fig 6.17 RNN structure hai. Listing 6.21 ka text kehta hai <code>calculate_loss</code> Listing 6.14 me define hai, lekin asal me woh Listing 6.11 me hai. GRU baseline ka result sentence reader view me truncated hai ("found this model is able to get an a…") aur koi number dikhai nahi deta. NRI ki edge accuracy ko "impressive" kaha gaya hai, lekin text me koi exact number nahi diya gaya.</li>
+<li><strong>Ch 7:</strong> Table 7.1 me ogbn-products 2.5M nodes / 61.9M edges hai, jabki Ch 3 §3.3.1 me 2,449,029 nodes / 61,859,140 edges hai. GCN complexity Table 7.3 me <strong>O(Lnd²)</strong> hai, §7.6 ke text me <strong>O(Lnd)</strong> hai. Listing 7.1 ka title "NeighborSampler" kehta hai, lekin code <code>NeighborLoader</code> use karta hai. §7.4 ke GeoGrid case me ek sentence me "her university" aur agle me "he" likha hai.</li>
+<li><strong>Ch 8:</strong> Listing 8.3 ka title "Create an edge list…" kehta hai, lekin code adjacency list padhta hai aur node attributes set karta hai. Listing 8.7 ke code me <code>xrange(n)</code> hai (Python 2 ka function) — kitaab Python 3 ki hai. §8.2.4 ki numbering reader view me ajeeb tareeke se print hui hai (nested items 1./3. ki tarah).</li>
+<li><strong>Appendix A:</strong> Text 5-node wale example ko pehle weighted undirected graph kehta hai, phir kehta hai woh directed hai kyunki uski adjacency matrix symmetric nahi hai. BASIC ATTRIBUTES table ki descriptions shifted hain (Number_of_Nodes ko constructor, Node_List ko nodes add karna, Connected_Graph ko component retrieve karna describe kiya gaya hai). CRUD list "create, read, updated, delete" chhapi hai ("update" ki jagah "updated").</li>
+<li><strong>Appendix B:</strong> Text kehta hai newest PyG sirf <code>pip install torch_geometric</code> se install ho jata hai, phir bhi chaar extension-package install steps deta hai.</li>
+<li><strong>Further Reading:</strong> Ch 3, Ch 6 aur Appendix B ke liye koi headings nahi hain. Ek VAE wala paper do jagah cite hua hai — Ch 5 aur Ch 7 dono me.</li>
+<li><strong>References:</strong> Kul 92 entries hain, aur Appendix B ke liye koi reference nahi hai.</li>
+</ol>
+</section>
+<section class="section" id="sec-trust" data-title="Trust Check — Khud verify karo" hidden>
+<h1>Trust Check — Khud verify karo</h1>
+<p class="lead">Ye section is SPA ki coverage ko <strong>live page se gin kar</strong> dikhata hai. Neeche button dabao — self-check page ko scan karke PASS/FAIL batayega.</p>
+<div class="stat-grid">
+<div class="stat"><div class="stat-num" data-count="sections">–</div><div class="stat-label">Doc sections</div></div>
+<div class="stat"><div class="stat-num" data-count="sidebar">–</div><div class="stat-label">Sidebar entries</div></div>
+<div class="stat"><div class="stat-num" data-count="sources">–</div><div class="stat-label">Source boxes</div></div>
+<div class="stat"><div class="stat-num" data-count="pages">–</div><div class="stat-label">Distinct book parts</div></div>
+<div class="stat"><div class="stat-num" data-count="faqs">–</div><div class="stat-label">FAQs</div></div>
+<div class="stat"><div class="stat-num" data-count="labs">–</div><div class="stat-label">Labs</div></div>
+<div class="stat"><div class="stat-num" data-count="figures">–</div><div class="stat-label">Figures</div></div>
+<div class="stat"><div class="stat-num" data-count="tables">–</div><div class="stat-label">Tables</div></div>
+</div>
+<button id="run-self-check" onclick="runSelfCheck()">Run Self-Check</button>
+<div id="self-check-result" class="lab-out">Abhi tak nahi chalaya — button dabao.</div>
+<h3>Cross-check — kitaab ke contents vs is SPA</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Kitaab ka hissa</th><th>Is SPA me</th><th>Status</th></tr></thead><tbody>
+<tr><td>Front matter (title, copyright, preface, about)</td><td>Section 01</td><td>Covered ✓</td></tr>
+<tr><td>Ch 1 — Discovering Graph Neural Networks</td><td>Section 02</td><td>Covered ✓</td></tr>
+<tr><td>Ch 2 — Graph Embeddings</td><td>Section 03</td><td>Covered ✓</td></tr>
+<tr><td>Ch 3 — Graph Convolutional Networks and GraphSAGE</td><td>Section 04</td><td>Covered ✓</td></tr>
+<tr><td>Ch 4 — Graph Attention Networks</td><td>Section 05</td><td>Covered ✓</td></tr>
+<tr><td>Ch 5 — Graph Autoencoders</td><td>Section 06</td><td>Covered ✓</td></tr>
+<tr><td>Ch 6 — Dynamic Graphs: Spatiotemporal GNNs</td><td>Section 07</td><td>Covered ✓</td></tr>
+<tr><td>Ch 7 — Learning and Inference at Scale</td><td>Section 08</td><td>Covered ✓</td></tr>
+<tr><td>Ch 8 — Considerations for GNN Projects</td><td>Section 09</td><td>Covered ✓</td></tr>
+<tr><td>Appendix A — Discovering Graphs</td><td>Section 10</td><td>Covered ✓</td></tr>
+<tr><td>Appendix B — Installing PyTorch Geometric</td><td>Section 11</td><td>Covered ✓</td></tr>
+<tr><td>Further Reading</td><td>Section 12</td><td>Covered ✓</td></tr>
+<tr><td>References (92 entries)</td><td>Section 13</td><td>Covered ✓ (saar + categories)</td></tr>
+<tr><td>Index (~753 refs)</td><td>Section 14</td><td>Covered ✓ (sample entries)</td></tr>
+</tbody></table></div>
+<h3>Kya out of scope hai — imaandaari se</h3>
+<ul>
+<li><strong>Figures:</strong> Kitaab me 100+ figures hain. Is SPA me unme se <strong>21 recreate</strong> kiye gaye hain (SVG/CSS) — baaki figures ka content prose me cover hai ya out of scope hai.</li>
+<li><strong>Tables:</strong> Is SPA ki content tables notes ke data se banayi gayi hain (exact values ke saath). Jahan kitaab ke tables me farq hai (jaise log loss 1.25 vs 1.42), dono values dikhayi gayi hain.</li>
+<li><strong>Code listings:</strong> Listings ka code notes ke descriptions se reconstruct kiya gaya hai — verbatim claim nahi kiya gaya. Poora repo code GitHub link par hai, yahan embed nahi kiya gaya.</li>
+<li><strong>Index:</strong> Reader me Index entries ke saath page numbers nahi hain — isliye yahan sirf sample entries di gayi hain, poora ~753-entry index nahi.</li>
+<li><strong>References:</strong> 92 references ka saar aur categories diye gaye hain — har reference ka poora citation yahan copy nahi kiya gaya.</li>
+<li><strong>Audiobook:</strong> Audiobook ka content is SPA me nahi hai.</li>
+<li><strong>Names:</strong> Kitaab me naam aane wale logon ke naam is SPA ke visible text me nahi rakhe gaye hain — ye ek jaan-boojh kar liya gaya faisla hai, taaki SPA share ho sake. Case-study ke fictional naam (jaise Marceline/Marcelina) sirf Discrepancies section me farq dikhane ke liye rakhe gaye hain.</li>
+</ul>
+<div class="note"><strong>"Distinct book parts" kya hai:</strong> Notes me chapter-wise page numbers nahi diye gaye, isliye Trust Check "distinct book pages" ki jagah <strong>distinct book parts</strong> (front matter + 8 chapters + 2 appendices + Further Reading + References + Index = 14) ginta hai. Koi page number invent nahi kiya gaya hai.</div>
+</section>
+
+</div></main>
+<script>
+/* Labs + Trust Check for #182 — Graph Neural Networks in Action.
+   Stat cards use [data-count] spans; Trust Check result is #self-check-result;
+   lab outputs are #out-labX; FAQs use details/summary; sources use .source. */
+var BOOK_URL = 'https://learning.oreilly.com/library/view/graph-neural-networks/9781617299056/';
+
+function tcCount(sel){ return document.querySelectorAll(sel).length; }
+
+function fillTrustCounts(){
+  var docSecs = document.querySelectorAll('.section[data-page]').length;
+  var pages = {};
+  document.querySelectorAll('.section[data-page]').forEach(function(s){ pages[s.getAttribute('data-page') || ''] = 1; });
+  var vals = {
+    sections: docSecs,
+    sidebar: tcCount('#sidebar .sb-link'),
+    sources: tcCount('.source'),
+    pages: Object.keys(pages).length,
+    faqs: tcCount('details'),
+    labs: tcCount('.lab'),
+    figures: tcCount('.fig'),
+    tables: tcCount('table')
+  };
+  document.querySelectorAll('[data-count]').forEach(function(el){
+    var k = el.getAttribute('data-count');
+    if(vals[k] !== undefined) el.textContent = vals[k];
+  });
+}
+
+var FORBIDDEN = ['Stillman','Broadwater','Fey','Kipf','Welling','Hamilton','Veli','Brody','Kingma','Grover','Leskovec','Perozzi','Ying','Wu','Lenssen','Hu','Zachary','Smith','Lefkowitz','Buontempo','Ercegovac','Dragosavljevi','Hales','McNamee','Everett','Koitzsch','Dalinnik','Tudor','Akin','Dijkstra','Grasset','Saint-Sauveur','Matelot','Curmer'];
+
+function runSelfCheck(){
+  var checks = [];
+  var docSecs = tcCount('.section[data-page]');
+  checks.push([docSecs === 14, 'Doc sections: ' + docSecs + ' / 14']);
+  var sb = tcCount('#sidebar .sb-link');
+  checks.push([sb === 78, 'Sidebar entries: ' + sb + ' / 78']);
+  var srcs = document.querySelectorAll('.source a');
+  var srcOk = srcs.length === 14;
+  srcs.forEach(function(a){ if(a.getAttribute('href') !== BOOK_URL) srcOk = false; });
+  checks.push([srcOk, 'Source boxes: ' + srcs.length + ' / 14, sabhi ka link ek hi book URL']);
+  var pages = {};
+  document.querySelectorAll('.section[data-page]').forEach(function(s){ pages[s.getAttribute('data-page') || ''] = 1; });
+  var np = Object.keys(pages).length;
+  checks.push([np === 14, 'Distinct book parts: ' + np + ' / 14']);
+  var qs = Array.prototype.slice.call(document.querySelectorAll('details summary')).map(function(e){ return (e.innerText || '').trim(); });
+  var badQ = qs.filter(function(q){ return /^\s*(q|a)\s*$/i.test(q) || /^(placeholder|lorem|todo)/i.test(q); });
+  checks.push([qs.length === 36 && badQ.length === 0, 'FAQs: ' + qs.length + ' / 36, placeholder: ' + badQ.length]);
+  var labs = tcCount('.lab');
+  var labFns = ['labKarate','labGCN','labWalk','labEmbed','labGAT','labGAE','labTGCN','labScale'].every(function(f){ return typeof window[f] === 'function'; });
+  checks.push([labs === 8 && labFns, 'Labs: ' + labs + ' / 8, saare lab functions maujood']);
+  var figs = tcCount('.fig');
+  var lazy = document.querySelectorAll('figure[loading], img[loading]').length;
+  checks.push([figs === 21 && lazy === 0, 'Figures: ' + figs + ' / 21, loading attribute wale figures: ' + lazy]);
+  var tbls = tcCount('table');
+  checks.push([tbls === 16, 'Tables: ' + tbls + ' / 16']);
+  var txt = document.getElementById('main').textContent;
+  var found = FORBIDDEN.filter(function(n){ return new RegExp('\\b' + n + '\\b').test(txt); });
+  checks.push([found.length === 0, 'Personal names visible text me: ' + (found.length ? found.join(', ') : '0')]);
+  var hing = /hai\b|kya|kaise|kyun|yeh|ye |aur|mein|se |ko |ki |ka |par|bhi|nahi|hota|hoti|hain/.test(txt);
+  checks.push([hing, 'Hinglish markers maujood']);
+  var m = document.getElementById('main');
+  var mainOk = !!m && (window.innerWidth > 900 ? getComputedStyle(m).marginLeft === '300px' : true);
+  checks.push([mainOk, '<main id="main"> maujood, desktop margin 300px']);
+  var ids = {}, dup = 0;
+  document.querySelectorAll('[id]').forEach(function(el){ if(ids[el.id]) dup++; ids[el.id] = 1; });
+  var navOk = true;
+  document.querySelectorAll('#sidebar .sb-link').forEach(function(a){ var n = a.getAttribute('data-nav'); if(!document.getElementById('sec-' + n)) navOk = false; });
+  checks.push([dup === 0 && navOk, 'Duplicate ids: ' + dup + ', sidebar anchors resolve: ' + (navOk ? 'haan' : 'nahi')]);
+  var passed = checks.filter(function(c){ return c[0]; }).length;
+  var box = document.getElementById('self-check-result');
+  var html = '<strong>' + (passed === checks.length ? 'PASS' : 'FAIL') + ' — ' + passed + '/' + checks.length + ' checks pass.</strong><ul>';
+  checks.forEach(function(c){ html += '<li>' + (c[0] ? '✓ ' : '✗ ') + c[1] + '</li>'; });
+  html += '</ul>';
+  box.innerHTML = html;
+}
+
+function setOut(id, html){ var el = document.getElementById(id); if(el) el.innerHTML = html; }
+
+function labKarate(){
+  var vals = [1, 0, 1, 0, 1, 0];
+  var adj = [[1,2,3],[0,2],[0,1,3],[0,2,4],[3,5],[4]];
+  var out = vals.map(function(v, i){
+    var nb = adj[i];
+    var sum = v;
+    nb.forEach(function(j){ sum += vals[j]; });
+    return (sum / (nb.length + 1)).toFixed(2);
+  });
+  setOut('out-labKarate', '<b>1 message-passing round ke baad node values:</b><br>Shuruwaat: [' + vals.join(', ') + ']<br>Round ke baad (mean aggregation): [' + out.join(', ') + ']<br>Har node apne neighbours ka mean lekar khud ko update karta hai — yahi message passing hai. Kitaab ka Karate Club dataset: 34 nodes, 78 edges, 2 communities.');
+}
+
+function labGCN(){
+  var h = document.getElementById('gcn-hidden').value;
+  var ep = document.getElementById('gcn-epochs').value;
+  setOut('out-labGCN', '<b>Architecture: GCNConv 4 → ' + h + ' → 2</b><br>ReLU + dropout beech me, Adam (lr 0.01, weight decay 5e-4), cross-entropy loss, ' + ep + ' epochs.<br>Kitaab ka run (hidden 16, 200 epochs): test accuracy <b>~83%</b>. Ye live training nahi hai — kitaab me diye gaye run ke numbers hain. Hidden size badhane se capacity badhti hai, lekin Karate Club jaise chhote graph par overfitting ka risk bhi badhta hai.');
+}
+
+function labWalk(){
+  var p = parseFloat(document.getElementById('walk-p').value);
+  var q = parseFloat(document.getElementById('walk-q').value);
+  var adj = {0:[1,2],1:[0,2,3],2:[0,1,3,4],3:[1,2,4,5],4:[2,3,5],5:[3,4]};
+  var seed = 7;
+  function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+  var cur = 0, prev = -1, path = [0];
+  for(var s = 0; s < 10; s++){
+    var nb = adj[cur].slice();
+    var w = nb.map(function(n){
+      if(n === prev) return 1 / p;
+      if(adj[prev] && adj[prev].indexOf(n) !== -1) return 1;
+      return 1 / q;
+    });
+    var tot = w.reduce(function(a, b){ return a + b; }, 0);
+    var r = rnd() * tot, acc = 0, nxt = nb[0];
+    for(var i = 0; i < nb.length; i++){ acc += w[i]; if(r <= acc){ nxt = nb[i]; break; } }
+    prev = cur; cur = nxt; path.push(cur);
+  }
+  setOut('out-labWalk', '<b>Random walk (p = ' + p + ', q = ' + q + ', length 10):</b><br>' + path.join(' → ') + '<br>p bada ho to walk peeche lautne se bachta hai (wapas jaane ka weight 1/p), q chhota ho to walk door nikal jata hai (DFS jaisa), q bada ho to aas-paas hi ghumta hai (BFS jaisa). Kitaab ke Node2Vec run: walk length 80, 10 walks/node, p = 1, q = 1.');
+}
+
+function labEmbed(){
+  var combo = document.getElementById('embed-combo').value;
+  var acc = {'gnn':'88.99', 'n2v-rf':'77.97', 'n2v-lr':'71.43', 'g2d':'64.71'}[combo];
+  var name = {'gnn':'GNN end-to-end (2-layer GCN, 16 hidden)', 'n2v-rf':'Node2Vec + random forest', 'n2v-lr':'Node2Vec + logistic regression', 'g2d':'Direct 2-D GNN (bina t-SNE)'}[combo];
+  setOut('out-labEmbed', '<b>' + name + ' → Accuracy: ' + acc + '%</b><br>Political Books dataset (105 nodes, 441 edges, 3 classes). GNN sabse aage hai kyunki woh features + structure dono use karta hai; shallow methods sirf structure dekhte hain aur naye nodes par kaam nahi karte (transductive).');
+}
+
+function labGAT(){
+  var raw = [2.1, 0.4, 1.3];
+  var ex = raw.map(function(v){ return Math.exp(v); });
+  var tot = ex.reduce(function(a, b){ return a + b; }, 0);
+  var w = ex.map(function(v){ return (v / tot).toFixed(3); });
+  setOut('out-labGAT', '<b>Attention weights (softmax):</b><br>Neighbour 1: ' + w[0] + ' · Neighbour 2: ' + w[1] + ' · Neighbour 3: ' + w[2] + '<br>Har neighbour ka weight seekha jata hai (LeakyReLU + softmax) — important neighbour ki awaaz zyada. Yelp fraud case: GCN AUC 75.90%, GAT AUC <b>95.10%</b>, GATv2 AUC <b>95.12%</b>. GATv2 static-attention problem fix karta hai — uski ranking query par depend karti hai.');
+}
+
+function labGAE(){
+  var z1 = [0.8, 0.3], z2 = [0.7, 0.5];
+  var dot = z1[0] * z2[0] + z1[1] * z2[1];
+  var score = 1 / (1 + Math.exp(-dot));
+  setOut('out-labGAE', '<b>Inner-product decoder:</b><br>z1 = [0.8, 0.3], z2 = [0.7, 0.5] → dot = ' + dot.toFixed(2) + ' → link score (sigmoid) = ' + score.toFixed(3) + '<br>Score zyada ho to link hone ki sambhavna zyada. GAE 200 epochs ke baad link prediction me accuracy/AUC <b>&gt;83%</b>. VGAE isi me probabilistic latent (mean/log-variance + KL term) jodta hai, taaki naye graphs sample kiye ja sakein.');
+}
+
+function labTGCN(){
+  var hz = document.getElementById('tgcn-horizon').value;
+  var err = {'15': 1.0, '30': 1.4, '45': 1.9, '60': 2.5}[hz];
+  setOut('out-labTGCN', '<b>Horizon: ' + hz + ' minute → relative error ≈ ' + err.toFixed(1) + '× (15-min wale se compare)</b><br>PeMSD7 traffic dataset (228 sensors, 5-min intervals). T-GCN 70% train / 20% validate / 10% test, 3,000 epochs. <b>Ye demo trend hai, kitaab ke numbers nahi</b> — kitaab me sirf ye diya hai ki RMSE/MAE horizon ke saath badhta hai, exact values nahi. Aage ka waqt predict karna hamesha mushkil hota hai.');
+}
+
+function labScale(){
+  var d = parseInt(document.getElementById('scale-degree').value, 10);
+  var k = parseInt(document.getElementById('scale-hops').value, 10);
+  var nb = Math.pow(d, k);
+  setOut('out-labScale', '<b>' + k + ' hops, avg degree ' + d + ' → ~' + nb.toLocaleString('en-IN') + ' neighbours</b><br>Neighbourhood explosion: har hop par neighbours degree se multiply hote hain. ogbn-products: <b>2,449,029 nodes / 61,859,140 edges</b>. Isliye sampling chahiye — NeighborLoader batch size 1,024, har layer par 10 neighbours. Bina sampling ke poora graph memory me nahi aata.');
+}
+
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var sections = Array.prototype.slice.call(document.querySelectorAll(".section"));
+  var links = Array.prototype.slice.call(document.querySelectorAll(".sb-link"));
+  var byId = {};
+  sections.forEach(function(s){ byId[s.id.replace("sec-","")] = s; });
+  var order = sections.map(function(s){ return s.id.replace("sec-",""); });
+  var sidebar = document.getElementById("sidebar");
+  var scrim = document.getElementById("scrim");
+  function closeDrawer(){ sidebar.classList.remove("open"); scrim.classList.remove("on"); }
+  document.getElementById("menu-btn").addEventListener("click", function(){
+    var open = sidebar.classList.toggle("open"); scrim.classList.toggle("on", open);
+  });
+  scrim.addEventListener("click", closeDrawer);
+  function show(slug){
+    if(!byId[slug]) slug = "home";
+    sections.forEach(function(s){ s.hidden = s.id !== "sec-" + slug; });
+    links.forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === slug); });
+    var act = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+    if(act && window.innerWidth > 900){ act.scrollIntoView({block:"nearest"}); }
+    var idx = order.indexOf(slug);
+    document.getElementById("progress-bar").style.width = (order.length > 1 ? (idx/(order.length-1))*100 : 0) + "%";
+    var tb = document.getElementById("tb-current");
+    if(tb){ var sec = byId[slug]; tb.textContent = sec ? (sec.getAttribute("data-title") || "Graph Neural Networks in Action") : "Graph Neural Networks in Action"; }
+    window.scrollTo(0,0);
+    closeDrawer();
+  }
+  function route(){
+    var h = location.hash.replace(/^#\/?/, "");
+    show(h || "home");
+  }
+  window.addEventListener("hashchange", route);
+  var search = document.getElementById("sb-search-input");
+  search.addEventListener("input", function(){
+    var q = search.value.trim().toLowerCase();
+    links.forEach(function(a){
+      var hay = a.getAttribute("data-search") || "";
+      a.classList.toggle("hidden", q !== "" && hay.indexOf(q) === -1);
+    });
+    document.querySelectorAll(".sb-group").forEach(function(g){
+      var any = g.querySelector(".sb-link:not(.hidden)");
+      g.style.display = any ? "" : "none";
+    });
+  });
+  document.addEventListener("keydown", function(e){
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); search.focus(); if(window.innerWidth<=900){ sidebar.classList.add("open"); scrim.classList.add("on"); } }
+  });
+  document.querySelectorAll(".sb-link[data-sub]").forEach(function(a){
+    a.addEventListener("click", function(){
+      var t = a.getAttribute("data-sub");
+      setTimeout(function(){ var el = document.getElementById(t); if(el){ el.scrollIntoView({block:"start"}); } }, 80);
+    });
+  });
+  route();
+  fillTrustCounts();
+})();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1813 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Grokking Deep Reinforcement Learning — Hinglish Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  color-scheme: dark;
+  --bg:#121316; --surface-lowest:#0d0e11; --surface-low:#1b1b1f; --surface:#1f1f23;
+  --surface-high:#292a2d; --surface-highest:#343538; --bright:#38393c;
+  --text:#e3e2e6; --text-var:#c1cab0; --muted:#8b947d; --outline-var:#424936;
+  --lime:#9ee939; --lime-strong:#84cc16; --lime-dim:#334f00; --on-lime:#1f3700;
+  --blue:#7bd0ff; --blue-soft:#a1dbff;
+  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-soft)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-high);padding:.1em .38em;border-radius:4px;color:var(--lime);word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+strong{color:#fff}
+::selection{background:rgba(132,204,22,.35)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:36px}
+/* ---------- layout ---------- */
+#topbar{display:none}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:300px;background:var(--surface-low);border-right:1px solid var(--surface-highest);z-index:60;display:flex;flex-direction:column}
+.sb-top{padding:16px 16px 10px;border-bottom:1px solid var(--surface-high)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sb-logo{width:34px;height:34px;border-radius:8px;background:var(--lime-strong);color:var(--on-lime);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;flex:none}
+.sb-brand h2{font-family:var(--font-head);font-size:17px;margin:0;letter-spacing:-.01em}
+.sb-brand small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.sb-search{position:relative}
+.sb-search input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:8px 12px 8px 34px;font-family:var(--font-body);font-size:13.5px;min-height:38px}
+.sb-search input:focus{outline:none;border-color:var(--lime-strong)}
+.sb-search span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px 20px;scrollbar-width:thin;scrollbar-color:var(--surface-highest) transparent}
+.sb-group{margin-bottom:14px}
+.sb-group-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.sb-count{background:var(--surface-high);color:var(--text-var);border-radius:99px;padding:1px 8px;font-size:10.5px}
+.sb-group-intro{display:none}
+.sb-link{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;color:var(--text-var);text-decoration:none;font-size:13.5px;line-height:1.35;border-left:2px solid transparent;min-height:36px}
+.sb-link:hover{background:var(--surface);color:var(--text)}
+.sb-link.active{background:var(--surface-high);color:var(--lime);font-weight:600;border-left-color:var(--lime-strong)}
+.sb-num{font-family:var(--font-mono);font-size:10.5px;background:var(--surface-highest);color:var(--text-var);border-radius:5px;padding:2px 5px;min-width:27px;text-align:center;flex:none}
+.sb-link.active .sb-num{background:var(--lime-strong);color:var(--on-lime)}
+.sb-link.hidden{display:none}
+.sb-foot{padding:10px 16px;background:var(--surface-lowest);border-top:1px solid var(--surface-high);font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.sb-dot{width:8px;height:8px;border-radius:99px;background:var(--lime);display:inline-block;margin-right:7px;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+#scrim{display:none}
+#main{margin-left:300px;min-height:100vh}
+#progress{position:fixed;top:0;left:300px;right:0;height:3px;background:transparent;z-index:70}
+#progress-bar{height:100%;width:0;background:var(--lime-strong);transition:width .25s}
+.wrap{max-width:880px;margin:0 auto;padding:34px 28px 70px}
+/* ---------- sections ---------- */
+.section h1{font-family:var(--font-head);font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 14px;font-weight:700}
+.section h3{font-family:var(--font-head);font-size:20px;margin:30px 0 10px;letter-spacing:-.01em;color:#fff}
+.section h4{font-family:var(--font-head);font-size:16.5px;margin:22px 0 8px;color:var(--text)}
+.section p{margin:10px 0;color:#d6d8ce}
+.section ul,.section ol{margin:10px 0;padding-left:22px;color:#d6d8ce}
+.section li{margin:5px 0}
+.section li>ul,.section li>ol{margin:4px 0}
+.sec-meta{display:flex;align-items:center;gap:10px}
+.num-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--lime-strong);color:var(--on-lime);border-radius:6px;padding:3px 9px}
+.num-chip.lab-chip{background:var(--blue);color:#00354a}
+.sec-group{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:17px;line-height:1.6;color:var(--text);background:var(--surface-low);border:1px solid var(--surface-high);border-radius:10px;padding:14px 16px;margin:14px 0 20px}
+.lead strong{color:var(--lime)}
+.codeblock{background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:10px;margin:14px 0;overflow:hidden}
+.codeblock-head{display:flex;justify-content:space-between;align-items:center;background:var(--surface-high);padding:5px 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.codeblock pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;color:#d9e7c8}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--surface-highest);border-radius:10px;background:var(--surface-low)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:480px}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);background:var(--surface-high);padding:9px 12px}
+td{padding:8px 12px;border-top:1px solid var(--surface-high);vertical-align:top;color:#d6d8ce}
+td code{white-space:nowrap}
+.note{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--text-var)}
+.livecheck{background:#1d2410;border:1px solid var(--lime-dim);border-radius:10px;padding:13px 16px;margin:16px 0}
+.livecheck-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.livecheck p{margin:4px 0;color:#e6efc9}
+.source-box{display:flex;gap:10px;align-items:flex-start;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:13px 16px;margin:28px 0 8px;font-size:13.5px;word-break:break-all}
+.source-tag{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;background:var(--lime-strong);color:var(--on-lime);border-radius:5px;padding:3px 7px;flex:none}
+.source-box a{color:var(--blue-soft);text-decoration:none}
+.source-box a:hover{text-decoration:underline}
+.pn-nav{display:flex;gap:12px;margin-top:22px}
+.pn-btn{flex:1;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center}
+.pn-btn:hover{border-color:var(--lime-strong)}
+.pn-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pn-title{color:var(--text);font-weight:600;font-size:14.5px}
+.pn-btn:last-child{text-align:right}
+.pn-spacer{flex:1}
+/* ---------- labs ---------- */
+.lab{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:18px;margin:18px 0}
+.lab-head{display:flex;gap:10px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+.lab-badge{background:var(--blue);color:#00354a;font-weight:700;border-radius:5px;padding:3px 8px;letter-spacing:.05em}
+.lab-label{display:block;font-size:13px;color:var(--text-var);margin-bottom:6px}
+.lab-input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.lab-input:focus{outline:none;border-color:var(--lime-strong)}
+.mono{font-family:var(--font-mono)}
+.lab-select{background:var(--surface);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;padding:7px 10px;font-size:13.5px;font-family:var(--font-mono);max-width:100%}
+.lab-controls{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.lab-controls label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-var);font-family:var(--font-mono)}
+.lab-controls label.lab-check{flex-direction:row;align-items:center;gap:8px;font-family:var(--font-body);font-size:13.5px;min-height:36px}
+.lab-check input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.lab-range{accent-color:var(--lime-strong);width:170px;min-height:36px}
+.lab-color{width:56px;height:38px;border:1px solid var(--surface-highest);border-radius:8px;background:var(--surface);padding:3px}
+.lab-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip-btn{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.chip-btn:hover{border-color:var(--lime-strong);color:var(--lime)}
+.chip-btn.on{background:var(--lime-strong);color:var(--on-lime);font-weight:600}
+.lab-stage{background:#0a0b0d;border:1px dashed var(--surface-highest);border-radius:10px;padding:18px;margin:12px 0;min-height:110px}
+.lab-out{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:12px 14px;margin-top:12px}
+.lab-out-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.lab-css{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:#d9e7c8;white-space:pre-wrap;word-break:break-word}
+.lab-note{font-size:13.5px;color:var(--text-var);margin-top:10px}
+.demo-box{background:var(--lime-strong);color:var(--on-lime);font-family:var(--font-mono);font-weight:700;border-radius:8px;display:flex;align-items:center;justify-content:center;min-width:52px;min-height:52px;padding:10px}
+.demo-box.tall{min-height:84px}
+.fx-stage{display:flex;min-height:150px;background:var(--surface);border-radius:8px;padding:10px}
+.gr-stage{display:grid;background:var(--surface);border-radius:8px;padding:10px}
+.sp-stage{display:flex;justify-content:center}
+#sp-box{background:rgba(132,204,22,.22);border:1px solid var(--lime-dim);border-radius:6px;transition:padding .15s}
+.sp-inner{background:var(--surface-high);border-radius:6px;padding:16px 20px;text-align:center}
+.rp-box{border-radius:10px;padding:26px;text-align:center;font-family:var(--font-mono);font-weight:700;color:#12100a;transition:background .2s}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.st-cell{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.st-cell code{align-self:flex-start}
+.st-btn-hover{background:#0369a1;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-hover:hover{background:#075985}
+.st-input{width:100%;background:var(--bg);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.st-input:focus{outline:none;border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.55)}
+.st-btn-active{background:#65a30d;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-active:active{background:#3f6212}
+.st-btn-disabled{background:#525252;color:#d4d4d4;border:none;border-radius:8px;padding:10px 16px;opacity:.5;cursor:not-allowed;font-size:14px}
+.st-group{cursor:pointer}
+.st-group-inner{border:1px solid var(--surface-highest);border-radius:8px;padding:12px;width:100%}
+.st-group:hover .st-group-inner{color:var(--lime);border-color:var(--lime-dim)}
+.st-peer-label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.st-peer-label input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.st-peer-msg{visibility:hidden;background:#450a0a;color:#fca5a5;border-radius:6px;padding:8px 10px;font-size:13px}
+.st-peer-msg.show{visibility:visible}
+.dk-card{background:#fff;color:#374151;border-radius:12px;padding:22px;box-shadow:0 1px 6px rgba(0,0,0,.35);transition:background .25s,color .25s}
+.dk-card .dk-title{font-family:var(--font-head);font-weight:700;font-size:18px;color:#111827;margin-bottom:6px}
+.dk-card.dark{background:#1f2937;color:#9ca3af}
+.dk-card.dark .dk-title{color:#f9fafb}
+.mo-stage{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.mo-box{width:92px;height:92px;background:var(--blue);color:#00354a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;cursor:pointer}
+.mo-box:hover{transform:scale(1.18) rotate(8deg)}
+.mo-anim{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mo-dot{width:34px;height:34px;border-radius:99px;background:var(--lime-strong);display:block}
+.mo-anim-label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.mo-spin{animation:mspin 1.4s linear infinite;border-radius:8px}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.mo-pulse{animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mo-bounce{animation:mbounce 1.2s ease-in-out infinite}
+@keyframes mbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.mo-ping{animation:mping 1.2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes mping{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+.gd-box{height:130px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;color:rgba(0,0,0,.55)}
+.th-swatches{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.th-swatch{border-radius:10px;padding:18px 14px;font-family:var(--font-mono);font-size:12.5px;flex:1;min-width:140px;text-align:center;background:var(--surface);border:1px solid var(--surface-high)}
+/* ---------- faq / sources / trust ---------- */
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.faq{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px}
+.faq summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq-q{font-weight:600;font-size:15px}
+.faq-num{font-family:var(--font-mono);font-size:11px;color:var(--lime);background:var(--surface-high);border-radius:5px;padding:2px 6px;margin-right:8px}
+.faq-a{padding:2px 16px 16px;color:#d6d8ce;font-size:14.5px}
+.src-list{list-style:none;padding:0;margin:6px 0 18px}
+.src-list li{padding:6px 0;border-bottom:1px solid var(--surface-high);display:flex;gap:10px;align-items:baseline}
+.src-num{font-family:var(--font-mono);font-size:11px;color:var(--muted);flex:none}
+.src-list a{font-family:var(--font-mono);font-size:12.5px;word-break:break-all;text-decoration:none}
+.src-list a:hover{text-decoration:underline}
+.cnt{font-family:var(--font-mono);font-size:11px;background:var(--surface-high);border-radius:99px;padding:2px 8px;color:var(--text-var)}
+.tc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.tc-card{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:14px;text-align:center}
+.tc-num{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--lime)}
+.tc-lbl{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.tc-n{font-family:var(--font-mono)}
+.tc-ok{color:var(--lime);font-family:var(--font-mono);font-size:12px;font-weight:700}
+.run-check{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:9px;padding:11px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)}
+.run-check:hover{background:var(--lime)}
+.check-result{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.check-result.pass{background:#1d2410;border:1px solid var(--lime-dim);color:#e6efc9}
+.check-result.fail{background:#2a1215;border:1px solid #7f1d1d;color:#fecaca}
+.check-result ul{margin:8px 0 0;padding-left:20px}
+.oos li{margin:8px 0}
+/* ---------- home ---------- */
+.home-hero{padding:12px 0 6px}
+.home-hero h1{font-size:38px;margin-bottom:10px}
+.home-stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.home-stat{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px}
+.home-stat b{font-family:var(--font-head);font-size:21px;color:var(--lime);display:block}
+.home-stat span{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.home-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.home-group{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px;text-decoration:none;color:var(--text);display:block}
+.home-group:hover{border-color:var(--lime-strong)}
+.home-group h3{margin:0 0 6px;font-size:16.5px;color:#fff}
+.home-group p{margin:0;font-size:13.5px;color:var(--text-var)}
+.home-group .cnt{float:right}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  #sidebar{display:none;width:300px;max-width:88vw}
+  #sidebar.open{display:flex;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+  #scrim.on{display:block}
+  #main{margin-left:0}
+  #progress{left:0}
+  #topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;background:rgba(18,19,22,.92);backdrop-filter:blur(8px);padding:10px 16px;border-bottom:1px solid var(--surface-high)}
+  #topbar .tb-title{font-family:var(--font-head);font-weight:700;font-size:16px}
+  #topbar .tb-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #menu-btn{background:var(--surface-high);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+  .wrap{padding:22px 16px 60px}
+  .section h1{font-size:26px}
+  .home-hero h1{font-size:29px}
+  .pn-nav{flex-direction:column}
+  .pn-btn:last-child{text-align:left}
+  td code{white-space:normal}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .mo-spin,.mo-pulse,.mo-bounce,.mo-ping,.sb-dot{animation:none}
+}
+
+/* ---------- figures (SVG recreations) ---------- */
+.fig{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px;margin:16px 0;overflow-x:auto}
+.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.fig figcaption{font-size:13px;color:var(--muted);margin-top:10px;text-align:center;font-family:var(--font-mono)}
+.fig .fig-title{font-family:var(--font-head);font-size:14px;font-weight:700;color:var(--text);text-align:center;margin-bottom:8px}
+.flow-box{fill:#292a2d;stroke:#84cc16;stroke-width:1.5}
+.flow-txt{fill:#e3e2e6;font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:600}
+.flow-sub{fill:#8b947d;font-family:Inter,system-ui,sans-serif;font-size:11px}
+.flow-arrow{stroke:#9ee939;stroke-width:2;fill:none}
+.callout{border-left:3px solid var(--lime-strong);background:var(--surface-low);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0;font-size:14.5px}
+.callout.warn{border-left-color:#f59e0b}
+.callout.tip{border-left-color:var(--blue)}
+.pill{display:inline-block;background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:2px 10px;font-size:12.5px;margin:2px 4px 2px 0;color:var(--text-var)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:14px}
+.kv b{color:var(--lime)}
+.lab-btn{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:8px;padding:10px 18px;font-weight:700;font-size:14px;cursor:pointer;margin:10px 0;font-family:var(--font-head)}
+.lab-btn:hover{filter:brightness(1.1)}
+.sec-head{margin-bottom:8px}
+.note{font-size:13.5px;color:var(--muted);border-top:1px dashed var(--surface-highest);padding-top:8px;margin-top:10px}
+.bar-fill{fill:#84cc16}
+.flow-arrow-txt{fill:#9ee939;font-size:18px;font-weight:700}
+.lab-checks{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.lab-checks label{display:flex;align-items:center;gap:6px;font-size:14px}
+
+</style>
+</head>
+<body>
+<header id="topbar">
+  <button id="menu-btn" type="button" aria-label="Sidebar kholo">&#9776;</button>
+  <div><div class="tb-title">Grokking Deep Reinforcement Learning</div><div class="tb-sub" id="tb-current">Home</div></div>
+</header>
+<div id="scrim"></div>
+<aside id="sidebar" aria-label="Saare sections">
+<div class="sb-top"><div class="sb-brand"><div class="sb-logo">GD</div><div><h2>Grokking Deep Reinforcement Learning</h2><small>Hinglish notes &middot; 472 pages</small></div></div><div class="sb-search"><span>&#8983;</span><input id="sb-search-input" type="text" placeholder="Search karo&hellip; (Ctrl+K)" aria-label="Sections search karo"></div></div>
+<nav class="sb-nav">
+<div class="sb-group"><a class="sb-link" href="#/home" data-nav="home" data-search="home shuruaat start"><span class="sb-num">&#8962;</span><span class="sb-title">Home</span></a></div>
+<div class="sb-group"><div class="sb-group-head"><span>Shuruaat</span><span class="sb-count">1</span></div>
+<a class="sb-link" href="#/front-matter" data-nav="front-matter" data-search="front matter — cover, preface, chapter map shuruaat"><span class="sb-num">FM</span><span class="sb-title">Front Matter — Cover, Preface, Chapter Map</span></a>
+<a class="sb-link" href="#/front-matter/fm-1" data-nav="front-matter" data-anchor="fm-1" data-search="cover aur title pages front matter — cover, preface, chapter map"><span class="sb-num">FM.1</span><span class="sb-title">Cover aur Title Pages</span></a>
+<a class="sb-link" href="#/front-matter/fm-2" data-nav="front-matter" data-anchor="fm-2" data-search="foreword front matter — cover, preface, chapter map"><span class="sb-num">FM.2</span><span class="sb-title">Foreword</span></a>
+<a class="sb-link" href="#/front-matter/fm-3" data-nav="front-matter" data-anchor="fm-3" data-search="preface front matter — cover, preface, chapter map"><span class="sb-num">FM.3</span><span class="sb-title">Preface</span></a>
+<a class="sb-link" href="#/front-matter/fm-4" data-nav="front-matter" data-anchor="fm-4" data-search="acknowledgements front matter — cover, preface, chapter map"><span class="sb-num">FM.4</span><span class="sb-title">Acknowledgements</span></a>
+<a class="sb-link" href="#/front-matter/fm-5" data-nav="front-matter" data-anchor="fm-5" data-search="about this book front matter — cover, preface, chapter map"><span class="sb-num">FM.5</span><span class="sb-title">About this book</span></a>
+<a class="sb-link" href="#/front-matter/fm-6" data-nav="front-matter" data-anchor="fm-6" data-search="lekhak ke baare me front matter — cover, preface, chapter map"><span class="sb-num">FM.6</span><span class="sb-title">Lekhak ke baare me</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Part I — Foundations</span><span class="sb-count">5</span></div>
+<a class="sb-link" href="#/ch1-intro" data-nav="ch1-intro" data-search="ch 1 — introduction to deep reinforcement learning part i — foundations"><span class="sb-num">01</span><span class="sb-title">Ch 1 — Introduction to Deep Reinforcement Learning</span></a>
+<a class="sb-link" href="#/ch1-intro/ch1-1" data-nav="ch1-intro" data-anchor="ch1-1" data-search="drl kya hai ch 1 — introduction to deep reinforcement learning"><span class="sb-num">01.1</span><span class="sb-title">DRL kya hai</span></a>
+<a class="sb-link" href="#/ch1-intro/ch1-2" data-nav="ch1-intro" data-anchor="ch1-2" data-search="milestones ch 1 — introduction to deep reinforcement learning"><span class="sb-num">01.2</span><span class="sb-title">Milestones</span></a>
+<a class="sb-link" href="#/ch1-intro/ch1-3" data-nav="ch1-intro" data-anchor="ch1-3" data-search="kahan fit hota hai ch 1 — introduction to deep reinforcement learning"><span class="sb-num">01.3</span><span class="sb-title">Kahan fit hota hai</span></a>
+<a class="sb-link" href="#/ch1-intro/ch1-4" data-nav="ch1-intro" data-anchor="ch1-4" data-search="book roadmap ch 1 — introduction to deep reinforcement learning"><span class="sb-num">01.4</span><span class="sb-title">Book roadmap</span></a>
+<a class="sb-link" href="#/ch2-mdp" data-nav="ch2-mdp" data-search="ch 2 — mathematical foundations of rl part i — foundations"><span class="sb-num">02</span><span class="sb-title">Ch 2 — Mathematical Foundations of RL</span></a>
+<a class="sb-link" href="#/ch2-mdp/ch2-1" data-nav="ch2-mdp" data-anchor="ch2-1" data-search="rl ke components ch 2 — mathematical foundations of rl"><span class="sb-num">02.1</span><span class="sb-title">RL ke components</span></a>
+<a class="sb-link" href="#/ch2-mdp/ch2-2" data-nav="ch2-mdp" data-anchor="ch2-2" data-search="mdps ch 2 — mathematical foundations of rl"><span class="sb-num">02.2</span><span class="sb-title">MDPs</span></a>
+<a class="sb-link" href="#/ch2-mdp/ch2-3" data-nav="ch2-mdp" data-anchor="ch2-3" data-search="environments ch 2 — mathematical foundations of rl"><span class="sb-num">02.3</span><span class="sb-title">Environments</span></a>
+<a class="sb-link" href="#/ch2-mdp/ch2-4" data-nav="ch2-mdp" data-anchor="ch2-4" data-search="frozen lake numbers ch 2 — mathematical foundations of rl"><span class="sb-num">02.4</span><span class="sb-title">Frozen Lake numbers</span></a>
+<a class="sb-link" href="#/ch2-mdp/ch2-5" data-nav="ch2-mdp" data-anchor="ch2-5" data-search="code ch 2 — mathematical foundations of rl"><span class="sb-num">02.5</span><span class="sb-title">Code</span></a>
+<a class="sb-link" href="#/ch3-returns" data-nav="ch3-returns" data-search="ch 3 — balancing immediate and long-term goals part i — foundations"><span class="sb-num">03</span><span class="sb-title">Ch 3 — Balancing Immediate and Long-Term Goals</span></a>
+<a class="sb-link" href="#/ch3-returns/ch3-1" data-nav="ch3-returns" data-anchor="ch3-1" data-search="returns ch 3 — balancing immediate and long-term goals"><span class="sb-num">03.1</span><span class="sb-title">Returns</span></a>
+<a class="sb-link" href="#/ch3-returns/ch3-2" data-nav="ch3-returns" data-anchor="ch3-2" data-search="value functions ch 3 — balancing immediate and long-term goals"><span class="sb-num">03.2</span><span class="sb-title">Value functions</span></a>
+<a class="sb-link" href="#/ch3-returns/ch3-3" data-nav="ch3-returns" data-anchor="ch3-3" data-search="policy evaluation ch 3 — balancing immediate and long-term goals"><span class="sb-num">03.3</span><span class="sb-title">Policy evaluation</span></a>
+<a class="sb-link" href="#/ch3-returns/ch3-4" data-nav="ch3-returns" data-anchor="ch3-4" data-search="code aur results ch 3 — balancing immediate and long-term goals"><span class="sb-num">03.4</span><span class="sb-title">Code aur results</span></a>
+<a class="sb-link" href="#/ch3-returns/ch3-5" data-nav="ch3-returns" data-anchor="ch3-5" data-search="chapter ka ant ch 3 — balancing immediate and long-term goals"><span class="sb-num">03.5</span><span class="sb-title">Chapter ka ant</span></a>
+<a class="sb-link" href="#/ch4-exploration" data-nav="ch4-exploration" data-search="ch 4 — balancing the gathering and use of information part i — foundations"><span class="sb-num">04</span><span class="sb-title">Ch 4 — Balancing the Gathering and Use of Information</span></a>
+<a class="sb-link" href="#/ch4-exploration/ch4-1" data-nav="ch4-exploration" data-anchor="ch4-1" data-search="multi-armed bandits ch 4 — balancing the gathering and use of information"><span class="sb-num">04.1</span><span class="sb-title">Multi-armed bandits</span></a>
+<a class="sb-link" href="#/ch4-exploration/ch4-2" data-nav="ch4-exploration" data-anchor="ch4-2" data-search="strategic exploration ch 4 — balancing the gathering and use of information"><span class="sb-num">04.2</span><span class="sb-title">Strategic exploration</span></a>
+<a class="sb-link" href="#/ch4-exploration/ch4-3" data-nav="ch4-exploration" data-anchor="ch4-3" data-search="code aur experiments ch 4 — balancing the gathering and use of information"><span class="sb-num">04.3</span><span class="sb-title">Code aur experiments</span></a>
+<a class="sb-link" href="#/ch5-evaluation" data-nav="ch5-evaluation" data-search="ch 5 — evaluating agents&#x27; behaviours part i — foundations"><span class="sb-num">05</span><span class="sb-title">Ch 5 — Evaluating Agents' Behaviours</span></a>
+<a class="sb-link" href="#/ch5-evaluation/ch5-1" data-nav="ch5-evaluation" data-anchor="ch5-1" data-search="monte carlo prediction ch 5 — evaluating agents&#x27; behaviours"><span class="sb-num">05.1</span><span class="sb-title">Monte Carlo prediction</span></a>
+<a class="sb-link" href="#/ch5-evaluation/ch5-2" data-nav="ch5-evaluation" data-anchor="ch5-2" data-search="td(0), td(λ), n-step ch 5 — evaluating agents&#x27; behaviours"><span class="sb-num">05.2</span><span class="sb-title">TD(0), TD(λ), n-step</span></a>
+<a class="sb-link" href="#/ch5-evaluation/ch5-3" data-nav="ch5-evaluation" data-anchor="ch5-3" data-search="environments aur code ch 5 — evaluating agents&#x27; behaviours"><span class="sb-num">05.3</span><span class="sb-title">Environments aur code</span></a>
+<a class="sb-link" href="#/ch5-evaluation/ch5-4" data-nav="ch5-evaluation" data-anchor="ch5-4" data-search="results ch 5 — evaluating agents&#x27; behaviours"><span class="sb-num">05.4</span><span class="sb-title">Results</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Part II — Algorithms & DRL</span><span class="sb-count">8</span></div>
+<a class="sb-link" href="#/ch6-control" data-nav="ch6-control" data-search="ch 6 — improving agents&#x27; behaviours part ii — algorithms &amp; drl"><span class="sb-num">06</span><span class="sb-title">Ch 6 — Improving Agents' Behaviours</span></a>
+<a class="sb-link" href="#/ch6-control/ch6-1" data-nav="ch6-control" data-anchor="ch6-1" data-search="agents ki anatomy ch 6 — improving agents&#x27; behaviours"><span class="sb-num">06.1</span><span class="sb-title">Agents ki anatomy</span></a>
+<a class="sb-link" href="#/ch6-control/ch6-2" data-nav="ch6-control" data-anchor="ch6-2" data-search="mc, sarsa, q-learning ch 6 — improving agents&#x27; behaviours"><span class="sb-num">06.2</span><span class="sb-title">MC, SARSA, Q-learning</span></a>
+<a class="sb-link" href="#/ch6-control/ch6-3" data-nav="ch6-control" data-anchor="ch6-3" data-search="behaviour se learning alag ch 6 — improving agents&#x27; behaviours"><span class="sb-num">06.3</span><span class="sb-title">Behaviour se learning alag</span></a>
+<a class="sb-link" href="#/ch7-planning" data-nav="ch7-planning" data-search="ch 7 — achieving goals more effectively and efficiently part ii — algorithms &amp; drl"><span class="sb-num">07</span><span class="sb-title">Ch 7 — Achieving Goals More Effectively and Efficiently</span></a>
+<a class="sb-link" href="#/ch7-planning/ch7-1" data-nav="ch7-planning" data-anchor="ch7-1" data-search="n-step td control ch 7 — achieving goals more effectively and efficiently"><span class="sb-num">07.1</span><span class="sb-title">n-step TD control</span></a>
+<a class="sb-link" href="#/ch7-planning/ch7-2" data-nav="ch7-planning" data-anchor="ch7-2" data-search="dyna-q ch 7 — achieving goals more effectively and efficiently"><span class="sb-num">07.2</span><span class="sb-title">Dyna-Q</span></a>
+<a class="sb-link" href="#/ch7-planning/ch7-3" data-nav="ch7-planning" data-anchor="ch7-3" data-search="code aur results ch 7 — achieving goals more effectively and efficiently"><span class="sb-num">07.3</span><span class="sb-title">Code aur results</span></a>
+<a class="sb-link" href="#/ch8-nfq" data-nav="ch8-nfq" data-search="ch 8 — introduction to value-based drl part ii — algorithms &amp; drl"><span class="sb-num">08</span><span class="sb-title">Ch 8 — Introduction to Value-Based DRL</span></a>
+<a class="sb-link" href="#/ch8-nfq/ch8-1" data-nav="ch8-nfq" data-anchor="ch8-1" data-search="sirf evaluative feedback ch 8 — introduction to value-based drl"><span class="sb-num">08.1</span><span class="sb-title">Sirf evaluative feedback</span></a>
+<a class="sb-link" href="#/ch8-nfq/ch8-2" data-nav="ch8-nfq" data-anchor="ch8-2" data-search="function approximation ch 8 — introduction to value-based drl"><span class="sb-num">08.2</span><span class="sb-title">Function approximation</span></a>
+<a class="sb-link" href="#/ch8-nfq/ch8-3" data-nav="ch8-nfq" data-anchor="ch8-3" data-search="nfq ch 8 — introduction to value-based drl"><span class="sb-num">08.3</span><span class="sb-title">NFQ</span></a>
+<a class="sb-link" href="#/ch8-nfq/ch8-4" data-nav="ch8-nfq" data-anchor="ch8-4" data-search="training details ch 8 — introduction to value-based drl"><span class="sb-num">08.4</span><span class="sb-title">Training details</span></a>
+<a class="sb-link" href="#/ch8-nfq/ch8-5" data-nav="ch8-nfq" data-anchor="ch8-5" data-search="result ch 8 — introduction to value-based drl"><span class="sb-num">08.5</span><span class="sb-title">Result</span></a>
+<a class="sb-link" href="#/ch9-dqn" data-nav="ch9-dqn" data-search="ch 9 — more stable value-based methods part ii — algorithms &amp; drl"><span class="sb-num">09</span><span class="sb-title">Ch 9 — More Stable Value-Based Methods</span></a>
+<a class="sb-link" href="#/ch9-dqn/ch9-1" data-nav="ch9-dqn" data-anchor="ch9-1" data-search="dqn ch 9 — more stable value-based methods"><span class="sb-num">09.1</span><span class="sb-title">DQN</span></a>
+<a class="sb-link" href="#/ch9-dqn/ch9-2" data-nav="ch9-dqn" data-anchor="ch9-2" data-search="training details ch 9 — more stable value-based methods"><span class="sb-num">09.2</span><span class="sb-title">Training details</span></a>
+<a class="sb-link" href="#/ch9-dqn/ch9-3" data-nav="ch9-dqn" data-anchor="ch9-3" data-search="double dqn ch 9 — more stable value-based methods"><span class="sb-num">09.3</span><span class="sb-title">Double DQN</span></a>
+<a class="sb-link" href="#/ch9-dqn/ch9-4" data-nav="ch9-dqn" data-anchor="ch9-4" data-search="results ch 9 — more stable value-based methods"><span class="sb-num">09.4</span><span class="sb-title">Results</span></a>
+<a class="sb-link" href="#/ch10-dueling" data-nav="ch10-dueling" data-search="ch 10 — sample-efficient value-based methods part ii — algorithms &amp; drl"><span class="sb-num">10</span><span class="sb-title">Ch 10 — Sample-Efficient Value-Based Methods</span></a>
+<a class="sb-link" href="#/ch10-dueling/ch10-1" data-nav="ch10-dueling" data-anchor="ch10-1" data-search="dueling ddqn ch 10 — sample-efficient value-based methods"><span class="sb-num">10.1</span><span class="sb-title">Dueling DDQN</span></a>
+<a class="sb-link" href="#/ch10-dueling/ch10-2" data-nav="ch10-dueling" data-anchor="ch10-2" data-search="per ch 10 — sample-efficient value-based methods"><span class="sb-num">10.2</span><span class="sb-title">PER</span></a>
+<a class="sb-link" href="#/ch10-dueling/ch10-3" data-nav="ch10-dueling" data-anchor="ch10-3" data-search="results ch 10 — sample-efficient value-based methods"><span class="sb-num">10.3</span><span class="sb-title">Results</span></a>
+<a class="sb-link" href="#/ch11-policy" data-nav="ch11-policy" data-search="ch 11 — policy-gradient and actor-critic methods part ii — algorithms &amp; drl"><span class="sb-num">11</span><span class="sb-title">Ch 11 — Policy-Gradient and Actor-Critic Methods</span></a>
+<a class="sb-link" href="#/ch11-policy/ch11-1" data-nav="ch11-policy" data-anchor="ch11-1" data-search="reinforce ch 11 — policy-gradient and actor-critic methods"><span class="sb-num">11.1</span><span class="sb-title">REINFORCE</span></a>
+<a class="sb-link" href="#/ch11-policy/ch11-2" data-nav="ch11-policy" data-anchor="ch11-2" data-search="vpg ch 11 — policy-gradient and actor-critic methods"><span class="sb-num">11.2</span><span class="sb-title">VPG</span></a>
+<a class="sb-link" href="#/ch11-policy/ch11-3" data-nav="ch11-policy" data-anchor="ch11-3" data-search="a3c ch 11 — policy-gradient and actor-critic methods"><span class="sb-num">11.3</span><span class="sb-title">A3C</span></a>
+<a class="sb-link" href="#/ch11-policy/ch11-4" data-nav="ch11-policy" data-anchor="ch11-4" data-search="gae ch 11 — policy-gradient and actor-critic methods"><span class="sb-num">11.4</span><span class="sb-title">GAE</span></a>
+<a class="sb-link" href="#/ch11-policy/ch11-5" data-nav="ch11-policy" data-anchor="ch11-5" data-search="a2c ch 11 — policy-gradient and actor-critic methods"><span class="sb-num">11.5</span><span class="sb-title">A2C</span></a>
+<a class="sb-link" href="#/ch12-advanced" data-nav="ch12-advanced" data-search="ch 12 — advanced actor-critic methods part ii — algorithms &amp; drl"><span class="sb-num">12</span><span class="sb-title">Ch 12 — Advanced Actor-Critic Methods</span></a>
+<a class="sb-link" href="#/ch12-advanced/ch12-1" data-nav="ch12-advanced" data-anchor="ch12-1" data-search="ddpg ch 12 — advanced actor-critic methods"><span class="sb-num">12.1</span><span class="sb-title">DDPG</span></a>
+<a class="sb-link" href="#/ch12-advanced/ch12-2" data-nav="ch12-advanced" data-anchor="ch12-2" data-search="td3 ch 12 — advanced actor-critic methods"><span class="sb-num">12.2</span><span class="sb-title">TD3</span></a>
+<a class="sb-link" href="#/ch12-advanced/ch12-3" data-nav="ch12-advanced" data-anchor="ch12-3" data-search="sac ch 12 — advanced actor-critic methods"><span class="sb-num">12.3</span><span class="sb-title">SAC</span></a>
+<a class="sb-link" href="#/ch12-advanced/ch12-4" data-nav="ch12-advanced" data-anchor="ch12-4" data-search="ppo ch 12 — advanced actor-critic methods"><span class="sb-num">12.4</span><span class="sb-title">PPO</span></a>
+<a class="sb-link" href="#/ch13-agi" data-nav="ch13-agi" data-search="ch 13 — toward artificial general intelligence part ii — algorithms &amp; drl"><span class="sb-num">13</span><span class="sb-title">Ch 13 — Toward Artificial General Intelligence</span></a>
+<a class="sb-link" href="#/ch13-agi/ch13-1" data-nav="ch13-agi" data-anchor="ch13-1" data-search="recap table ch 13 — toward artificial general intelligence"><span class="sb-num">13.1</span><span class="sb-title">Recap table</span></a>
+<a class="sb-link" href="#/ch13-agi/ch13-2" data-nav="ch13-agi" data-anchor="ch13-2" data-search="agi ki taraf ch 13 — toward artificial general intelligence"><span class="sb-num">13.2</span><span class="sb-title">AGI ki taraf</span></a>
+<a class="sb-link" href="#/ch13-agi/ch13-3" data-nav="ch13-agi" data-anchor="ch13-3" data-search="aage kya ch 13 — toward artificial general intelligence"><span class="sb-num">13.3</span><span class="sb-title">Aage kya</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Labs</span><span class="sb-count">8</span></div>
+<a class="sb-link" href="#/lab-1" data-nav="lab-1" data-search="lab 1 — frozen lake simulator labs"><span class="sb-num lab-num">L1</span><span class="sb-title">Lab 1 — Frozen Lake simulator</span></a>
+<a class="sb-link" href="#/lab-2" data-nav="lab-2" data-search="lab 2 — return (g₀) calculator labs"><span class="sb-num lab-num">L2</span><span class="sb-title">Lab 2 — Return (G₀) calculator</span></a>
+<a class="sb-link" href="#/lab-3" data-nav="lab-3" data-search="lab 3 — bandit exploration simulator labs"><span class="sb-num lab-num">L3</span><span class="sb-title">Lab 3 — Bandit exploration simulator</span></a>
+<a class="sb-link" href="#/lab-4" data-nav="lab-4" data-search="lab 4 — mc vs td estimator labs"><span class="sb-num lab-num">L4</span><span class="sb-title">Lab 4 — MC vs TD estimator</span></a>
+<a class="sb-link" href="#/lab-5" data-nav="lab-5" data-search="lab 5 — sarsa vs q-learning labs"><span class="sb-num lab-num">L5</span><span class="sb-title">Lab 5 — SARSA vs Q-learning</span></a>
+<a class="sb-link" href="#/lab-6" data-nav="lab-6" data-search="lab 6 — dqn stability lab labs"><span class="sb-num lab-num">L6</span><span class="sb-title">Lab 6 — DQN stability lab</span></a>
+<a class="sb-link" href="#/lab-7" data-nav="lab-7" data-search="lab 7 — policy-gradient lab labs"><span class="sb-num lab-num">L7</span><span class="sb-title">Lab 7 — Policy-gradient lab</span></a>
+<a class="sb-link" href="#/lab-8" data-nav="lab-8" data-search="lab 8 — algorithm chooser labs"><span class="sb-num lab-num">L8</span><span class="sb-title">Lab 8 — Algorithm chooser</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>End Matter</span><span class="sb-count">4</span></div>
+<a class="sb-link" href="#/index" data-nav="index" data-search="index (a–w) — lookup list end matter"><span class="sb-num">IN</span><span class="sb-title">Index (A–W) — Lookup List</span></a>
+<a class="sb-link" href="#/discrepancies" data-nav="discrepancies" data-search="discrepancies — 18 mismatches end matter"><span class="sb-num">DI</span><span class="sb-title">Discrepancies — 18 Mismatches</span></a>
+<a class="sb-link" href="#/faqs" data-nav="faqs" data-search="interview faqs — 36 questions end matter"><span class="sb-num">?</span><span class="sb-title">Interview FAQs — 36 Questions</span></a>
+<a class="sb-link" href="#/trust" data-nav="trust" data-search="trust check end matter"><span class="sb-num">✓</span><span class="sb-title">Trust Check</span></a>
+</div>
+</nav>
+<div class="sb-foot"><span><span class="sb-dot"></span>13 chapters + Index</span><span>Manning</span></div>
+</aside>
+<div id="progress"><div id="progress-bar"></div></div>
+<main id="main"><div class="wrap">
+<article class="section" id="sec-home" data-title="Home">
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">⌂</span><span class="sec-group">Home</span></div>
+<h1>Home</h1></div>
+
+<div class="home-hero">
+  <div class="sec-meta"><span class="num-chip">GD</span><span class="sec-group">Grokking Deep Reinforcement Learning &middot; Hinglish</span></div>
+  <h1>Deep RL — haath se seekho, poora ek hi jagah.</h1>
+  <p class="lead">Ye SPA <strong>Grokking Deep Reinforcement Learning</strong> kitab ke <strong>poore content</strong> ko ek hi page me samjhata hai — Hinglish me, har chapter, har table, har figure aur har code example ke saath. Sidebar se koi bhi chapter kholo, beech-beech me <strong>8 interactive labs</strong> me haath se try karo, aur ant me <strong>36 Interview FAQs</strong> aur <strong>Trust Check</strong> ke saath apni taiyaari pakki karo.</p>
+  <div class="home-stats">
+    <div class="home-stat"><b>16</b><span>Doc sections</span></div>
+    <div class="home-stat"><b>13</b><span>Chapters</span></div>
+    <div class="home-stat"><b>8</b><span>Interactive labs</span></div>
+    <div class="home-stat"><b>36</b><span>Interview FAQs</span></div>
+    <div class="home-stat"><b>472</b><span>Print pages</span></div>
+    <div class="home-stat"><b>18</b><span>Discrepancies</span></div>
+  </div>
+</div>
+<h3>Kitab ke baare me — ek nazar me</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Baare me</th><th>Jaankari</th></tr>
+<tr><td>Kitab</td><td>Grokking Deep Reinforcement Learning</td></tr>
+<tr><td>Subtitle</td><td>Koi subtitle nahi hai</td></tr>
+<tr><td>Publisher</td><td>Manning Publications (Manning, 20 Baldwin Road, PO Box 761, Shelter Island, NY 11964)</td></tr>
+<tr><td>Publication date</td><td>December 2020 (book page); andar sirf &copy; 2020 likha hai, month/day nahi</td></tr>
+<tr><td>Print length</td><td>472 pages (book page)</td></tr>
+<tr><td>Time to complete</td><td>13 hours 36 minutes (book page); reader sidebar shuru me &ldquo;Approx. 13 hours left&rdquo; dikhata tha</td></tr>
+<tr><td>Level</td><td>Intermediate to advanced; &ldquo;About the Reader&rdquo; kehta hai — basic deep learning experience wale developers ke liye</td></tr>
+<tr><td>Skill</td><td>Reinforcement Learning</td></tr>
+<tr><td>Rating</td><td>4.6 out of 5 stars, based on 7 reviews (book page aur search result — dono jagah same)</td></tr>
+<tr><td>ISBN (URL number)</td><td>9781617295454</td></tr>
+<tr><td>ISBN (copyright page par chhapa)</td><td>9781617295454 (dono jagah same value)</td></tr>
+<tr><td>Cover</td><td>Black-and-white khargosh/janwar illustration, laal &ldquo;grokking&rdquo; wordmark, title &ldquo;Deep Reinforcement Learning&rdquo;; koi &ldquo;Early Release&rdquo; badge nahi</td></tr>
+<tr><td>Structure</td><td>Front Matter (Foreword, Preface, Acknowledgements, About this book, About the author) + Ch 1–13 + Index (A–W); reader TOC me koi appendix nahi</td></tr>
+<tr><td>Early Release?</td><td>Nahi — poori kitab hai, koi chapter missing nahi, koi &ldquo;Not Yet Final&rdquo; nahi</td></tr>
+<tr><td>Code</td><td>Python (NumPy, PyTorch, Gym); downloadable — publisher ki site aur code repository se (link Index section me diya gaya hai)</td></tr>
+</table></div>
+<h3>Kaise padhein — sahi kram</h3>
+<ul>
+<li><strong>Pehle Shuruaat (Front Matter):</strong> kitab ka maksad — RL ko karke seekhna; 3 saal ka project; &ldquo;grokking&rdquo; style: intuition + maths + code.</li>
+<li><strong>Phir Part I — Foundations (Ch 1–5):</strong> DRL kya hai, MDPs, returns, exploration, MC/TD evaluation — neev yahin banti hai.</li>
+<li><strong>Phir Part II — Algorithms &amp; DRL (Ch 6–13):</strong> control, planning, NFQ, DQN/DDQN, dueling/PER, policy-gradient/actor-critic, advanced actor-critic, aur AGI ki taraf.</li>
+<li><strong>Ant me End Matter:</strong> Index (lookup ke liye), 18 Discrepancies, FAQs aur Trust Check.</li>
+</ul>
+<div class="callout"><strong>Yaad rakho:</strong> kitab ka tareeka hai — pehle chhote environments (Frozen Lake, Slippery Walk, Bandit Walk) par tabular methods, phir wahi ideas neural networks ke saath (CartPole, Pendulum, Hopper, HalfCheetah, LunarLander). Har chapter ke ant me summary + &ldquo;TALLY IT UP&rdquo; questions + further reading hai.</div>
+<h3>Saare groups</h3>
+<div class="home-groups">
+<a class="home-group" href="#/front-matter"><span class="cnt">1 section</span><h3>Shuruaat</h3><p>Front matter — maksad, foreword, chapter map, 16 learning goals.</p></a>
+<a class="home-group" href="#/ch1-intro"><span class="cnt">5 sections</span><h3>Part I — Foundations</h3><p>Ch 1–5 — DRL intro, MDPs, returns, exploration, MC/TD evaluation.</p></a>
+<a class="home-group" href="#/ch6-control"><span class="cnt">8 sections</span><h3>Part II — Algorithms &amp; DRL</h3><p>Ch 6–13 — control, planning, NFQ, DQN, dueling, policy-gradient, advanced actor-critic, AGI.</p></a>
+<a class="home-group" href="#/lab-1"><span class="cnt">8 labs</span><h3>Labs</h3><p>Frozen Lake simulator, return calculator, bandit simulator, MC vs TD, SARSA vs Q-learning, DQN stability, policy-gradient, algorithm chooser.</p></a>
+</div>
+
+<div class="pn-nav">
+<div class="pn-spacer"></div>
+<a class="pn-btn" href="#/front-matter"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Front Matter — Cover, Preface, Chapter Map</span></a>
+</div>
+</article>
+<article class="section" id="sec-front-matter" data-title="Front Matter — Cover, Preface, Chapter Map" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">FM</span><span class="sec-group">Shuruaat</span></div>
+<h1>Front Matter — Cover, Preface, Chapter Map</h1></div>
+
+<p class="lead">Ye kitab RL aur DRL ko maths, algorithms, code aur experiments se sikhata hai — &ldquo;grokking&rdquo; visual style me: pehle intuition, phir maths, phir code. Maksad hai ki padhne wala khud DRL agents bana aur evaluate kar sake.</p>
+<h3 id="fm-1">Cover, Title Page aur Copyright Page — kitab ki pehchan</h3>
+<ul>
+<li>Cover: black-and-white khargosh/janwar illustration, laal &ldquo;grokking&rdquo; wordmark, title &ldquo;Deep Reinforcement Learning&rdquo;. Koi &ldquo;Early Release&rdquo; badge nahi hai.</li>
+<li>Title page: title, lekhak ka naam (yahan nahi diya gaya — share-block rule), &ldquo;FOREWORD BY&rdquo; line, &ldquo;MANNING, Shelter Island&rdquo;.</li>
+<li>Copyright page: &copy; 2020 Manning Publications Co.; ISBN 9781617295454; acquisitions editor, development editor, technical development editor, review editor, production editor, copy editor, proofreader, typesetter aur cover designer ke roles diye gaye hain — naam yahan nahi diye gaye.</li>
+<li>Dedication: parivaar ko samarpit — unke saath rehna har timestep par +1 reward hai, aur +1 ko sabse bada reward maana gaya hai.</li>
+</ul>
+<h3 id="fm-2">Foreword — Georgia Tech ke professor ki nazar me</h3>
+<ul>
+<li>Foreword Georgia Tech ke ek professor ne likha hai (naam yahan nahi diya gaya).</li>
+<li>Unhone kitab ki technical lekin clear style ki tareef ki hai — machine learning, deep learning aur RL ki explanations, clarity, humour, rigour aur worked examples.</li>
+</ul>
+<h3 id="fm-3">Preface — kitab kyun likhi gayi</h3>
+<ul>
+<li>Lekhak ne ye kitab isliye likhi taaki padhne wala RL ko <strong>karke</strong> seekhe — sirf padhkar nahi.</li>
+<li>Ye ek 3 saal ka project tha.</li>
+<li>Thanks: parivaar, Manning team, reviewers (Acknowledgements me list hain), foreword likhne wale professor, unke students, parents, aur Georgia Tech RL community.</li>
+</ul>
+<h3 id="fm-4">Acknowledgements — roles, bina naam ke</h3>
+<ul>
+<li>Thanks: parivaar; Manning team (roles: publisher, acquisitions editor, development editor, typesetter, cover designer, technical development editor); lagbhag 40 reviewers — unke naam kitab me poore diye gaye hain, yahan naam nahi diye gaye (share-block rule); foreword likhne wale professor aur unke students; family aur friends.</li>
+</ul>
+<h3 id="fm-5">About this book — 16 learning goals aur chapter map</h3>
+<ul>
+<li>Kitab RL aur DRL ko maths, algorithms, code aur experiments se cover karti hai.</li>
+<li>&ldquo;Grokking&rdquo; style: diagrams, &ldquo;IT&rsquo;S IN THE DETAILS&rdquo;, &ldquo;GOTCHA!&rdquo;, &ldquo;TALLY IT UP&rdquo;, &ldquo;TAKE IT FURTHER&rdquo; aur &ldquo;FIND OUT MORE&rdquo; boxes.</li>
+<li>16 learning goals: DRL intro, MDPs, returns, exploration, MC/TD, control, planning, value-based DRL, DQN/DDQN, dueling/PER, policy-gradient/actor-critic, advanced actor-critic, AGI.</li>
+<li>Kaun padhe: kuch programming + ML/DL background; RL pehle se aana zaroori nahi; code Python me hai (NumPy, PyTorch, Gym).</li>
+<li>Organisation: Part 1 (Ch 1–5) foundations; Part 2 (Ch 6–13) algorithms aur DRL; &ldquo;about this book&rdquo; me 3 appendices ka zikr hai — lekin reader TOC me koi appendix nahi hai aur koi appendix readable nahi hai (Discrepancies me dekho).</li>
+<li>Early Access Program (MEAP) ka zikr hai — readers ko chapters pehle mile aur liveBook forum me comment kar sakte the.</li>
+<li>Code: publisher ki site aur code repository se downloadable hai (link Index section me); liveBook forum bhi hai; downloads ke liye internet chahiye.</li>
+</ul>
+<h3 id="fm-6">Lekhak ke baare me — roles, bina naam ke</h3>
+<ul>
+<li>RL par ek bade aerospace/defense employer me kaam karte hain; Georgia Tech ke &ldquo;RL and Decision Making&rdquo; course ke instructor; Georgia Tech me PhD candidate (kitab me aisa likha hai); pehle do badi tech companies me kaam kiya; Georgia Tech se MS in computer science.</li>
+</ul>
+
+<div class="source-box"><span class="source-tag">Source:</span><span>Is section ki saari jaankari is kitab se li gayi hai — <a href="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/">https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/</a></span></div>
+<div class="pn-nav">
+<a class="pn-btn" href="#/home"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Home</span></a>
+<a class="pn-btn" href="#/ch1-intro"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 1 — Introduction to Deep Reinforcement Learning</span></a>
+</div>
+</article>
+<article class="section" id="sec-ch1-intro" data-title="Ch 1 — Introduction to Deep Reinforcement Learning" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">01</span><span class="sec-group">Part I — Foundations</span></div>
+<h1>Ch 1 — Introduction to Deep Reinforcement Learning</h1></div>
+
+<p class="lead">DRL matlab: agent trial-and-error feedback (reward/punishment) se seekhta hai — labelled data se nahi. DRL = RL + deep learning: agent environment ko explore karta hai, rewards milte hain, aur policy sudharti hai.</p>
+<h3 id="ch1-1">DRL kya hai — supervised aur unsupervised se farq</h3>
+<ul>
+<li><strong>Supervised learning:</strong> labels chahiye — input ke saath sahi output diya hota hai.</li>
+<li><strong>Unsupervised learning:</strong> data me structure dhoondhta hai — bina labels ke.</li>
+<li><strong>Reinforcement learning:</strong> interaction se seekhta hai — agent action leta hai, environment se reward milta hai, aur agent apni policy sudharta hai.</li>
+<li><strong>Deep learning ka role:</strong> bade state spaces ke liye function approximation deta hai — tabular methods wahan fail ho jaate hain.</li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 1.1 — RL loop (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 1.1 — RL loop (recreation)"><rect x="10" y="18" width="186" height="46" rx="8" class="flow-box"/><text x="103" y="46" text-anchor="middle" class="flow-txt">Agent</text><text x="103" y="82" text-anchor="middle" class="flow-sub">action chunta hai</text><line x1="196" y1="41" x2="226" y2="41" class="flow-arrow"/><text x="211" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="226" y="18" width="186" height="46" rx="8" class="flow-box"/><text x="319" y="46" text-anchor="middle" class="flow-txt">Environment</text><text x="319" y="82" text-anchor="middle" class="flow-sub">state + reward deta hai</text><line x1="412" y1="41" x2="442" y2="41" class="flow-arrow"/><text x="427" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="442" y="18" width="186" height="46" rx="8" class="flow-box"/><text x="535" y="46" text-anchor="middle" class="flow-txt">Agent</text><text x="535" y="82" text-anchor="middle" class="flow-sub">policy sudharta hai</text></svg><figcaption>Agent ↔ environment loop: action → state/reward → agla action. Ye loop poori kitab ki neev hai.</figcaption></div>
+<h3 id="ch1-2">Milestones — DRL ka safar</h3>
+<ul>
+<li><strong>2013/2015:</strong> DeepMind DQN — Atari games par deep RL ka pehla bada demo.</li>
+<li><strong>2016:</strong> AlphaGo ne Go ke world champion ko 4–1 se haraya — DRL ka sabse mashhoor milestone.</li>
+<li><strong>Uske baad:</strong> AlphaGo Zero, AlphaZero, OpenAI Five (Dota 2), AlphaStar (StarCraft II), MuZero.</li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 1.2 — RL/DRL milestones timeline (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 1.2 — RL/DRL milestones timeline (recreation)"><rect x="10" y="40" width="620" height="4" fill="#84cc16"/><text x="40" y="30" text-anchor="middle" class="flow-txt">2013/15</text><text x="40" y="75" text-anchor="middle" class="flow-sub">DQN (Atari)</text><text x="200" y="30" text-anchor="middle" class="flow-txt">2016</text><text x="200" y="75" text-anchor="middle" class="flow-sub">AlphaGo 4–1</text><text x="360" y="30" text-anchor="middle" class="flow-txt">2017–18</text><text x="360" y="75" text-anchor="middle" class="flow-sub">AlphaZero</text><text x="520" y="30" text-anchor="middle" class="flow-txt">2019+</text><text x="520" y="75" text-anchor="middle" class="flow-sub">AlphaStar, MuZero</text></svg><figcaption>Timeline: DQN se AlphaGo (4–1) se AlphaZero aur MuZero tak.</figcaption></div>
+<h3 id="ch1-3">DRL kahan fit hota hai — aur kahan nahi</h3>
+<ul>
+<li><strong>Fit hota hai:</strong> robotics, games, recommendation, finance, healthcare, energy, autonomous driving.</li>
+<li><strong>Fit nahi hota:</strong> jahan failure bahut mehenga ho, ya data bahut kam ho — wahan trial-and-error risk hai.</li>
+</ul>
+<h3 id="ch1-4">Book roadmap — Part 1 aur Part 2</h3>
+<ul>
+<li><strong>Part 1 — Foundations (Ch 1–5):</strong> DRL intro, MDPs, returns, exploration, MC/TD evaluation.</li>
+<li><strong>Part 2 — Algorithms aur DRL (Ch 6–13):</strong> control, planning, value-based DRL, DQN/DDQN, dueling/PER, policy-gradient/actor-critic, advanced actor-critic, AGI.</li>
+<li>Har chapter ke ant me summary + &ldquo;TALLY IT UP&rdquo; questions + further reading hai.</li>
+<li>Ch 1 me koi code nahi hai — ye conceptual chapter hai; setup Ch 2 se shuru hota hai.</li>
+</ul>
+<div class="callout"><strong>Summary:</strong> DRL agent ko labelled data nahi, feedback chahiye — reward se seekhna hi iska core hai. Aage ke chapters isi loop ko maths aur code me badalte hain.</div>
+
+<div class="source-box"><span class="source-tag">Source:</span><span>Is section ki saari jaankari is kitab se li gayi hai — <a href="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/">https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/</a></span></div>
+<div class="pn-nav">
+<a class="pn-btn" href="#/front-matter"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Front Matter — Cover, Preface, Chapter Map</span></a>
+<a class="pn-btn" href="#/ch2-mdp"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 2 — Mathematical Foundations of RL</span></a>
+</div>
+</article>
+<article class="section" id="sec-ch2-mdp" data-title="Ch 2 — Mathematical Foundations of RL" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">02</span><span class="sec-group">Part I — Foundations</span></div>
+<h1>Ch 2 — Mathematical Foundations of RL</h1></div>
+
+<p class="lead">MDP — Markov Decision Process — environment ka engine hai. States, actions, transition probabilities, reward aur discount — in paanch cheezon se poora environment describe ho jaata hai.</p>
+<h3 id="ch2-1">RL ke components</h3>
+<ul>
+<li><strong>Agent:</strong> decision lene wala — jo seekhta hai.</li>
+<li><strong>Environment:</strong> duniya jisme agent rehta hai.</li>
+<li><strong>State (S):</strong> environment ki current situation.</li>
+<li><strong>Action (A):</strong> agent jo karta hai.</li>
+<li><strong>Reward (R):</strong> action ke baad milne wala feedback — +1 achha, 0 neutral.</li>
+<li><strong>Policy (π):</strong> state se action ka mapping — agent ka behaviour.</li>
+<li><strong>Value function (V/Q):</strong> kisi state ya state-action pair ki &ldquo;achhai&rdquo; — aage kitna reward milega.</li>
+<li><strong>Model:</strong> environment ka model — transitions aur rewards ka prediction.</li>
+</ul>
+<h3 id="ch2-2">MDPs — states, actions, probabilities, reward, discount</h3>
+<ul>
+<li>MDP me har state-action pair ke liye transition probabilities <code>P</code> aur reward <code>R</code> hote hain.</li>
+<li>Discount factor <code>γ</code> (gamma) 0 se 1 ke beech hota hai — aane wale rewards ki aaj ki value kitni hai.</li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 2.1 — MDP diagram (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 2.1 — MDP diagram (recreation)"><circle cx="120" cy="60" r="28" class="flow-box"/><text x="120" y="65" text-anchor="middle" class="flow-txt">S0</text><circle cx="320" cy="60" r="28" class="flow-box"/><text x="320" y="65" text-anchor="middle" class="flow-txt">S1</text><circle cx="520" cy="60" r="28" class="flow-box"/><text x="520" y="65" text-anchor="middle" class="flow-txt">S2</text><line x1="148" y1="60" x2="292" y2="60" class="flow-arrow"/><text x="220" y="45" text-anchor="middle" class="flow-sub">action a, p = 0.8</text><line x1="348" y1="60" x2="492" y2="60" class="flow-arrow"/><text x="420" y="45" text-anchor="middle" class="flow-sub">action a, p = 0.9</text><text x="320" y="125" text-anchor="middle" class="flow-sub">Har state se action ke saath probability aur reward judi hoti hai</text></svg><figcaption>MDP: states circles, actions arrows, probabilities edges par.</figcaption></div>
+<h3 id="ch2-3">Poori kitab me use hone wale environments</h3>
+<ul>
+<li><strong>Bandit Walk (BSW):</strong> do actions, ek ki success probability zyada hai (Ch 4 me values: 0.2 aur 0.8).</li>
+<li><strong>Slippery Walk (SWF):</strong> 7-state line (states 0–6, goal state 6 par).</li>
+<li><strong>Frozen Lake (FL):</strong> 4×4 grid = 16 states, 4 actions, holes, goal par +1 reward.</li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 2.2 — Frozen Lake 4×4 grid (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 2.2 — Frozen Lake 4×4 grid (recreation)"><g font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700" text-anchor="middle"><rect x="150" y="8" width="46" height="46" class="flow-box"/><text x="173" y="37" class="flow-txt">S</text><rect x="200" y="8" width="46" height="46" class="flow-box"/><text x="223" y="37" class="flow-txt">F</text><rect x="250" y="8" width="46" height="46" class="flow-box"/><text x="273" y="37" class="flow-txt">F</text><rect x="300" y="8" width="46" height="46" class="flow-box"/><text x="323" y="37" class="flow-txt">F</text><rect x="150" y="58" width="46" height="46" class="flow-box"/><text x="173" y="87" class="flow-txt">F</text><rect x="200" y="58" width="46" height="46" fill="#7f1d1d" stroke="#f87171" stroke-width="1.5"/><text x="223" y="87" fill="#fecaca">H</text><rect x="250" y="58" width="46" height="46" class="flow-box"/><text x="273" y="87" class="flow-txt">F</text><rect x="300" y="58" width="46" height="46" fill="#7f1d1d" stroke="#f87171" stroke-width="1.5"/><text x="323" y="87" fill="#fecaca">H</text><rect x="150" y="108" width="46" height="46" class="flow-box"/><text x="173" y="137" class="flow-txt">F</text><rect x="200" y="108" width="46" height="46" class="flow-box"/><text x="223" y="137" class="flow-txt">F</text><rect x="250" y="108" width="46" height="46" class="flow-box"/><text x="273" y="137" class="flow-txt">F</text><rect x="300" y="108" width="46" height="46" fill="#7f1d1d" stroke="#f87171" stroke-width="1.5"/><text x="323" y="137" fill="#fecaca">H</text><rect x="150" y="158" width="46" height="46" fill="#7f1d1d" stroke="#f87171" stroke-width="1.5"/><text x="173" y="187" fill="#fecaca">H</text><rect x="200" y="158" width="46" height="46" class="flow-box"/><text x="223" y="187" class="flow-txt">F</text><rect x="250" y="158" width="46" height="46" class="flow-box"/><text x="273" y="187" class="flow-txt">F</text><rect x="300" y="158" width="46" height="46" fill="#334f00" stroke="#84cc16" stroke-width="1.5"/><text x="323" y="187" fill="#9ee939">G</text></g><text x="320" y="228" text-anchor="middle" class="flow-sub">S = start (state 0), F = frozen, H = hole (states 5, 7, 11, 12), G = goal (state 15)</text></svg><figcaption>Frozen Lake: start 0, goal 15, holes 5/7/11/12 par; reward +1 sirf goal par.</figcaption></div>
+<h3 id="ch2-4">Frozen Lake — numbers</h3>
+<ul>
+<li>Start state <strong>0</strong>, goal state <strong>15</strong>, holes states <strong>5, 7, 11, 12</strong> par.</li>
+<li>Reward <strong>+1</strong> sirf goal pahunchne par; baaki jagah 0.</li>
+<li>FL experiments me <code>γ = 0.99</code>.</li>
+</ul>
+<div class="tbl-wrap"><table><tr><th>Table 2.1 — Frozen Lake transition probabilities (jaise chhapi hain)</th><th>Value</th></tr><tr><td>Har outcome ki probability</td><td>0.33</td></tr><tr><td>Teen outcomes ka total (jaise chhapa hai)</td><td>0.99 — 1.0 nahi (Discrepancy 1)</td></tr><tr><td>Code me grouping (P[0][0])</td><td>0.666… ek state ko + 0.333… doosre ko (= 1.0)</td></tr></table></div>
+<h3 id="ch2-5">Code — environments Python dicts ke roop me</h3>
+<div class="codeblock"><div class="codeblock-head"><span>Python — reconstructed</span><span>Ch 2</span></div><pre><code># SlipperyWalk / FrozenLake: P[state][action] = [(prob, next_state, reward, done)]
+# Example: FL P[0][0] groups outcomes as 0.666... to state 0 and 0.333... to state 1
+P = {
+    0: {0: [(0.666, 0, 0.0, False), (0.333, 1, 0.0, False)]},
+    # ... har state ke liye aise hi entries
+}
+# BanditWalk: do actions, ek ki success probability zyada (0.2 vs 0.8 — Ch 4)</code></pre></div>
+<p class="note">Code reconstructed hai — kitab ke description se banaya gaya hai, verbatim claim nahi kiya gaya.</p>
+<div class="callout"><strong>Summary:</strong> MDPs sequential decision making ko formalise karte hain — transition aur reward functions poora environment describe kar dete hain.</div>
+
+<div class="source-box"><span class="source-tag">Source:</span><span>Is section ki saari jaankari is kitab se li gayi hai — <a href="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/">https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/</a></span></div>
+<div class="pn-nav">
+<a class="pn-btn" href="#/ch1-intro"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 1 — Introduction to Deep Reinforcement Learning</span></a>
+<a class="pn-btn" href="#/ch3-returns"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 3 — Balancing Immediate and Long-Term Goals</span></a>
+</div>
+</article>
+<article class="section" id="sec-ch3-returns" data-title="Ch 3 — Balancing Immediate and Long-Term Goals" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">03</span><span class="sec-group">Part I — Foundations</span></div>
+<h1>Ch 3 — Balancing Immediate and Long-Term Goals</h1></div>
+
+<p class="lead">Agent ka objective: expected cumulative (discounted) reward ko maximise karna — return <code>G_t</code>. Discount <code>γ</code> decide karta hai ki aaj ka reward kitna aur kal ka kitna.</p>
+<h3 id="ch3-1">Returns — episodic vs continuing</h3>
+<ul>
+<li><strong>Episodic tasks:</strong> finite horizon — episode khatm hota hai (jaise Frozen Lake me goal ya hole).</li>
+<li><strong>Continuing tasks:</strong> infinite horizon — discounting zaroori hai, warna return infinite ho jaayega.</li>
+<li><code>γ</code> 0 se 1 ke beech: <code>γ = 0</code> matlab sirf immediate reward; <code>γ</code> 1 ke paas matlab future reward bhi lagbhag utna hi important.</li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 3.1 — Return calculation (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 3.1 — Return calculation (recreation)"><text x="20" y="25" class="flow-txt">Rewards:  r0 = 1,  r1 = 0,  r2 = 0,  r3 = 1</text><text x="20" y="55" class="flow-txt">γ = 0.99  →  G0 = 1 + 0.99×0 + 0.99²×0 + 0.99³×1 ≈ 1.97</text><text x="20" y="85" class="flow-sub">Har step ka reward γ ki power se weight hota hai — door ka reward halka padta hai</text></svg><figcaption>Ek chhoti trajectory ka γ-weighted return — door ke rewards halke padte hain.</figcaption></div>
+<h3 id="ch3-2">Value functions aur Bellman equations</h3>
+<ul>
+<li><strong>V(s):</strong> state ki value — us state se aage kitna expected return milega.</li>
+<li><strong>Q(s,a):</strong> state-action pair ki value — us state me woh action lene se kitna return milega.</li>
+<li><strong>Bellman equations:</strong> ek state ki value uske successors ki values se judi hoti hai — yehi recursion planning ka engine hai.</li>
+</ul>
+<h3 id="ch3-3">Policy evaluation aur policy improvement</h3>
+<ul>
+<li><strong>Policy evaluation:</strong> iterative Bellman updates se <code>V^π</code> converge hota hai.</li>
+<li><strong>Policy improvement:</strong> Q ke hisaab se greedy action chuno — policy sudharti hai.</li>
+<li><strong>Policy iteration:</strong> evaluation + improvement ko alternate karo, jab tak policy stable/optimal na ho jaaye.</li>
+<li><strong>Value iteration:</strong> dono ko ek hi update me combine kar do.</li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 3.2 — Policy-iteration loop (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 3.2 — Policy-iteration loop (recreation)"><rect x="10" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="76" y="46" text-anchor="middle" class="flow-txt">Evaluate</text><text x="76" y="82" text-anchor="middle" class="flow-sub">Bellman updates</text><line x1="142" y1="41" x2="172" y2="41" class="flow-arrow"/><text x="157" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="172" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="238" y="46" text-anchor="middle" class="flow-txt">Improve</text><text x="238" y="82" text-anchor="middle" class="flow-sub">greedy action</text><line x1="304" y1="41" x2="334" y2="41" class="flow-arrow"/><text x="319" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="334" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="400" y="46" text-anchor="middle" class="flow-txt">Evaluate</text><text x="400" y="82" text-anchor="middle" class="flow-sub">dobara</text><line x1="466" y1="41" x2="496" y2="41" class="flow-arrow"/><text x="481" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="496" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="562" y="46" text-anchor="middle" class="flow-txt">Optimal</text><text x="562" y="82" text-anchor="middle" class="flow-sub">stable policy</text></svg><figcaption>Policy iteration: evaluate → improve → evaluate … jab tak policy stable na ho.</figcaption></div>
+<h3 id="ch3-4">Code aur results</h3>
+<div class="codeblock"><div class="codeblock-head"><span>Python — reconstructed</span><span>Ch 3</span></div><pre><code># policy_iteration aur value_iteration — SWF aur FL par
+# evaluate_policy, improve_policy helper functions
+# Experiments: SWF par γ = 0.99, aur FL par bhi
+policy = policy_iteration(env, gamma=0.99)   # optimal policy milti hai
+values = value_iteration(env, gamma=0.99)    # kam sweeps me optimal</code></pre></div>
+<ul>
+<li>Policy iteration aur value iteration — dono SWF aur FL par optimal policy tak pahunchte hain.</li>
+<li>FL runs me value iteration ko kam sweeps chahiye hote hain.</li>
+<li>SWF dynamics (is chapter me): <strong>50%</strong> action succeed, <strong>33.33%</strong> no effect, <strong>16.66%</strong> peeche move.</li>
+</ul>
+<div class="tbl-wrap"><table><tr><th>Method</th><th>SWF / FL par result</th><th>Note</th></tr><tr><td>Policy iteration</td><td>Optimal policy milti hai</td><td>Evaluation + improvement alternate</td></tr><tr><td>Value iteration</td><td>Optimal policy milti hai</td><td>FL me kam sweeps chahiye</td></tr><tr><td>SWF dynamics</td><td>50% / 33.33% / 16.66%</td><td>Succeed / no effect / backward</td></tr></table></div>
+<h3 id="ch3-5">Chapter ka ant</h3>
+<ul>
+<li>Summary + &ldquo;TALLY IT UP&rdquo; (3 questions) + &ldquo;FIND OUT MORE&rdquo; (classic RL textbook aur ek aur reference — naam yahan nahi diye gaye).</li>
+<li>Chapter ke summary list me hashtag <code>#gdrl_ch04_tf04</code> chhapa hai — jabki &ldquo;ch03&rdquo; expected tha (Discrepancy 3).</li>
+</ul>
+<div class="callout"><strong>Summary:</strong> Return hi agent ka objective hai; Bellman equations value ko successors se jodte hain; policy iteration aur value iteration dono optimal policy dete hain.</div>
+
+<div class="source-box"><span class="source-tag">Source:</span><span>Is section ki saari jaankari is kitab se li gayi hai — <a href="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/">https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/</a></span></div>
+<div class="pn-nav">
+<a class="pn-btn" href="#/ch2-mdp"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 2 — Mathematical Foundations of RL</span></a>
+<a class="pn-btn" href="#/ch4-exploration"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 4 — Balancing the Gathering and Use of Information</span></a>
+</div>
+</article>
+<article class="section" id="sec-ch4-exploration" data-title="Ch 4 — Balancing the Gathering and Use of Information" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">04</span><span class="sec-group">Part I — Foundations</span></div>
+<h1>Ch 4 — Balancing the Gathering and Use of Information</h1></div>
+
+<p class="lead">Rewards noisy, delayed aur partial hote hain — isliye exploration vs exploitation ka balance hi bandit problem ka core hai. Galat arm ko jaldi chhod dena ya sahi arm ko der se dhoondhna — dono me regret badhta hai.</p>
+<h3 id="ch4-1">Multi-armed bandits — problem kya hai</h3>
+<ul>
+<li><strong>k arms:</strong> har arm ki unknown reward distribution hoti hai — kaunsa arm best hai, pata nahi.</li>
+<li><strong>Regret:</strong> optimal reward − obtained reward. Agar exploration jaldi rok di, cumulative regret badhta jaata hai.</li>
+<li>Rewards ka feedback <strong>evaluative</strong> hota hai — sahi action bataya nahi jaata, sirf reward milta hai.</li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 4.1 — 10-armed bandit (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 4.1 — 10-armed bandit (recreation)"><g font-family="Inter,system-ui,sans-serif" font-size="12" text-anchor="middle"><rect x="20" y="30" width="56" height="46" rx="7" class="flow-box"/><text x="48" y="58" class="flow-txt">A1</text><rect x="90" y="30" width="56" height="46" rx="7" class="flow-box"/><text x="118" y="58" class="flow-txt">A2</text><rect x="160" y="30" width="56" height="46" rx="7" class="flow-box"/><text x="188" y="58" class="flow-txt">A3</text><rect x="230" y="30" width="56" height="46" rx="7" fill="#334f00" stroke="#84cc16" stroke-width="1.5"/><text x="258" y="58" fill="#9ee939">A4★</text><rect x="300" y="30" width="56" height="46" rx="7" class="flow-box"/><text x="328" y="58" class="flow-txt">A5</text><rect x="370" y="30" width="56" height="46" rx="7" class="flow-box"/><text x="398" y="58" class="flow-txt">A6</text><rect x="440" y="30" width="56" height="46" rx="7" class="flow-box"/><text x="468" y="58" class="flow-txt">A7</text><rect x="510" y="30" width="56" height="46" rx="7" class="flow-box"/><text x="538" y="58" class="flow-txt">A8</text></g><text x="320" y="105" text-anchor="middle" class="flow-sub">10 arms, har ek ki alag reward distribution — best arm (★) pehle se pata nahi hota</text></svg><figcaption>10-armed bandit: har arm ki apni reward distribution; best arm chhupa hota hai.</figcaption></div>
+<h3 id="ch4-2">Strategic exploration — paanch tareeke</h3>
+<ul>
+<li><strong>ε-greedy:</strong> <code>ε = 0.1</code> main runs me — 90% best arm, 10% random explore.</li>
+<li><strong>ε-decay:</strong> linear — <code>ε</code> 1.0 se 0.1 tak 1,000 steps me; exponential — <code>ε_t = ε_0 · decay^t</code>, decay 0.999.</li>
+<li><strong>Optimistic initial values:</strong> <code>Q_0 = 5</code> — shuru me sab arms achhe lagte hain, isliye explore hota hai, phir exploit.</li>
+<li><strong>Softmax / Boltzmann:</strong> temperature <code>τ</code> se action selection — zyada value wale arm ki zyada probability.</li>
+<li><strong>UCB:</strong> <code>c = 2</code>, bonus <code>c·√(ln t / N(a))</code> — kam try kiye arms ko bonus milta hai.</li>
+<li><strong>Thompson sampling:</strong> Beta priors — har arm ki posterior se sample karke action chuno.</li>
+</ul>
+<h3 id="ch4-3">Code aur experiments</h3>
+<div class="codeblock"><div class="codeblock-head"><span>Python — reconstructed</span><span>Ch 4</span></div><pre><code># Bandit class (Bernoulli arms, seeds 12, 34, 56, 78, 90)
+# EpsilonGreedyAgent, UCBAgent, ThompsonSamplingAgent
+# Experiments: 10-armed Gaussian bandits, 1,000 steps, 100 runs averaged
+bandit = Bandit(n_arms=10, seed=12)
+agent = UCBAgent(c=2)              # UCB bonus: c * sqrt(ln(t) / N(a))
+agent = ThompsonSamplingAgent()    # Beta priors se sample
+agent = EpsilonGreedyAgent(eps=0.1)</code></pre></div>
+<div class="tbl-wrap"><table><tr><th>Strategy</th><th>Kaise kaam karti hai</th><th>Result (runs me)</th></tr><tr><td>ε-greedy (ε = 0.1)</td><td>90% exploit, 10% explore</td><td>Simple aur robust, lekin regret zyada</td></tr><tr><td>ε-decay</td><td>ε 1.0 → 0.1 (1,000 steps)</td><td>Shuru me explore, baad me exploit</td></tr><tr><td>Optimistic init (Q₀ = 5)</td><td>Sab arms shuru me achhe</td><td>Pehle explore, phir exploit</td></tr><tr><td>UCB (c = 2)</td><td>Uncertainty bonus</td><td>ε-greedy se kam cumulative regret</td></tr><tr><td>Thompson sampling</td><td>Beta priors se sample</td><td>ε-greedy se kam cumulative regret</td></tr></table></div>
+<ul>
+<li><strong>Best mean optimal-action rate: 0.83</strong> — runs me sabse achhi strategy ka.</li>
+<li>UCB aur Thompson sampling — cumulative regret me plain ε-greedy se behtar hain.</li>
+<li>Optimistic init shuru me explore karta hai, phir exploit par aa jaata hai.</li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 4.2 — Regret curves (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 4.2 — Regret curves (recreation)"><text x="10" y="25" class="flow-sub">ε-greedy</text><rect x="150" y="12" width="343" height="18" rx="4" class="bar-fill"/><text x="503" y="25" class="flow-txt">regret zyada</text><text x="10" y="55" class="flow-sub">UCB</text><rect x="150" y="42" width="198" height="18" rx="4" class="bar-fill"/><text x="358" y="55" class="flow-txt">regret kam</text><text x="10" y="85" class="flow-sub">Thompson</text><rect x="150" y="72" width="184" height="18" rx="4" class="bar-fill"/><text x="344" y="85" class="flow-txt">regret sabse kam</text></svg><figcaption>Cumulative regret ka comparison — UCB aur Thompson sampling ε-greedy se behtar. (Bar lengths illustrative hain, exact curve values image-only the.)</figcaption></div>
+<div class="callout"><strong>Summary:</strong> Koi ek exploration rule har jagah nahi jeetta — UCB/Thompson uncertainty use karte hain, ε-greedy simple aur robust hai.</div>
+
+<div class="source-box"><span class="source-tag">Source:</span><span>Is section ki saari jaankari is kitab se li gayi hai — <a href="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/">https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/</a></span></div>
+<div class="pn-nav">
+<a class="pn-btn" href="#/ch3-returns"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 3 — Balancing Immediate and Long-Term Goals</span></a>
+<a class="pn-btn" href="#/ch5-evaluation"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 5 — Evaluating Agents' Behaviours</span></a>
+</div>
+</article>
+<article class="section" id="sec-ch5-evaluation" data-title="Ch 5 — Evaluating Agents&#x27; Behaviours" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">05</span><span class="sec-group">Part I — Foundations</span></div>
+<h1>Ch 5 — Evaluating Agents' Behaviours</h1></div>
+
+<p class="lead">Policy ki value estimate karna — pehle poora episode dekhkar (Monte Carlo), ya har step par bootstrap karke (TD). Dono ke apne trade-offs hain: bias vs variance.</p>
+<h3 id="ch5-1">Monte Carlo prediction — poora return average karo</h3>
+<ul>
+<li><strong>MC prediction:</strong> complete returns ka average lo — episode khatm hone ka intezaar karo.</li>
+<li><strong>First-visit vs every-visit:</strong> first-visit me sirf pehli baar ki visit count hoti hai; every-visit me har visit.</li>
+<li>MC <strong>unbiased</strong> hai lekin <strong>high-variance</strong> aur slow — poora episode chahiye.</li>
+</ul>
+<h3 id="ch5-2">TD(0), TD(λ) aur n-step TD — bootstrap karo</h3>
+<ul>
+<li><strong>TD(0):</strong> agle state ki value se bootstrap karo — poora episode wait nahi karna.</li>
+<li><strong>TD(λ) / n-step TD:</strong> MC aur TD ka blend — <code>λ</code> ya <code>n</code> se control karo.</li>
+<li>TD <strong>biased</strong> hai lekin <strong>lower-variance</strong> — aur jaldi seekhta hai.</li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 5.1 — Random Walk true values vs estimates (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 5.1 — Random Walk true values vs estimates (recreation)"><text x="20" y="25" class="flow-txt">Random Walk: 5 non-terminal states A–E, γ = 1</text><text x="20" y="55" class="flow-sub">True values (figure me): A &lt; B &lt; C &lt; D &lt; E — beech ke states ki value zyada</text><text x="20" y="85" class="flow-sub">10 episodes ke baad estimates door, 100 ke baad true values ke paas</text><text x="20" y="115" class="flow-sub">TD early episodes me MC se tez seekhta hai</text></svg><figcaption>Random Walk: true values vs MC/TD estimates — 10 aur 100 episodes ke baad.</figcaption></div>
+<h3 id="ch5-3">Environments aur code defaults</h3>
+<ul>
+<li><strong>Random Walk (RW):</strong> 5 non-terminal states A–E, <code>γ = 1</code>, true values figure me dikhaye gaye hain.</li>
+<li><strong>SWF aur FL:</strong> yahan bhi use hote hain — SWF random policy, FL value heatmaps.</li>
+<li>Code defaults: <code>α = 0.1</code>, <code>γ = 0.99</code> (FL) / <code>1.0</code> (RW), episodes = <strong>500</strong>.</li>
+<li><strong>Discrepancy:</strong> α-decay ratio code me <strong>0.3</strong> hai, jabki prose me <strong>50%</strong> likha hai (Discrepancy 4).</li>
+</ul>
+<div class="codeblock"><div class="codeblock-head"><span>Python — reconstructed</span><span>Ch 5</span></div><pre><code># generate_trajectory, mc_prediction, td_prediction,
+# td_lambda_prediction, ntd_prediction
+# defaults: alpha=0.1, gamma=0.99 (FL) / 1.0 (RW), episodes=500
+values = td_lambda_prediction(env, lam=0.8)   # sabse kam RMS error
+values = ntd_prediction(env, n=4)             # TD(0) aur MC ke beech</code></pre></div>
+<h3 id="ch5-4">Results — kaunsa method kab jeetta hai</h3>
+<div class="tbl-wrap"><table><tr><th>Method</th><th>RW par result</th><th>Trade-off</th></tr><tr><td>Monte Carlo</td><td>Unbiased, slow</td><td>High variance, poora episode chahiye</td></tr><tr><td>TD(0)</td><td>Early me MC se tez</td><td>Biased, lower variance</td></tr><tr><td>TD(λ), λ ≈ 0.8</td><td>Sabse kam RMS error</td><td>Best balance is run me</td></tr><tr><td>n-step TD (n = 4)</td><td>TD(0) aur MC ke beech</td><td>n se blend control karo</td></tr></table></div>
+<ul>
+<li>TD early episodes me MC se tez seekhta hai.</li>
+<li><strong>TD(λ) λ ≈ 0.8</strong> se sabse kam RMS error milta hai is run me.</li>
+<li>n-step TD (n = 4) TD(0) aur MC ke beech baithta hai.</li>
+<li>SWF value estimates random policy ke under; FL value heatmaps figure me hain.</li>
+</ul>
+<div class="callout"><strong>Summary:</strong> MC unbiased lekin high-variance aur slow hai; TD bootstrap karta hai, biased lekin lower-variance; λ/n bias–variance trade-off ko control karte hain.</div>
+
+<div class="source-box"><span class="source-tag">Source:</span><span>Is section ki saari jaankari is kitab se li gayi hai — <a href="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/">https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/</a></span></div>
+<div class="pn-nav">
+<a class="pn-btn" href="#/ch4-exploration"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 4 — Balancing the Gathering and Use of Information</span></a>
+<a class="pn-btn" href="#/ch6-control"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 6 — Improving Agents' Behaviours</span></a>
+</div>
+</article>
+<article class="section" id="sec-ch6-control" data-title="Ch 6 — Improving Agents&#x27; Behaviours" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">06</span><span class="sec-group">Part II — Algorithms & DRL</span></div>
+<h1>Ch 6 — Improving Agents' Behaviours</h1></div>
+
+<p class="lead">Ab evaluation se control ki taraf — policy ko improve karna. GPI (Generalised Policy Iteration) evaluation aur improvement ko interleave karta hai — yehi saare control methods ka skeleton hai.</p>
+<h3 id="ch6-1">RL agents ki anatomy</h3>
+<ul>
+<li><strong>Policy:</strong> state se action ka mapping.</li>
+<li><strong>Value function:</strong> states/actions ki achhai.</li>
+<li><strong>Model:</strong> environment ka model — transitions aur rewards.</li>
+<li><strong>On-policy vs off-policy:</strong> on-policy wahi policy seekhta hai jo behave kar rahi hai; off-policy alag target policy seekhta hai.</li>
+<li><strong>Model-free vs model-based:</strong> model-free bina model ke seekhta hai; model-based model seekhkar plan karta hai.</li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 6.1 — GPI diagram (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 6.1 — GPI diagram (recreation)"><rect x="10" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="76" y="46" text-anchor="middle" class="flow-txt">Evaluate</text><text x="76" y="82" text-anchor="middle" class="flow-sub">V/Q estimate karo</text><line x1="142" y1="41" x2="172" y2="41" class="flow-arrow"/><text x="157" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="172" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="238" y="46" text-anchor="middle" class="flow-txt">Improve</text><text x="238" y="82" text-anchor="middle" class="flow-sub">greedy policy banao</text><line x1="304" y1="41" x2="334" y2="41" class="flow-arrow"/><text x="319" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="334" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="400" y="46" text-anchor="middle" class="flow-txt">Evaluate</text><text x="400" y="82" text-anchor="middle" class="flow-sub">dobara</text><line x1="466" y1="41" x2="496" y2="41" class="flow-arrow"/><text x="481" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="496" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="562" y="46" text-anchor="middle" class="flow-txt">Optimal</text><text x="562" y="82" text-anchor="middle" class="flow-sub">GPI converge</text></svg><figcaption>Generalised Policy Iteration: evaluation + improvement interleaved — control ka skeleton.</figcaption></div>
+<h3 id="ch6-2">MC control, SARSA aur Q-learning</h3>
+<ul>
+<li><strong>MC control (ε-greedy MC, on-policy):</strong> exploring starts; Q(s,a) complete returns se update hota hai.</li>
+<li><strong>SARSA (on-policy TD control):</strong> <code>Q(s,a) ← Q + α[r + γQ(s′,a′) − Q(s,a)]</code> — jo action actually liya, usi se seekho.</li>
+<li><strong>Expected SARSA:</strong> agle action par average lo — variance kam hoti hai.</li>
+<li><strong>Q-learning (off-policy TD control):</strong> agle actions par <strong>max</strong> lo; standard conditions me Q* tak converge karta hai.</li>
+</ul>
+<h3 id="ch6-3">Behaviour se learning ko alag karna</h3>
+<ul>
+<li><strong>Importance sampling:</strong> ratio <code>π/μ</code> — behaviour policy se target policy ka correction.</li>
+<li><strong>Double Q-learning:</strong> do Q-functions — ek select karta hai, doosra evaluate karta hai — maximisation bias kam hota hai; coin flip decide karta hai kaunsa Q update hoga.</li>
+</ul>
+<div class="codeblock"><div class="codeblock-head"><span>Python — reconstructed</span><span>Ch 6</span></div><pre><code># MCAgent, SARSAAgent, QLearningAgent, DoubleQLearningAgent
+# SWS env: 7 non-terminal states, gamma=0.99, eps=0.1, alpha=0.1, 500 episodes
+sarsa = SARSAAgent(alpha=0.1, gamma=0.99, eps=0.1)
+qlearn = QLearningAgent(alpha=0.1, gamma=0.99, eps=0.1)
+double_q = DoubleQLearningAgent(alpha=0.1, gamma=0.99, eps=0.1)</code></pre></div>
+<div class="tbl-wrap"><table><tr><th>Method</th><th>Type</th><th>SWS par result</th></tr><tr><td>SARSA</td><td>On-policy TD</td><td>Q-learning se peeche is run me</td></tr><tr><td>Q-learning</td><td>Off-policy TD</td><td>SARSA se behtar</td></tr><tr><td>Double Q-learning</td><td>Off-policy, 2 Q-functions</td><td>SARSA se behtar; dono estimates ek dusre ke paas rehte hain</td></tr><tr><td>MC control</td><td>On-policy, exploring starts</td><td>Complete returns se seekhta hai</td></tr></table></div>
+<ul>
+<li>Figures me: Q-learning aur Double Q-learning SWS par SARSA se behtar hain.</li>
+<li>Double Q-learning ke do estimates Q-learning ke single estimate se zyada paas rehte hain.</li>
+<li>Further reading: classic RL textbook ke Ch 6–7, 1992 ka Q-learning paper, 2010 ka Double Q-learning paper (naam yahan nahi diye gaye).</li>
+</ul>
+<div class="callout"><strong>Summary:</strong> GPI control ka skeleton hai; SARSA on-policy hai, Q-learning off-policy; Double Q-learning maximisation bias ko kaat-ta hai.</div>
+
+<div class="source-box"><span class="source-tag">Source:</span><span>Is section ki saari jaankari is kitab se li gayi hai — <a href="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/">https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/</a></span></div>
+<div class="pn-nav">
+<a class="pn-btn" href="#/ch5-evaluation"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 5 — Evaluating Agents' Behaviours</span></a>
+<a class="pn-btn" href="#/ch7-planning"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 7 — Achieving Goals More Effectively and Efficiently</span></a>
+</div>
+</article>
+<article class="section" id="sec-ch7-planning" data-title="Ch 7 — Achieving Goals More Effectively and Efficiently" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">07</span><span class="sec-group">Part II — Algorithms & DRL</span></div>
+<h1>Ch 7 — Achieving Goals More Effectively and Efficiently</h1></div>
+
+<p class="lead">1-step se aage — n-step targets aur model-based planning se sample efficiency badhti hai. Keemat: model ki galti aur extra computation.</p>
+<h3 id="ch7-1">Robust targets se seekhna — n-step TD control</h3>
+<ul>
+<li><strong>n-step TD control, n-step SARSA, n-step Q-learning:</strong> 1 step ki jagah n steps ka return use karo.</li>
+<li><strong>Eligibility traces, TD(λ) for control:</strong> kaunse states ko credit mile, ye trace karta hai.</li>
+</ul>
+<h3 id="ch7-2">Interact, learn, plan — Dyna-Q</h3>
+<ul>
+<li><strong>Dyna-Q:</strong> model seekho, phir simulated experience se plan karo; prioritised sweeping; model-based RL.</li>
+<li>Direct RL + model learning + planning — teeno ek saath chalte hain.</li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 7.1 — Dyna architecture (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 7.1 — Dyna architecture (recreation)"><rect x="240" y="55" width="160" height="50" rx="10" class="flow-box"/><text x="320" y="85" text-anchor="middle" class="flow-txt">Dyna-Q</text><line x1="320" y1="80" x2="100" y2="25" class="flow-arrow"/><rect x="60" y="10" width="90" height="30" rx="7" class="flow-box"/><text x="105" y="29" text-anchor="middle" class="flow-sub">Direct RL</text><line x1="320" y1="80" x2="240" y2="25" class="flow-arrow"/><rect x="200" y="10" width="90" height="30" rx="7" class="flow-box"/><text x="245" y="29" text-anchor="middle" class="flow-sub">Model seekho</text><line x1="320" y1="80" x2="380" y2="25" class="flow-arrow"/><rect x="340" y="10" width="90" height="30" rx="7" class="flow-box"/><text x="385" y="29" text-anchor="middle" class="flow-sub">Planning</text><line x1="320" y1="80" x2="520" y2="25" class="flow-arrow"/><rect x="480" y="10" width="90" height="30" rx="7" class="flow-box"/><text x="525" y="29" text-anchor="middle" class="flow-sub">Simulated exp.</text></svg><figcaption>Dyna: direct RL + model learning + planning — simulated experience se seekhna.</figcaption></div>
+<h3 id="ch7-3">Code aur results</h3>
+<div class="codeblock"><div class="codeblock-head"><span>Python — reconstructed</span><span>Ch 7</span></div><pre><code># NStepSARSAAgent, NStepQLearningAgent, DynaQAgent
+# FL (100-step limit) aur FL 8x8 (200-step limit)
+dyna = DynaQAgent(n_planning_steps=5)   # planning steps n = 5 (main run)
+agent = NStepQLearningAgent(n=4)</code></pre></div>
+<ul>
+<li>Dyna-Q FL me plain Q-learning se <strong>kam episodes</strong> me goal tak pahunchta hai (figures me).</li>
+<li>n-step methods FL 8×8 par 1-step se behtar hain.</li>
+<li>Numbers (jaise chhape hain): Go ≈ <strong>10^170</strong> states, StarCraft II ≈ <strong>10^1685</strong>.</li>
+<li>Dyna-Q planning steps <strong>n = 5</strong> main run me.</li>
+</ul>
+<div class="tbl-wrap"><table><tr><th>Method</th><th>FL par result</th><th>Keemat</th></tr><tr><td>1-step Q-learning</td><td>Baseline</td><td>Simple, slow</td></tr><tr><td>n-step methods</td><td>FL 8×8 par 1-step se behtar</td><td>Zyada computation</td></tr><tr><td>Dyna-Q (n = 5)</td><td>FL me kam episodes me goal</td><td>Model error ka risk</td></tr></table></div>
+<div class="callout"><strong>Summary:</strong> n-step aur model-based planning sample efficiency badhate hain; keemat model error aur extra computation hai.</div>
+
+<div class="source-box"><span class="source-tag">Source:</span><span>Is section ki saari jaankari is kitab se li gayi hai — <a href="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/">https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/</a></span></div>
+<div class="pn-nav">
+<a class="pn-btn" href="#/ch6-control"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 6 — Improving Agents' Behaviours</span></a>
+<a class="pn-btn" href="#/ch8-nfq"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 8 — Introduction to Value-Based DRL</span></a>
+</div>
+</article>
+<article class="section" id="sec-ch8-nfq" data-title="Ch 8 — Introduction to Value-Based DRL" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">08</span><span class="sec-group">Part II — Algorithms & DRL</span></div>
+<h1>Ch 8 — Introduction to Value-Based DRL</h1></div>
+
+<p class="lead">Tabular Q bade ya continuous state spaces me fail ho jaata hai — isliye Q ko neural network se approximate karo. NFQ pehla attempt hai: transitions collect karo, Q-net ko TD targets par fit karo, repeat karo.</p>
+<h3 id="ch8-1">Sirf evaluative feedback — koi sahi action nahi bataya jaata</h3>
+<ul>
+<li>DRL agents ko sirf <strong>evaluative (reward) feedback</strong> milta hai — koi correct action nahi diya jaata.</li>
+<li>Yehi RL ko supervised learning se alag karta hai.</li>
+</ul>
+<h3 id="ch8-2">Function approximation — Q(s,a;θ)</h3>
+<ul>
+<li>Tabular Q bade/continuous states ke liye kaam nahi karta — table hi nahi ban sakti.</li>
+<li>Neural net <code>Q(s,a;θ)</code> use karo; loss = TD error squared; gradient descent se <code>θ</code> update karo.</li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 8.1 — Tabular Q vs function approximation (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 8.1 — Tabular Q vs function approximation (recreation)"><rect x="10" y="18" width="186" height="46" rx="8" class="flow-box"/><text x="103" y="46" text-anchor="middle" class="flow-txt">Tabular Q</text><text x="103" y="82" text-anchor="middle" class="flow-sub">har state-action ka cell</text><line x1="196" y1="41" x2="226" y2="41" class="flow-arrow"/><text x="211" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="226" y="18" width="186" height="46" rx="8" class="flow-box"/><text x="319" y="46" text-anchor="middle" class="flow-txt">Neural net Q</text><text x="319" y="82" text-anchor="middle" class="flow-sub">Q(s,a;θ) — weights</text><line x1="412" y1="41" x2="442" y2="41" class="flow-arrow"/><text x="427" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="442" y="18" width="186" height="46" rx="8" class="flow-box"/><text x="535" y="46" text-anchor="middle" class="flow-txt">Generalise</text><text x="535" y="82" text-anchor="middle" class="flow-sub">naye states par bhi</text></svg><figcaption>Tabular se function approximation tak — bade state spaces ke liye net zaroori hai.</figcaption></div>
+<h3 id="ch8-3">NFQ — Neural Fitted Q-iteration</h3>
+<ul>
+<li><strong>NFQ:</strong> transitions collect karo, Q-net ko TD targets par fit karo, repeat karo.</li>
+<li>CartPole: <strong>4 observations, 2 actions</strong>.</li>
+<li>CartPole-v0 (episode limit 200) aur CartPole-v1 (500) — is chapter me alag kiye gaye hain.</li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 8.2 — NFQ loop (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 8.2 — NFQ loop (recreation)"><rect x="10" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="76" y="46" text-anchor="middle" class="flow-txt">Collect</text><text x="76" y="82" text-anchor="middle" class="flow-sub">transitions</text><line x1="142" y1="41" x2="172" y2="41" class="flow-arrow"/><text x="157" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="172" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="238" y="46" text-anchor="middle" class="flow-txt">Fit</text><text x="238" y="82" text-anchor="middle" class="flow-sub">Q-net TD targets par</text><line x1="304" y1="41" x2="334" y2="41" class="flow-arrow"/><text x="319" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="334" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="400" y="46" text-anchor="middle" class="flow-txt">Repeat</text><text x="400" y="82" text-anchor="middle" class="flow-sub">K = 40 fits</text><line x1="466" y1="41" x2="496" y2="41" class="flow-arrow"/><text x="481" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="496" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="562" y="46" text-anchor="middle" class="flow-txt">Solve</text><text x="562" y="82" text-anchor="middle" class="flow-sub">CartPole-v0</text></svg><figcaption>NFQ loop: collect → fit → repeat — K = 40 fits, 1,024 samples per fit.</figcaption></div>
+<h3 id="ch8-4">Training details (IT'S IN THE DETAILS box)</h3>
+<div class="tbl-wrap"><table><tr><th>NFQ training detail</th><th>Value</th></tr><tr><td>Network</td><td>(4, 512, 128, 2)</td></tr><tr><td>Samples per fit</td><td>1,024</td></tr><tr><td>Fits (K)</td><td>40</td></tr><tr><td>Epsilon (ε)</td><td>0.5</td></tr><tr><td>Optimiser</td><td>RMSprop, lr = 0.0005</td></tr><tr><td>Discount (γ)</td><td>0.99</td></tr></table></div>
+<ul>
+<li>Code me <code>FCQ</code> network ka default hidden <strong>(32, 32)</strong> hai — details box ke (4, 512, 128, 2) se alag (Discrepancy 6).</li>
+<li><code>detach()</code> TD target se gradients rokta hai — target stable rehta hai.</li>
+<li><code>TimeLimit.truncated</code> time-limit terminations ko flag karta hai taaki unhe true terminal states na mana jaaye.</li>
+<li>Atari state-space notation reader text me garbled hai: <code>(255^3)^{210×160}</code> (Discrepancy 8).</li>
+</ul>
+<div class="codeblock"><div class="codeblock-head"><span>Python — reconstructed</span><span>Ch 8</span></div><pre><code># FCQ network (input 4, output 2; hidden (32,32) by default in code)
+# NFQAgent, ReplayBuffer
+# CartPole-v0 (limit 200), CartPole-v1 (limit 500)
+agent = NFQAgent(network=(4, 512, 128, 2), lr=0.0005, gamma=0.99)
+# 1,024 samples per fit, K = 40 fits, eps = 0.5, RMSprop</code></pre></div>
+<h3 id="ch8-5">Result</h3>
+<ul>
+<li>NFQ CartPole-v0 solve karta hai — <strong>average reward ≥ 195 over 100 episodes</strong> is run me.</li>
+<li>Figure: reward vs episode NFQ ke liye.</li>
+</ul>
+<div class="callout"><strong>Summary:</strong> NFQ CartPole par kaam karta hai lekin mushkil tasks par unstable hai — yehi Ch 9 ka motive hai.</div>
+
+<div class="source-box"><span class="source-tag">Source:</span><span>Is section ki saari jaankari is kitab se li gayi hai — <a href="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/">https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/</a></span></div>
+<div class="pn-nav">
+<a class="pn-btn" href="#/ch7-planning"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 7 — Achieving Goals More Effectively and Efficiently</span></a>
+<a class="pn-btn" href="#/ch9-dqn"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 9 — More Stable Value-Based Methods</span></a>
+</div>
+</article>
+<article class="section" id="sec-ch9-dqn" data-title="Ch 9 — More Stable Value-Based Methods" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">09</span><span class="sec-group">Part II — Algorithms & DRL</span></div>
+<h1>Ch 9 — More Stable Value-Based Methods</h1></div>
+
+<p class="lead">NFQ ko stable banao: target network + experience replay + Huber loss. DDQN overestimation ko aur kaat-ta hai — action online net chunta hai, evaluate target net karta hai.</p>
+<h3 id="ch9-1">DQN — teen stabilisers</h3>
+<ul>
+<li><strong>Target network:</strong> frozen network, har C steps par copy hoti hai — TD target hilta nahi.</li>
+<li><strong>Experience replay:</strong> transitions ko buffer me rakho, random sample se train karo — updates decorrelate hote hain.</li>
+<li><strong>Huber loss (smooth L1):</strong> MSE ki jagah — bade TD errors par kam sensitive.</li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 9.1 — DQN architecture (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 9.1 — DQN architecture (recreation)"><rect x="240" y="55" width="160" height="50" rx="10" class="flow-box"/><text x="320" y="85" text-anchor="middle" class="flow-txt">Replay Buffer</text><line x1="320" y1="80" x2="100" y2="25" class="flow-arrow"/><rect x="60" y="10" width="90" height="30" rx="7" class="flow-box"/><text x="105" y="29" text-anchor="middle" class="flow-sub">Online net</text><line x1="320" y1="80" x2="240" y2="25" class="flow-arrow"/><rect x="200" y="10" width="90" height="30" rx="7" class="flow-box"/><text x="245" y="29" text-anchor="middle" class="flow-sub">Target net</text><line x1="320" y1="80" x2="380" y2="25" class="flow-arrow"/><rect x="340" y="10" width="90" height="30" rx="7" class="flow-box"/><text x="385" y="29" text-anchor="middle" class="flow-sub">Batch 32</text><line x1="320" y1="80" x2="520" y2="25" class="flow-arrow"/><rect x="480" y="10" width="90" height="30" rx="7" class="flow-box"/><text x="525" y="29" text-anchor="middle" class="flow-sub">Huber loss</text></svg><figcaption>DQN: online net + target net + replay buffer — teen stabilisers ek saath.</figcaption></div>
+<div class="fig"><div class="fig-title">Figure 9.2 — Huber vs MSE loss (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 9.2 — Huber vs MSE loss (recreation)"><text x="20" y="25" class="flow-txt">MSE: bade errors par loss bahut tezi se badhta hai</text><text x="20" y="55" class="flow-txt">Huber (smooth L1): bade errors par linear — outliers se kam hilta hai</text><text x="20" y="85" class="flow-sub">Isliye DQN Huber use karta hai — training stable rehti hai</text></svg><figcaption>Huber vs MSE: Huber bade TD errors par linear rehta hai, MSE quadratic.</figcaption></div>
+<h3 id="ch9-2">Training details (DQN)</h3>
+<div class="tbl-wrap"><table><tr><th>DQN training detail</th><th>Value</th></tr><tr><td>Network (FCQ)</td><td>(4, 512, 128, 2)</td></tr><tr><td>Optimiser</td><td>RMSprop, lr = 0.0005</td></tr><tr><td>Discount (γ)</td><td>0.99</td></tr><tr><td>Epsilon (ε)</td><td>1.0 → 0.3 over ~20,000 steps</td></tr><tr><td>Batch</td><td>32</td></tr><tr><td>Target update</td><td>Har 1,000 steps</td></tr><tr><td>Replay buffer</td><td>50,000 (min 320 samples training se pehle)</td></tr></table></div>
+<div class="codeblock"><div class="codeblock-head"><span>Python — reconstructed</span><span>Ch 9</span></div><pre><code># DQN (online + target nets), ReplayBuffer (capacity 50,000),
+# DQNAgent — Huber loss implemented via gradient clipping in code as printed
+agent = DQNAgent(lr=0.0005, gamma=0.99, batch=32, target_update=1000)
+buffer = ReplayBuffer(capacity=50000, min_samples=320)</code></pre></div>
+<h3 id="ch9-3">Double DQN (DDQN) — overestimation kaat-ta hai</h3>
+<ul>
+<li>Action selection <strong>online net</strong> se, evaluation <strong>target net</strong> se — DQN ka overestimation hat-ta hai.</li>
+<li>Training details DDQN ke: DQN jaisa hi net/optimiser.</li>
+<li><strong>Discrepancy:</strong> DDQN details box ka step 3 kehta hai &ldquo;Fit … using MSE and RMSprop&rdquo; — jabki chapter ka Huber-loss section (aur DQN box) Huber kehta hai. Wahi wording Ch 10 ke Dueling DDQN box me bhi repeat hoti hai.</li>
+<li><strong>Discrepancy:</strong> Huber loss ko loss function ke roop me describe kiya gaya hai, lekin code me wo gradient clipping se implement hota hai (max_gradient_norm, default float('inf')).</li>
+</ul>
+<h3 id="ch9-4">Results</h3>
+<ul>
+<li>DQN aur DDQN — dono CartPole solve karte hain.</li>
+<li>DDQN ke Q-estimates DQN se <strong>kam / kam overestimated</strong> hote hain figures me.</li>
+<li>Figure: DQN vs DDQN ke liye average reward aur Q-value vs steps.</li>
+</ul>
+<div class="callout"><strong>Summary:</strong> Target nets + replay + Huber NFQ ko stabilise karte hain; DDQN overestimation ko aur kam karta hai.</div>
+
+<div class="source-box"><span class="source-tag">Source:</span><span>Is section ki saari jaankari is kitab se li gayi hai — <a href="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/">https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/</a></span></div>
+<div class="pn-nav">
+<a class="pn-btn" href="#/ch8-nfq"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 8 — Introduction to Value-Based DRL</span></a>
+<a class="pn-btn" href="#/ch10-dueling"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 10 — Sample-Efficient Value-Based Methods</span></a>
+</div>
+</article>
+<article class="section" id="sec-ch10-dueling" data-title="Ch 10 — Sample-Efficient Value-Based Methods" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">10</span><span class="sec-group">Part II — Algorithms & DRL</span></div>
+<h1>Ch 10 — Sample-Efficient Value-Based Methods</h1></div>
+
+<p class="lead">Dueling alag karta hai — &ldquo;ye state kitni achhi hai&rdquo; vs &ldquo;ye action kitna behtar hai&rdquo;. PER compute ko surprising transitions par kharch karta hai.</p>
+<h3 id="ch10-1">Dueling DDQN — value aur advantage alag streams</h3>
+<ul>
+<li><strong>Formula:</strong> <code>Q(s,a) = V(s) + A(s,a) − mean_a A(s,a)</code></li>
+<li>Value stream (1 output) aur advantage stream (2 outputs) — shared feature extractor ke baad alag hote hain.</li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 10.1 — Dueling architecture (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 10.1 — Dueling architecture (recreation)"><rect x="20" y="20" width="140" height="50" rx="8" class="flow-box"/><text x="90" y="50" text-anchor="middle" class="flow-txt">Shared layers</text><line x1="160" y1="45" x2="220" y2="30" class="flow-arrow"/><line x1="160" y1="45" x2="220" y2="75" class="flow-arrow"/><rect x="220" y="10" width="150" height="42" rx="8" class="flow-box"/><text x="295" y="36" text-anchor="middle" class="flow-txt">V(s) — 1 output</text><rect x="220" y="62" width="150" height="42" rx="8" class="flow-box"/><text x="295" y="88" text-anchor="middle" class="flow-txt">A(s,a) — 2 outputs</text><line x1="370" y1="31" x2="430" y2="45" class="flow-arrow"/><line x1="370" y1="83" x2="430" y2="45" class="flow-arrow"/><rect x="430" y="20" width="180" height="50" rx="8" class="flow-box"/><text x="520" y="50" text-anchor="middle" class="flow-txt">Q = V + A − mean(A)</text></svg><figcaption>Dueling: shared layers → V stream (1) + A stream (2) → Q(s,a).</figcaption></div>
+<div class="codeblock"><div class="codeblock-head"><span>Python — reconstructed</span><span>Ch 10</span></div><pre><code># DuelingFCQ, DuelingDDQNAgent
+# Details box: network nodes (4,512,128,1; 2,2) as printed,
+# RMSprop lr = 0.0007, gamma = 0.99, eps 1.0 -> 0.3 over ~20,000 steps, batch 32
+agent = DuelingDDQNAgent(lr=0.0007, gamma=0.99, batch=32)</code></pre></div>
+<h3 id="ch10-2">PER — Prioritized Experience Replay</h3>
+<ul>
+<li><strong>PER (2015 ka paper):</strong> transitions ko TD-error priority se sample karo — proportional ya rank-based.</li>
+<li>Bias ko importance-sampling weights se correct karo (<code>β</code> anneal hokar 1 tak jaata hai).</li>
+<li>Code: <code>PERBuffer</code> (proportional, α exponent; β for IS weights), <code>PERDDQNAgent</code>; buffer min 320 / max 50,000 — Ch 9 jaisa.</li>
+</ul>
+<h3 id="ch10-3">Results</h3>
+<ul>
+<li>Dueling DDQN aur PER-DDQN plain DDQN se <strong>kam steps me CartPole solve</strong> karte hain figures me.</li>
+<li>PER ka fayda training ke <strong>shuru me sabse zyada</strong> hota hai.</li>
+<li>Figure: dueling vs DDQN reward curves.</li>
+</ul>
+<div class="callout"><strong>Summary:</strong> Dueling &ldquo;state kitna achha hai&rdquo; ko &ldquo;action kitna behtar hai&rdquo; se alag karta hai; PER compute surprising transitions par kharch karta hai.</div>
+
+<div class="source-box"><span class="source-tag">Source:</span><span>Is section ki saari jaankari is kitab se li gayi hai — <a href="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/">https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/</a></span></div>
+<div class="pn-nav">
+<a class="pn-btn" href="#/ch9-dqn"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 9 — More Stable Value-Based Methods</span></a>
+<a class="pn-btn" href="#/ch11-policy"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 11 — Policy-Gradient and Actor-Critic Methods</span></a>
+</div>
+</article>
+<article class="section" id="sec-ch11-policy" data-title="Ch 11 — Policy-Gradient and Actor-Critic Methods" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">11</span><span class="sec-group">Part II — Algorithms & DRL</span></div>
+<h1>Ch 11 — Policy-Gradient and Actor-Critic Methods</h1></div>
+
+<p class="lead">Value-based se policy-based ki taraf — policy ko seedha optimise karo. REINFORCE high-variance hai; baseline, actor-critic aur GAE variance kaat-te hain.</p>
+<h3 id="ch11-1">REINFORCE — policy-gradient theorem</h3>
+<ul>
+<li>Update: <code>θ</code> ko <code>∇log π(a|s)·G_t</code> ki direction me badhao.</li>
+<li>Monte Carlo hai — poora return chahiye; <strong>high variance</strong>.</li>
+</ul>
+<h3 id="ch11-2">VPG — Vanilla Policy Gradient</h3>
+<ul>
+<li>REINFORCE + <strong>baseline</strong> (value function) — variance kam hoti hai.</li>
+<li><strong>Advantage = return − baseline.</strong></li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 11.1 — Policy-gradient loop (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 11.1 — Policy-gradient loop (recreation)"><rect x="10" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="76" y="46" text-anchor="middle" class="flow-txt">Policy π</text><text x="76" y="82" text-anchor="middle" class="flow-sub">action sample karo</text><line x1="142" y1="41" x2="172" y2="41" class="flow-arrow"/><text x="157" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="172" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="238" y="46" text-anchor="middle" class="flow-txt">Trajectory</text><text x="238" y="82" text-anchor="middle" class="flow-sub">return G_t</text><line x1="304" y1="41" x2="334" y2="41" class="flow-arrow"/><text x="319" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="334" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="400" y="46" text-anchor="middle" class="flow-txt">Update</text><text x="400" y="82" text-anchor="middle" class="flow-sub">∇log π × G_t</text><line x1="466" y1="41" x2="496" y2="41" class="flow-arrow"/><text x="481" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="496" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="562" y="46" text-anchor="middle" class="flow-txt">Repeat</text><text x="562" y="82" text-anchor="middle" class="flow-sub">policy sudharti hai</text></svg><figcaption>Policy-gradient loop: sample → return → update → repeat.</figcaption></div>
+<div class="codeblock"><div class="codeblock-head"><span>Python — reconstructed</span><span>Ch 11</span></div><pre><code># FCPolicy (4,128,64,2), VPG agent, Adam lr = 0.0007,
+# gamma = 0.99, entropy coefficient 0.001
+agent = VPG(policy=(4, 128, 64, 2), lr=0.0007, gamma=0.99, entropy_coef=0.001)</code></pre></div>
+<h3 id="ch11-3">A3C — Asynchronous Advantage Actor-Critic</h3>
+<ul>
+<li><strong>8 parallel workers</strong> — har ek ka apna env, async gradients shared net ko.</li>
+<li>n-step returns (<code>n = 50</code> A3C runs me).</li>
+</ul>
+<h3 id="ch11-4">GAE — Generalised Advantage Estimation</h3>
+<ul>
+<li><code>λ</code>-weighted (<code>τ = 0.95</code> yahan, &ldquo;tau&rdquo; chhapa hai) TD residuals ka blend.</li>
+</ul>
+<h3 id="ch11-5">A2C — synchronous A3C</h3>
+<ul>
+<li>8 workers, <strong>10-step returns</strong>, policy weight <strong>1.0</strong>, value weight <strong>0.6</strong>, entropy <strong>0.001</strong>.</li>
+<li>Code: <code>A3CAgent</code> / <code>A2CAgent</code>, <code>FCAC</code> network (4, 256, 128, 3 in the A2C details box — 2 policy logits + 1 value).</li>
+</ul>
+<div class="tbl-wrap"><table><tr><th>Method</th><th>Key idea</th><th>CartPole par result</th></tr><tr><td>REINFORCE</td><td>∇log π × G_t, Monte Carlo</td><td>High variance</td></tr><tr><td>VPG</td><td>REINFORCE + baseline</td><td>REINFORCE se behtar</td></tr><tr><td>A3C (8 workers, n = 50)</td><td>Async gradients</td><td>VPG se tez aur stable</td></tr><tr><td>A2C (8 workers, 10-step)</td><td>Synchronous A3C</td><td>VPG se tez aur stable</td></tr><tr><td>GAE (τ = 0.95)</td><td>λ-weighted TD residuals</td><td>Variance aur kam</td></tr></table></div>
+<ul>
+<li>Figure: REINFORCE vs VPG reward curves CartPole par.</li>
+<li>Results: VPG REINFORCE se behtar hai; A2C/A3C CartPole ko VPG se tez aur zyada stable tareeke se solve karte hain.</li>
+</ul>
+<div class="callout"><strong>Summary:</strong> Policy methods continuous actions aur stochastic policies handle karte hain; actor-critic + GAE variance kaat-te hain.</div>
+
+<div class="source-box"><span class="source-tag">Source:</span><span>Is section ki saari jaankari is kitab se li gayi hai — <a href="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/">https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/</a></span></div>
+<div class="pn-nav">
+<a class="pn-btn" href="#/ch10-dueling"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 10 — Sample-Efficient Value-Based Methods</span></a>
+<a class="pn-btn" href="#/ch12-advanced"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 12 — Advanced Actor-Critic Methods</span></a>
+</div>
+</article>
+<article class="section" id="sec-ch12-advanced" data-title="Ch 12 — Advanced Actor-Critic Methods" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">12</span><span class="sec-group">Part II — Algorithms & DRL</span></div>
+<h1>Ch 12 — Advanced Actor-Critic Methods</h1></div>
+
+<p class="lead">Advanced actor-critic: DDPG se TD3 (overestimation fix) se SAC (entropy + stochastic) se PPO (stable, on-policy, widely used) tak — har step pehle wale ki kamzori ko theek karta hai.</p>
+<h3 id="ch12-1">DDPG — Deep Deterministic Policy Gradient</h3>
+<ul>
+<li><strong>Deterministic actor</strong> (continuous actions) + <strong>Q-critic</strong>.</li>
+<li>Target actor/critic <strong>Polyak averaging</strong> se update hote hain; exploration <strong>Gaussian noise</strong> se.</li>
+<li>Code: <code>FCQV</code> critic, <code>FCDP</code> deterministic policy (tanh output), <code>DDPGAgent</code>; Pendulum-v0 (3 obs, 1 action, 200 steps/episode).</li>
+</ul>
+<div class="tbl-wrap"><table><tr><th>DDPG training detail</th><th>Value</th></tr><tr><td>Actor net</td><td>(3, 256, 128, 1) — jaise chhapa hai</td></tr><tr><td>Critic net</td><td>(4, 256, 128, 1) — jaise chhapa hai</td></tr><tr><td>Optimiser</td><td>Adam, lr = 0.001</td></tr><tr><td>Discount (γ)</td><td>0.99</td></tr><tr><td>Tau (τ)</td><td>0.005</td></tr><tr><td>Batch</td><td>64</td></tr><tr><td>Replay buffer</td><td>100,000</td></tr><tr><td>Training steps (run)</td><td>2,500 — narrative me 5,000 bhi likha hai (Discrepancy 7)</td></tr></table></div>
+<h3 id="ch12-2">TD3 — Twin Delayed DDPG</h3>
+<ul>
+<li><strong>Twin critics</strong> (do me se min lo) — overestimation kam hota hai.</li>
+<li><strong>Target-policy smoothing</strong> (clipped noise) aur <strong>delayed policy updates</strong>.</li>
+<li>Code: <code>TD3Agent</code>; Hopper-v2 (15 obs, 3 actions); run <strong>1,500 steps</strong> tak, jabki details box me <strong>2,500 recommended</strong> hai (Discrepancy 7).</li>
+</ul>
+<h3 id="ch12-3">SAC — Soft Actor-Critic</h3>
+<ul>
+<li><strong>Stochastic (squashed Gaussian) actor</strong>, <strong>entropy bonus</strong>, auto-tuned temperature <code>α</code>.</li>
+<li>Twin Q-nets; log-std <strong>[−20, 2]</strong> me clamp hota hai.</li>
+<li>Code: <code>SACAgent</code>, <code>FCStochasticPolicy</code>; HalfCheetah-v2 (26 obs, 6 actions); replay <strong>1,000,000</strong>, batch <strong>256</strong>, Adam lr = <strong>0.0003</strong>.</li>
+</ul>
+<h3 id="ch12-4">PPO — Proximal Policy Optimisation</h3>
+<ul>
+<li><strong>Clipped surrogate objective</strong>, same batch par multiple epochs, KL / MSE early stopping.</li>
+<li>Code: <code>PPOAgent</code>; LunarLander-v2 (8 obs, 4 actions, solve = average ≥ 200 over 100 episodes); <strong>1,000 steps per iteration</strong> is run me.</li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 12.1 — DDPG → TD3 → SAC → PPO (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 12.1 — DDPG → TD3 → SAC → PPO (recreation)"><rect x="10" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="76" y="46" text-anchor="middle" class="flow-txt">DDPG</text><text x="76" y="82" text-anchor="middle" class="flow-sub">deterministic actor</text><line x1="142" y1="41" x2="172" y2="41" class="flow-arrow"/><text x="157" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="172" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="238" y="46" text-anchor="middle" class="flow-txt">TD3</text><text x="238" y="82" text-anchor="middle" class="flow-sub">twin critics</text><line x1="304" y1="41" x2="334" y2="41" class="flow-arrow"/><text x="319" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="334" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="400" y="46" text-anchor="middle" class="flow-txt">SAC</text><text x="400" y="82" text-anchor="middle" class="flow-sub">entropy + stochastic</text><line x1="466" y1="41" x2="496" y2="41" class="flow-arrow"/><text x="481" y="45" text-anchor="middle" class="flow-arrow-txt">›</text><rect x="496" y="18" width="132" height="46" rx="8" class="flow-box"/><text x="562" y="46" text-anchor="middle" class="flow-txt">PPO</text><text x="562" y="82" text-anchor="middle" class="flow-sub">clipped, stable</text></svg><figcaption>Advanced actor-critic ka safar: har method pichhle ki kamzori ko theek karta hai.</figcaption></div>
+<div class="tbl-wrap"><table><tr><th>Method</th><th>Environment</th><th>Result (figures me)</th></tr><tr><td>DDPG</td><td>Pendulum-v0</td><td>Baseline — continuous actions seekhta hai</td></tr><tr><td>TD3</td><td>Hopper-v2</td><td>DDPG se behtar</td></tr><tr><td>SAC</td><td>HalfCheetah-v2</td><td>Sabse sample-efficient</td></tr><tr><td>PPO</td><td>LunarLander-v2</td><td>Sabse stable</td></tr></table></div>
+<ul>
+<li>Results (figures): har method apna task solve karta hai is run me; TD3 Hopper par DDPG se behtar; SAC HalfCheetah par sabse sample-efficient; PPO LunarLander par sabse stable.</li>
+</ul>
+<div class="callout"><strong>Summary:</strong> DDPG → TD3 (overestimation fix) → SAC (entropy + stochastic) → PPO (stable, on-policy, widely used).</div>
+
+<div class="source-box"><span class="source-tag">Source:</span><span>Is section ki saari jaankari is kitab se li gayi hai — <a href="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/">https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/</a></span></div>
+<div class="pn-nav">
+<a class="pn-btn" href="#/ch11-policy"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 11 — Policy-Gradient and Actor-Critic Methods</span></a>
+<a class="pn-btn" href="#/ch13-agi"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Ch 13 — Toward Artificial General Intelligence</span></a>
+</div>
+</article>
+<article class="section" id="sec-ch13-agi" data-title="Ch 13 — Toward Artificial General Intelligence" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">13</span><span class="sec-group">Part II — Algorithms & DRL</span></div>
+<h1>Ch 13 — Toward Artificial General Intelligence</h1></div>
+
+<p class="lead">Akhir me — kya cover kiya, kya nahi, aur AGI ki taraf kaunse advanced concepts aate hain. DRL ek raasta hai, manzil nahi — kitab ka goal hai ki padhne wala khud DRL agents bana aur evaluate kar sake.</p>
+<h3 id="ch13-1">Recap — saare algorithms ek table me</h3>
+<div class="tbl-wrap"><table><tr><th>Algorithm</th><th>Type</th><th>On/Off-policy</th><th>Key idea</th></tr><tr><td>Monte Carlo / TD</td><td>Value (evaluation)</td><td>—</td><td>Returns average karo / bootstrap karo</td></tr><tr><td>SARSA</td><td>Value (control)</td><td>On-policy</td><td>Jo action liya, usi se seekho</td></tr><tr><td>Q-learning</td><td>Value (control)</td><td>Off-policy</td><td>Max over next actions</td></tr><tr><td>Double Q-learning</td><td>Value (control)</td><td>Off-policy</td><td>Do Q-functions — select vs evaluate</td></tr><tr><td>Dyna-Q</td><td>Model-based</td><td>—</td><td>Model seekho, simulated experience se plan karo</td></tr><tr><td>NFQ</td><td>Value-based DRL</td><td>Off-policy</td><td>Q-net ko TD targets par fit karo</td></tr><tr><td>DQN</td><td>Value-based DRL</td><td>Off-policy</td><td>Target net + replay + Huber</td></tr><tr><td>DDQN</td><td>Value-based DRL</td><td>Off-policy</td><td>Online select, target evaluate</td></tr><tr><td>Dueling DDQN</td><td>Value-based DRL</td><td>Off-policy</td><td>V aur A streams alag</td></tr><tr><td>PER-DDQN</td><td>Value-based DRL</td><td>Off-policy</td><td>TD-error priority se sample karo</td></tr><tr><td>REINFORCE</td><td>Policy-gradient</td><td>On-policy</td><td>∇log π × G_t</td></tr><tr><td>VPG</td><td>Policy-gradient</td><td>On-policy</td><td>REINFORCE + baseline</td></tr><tr><td>A3C / A2C</td><td>Actor-critic</td><td>On-policy</td><td>Parallel workers + advantage</td></tr><tr><td>DDPG</td><td>Actor-critic</td><td>Off-policy</td><td>Deterministic actor + Q-critic</td></tr><tr><td>TD3</td><td>Actor-critic</td><td>Off-policy</td><td>Twin critics + delayed updates</td></tr><tr><td>SAC</td><td>Actor-critic</td><td>Off-policy</td><td>Entropy bonus + stochastic actor</td></tr><tr><td>PPO</td><td>Actor-critic</td><td>On-policy</td><td>Clipped surrogate objective</td></tr></table></div>
+<div class="fig"><div class="fig-title">Figure 13.1 — DRL algorithm family tree (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 13.1 — DRL algorithm family tree (recreation)"><rect x="230" y="10" width="180" height="44" rx="8" class="flow-box"/><text x="320" y="38" text-anchor="middle" class="flow-txt">Reinforcement Learning</text><line x1="280" y1="54" x2="280" y2="80" class="flow-arrow"/><line x1="360" y1="54" x2="360" y2="80" class="flow-arrow"/><rect x="180" y="80" width="200" height="44" rx="8" class="flow-box"/><text x="280" y="108" text-anchor="middle" class="flow-txt">Value-based (Q-learning → DQN)</text><rect x="390" y="80" width="200" height="44" rx="8" class="flow-box"/><text x="490" y="108" text-anchor="middle" class="flow-txt">Policy-based (REINFORCE → PPO)</text><line x1="280" y1="124" x2="280" y2="150" class="flow-arrow"/><line x1="490" y1="124" x2="490" y2="150" class="flow-arrow"/><rect x="180" y="150" width="200" height="44" rx="8" class="flow-box"/><text x="280" y="178" text-anchor="middle" class="flow-txt">Dueling / PER / DDQN</text><rect x="390" y="150" width="200" height="44" rx="8" class="flow-box"/><text x="490" y="178" text-anchor="middle" class="flow-txt">Actor-critic (A2C, DDPG, SAC)</text></svg><figcaption>Family tree: value-based aur policy-based — dono actor-critic me milte hain.</figcaption></div>
+<h3 id="ch13-2">AGI ki taraf — advanced concepts</h3>
+<ul>
+<li><strong>Model-based RL:</strong> model seekho, phir plan karo — Dyna, MuZero.</li>
+<li><strong>Derivative-free methods:</strong> evolution strategies, &ldquo;Hot and Cold&rdquo; analogy.</li>
+<li><strong>Inverse RL:</strong> demonstrations se reward seekho.</li>
+<li><strong>Transfer / multi-task / curriculum learning:</strong> ek task se doosre me knowledge le jaao.</li>
+<li><strong>Meta-learning (&ldquo;learning to learn&rdquo;):</strong> seekhna kaise seekhte hain, ye seekho.</li>
+<li><strong>Hierarchical RL:</strong> options / sub-goals — bade tasks ko chhote goals me todo.</li>
+<li><strong>Multi-agent RL, explainability, safety aur fairness.</strong></li>
+</ul>
+<div class="fig"><div class="fig-title">Figure 13.2 — AGI capability diagram (recreation)</div><svg viewBox="0 0 640 140" role="img" aria-label="Figure 13.2 — AGI capability diagram (recreation)"><rect x="240" y="55" width="160" height="50" rx="10" class="flow-box"/><text x="320" y="85" text-anchor="middle" class="flow-txt">AGI ki taraf</text><line x1="320" y1="80" x2="100" y2="25" class="flow-arrow"/><rect x="60" y="10" width="90" height="30" rx="7" class="flow-box"/><text x="105" y="29" text-anchor="middle" class="flow-sub">Model-based</text><line x1="320" y1="80" x2="240" y2="25" class="flow-arrow"/><rect x="200" y="10" width="90" height="30" rx="7" class="flow-box"/><text x="245" y="29" text-anchor="middle" class="flow-sub">Meta-learning</text><line x1="320" y1="80" x2="380" y2="25" class="flow-arrow"/><rect x="340" y="10" width="90" height="30" rx="7" class="flow-box"/><text x="385" y="29" text-anchor="middle" class="flow-sub">Multi-agent</text><line x1="320" y1="80" x2="520" y2="25" class="flow-arrow"/><rect x="480" y="10" width="90" height="30" rx="7" class="flow-box"/><text x="525" y="29" text-anchor="middle" class="flow-sub">Hierarchical</text><line x1="320" y1="80" x2="150" y2="145" class="flow-arrow"/><rect x="110" y="130" width="90" height="30" rx="7" class="flow-box"/><text x="155" y="149" text-anchor="middle" class="flow-sub">Safety</text></svg><figcaption>AGI ki taraf: model-based, meta-learning, multi-agent, hierarchical RL, safety — sab ek saath.</figcaption></div>
+<h3 id="ch13-3">Aage kya — kitab ka aakhri sandesh</h3>
+<ul>
+<li>Kitab ke code ke saath experiment karte raho (code repository — link Index section me).</li>
+<li>Classic RL textbook padho, field ko follow karo (bade ML conferences).</li>
+<li>Chapter ke ant me AI ke ek pioneer ka epigraph hai (naam yahan nahi diya gaya).</li>
+<li>Figure: workforce revolutions / automation timeline; figure: AGI capability diagram.</li>
+</ul>
+<div class="callout"><strong>Final summary:</strong> DRL ek raasta hai, manzil nahi — kitab ka goal hai ki padhne wala DRL agents bana aur evaluate kar sake.</div>
+
+<div class="source-box"><span class="source-tag">Source:</span><span>Is section ki saari jaankari is kitab se li gayi hai — <a href="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/">https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/</a></span></div>
+<div class="pn-nav">
+<a class="pn-btn" href="#/ch12-advanced"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 12 — Advanced Actor-Critic Methods</span></a>
+<a class="pn-btn" href="#/index"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Index (A–W) — Lookup List</span></a>
+</div>
+</article>
+<article class="section" id="sec-index" data-title="Index (A–W) — Lookup List" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">IN</span><span class="sec-group">End Matter</span></div>
+<h1>Index (A–W) — Lookup List</h1></div>
+
+<p class="lead">Index A–W tak hai, lagbhag <strong>649 entries</strong> ke saath. Poora index retype nahi kiya gaya — ye section lookup-only hai: neeche main topics ki list hai, exact page numbers ke liye kitab ka index dekho.</p>
+<h3>Index — main topics (A–W)</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Letter</th><th>Main topics (lookup)</th></tr>
+<tr><td>A</td><td>A3C, A2C, Actor-critic, Advantage, AlphaGo, AlphaZero, Atari</td></tr>
+<tr><td>B</td><td>Bandit Walk, Bandits, Bellman equations, Boltzmann selection</td></tr>
+<tr><td>C</td><td>CartPole, Cliff Walking, Continuous actions, Control</td></tr>
+<tr><td>D</td><td>DDPG, DQN, DDQN, Deep learning, Discount factor, Double Q-learning, Dueling, Dyna-Q</td></tr>
+<tr><td>E</td><td>Eligibility traces, Entropy, Environment, Epsilon-greedy, Evaluation, Exploration</td></tr>
+<tr><td>F</td><td>First-visit MC, Frozen Lake, Function approximation</td></tr>
+<tr><td>G</td><td>GAE, Generalised Policy Iteration, Goal, Greedy policy</td></tr>
+<tr><td>H</td><td>HalfCheetah, Hopper, Huber loss</td></tr>
+<tr><td>I</td><td>Importance sampling, Inverse RL</td></tr>
+<tr><td>L</td><td>Learning rate, LunarLander, Loss functions</td></tr>
+<tr><td>M</td><td>MDP, Monte Carlo, MuZero, Multi-agent RL</td></tr>
+<tr><td>N</td><td>NFQ, n-step methods</td></tr>
+<tr><td>O</td><td>Off-policy, On-policy, Optimistic initial values</td></tr>
+<tr><td>P</td><td>PER, Pendulum, Policy, Policy gradient, Policy iteration, PPO, Prioritised sweeping</td></tr>
+<tr><td>Q</td><td>Q-learning, Q-values</td></tr>
+<tr><td>R</td><td>Random Walk, Regret, REINFORCE, Replay buffer, Return, Reward</td></tr>
+<tr><td>S</td><td>SAC, SARSA, Slippery Walk, State, Stochastic policy</td></tr>
+<tr><td>T</td><td>Target network, TD(λ), TD3, Thompson sampling</td></tr>
+<tr><td>U</td><td>UCB, UMAP (visualisation)</td></tr>
+<tr><td>V</td><td>Value function, Value iteration, VPG</td></tr>
+<tr><td>W</td><td>Is letter ke entries kitab ke index me dekho — yahan sirf main topics diye gaye hain</td></tr>
+</table></div>
+<p class="note">Note: index entries me kuch vyaktigat naam bhi hain (jaise paper authors) — share-block rule ke kaaran woh naam yahan nahi diye gaye; sirf topics diye gaye hain. Code repository ka link: github.com/mimoralea/gdrl — poora executable code wahan hai.</p>
+
+<div class="source-box"><span class="source-tag">Source:</span><span>Is section ki saari jaankari is kitab se li gayi hai — <a href="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/">https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/</a></span></div>
+<div class="pn-nav">
+<a class="pn-btn" href="#/ch13-agi"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Ch 13 — Toward Artificial General Intelligence</span></a>
+<a class="pn-btn" href="#/discrepancies"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Discrepancies — 18 Mismatches</span></a>
+</div>
+</article>
+<article class="section" id="sec-discrepancies" data-title="Discrepancies — 18 Mismatches" data-doc="1" data-url="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">DI</span><span class="sec-group">End Matter</span></div>
+<h1>Discrepancies — 18 Mismatches</h1></div>
+
+<p class="lead">Kitab me mile <strong>18 discrepancies</strong> — dono values jaise mili hain, waise hi di gayi hain; reconcile nahi kiya gaya.</p>
+<div class="tbl-wrap"><table>
+<tr><th>#</th><th>Discrepancy (dono values)</th></tr>
+<tr><td>D1</td><td>Publication date: book page &ldquo;December 2020&rdquo; vs andar sirf &ldquo;&copy; 2020&rdquo; — title/copyright pages par month/day nahi.</td></tr>
+<tr><td>D2</td><td>ISBN: URL 9781617295454 vs printed inside 9781617295454 — same value, koi farq nahi.</td></tr>
+<tr><td>D3</td><td>Time to complete: book page &ldquo;13 hours 36 minutes&rdquo; vs reader sidebar shuru me &ldquo;Approx. 13 hours left&rdquo; (aur 0% complete).</td></tr>
+<tr><td>D4</td><td>Chapter-title wording: book-page TOC short titles deta hai (&ldquo;1 Introduction To DRL&rdquo;, &ldquo;2 Mathematical Foundations&rdquo;, &ldquo;3 Balancing Immediate And Long-Term Goals&rdquo;, &ldquo;8 Introduction To Value-Based DRL&rdquo;) vs andar poore headings (&ldquo;1 Introduction to deep reinforcement learning&rdquo; aadi).</td></tr>
+<tr><td>D5</td><td>Front Matter granularity: book-page TOC me &ldquo;Front Matter&rdquo; ek entry hai; andar wo Foreword, Preface, Acknowledgements, About this book, About the author me split hai.</td></tr>
+<tr><td>D6</td><td>Appendices: &ldquo;About this book&rdquo; me appendices (online) ka zikr hai, lekin reader TOC me koi appendix nahi hai aur koi readable nahi hai; kitab Ch 13 + Index par khatm hoti hai.</td></tr>
+<tr><td>D7</td><td>Frozen Lake probabilities: Ch 2 table me 0.33 har ek teen outcomes ko (total 0.99) vs Ch 2 code me grouping 0.666… + 0.333… (= 1.0).</td></tr>
+<tr><td>D8</td><td>SWF dynamics: Ch 3 me 50% success / 33.33% no effect / 16.66% backward vs Ch 2 ke code me wahi env ki probabilities alag grouping me.</td></tr>
+<tr><td>D9</td><td>Ch 3 summary hashtag: <code>#gdrl_ch04_tf04</code> chhapa hai, jabki &ldquo;ch03&rdquo; expected tha.</td></tr>
+<tr><td>D10</td><td>Ch 5 alpha decay: prose (&ldquo;IT&rsquo;S IN THE DETAILS&rdquo;) kehta hai alpha 50% decay hota hai (250/500 episodes) vs code defaults <code>alpha_decay_ratio = 0.3</code> (mc_prediction / td / td_lambda me; ntd_prediction me 0.5).</td></tr>
+<tr><td>D11</td><td>Ch 5 code jaise chhapa hai: <code>generate_trajectory</code> &ldquo;while not done&rdquo; loop ke andar <code>env.reset()</code> call karta hai — har iteration me state reset ho jaata hai.</td></tr>
+<tr><td>D12</td><td>Ch 8 network size: FCQ code default hidden (32, 32) vs IT&rsquo;S IN THE DETAILS box (4, 512, 128, 2) NFQ run ke liye.</td></tr>
+<tr><td>D13</td><td>Ch 9 DDQN details box, step 3: &ldquo;Fit … using MSE and RMSprop&rdquo; vs Ch 9 ka apna Huber-loss section (aur DQN box, jo Huber kehta hai); wahi wording Ch 10 ke Dueling DDQN box me bhi hai.</td></tr>
+<tr><td>D14</td><td>Ch 9 Huber loss: loss function ke roop me describe hai, lekin code me wo gradient clipping se implement hota hai (max_gradient_norm, default float('inf')).</td></tr>
+<tr><td>D15</td><td>Ch 12 DDPG training length: narrative me 5,000 steps vs details box / run 2,500 steps; TD3 run 1,500 steps vs apne details box me 2,500 recommended.</td></tr>
+<tr><td>D16</td><td>Ch 8 Atari notation: reader text me <code>(255^3)^{210×160}</code> chhapa hai — intended state-space expression se garbled hai.</td></tr>
+<tr><td>D17</td><td>Reader progress artefacts (kitab ka content nahi): sidebar pehli visit par Ch 1 &ldquo;99% complete&rdquo;, Ch 2 &ldquo;94%&rdquo;, Ch 3 &ldquo;68%&rdquo;, Ch 5 &ldquo;94%&rdquo;, Ch 8 &ldquo;97%&rdquo; dikhata tha, jabki poori kitab 0% complete dikh rahi thi — ye reader ki scroll-state figures hain, kitab ka data nahi.</td></tr>
+<tr><td>D18</td><td>Ch 9–13 aur Index pehle &ldquo;Hang tight, we&rsquo;re loading your content…&rdquo; par atke the — reload / ~20 s wait ke baad poore load hue; coverage par koi asar nahi pada.</td></tr>
+</table></div>
+<p class="note">Figure/table numeric values: kai figures (jaise Ch 5 RW true values, Ch 6–12 reward curves) images hain; unki numeric values reader ke extractable text me nahi thi — isliye unhe caption/subject se describe kiya gaya hai, transcribe nahi kiya gaya.</p>
+
+<div class="source-box"><span class="source-tag">Source:</span><span>Is section ki saari jaankari is kitab se li gayi hai — <a href="https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/">https://learning.oreilly.com/library/view/grokking-deep-reinforcement/9781617295454/</a></span></div>
+<div class="pn-nav">
+<a class="pn-btn" href="#/index"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Index (A–W) — Lookup List</span></a>
+<a class="pn-btn" href="#/lab-1"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Lab 1 — Frozen Lake simulator</span></a>
+</div>
+</article>
+<article class="section" id="sec-lab-1" data-title="Lab 1 — Frozen Lake simulator" data-lab="1" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip lab-chip">L1</span><span class="sec-group">Labs</span></div>
+<h1>Lab 1 — Frozen Lake simulator</h1></div>
+
+<p class="lead">Frozen Lake simulator — kisi state se koi action lo, aur dekho transitions kaise kaam karte hain. Kitab ke Table 2.1 ke hisaab se har outcome ki probability 0.33 hai (total 0.99 — Discrepancy D7).</p>
+<div class="lab">
+<div class="lab-head"><span class="lab-badge">LAB 1</span><span>Interactive — Frozen Lake transitions</span></div>
+<div class="lab-controls">
+<label>State (0–15)<select class="lab-select" id="l1-state">
+<option value="0">0 (Start, S)</option><option value="1">1 (F)</option><option value="2">2 (F)</option><option value="3">3 (F)</option>
+<option value="4">4 (F)</option><option value="5">5 (Hole)</option><option value="6">6 (F)</option><option value="7">7 (Hole)</option>
+<option value="8">8 (F)</option><option value="9">9 (F)</option><option value="10">10 (F)</option><option value="11">11 (Hole)</option>
+<option value="12">12 (Hole)</option><option value="13">13 (F)</option><option value="14">14 (F)</option><option value="15">15 (Goal, G)</option>
+</select></label>
+<label>Action<select class="lab-select" id="l1-action">
+<option value="0">0 — Left</option><option value="1">1 — Down</option><option value="2">2 — Right</option><option value="3">3 — Up</option>
+</select></label>
+</div>
+<button type="button" class="lab-btn" onclick="lab1Run()">Simulate karo</button>
+<div class="lab-out" id="l1-out"><div class="lab-out-title">Output</div>State aur action chuno, phir button dabao.</div>
+<p class="lab-note">Frozen Lake: start 0, goal 15, holes 5/7/11/12 par; reward +1 sirf goal par; γ = 0.99. Slippery hai — action hamesha wahi nahi hota jo chuna gaya.</p>
+</div>
+
+<div class="pn-nav">
+<a class="pn-btn" href="#/discrepancies"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Discrepancies — 18 Mismatches</span></a>
+<a class="pn-btn" href="#/lab-2"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Lab 2 — Return (G₀) calculator</span></a>
+</div>
+</article>
+<article class="section" id="sec-lab-2" data-title="Lab 2 — Return (G₀) calculator" data-lab="2" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip lab-chip">L2</span><span class="sec-group">Labs</span></div>
+<h1>Lab 2 — Return (G₀) calculator</h1></div>
+
+<p class="lead">Return calculator — rewards ki list aur discount γ daalo, aur return G₀ nikalo. γ door ke rewards ko halka kar deta hai.</p>
+<div class="lab">
+<div class="lab-head"><span class="lab-badge">LAB 2</span><span>Interactive — Return (G₀) calculator</span></div>
+<div class="lab-controls">
+<label>Rewards (comma se alag)<input class="lab-input mono" id="l2-rewards" value="1, 0, 0, 1" style="width:200px"></label>
+<label>Discount γ (0–1)<input class="lab-input mono" id="l2-gamma" value="0.99" style="width:110px"></label>
+</div>
+<button type="button" class="lab-btn" onclick="lab2Calc()">Return nikalo</button>
+<div class="lab-out" id="l2-out"><div class="lab-out-title">Output</div>Default: rewards [1, 0, 0, 1], γ = 0.99 — kitab ke Figure 3.1 jaisa example.</div>
+<p class="lab-note">G₀ = r₀ + γ·r₁ + γ²·r₂ + γ³·r₃ + … — γ = 0 matlab sirf immediate reward; γ = 1 matlab future reward bhi utna hi important.</p>
+</div>
+
+<div class="pn-nav">
+<a class="pn-btn" href="#/lab-1"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Lab 1 — Frozen Lake simulator</span></a>
+<a class="pn-btn" href="#/lab-3"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Lab 3 — Bandit exploration simulator</span></a>
+</div>
+</article>
+<article class="section" id="sec-lab-3" data-title="Lab 3 — Bandit exploration simulator" data-lab="3" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip lab-chip">L3</span><span class="sec-group">Labs</span></div>
+<h1>Lab 3 — Bandit exploration simulator</h1></div>
+
+<p class="lead">Bandit simulator — 10-armed Gaussian bandit, 1,000 steps, 100 runs averaged (kitab ke experiments jaisa). Strategy chuno aur dekho optimal-action rate kitna milta hai.</p>
+<div class="lab">
+<div class="lab-head"><span class="lab-badge">LAB 3</span><span>Interactive — Bandit exploration simulator</span></div>
+<div class="lab-controls">
+<label>Strategy<select class="lab-select" id="l3-strategy">
+<option value="eps">ε-greedy (ε = 0.1)</option><option value="ucb">UCB (c = 2)</option><option value="thompson">Thompson sampling</option><option value="optimistic">Optimistic init (Q₀ = 5)</option>
+</select></label>
+<label>Steps per run<input class="lab-input mono" id="l3-steps" value="1000" style="width:110px"></label>
+</div>
+<button type="button" class="lab-btn" onclick="lab3Sim()">Simulate karo</button>
+<div class="lab-out" id="l3-out"><div class="lab-out-title">Output</div>Strategy chuno, phir button dabao. (Seeded simulation — har baar wahi result.)</div>
+<p class="lab-note">Kitab ke runs me best mean optimal-action rate 0.83 tha; UCB aur Thompson sampling plain ε-greedy se kam cumulative regret dete hain.</p>
+</div>
+
+<div class="pn-nav">
+<a class="pn-btn" href="#/lab-2"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Lab 2 — Return (G₀) calculator</span></a>
+<a class="pn-btn" href="#/lab-4"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Lab 4 — MC vs TD estimator</span></a>
+</div>
+</article>
+<article class="section" id="sec-lab-4" data-title="Lab 4 — MC vs TD estimator" data-lab="4" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip lab-chip">L4</span><span class="sec-group">Labs</span></div>
+<h1>Lab 4 — MC vs TD estimator</h1></div>
+
+<p class="lead">MC vs TD — Random Walk (5 states A–E, γ = 1) par dono estimators ko chalao aur dekho kaunsa kitni jaldi seekhta hai.</p>
+<div class="lab">
+<div class="lab-head"><span class="lab-badge">LAB 4</span><span>Interactive — MC vs TD estimator</span></div>
+<div class="lab-controls">
+<label>Episodes<input class="lab-input mono" id="l4-episodes" value="100" style="width:110px"></label>
+<label>Alpha (α)<input class="lab-input mono" id="l4-alpha" value="0.1" style="width:110px"></label>
+<label>Lambda (λ, TD ke liye)<input class="lab-input mono" id="l4-lambda" value="0.8" style="width:110px"></label>
+</div>
+<button type="button" class="lab-btn" onclick="lab4Est()">Estimate karo</button>
+<div class="lab-out" id="l4-out"><div class="lab-out-title">Output</div>Episodes daalo, phir button dabao. (Seeded simulation — har baar wahi result.)</div>
+<p class="lab-note">Kitab ke runs me TD early episodes me MC se tez seekhta hai; TD(λ) λ ≈ 0.8 se sabse kam RMS error milta hai; n-step TD (n = 4) beech me baithta hai. True values kitab ke figure me hain — is lab me sirf MC aur TD estimates ka comparison dikhaya gaya hai, true values invent nahi ki gayi hain.</p>
+</div>
+
+<div class="pn-nav">
+<a class="pn-btn" href="#/lab-3"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Lab 3 — Bandit exploration simulator</span></a>
+<a class="pn-btn" href="#/lab-5"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Lab 5 — SARSA vs Q-learning</span></a>
+</div>
+</article>
+<article class="section" id="sec-lab-5" data-title="Lab 5 — SARSA vs Q-learning" data-lab="5" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip lab-chip">L5</span><span class="sec-group">Labs</span></div>
+<h1>Lab 5 — SARSA vs Q-learning</h1></div>
+
+<p class="lead">SARSA vs Q-learning — Slippery Walk (7 non-terminal states, γ = 0.99, ε = 0.1, α = 0.1, 500 episodes) par dono agents ko chalao.</p>
+<div class="lab">
+<div class="lab-head"><span class="lab-badge">LAB 5</span><span>Interactive — SARSA vs Q-learning</span></div>
+<div class="lab-controls">
+<label>Episodes<input class="lab-input mono" id="l5-episodes" value="500" style="width:110px"></label>
+<label>Epsilon (ε)<input class="lab-input mono" id="l5-eps" value="0.1" style="width:110px"></label>
+</div>
+<button type="button" class="lab-btn" onclick="lab5Run()">Dono agents chalao</button>
+<div class="lab-out" id="l5-out"><div class="lab-out-title">Output</div>Button dabao — dono agents 500 episodes chalenge. (Seeded simulation.)</div>
+<p class="lab-note">Kitab ke figures me Q-learning aur Double Q-learning SWS par SARSA se behtar hain; Double Q-learning ke do estimates ek dusre ke paas rehte hain.</p>
+</div>
+
+<div class="pn-nav">
+<a class="pn-btn" href="#/lab-4"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Lab 4 — MC vs TD estimator</span></a>
+<a class="pn-btn" href="#/lab-6"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Lab 6 — DQN stability lab</span></a>
+</div>
+</article>
+<article class="section" id="sec-lab-6" data-title="Lab 6 — DQN stability lab" data-lab="6" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip lab-chip">L6</span><span class="sec-group">Labs</span></div>
+<h1>Lab 6 — DQN stability lab</h1></div>
+
+<p class="lead">DQN stability lab — NFQ ke teen stabilisers ko on/off karo aur dekho stability score kaise badalta hai. (Yeh lab kitab ke claims ko dikhata hai — real training nahi chalata.)</p>
+<div class="lab">
+<div class="lab-head"><span class="lab-badge">LAB 6</span><span>Interactive — DQN stability lab</span></div>
+<div class="lab-controls">
+<label class="lab-check"><input type="checkbox" class="l6-stab" value="target" checked> Target network (frozen, har C steps par copy)</label>
+<label class="lab-check"><input type="checkbox" class="l6-stab" value="replay" checked> Experience replay (buffer 50,000)</label>
+<label class="lab-check"><input type="checkbox" class="l6-stab" value="huber" checked> Huber loss (MSE ki jagah)</label>
+</div>
+<button type="button" class="lab-btn" onclick="lab6Stab()">Stability check karo</button>
+<div class="lab-out" id="l6-out"><div class="lab-out-title">Output</div>Teeno stabilisers on hain — button dabakar score dekho.</div>
+<p class="lab-note">DQN details: FCQ (4, 512, 128, 2), RMSprop lr = 0.0005, γ = 0.99, ε 1.0 → 0.3 over ~20,000 steps, batch 32, target update har 1,000 steps.</p>
+</div>
+
+<div class="pn-nav">
+<a class="pn-btn" href="#/lab-5"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Lab 5 — SARSA vs Q-learning</span></a>
+<a class="pn-btn" href="#/lab-7"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Lab 7 — Policy-gradient lab</span></a>
+</div>
+</article>
+<article class="section" id="sec-lab-7" data-title="Lab 7 — Policy-gradient lab" data-lab="7" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip lab-chip">L7</span><span class="sec-group">Labs</span></div>
+<h1>Lab 7 — Policy-gradient lab</h1></div>
+
+<p class="lead">Policy-gradient lab — algorithm chuno aur kitab ke hisaab se uski config aur CartPole par result dekho.</p>
+<div class="lab">
+<div class="lab-head"><span class="lab-badge">LAB 7</span><span>Interactive — Policy-gradient lab</span></div>
+<div class="lab-controls">
+<label>Algorithm<select class="lab-select" id="l7-algo">
+<option value="reinforce">REINFORCE</option><option value="vpg">VPG (Vanilla Policy Gradient)</option>
+<option value="a3c">A3C (8 workers)</option><option value="a2c">A2C (8 workers)</option>
+</select></label>
+</div>
+<button type="button" class="lab-btn" onclick="lab7Pg()">Config aur result dekho</button>
+<div class="lab-out" id="l7-out"><div class="lab-out-title">Output</div>Algorithm chuno, phir button dabao.</div>
+<p class="lab-note">Kitab ke results: VPG REINFORCE se behtar hai; A2C/A3C CartPole ko VPG se tez aur zyada stable tareeke se solve karte hain.</p>
+</div>
+
+<div class="pn-nav">
+<a class="pn-btn" href="#/lab-6"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Lab 6 — DQN stability lab</span></a>
+<a class="pn-btn" href="#/lab-8"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Lab 8 — Algorithm chooser</span></a>
+</div>
+</article>
+<article class="section" id="sec-lab-8" data-title="Lab 8 — Algorithm chooser" data-lab="8" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip lab-chip">L8</span><span class="sec-group">Labs</span></div>
+<h1>Lab 8 — Algorithm chooser</h1></div>
+
+<p class="lead">Algorithm chooser — apni problem ke teen sawaalon ke jawab do, aur Ch 13 ki recap table ke hisaab se sahi algorithm pao.</p>
+<div class="lab">
+<div class="lab-head"><span class="lab-badge">LAB 8</span><span>Interactive — Kaunsa algorithm?</span></div>
+<div class="lab-controls">
+<label>State space<select class="lab-select" id="l8-state">
+<option value="small">Chhota / tabular (jaise Frozen Lake)</option><option value="large">Bada / high-dimensional (jaise Atari)</option><option value="continuous">Continuous (jaise robot control)</option>
+</select></label>
+<label>Action type<select class="lab-select" id="l8-action">
+<option value="discrete">Discrete actions</option><option value="continuous">Continuous actions</option>
+</select></label>
+<label>Sample efficiency<select class="lab-select" id="l8-sample">
+<option value="low">Low — data bahut hai</option><option value="high">High — har sample keemti hai</option>
+</select></label>
+</div>
+<button type="button" class="lab-btn" onclick="lab8Choose()">Algorithm chuno</button>
+<div class="lab-out" id="l8-out"><div class="lab-out-title">Output</div>Teeno sawaal ke jawab do, phir button dabao.</div>
+<p class="lab-note">Recommendation Ch 13 ki recap table se hai — har algorithm ka type (value/policy/actor-critic, on/off-policy) wahan diya gaya hai.</p>
+</div>
+
+<div class="pn-nav">
+<a class="pn-btn" href="#/lab-7"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Lab 7 — Policy-gradient lab</span></a>
+<a class="pn-btn" href="#/faqs"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Interview FAQs — 36 Questions</span></a>
+</div>
+</article>
+<article class="section" id="sec-faqs" data-title="Interview FAQs — 36 Questions" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">?</span><span class="sec-group">End Matter</span></div>
+<h1>Interview FAQs — 36 Questions</h1></div>
+
+<p class="lead">36 interview FAQs — kitab ke concepts par, Hinglish me.</p>
+<details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q1</span> DRL kya hai — RL aur deep learning kaise milte hain?</span></summary><div class="faq-a">DRL = RL + deep learning. Agent trial-and-error feedback (reward) se seekhta hai, aur deep learning bade state spaces ke liye function approximation deta hai — tabular methods wahan fail ho jaate hain.</div></details>
+<details class="faq" data-faq="2"><summary><span class="faq-q"><span class="faq-num">Q2</span> RL, supervised aur unsupervised learning me kya farq hai?</span></summary><div class="faq-a">Supervised me labels hote hain, unsupervised me structure dhoondhte hain, RL me agent interaction se seekhta hai — environment se reward milta hai, sahi action bataya nahi jaata.</div></details>
+<details class="faq" data-faq="3"><summary><span class="faq-q"><span class="faq-num">Q3</span> MDP kya hai — uske paanch components kaunse hain?</span></summary><div class="faq-a">Markov Decision Process — environment ka engine. Components: states (S), actions (A), transition probabilities (P), reward (R), discount (γ). In paanch se poora environment describe ho jaata hai.</div></details>
+<details class="faq" data-faq="4"><summary><span class="faq-q"><span class="faq-num">Q4</span> Frozen Lake me start, goal aur holes kaunse states par hain?</span></summary><div class="faq-a">4×4 grid = 16 states. Start state 0, goal state 15, holes states 5, 7, 11, 12 par. Reward +1 sirf goal par; FL experiments me γ = 0.99.</div></details>
+<details class="faq" data-faq="5"><summary><span class="faq-q"><span class="faq-num">Q5</span> Return G_t kya hai — γ ka kya kaam hai?</span></summary><div class="faq-a">Return expected cumulative discounted reward hai. γ (0 se 1) decide karta hai ki future reward aaj kitna worth hai — γ = 0 matlab sirf immediate reward, γ = 1 matlab future bhi utna hi important.</div></details>
+<details class="faq" data-faq="6"><summary><span class="faq-q"><span class="faq-num">Q6</span> V(s) aur Q(s,a) me kya farq hai?</span></summary><div class="faq-a">V(s) state ki value hai — us state se aage kitna expected return milega. Q(s,a) state-action pair ki value hai — us state me woh action lene se kitna return milega.</div></details>
+<details class="faq" data-faq="7"><summary><span class="faq-q"><span class="faq-num">Q7</span> Bellman equations kya kehte hain?</span></summary><div class="faq-a">Ek state ki value uske successors ki values se judi hoti hai — ye recursion planning ka engine hai. Policy evaluation iterative Bellman updates se V^π tak converge karta hai.</div></details>
+<details class="faq" data-faq="8"><summary><span class="faq-q"><span class="faq-num">Q8</span> Policy iteration aur value iteration me kya farq hai?</span></summary><div class="faq-a">Policy iteration evaluation + improvement ko alternate karta hai jab tak policy stable na ho. Value iteration dono ko ek hi update me combine kar deta hai. Dono SWF/FL par optimal policy dete hain; FL me value iteration ko kam sweeps chahiye.</div></details>
+<details class="faq" data-faq="9"><summary><span class="faq-q"><span class="faq-num">Q9</span> Exploration vs exploitation kya hai?</span></summary><div class="faq-a">Exploration matlab naye arms try karna (jaankari), exploitation matlab ab tak ke best arm ko use karna (reward). Balance galat ho to regret badhta hai — exploration jaldi rok di to cumulative regret badhta jaata hai.</div></details>
+<details class="faq" data-faq="10"><summary><span class="faq-q"><span class="faq-num">Q10</span> Regret kya hai?</span></summary><div class="faq-a">Regret = optimal reward − obtained reward. Bandit problem me regret measure karta hai ki agent ne best arm na chun kar kitna khoya.</div></details>
+<details class="faq" data-faq="11"><summary><span class="faq-q"><span class="faq-num">Q11</span> ε-greedy kaise kaam karta hai — ε = 0.1 ka matlab?</span></summary><div class="faq-a">90% best arm (exploit), 10% random arm (explore). ε-decay me ε 1.0 se 0.1 tak 1,000 steps me kam hota hai (linear) ya exponential decay 0.999 se.</div></details>
+<details class="faq" data-faq="12"><summary><span class="faq-q"><span class="faq-num">Q12</span> UCB kya hai — bonus formula kya hai?</span></summary><div class="faq-a">Upper Confidence Bound — kam try kiye arms ko bonus milta hai: bonus = c·√(ln t / N(a)), c = 2. UCB ε-greedy se kam cumulative regret deta hai.</div></details>
+<details class="faq" data-faq="13"><summary><span class="faq-q"><span class="faq-num">Q13</span> Thompson sampling kya hai?</span></summary><div class="faq-a">Har arm ki posterior (Beta priors) se sample karke action chuno. UCB ki tarah uncertainty use karta hai aur ε-greedy se kam cumulative regret deta hai.</div></details>
+<details class="faq" data-faq="14"><summary><span class="faq-q"><span class="faq-num">Q14</span> Monte Carlo aur TD me kya farq hai?</span></summary><div class="faq-a">MC poora episode dekhkar complete returns ka average leta hai — unbiased lekin high-variance aur slow. TD agle state ki value se bootstrap karta hai — biased lekin lower-variance aur jaldi seekhta hai.</div></details>
+<details class="faq" data-faq="15"><summary><span class="faq-q"><span class="faq-num">Q15</span> TD(λ) aur n-step TD kya hain?</span></summary><div class="faq-a">MC aur TD ka blend — λ ya n se control karo. TD(λ) λ ≈ 0.8 se Random Walk par sabse kam RMS error milta hai; n-step TD (n = 4) TD(0) aur MC ke beech baithta hai.</div></details>
+<details class="faq" data-faq="16"><summary><span class="faq-q"><span class="faq-num">Q16</span> GPI kya hai?</span></summary><div class="faq-a">Generalised Policy Iteration — evaluation + improvement ko interleave karna. Yehi saare control methods ka skeleton hai.</div></details>
+<details class="faq" data-faq="17"><summary><span class="faq-q"><span class="faq-num">Q17</span> SARSA aur Q-learning me kya farq hai?</span></summary><div class="faq-a">SARSA on-policy hai — jo action actually liya, usi se seekhta hai: Q + α[r + γQ(s′,a′) − Q(s,a)]. Q-learning off-policy hai — agle actions par max leta hai aur Q* tak converge karta hai.</div></details>
+<details class="faq" data-faq="18"><summary><span class="faq-q"><span class="faq-num">Q18</span> Double Q-learning maximisation bias kaise kaat-ta hai?</span></summary><div class="faq-a">Do Q-functions — ek select karta hai, doosra evaluate karta hai; coin flip decide karta hai kaunsa Q update hoga. Isse ek hi Q ke overestimate hone ka bias kam hota hai.</div></details>
+<details class="faq" data-faq="19"><summary><span class="faq-q"><span class="faq-num">Q19</span> Dyna-Q kya hai?</span></summary><div class="faq-a">Model seekho, phir simulated experience se plan karo — direct RL + model learning + planning. FL me plain Q-learning se kam episodes me goal tak pahunchta hai; planning steps n = 5 main run me.</div></details>
+<details class="faq" data-faq="20"><summary><span class="faq-q"><span class="faq-num">Q20</span> Tabular Q bade state spaces me kyun fail hota hai?</span></summary><div class="faq-a">Table hi nahi ban sakti — states bahut zyada hain (jaise Go ≈ 10^170 states). Isliye neural net Q(s,a;θ) se approximate karo — net naye states par generalise karta hai.</div></details>
+<details class="faq" data-faq="21"><summary><span class="faq-q"><span class="faq-num">Q21</span> NFQ kaise kaam karta hai?</span></summary><div class="faq-a">Neural Fitted Q-iteration — transitions collect karo, Q-net ko TD targets par fit karo, repeat karo. CartPole-v0 solve karta hai (average reward ≥ 195 over 100 episodes); mushkil tasks par unstable hai.</div></details>
+<details class="faq" data-faq="22"><summary><span class="faq-q"><span class="faq-num">Q22</span> DQN ke teen stabilisers kaunse hain?</span></summary><div class="faq-a">Target network (frozen, har C steps par copy), experience replay (buffer 50,000, updates decorrelate hote hain), Huber loss (smooth L1, MSE ki jagah). Training: RMSprop lr = 0.0005, γ = 0.99, batch 32, target update har 1,000 steps.</div></details>
+<details class="faq" data-faq="23"><summary><span class="faq-q"><span class="faq-num">Q23</span> DDQN DQN se kaise behtar hai?</span></summary><div class="faq-a">Action selection online net se, evaluation target net se — DQN ka overestimation hat-ta hai. DDQN ke Q-estimates DQN se kam overestimated hote hain.</div></details>
+<details class="faq" data-faq="24"><summary><span class="faq-q"><span class="faq-num">Q24</span> Dueling DDQN ka formula kya hai?</span></summary><div class="faq-a">Q(s,a) = V(s) + A(s,a) − mean_a A(s,a). Value stream (1 output) aur advantage stream (2 outputs) shared feature extractor ke baad alag hote hain.</div></details>
+<details class="faq" data-faq="25"><summary><span class="faq-q"><span class="faq-num">Q25</span> PER kya hai — bias kaise correct hota hai?</span></summary><div class="faq-a">Prioritized Experience Replay — transitions ko TD-error priority se sample karo (proportional ya rank-based). Bias ko importance-sampling weights se correct karo (β anneal hokar 1 tak jaata hai). PER ka fayda training ke shuru me sabse zyada hota hai.</div></details>
+<details class="faq" data-faq="26"><summary><span class="faq-q"><span class="faq-num">Q26</span> REINFORCE ka update rule kya hai?</span></summary><div class="faq-a">θ ko ∇log π(a|s)·G_t ki direction me badhao. Ye Monte Carlo hai — poora return chahiye, isliye high variance hoti hai.</div></details>
+<details class="faq" data-faq="27"><summary><span class="faq-q"><span class="faq-num">Q27</span> VPG REINFORCE se kaise behtar hai?</span></summary><div class="faq-a">VPG = REINFORCE + baseline (value function). Advantage = return − baseline — variance kam hoti hai. CartPole par VPG REINFORCE se behtar hai.</div></details>
+<details class="faq" data-faq="28"><summary><span class="faq-q"><span class="faq-num">Q28</span> A3C aur A2C me kya farq hai?</span></summary><div class="faq-a">A3C asynchronous hai — 8 parallel workers, har ek ka apna env, async gradients shared net ko; n-step returns n = 50. A2C synchronous hai — 8 workers, 10-step returns, policy weight 1.0, value weight 0.6, entropy 0.001.</div></details>
+<details class="faq" data-faq="29"><summary><span class="faq-q"><span class="faq-num">Q29</span> GAE kya hai — τ = 0.95 ka matlab?</span></summary><div class="faq-a">Generalised Advantage Estimation — λ-weighted (τ = 0.95 yahan) TD residuals ka blend. Advantage estimate ka bias–variance balance karta hai.</div></details>
+<details class="faq" data-faq="30"><summary><span class="faq-q"><span class="faq-num">Q30</span> DDPG continuous actions kaise handle karta hai?</span></summary><div class="faq-a">Deterministic actor (tanh output) + Q-critic; target actor/critic Polyak averaging (τ = 0.005) se update; exploration Gaussian noise se. Pendulum-v0 (3 obs, 1 action) par use hota hai.</div></details>
+<details class="faq" data-faq="31"><summary><span class="faq-q"><span class="faq-num">Q31</span> TD3 DDPG se kaise behtar hai?</span></summary><div class="faq-a">Twin critics (do me se min lo), target-policy smoothing (clipped noise), delayed policy updates — overestimation kam hota hai. Hopper-v2 par TD3 DDPG se behtar hai.</div></details>
+<details class="faq" data-faq="32"><summary><span class="faq-q"><span class="faq-num">Q32</span> SAC kya hai — entropy bonus kyun?</span></summary><div class="faq-a">Soft Actor-Critic — stochastic (squashed Gaussian) actor, entropy bonus, auto-tuned temperature α; twin Q-nets; log-std [−20, 2] me clamp. HalfCheetah-v2 par sabse sample-efficient hai.</div></details>
+<details class="faq" data-faq="33"><summary><span class="faq-q"><span class="faq-num">Q33</span> PPO kyun stable aur widely used hai?</span></summary><div class="faq-a">Clipped surrogate objective — policy ek step me zyada nahi badalti; same batch par multiple epochs, KL / MSE early stopping. LunarLander-v2 par sabse stable hai.</div></details>
+<details class="faq" data-faq="34"><summary><span class="faq-q"><span class="faq-num">Q34</span> AlphaGo ne kya achieve kiya tha?</span></summary><div class="faq-a">2016 me AlphaGo ne Go ke world champion ko 4–1 se haraya — DRL ka sabse mashhoor milestone. Uske baad AlphaGo Zero, AlphaZero, AlphaStar aur MuZero aaye.</div></details>
+<details class="faq" data-faq="35"><summary><span class="faq-q"><span class="faq-num">Q35</span> DRL kahan use nahi karna chahiye?</span></summary><div class="faq-a">Jahan failure bahut mehenga ho ya data bahut kam ho — wahan trial-and-error risk hai. Robotics, games, recommendation, finance, healthcare, energy, autonomous driving me fit hota hai.</div></details>
+<details class="faq" data-faq="36"><summary><span class="faq-q"><span class="faq-num">Q36</span> Kitab ke hisaab se AGI ki taraf kaunse concepts aate hain?</span></summary><div class="faq-a">Model-based RL (Dyna, MuZero), derivative-free methods (evolution strategies), inverse RL, transfer/multi-task/curriculum learning, meta-learning (learning to learn), hierarchical RL (options/sub-goals), multi-agent RL, explainability, safety aur fairness.</div></details>
+
+<div class="pn-nav">
+<a class="pn-btn" href="#/lab-8"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Lab 8 — Algorithm chooser</span></a>
+<a class="pn-btn" href="#/trust"><span class="pn-label">Agla &rarr;</span><span class="pn-title">Trust Check</span></a>
+</div>
+</article>
+<article class="section" id="sec-trust" data-title="Trust Check" hidden>
+<div class="sec-head"><div class="sec-meta"><span class="num-chip">✓</span><span class="sec-group">End Matter</span></div>
+<h1>Trust Check</h1></div>
+
+<p class="lead">Trust Check — is SPA me kitab ka kitna content hai, ye live gin kar dikhata hai. Neeche button dabakar khud verify karo.</p>
+<div class="tc-cards">
+<div class="tc-card"><b id="tc-sections">–</b><span>Doc sections</span></div>
+<div class="tc-card"><b id="tc-sidebar">–</b><span>Sidebar entries</span></div>
+<div class="tc-card"><b id="tc-sources">–</b><span>Source boxes</span></div>
+<div class="tc-card"><b id="tc-urls">–</b><span>Distinct Source URLs</span></div>
+<div class="tc-card"><b id="tc-faqs">–</b><span>FAQs</span></div>
+<div class="tc-card"><b id="tc-labs">–</b><span>Interactive labs</span></div>
+<div class="tc-card"><b id="tc-figs">–</b><span>Figures (SVG)</span></div>
+<div class="tc-card"><b id="tc-names">–</b><span>Name-leak hits (0 chahiye)</span></div>
+</div>
+<button type="button" class="lab-btn" id="run-check">Run self-check — Trust Check verify karo</button>
+<div class="check-result" id="check-result" hidden></div>
+<h3>Cross-check — kitab ki structure vs is SPA</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Kitab me</th><th>Is SPA me</th><th>Status</th></tr>
+<tr><td>Front matter (Cover, Title, Copyright, Dedication, Foreword, Preface, Acknowledgements, About this book, About the author)</td><td>Front Matter section</td><td>✓ Covered</td></tr>
+<tr><td>Ch 1 — Introduction to deep reinforcement learning</td><td>Ch 1 section</td><td>✓ Covered</td></tr>
+<tr><td>Ch 2 — Mathematical foundations of reinforcement learning</td><td>Ch 2 section</td><td>✓ Covered</td></tr>
+<tr><td>Ch 3 — Balancing immediate and long-term goals</td><td>Ch 3 section</td><td>✓ Covered</td></tr>
+<tr><td>Ch 4 — Balancing the gathering and use of information</td><td>Ch 4 section</td><td>✓ Covered</td></tr>
+<tr><td>Ch 5 — Evaluating agents' behaviours</td><td>Ch 5 section</td><td>✓ Covered</td></tr>
+<tr><td>Ch 6 — Improving agents' behaviours</td><td>Ch 6 section</td><td>✓ Covered</td></tr>
+<tr><td>Ch 7 — Achieving goals more effectively and efficiently</td><td>Ch 7 section</td><td>✓ Covered</td></tr>
+<tr><td>Ch 8 — Introduction to value-based deep reinforcement learning</td><td>Ch 8 section</td><td>✓ Covered</td></tr>
+<tr><td>Ch 9 — More stable value-based methods</td><td>Ch 9 section</td><td>✓ Covered</td></tr>
+<tr><td>Ch 10 — Sample-efficient value-based methods</td><td>Ch 10 section</td><td>✓ Covered</td></tr>
+<tr><td>Ch 11 — Policy-gradient and actor-critic methods</td><td>Ch 11 section</td><td>✓ Covered</td></tr>
+<tr><td>Ch 12 — Advanced actor-critic methods</td><td>Ch 12 section</td><td>✓ Covered</td></tr>
+<tr><td>Ch 13 — Toward artificial general intelligence</td><td>Ch 13 section</td><td>✓ Covered</td></tr>
+<tr><td>Index (A–W, 649 entries)</td><td>Index section (lookup list)</td><td>✓ Covered (lookup-only)</td></tr>
+<tr><td>18 Discrepancies (dono roop)</td><td>Discrepancies section</td><td>✓ Covered</td></tr>
+<tr><td>8 labs</td><td>Labs group — 8 interactive labs</td><td>✓ Covered</td></tr>
+<tr><td>36 FAQs</td><td>FAQs section</td><td>✓ Covered</td></tr>
+</table></div>
+<h3>Kya genuinely out of scope hai — imaandaari se</h3>
+<ul class="oos">
+<li><strong>Original figures:</strong> kitab ki figures images hain — yahan unhe SVG/CSS se recreate kiya gaya hai, notes ke descriptions se. Koi figure invent nahi ki gayi. Kai figures (jaise Ch 5 RW true values, Ch 6–12 reward curves) ki numeric values reader ke extractable text me nahi thi — unhe caption/subject se describe kiya gaya hai, values invent nahi ki gayi hain.</li>
+<li><strong>Code listings:</strong> listings ko descriptions se step-by-step reconstruct kiya gaya hai — verbatim claim nahi kiya gaya. Poora executable code kitab ke code repository me hai (link Index section me).</li>
+<li><strong>Index:</strong> A–W index lookup-only hai — poora index (649 entries) retype nahi kiya gaya; main topics ki lookup list di gayi hai. Index entries me aane wale vyaktigat naam share-block rule ke kaaran nahi diye gaye.</li>
+<li><strong>Personal names:</strong> share-block rule ke hisaab se lekhak, foreword likhne wale, reviewers aur cited paper authors ke naam visible text se hata diye gaye hain — roles aur contributions bina naam ke diye gaye hain.</li>
+<li><strong>Appendices:</strong> &ldquo;About this book&rdquo; me 3 appendices ka zikr hai, lekin reader TOC me koi appendix nahi hai aur koi readable nahi hai — isliye appendix content is SPA me nahi hai (Discrepancy D6).</li>
+<li><strong>Ch 9–13 loading spinners:</strong> reader me ye sections pehle load nahi hue the, reload ke baad poore load hue — coverage poori hai (Discrepancy D18).</li>
+</ul>
+
+<div class="pn-nav">
+<a class="pn-btn" href="#/faqs"><span class="pn-label">&larr; Pichhla</span><span class="pn-title">Interview FAQs — 36 Questions</span></a>
+</div>
+</article>
+</div></main>
+<script>
+
+var sections = Array.prototype.slice.call(document.querySelectorAll('article.section'));
+var byId = {};
+sections.forEach(function(s){ byId[s.id.replace('sec-','')] = s; });
+var order = sections.map(function(s){ return s.id.replace('sec-',''); });
+var sidebar = document.getElementById('sidebar');
+var scrim = document.getElementById('scrim');
+function closeDrawer(){ sidebar.classList.remove('open'); scrim.classList.remove('on'); }
+document.getElementById('menu-btn').addEventListener('click', function(){
+  var open = sidebar.classList.toggle('open'); scrim.classList.toggle('on', open);
+});
+scrim.addEventListener('click', closeDrawer);
+function show(slug, anchor){
+  var s = byId[slug]; if(!s) slug = 'home', s = byId['home'];
+  sections.forEach(function(x){ x.hidden = (x !== s); });
+  document.querySelectorAll('.sb-link').forEach(function(a){
+    a.classList.toggle('active', a.getAttribute('data-nav') === slug);
+  });
+  var t = document.getElementById('tb-current');
+  if(t) t.textContent = s.getAttribute('data-title') || slug;
+  window.scrollTo(0,0);
+  if(anchor){
+    setTimeout(function(){
+      var el = document.getElementById(anchor);
+      if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+    }, 60);
+  }
+  closeDrawer();
+}
+function route(){
+  var h = location.hash.replace(/^#\/?/, '');
+  if(!h){ show('home'); return; }
+  var parts = h.split('/');
+  show(parts[0], parts[1] || null);
+}
+window.addEventListener('hashchange', route);
+var search = document.getElementById('sb-search-input');
+search.addEventListener('input', function(){
+  var q = search.value.trim().toLowerCase();
+  document.querySelectorAll('.sb-link').forEach(function(a){
+    var hay = (a.getAttribute('data-search') || a.textContent).toLowerCase();
+    a.classList.toggle('hidden', q !== '' && hay.indexOf(q) === -1);
+  });
+  document.querySelectorAll('.sb-group').forEach(function(g){
+    var anyVisible = g.querySelectorAll('.sb-link:not(.hidden)').length > 0;
+    g.style.display = anyVisible ? '' : 'none';
+  });
+});
+document.addEventListener('keydown', function(e){
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
+    e.preventDefault(); search.focus();
+    if(window.innerWidth <= 900){ sidebar.classList.add('open'); scrim.classList.add('on'); }
+  }
+});
+document.querySelectorAll('.sb-link[data-anchor]').forEach(function(a){
+  a.addEventListener('click', function(ev){
+    ev.preventDefault();
+    var slug = a.getAttribute('data-nav');
+    var anchor = a.getAttribute('data-anchor');
+    if(location.hash.replace(/^#\/?/, '').split('/')[0] === slug){
+      var el = document.getElementById(anchor);
+      if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+      closeDrawer();
+    } else {
+      location.hash = '#/' + slug + '/' + anchor;
+    }
+  });
+});
+window.addEventListener('scroll', function(){
+  var h = document.documentElement;
+  var p = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+  var bar = document.getElementById('progress-bar');
+  if(bar) bar.style.width = (isNaN(p) ? 0 : p) + '%';
+}, {passive:true});
+
+/* ---------- Trust Check ---------- */
+function tcCount(sel){ return document.querySelectorAll(sel).length; }
+var BANNED_NAMES = ["Miguel","Morales","Charles","Isbell","Danelle","Aurora","Solomon","Sutton","Barto","Bertsekas","Watkins","Dayan","Hasselt","Schaul","McCarthy","Sedol","Kasparov","Jennings","Rutter","Vaswani","Abbeel","Pieter","Williams","Ronald","Jenny","Stout","Krinker","Martinovic","Weidert","Petito","Tenant","Patil","Houle","Haimes","Stephens","Nilesh","Lee"];
+function nameLeakCount(){
+  var t = document.body.innerText || '';
+  var n = 0;
+  BANNED_NAMES.forEach(function(nm){
+    var re = new RegExp('\\b' + nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
+    if(re.test(t)) n++;
+  });
+  return n;
+}
+function refreshCounts(){
+  var docs = document.querySelectorAll('[data-doc="1"]');
+  var urls = {}; docs.forEach(function(d){ urls[d.getAttribute('data-url')] = true; });
+  var set = function(id, v){ var el = document.getElementById(id); if(el) el.textContent = v; };
+  set('tc-sections', docs.length);
+  set('tc-sidebar', document.querySelectorAll('.sb-link[data-nav]').length);
+  set('tc-sources', tcCount('[data-doc="1"] .source-box'));
+  set('tc-urls', Object.keys(urls).length);
+  set('tc-faqs', tcCount('[data-faq]'));
+  set('tc-labs', tcCount('[data-lab]'));
+  set('tc-figs', tcCount('.fig'));
+  set('tc-names', nameLeakCount());
+}
+refreshCounts();
+var runBtn = document.getElementById('run-check');
+if(runBtn){ runBtn.addEventListener('click', function(){
+  refreshCounts();
+  var checks = [];
+  var docs = document.querySelectorAll('[data-doc="1"]');
+  var urls = {}, dup = 0, noSrc = 0;
+  docs.forEach(function(d){
+    var u = d.getAttribute('data-url');
+    if(urls[u]) dup++; urls[u] = true;
+    var sb = d.querySelector('.source-box a');
+    if(!sb || sb.getAttribute('href') !== u) noSrc++;
+  });
+  var distinct = Object.keys(urls).length;
+  checks.push([docs.length === 16, 'Doc sections = 16 (Front Matter + 13 chapters + Index + Discrepancies) — mile: ' + docs.length]);
+  checks.push([distinct === 1, 'Alag Source URL = 1 (poori kitab ka ek hi O\u2019Reilly URL) — mile: ' + distinct]);
+  checks.push([noSrc === 0, 'Har doc section ke paas usi URL wali Source line hai (bina Source wale: ' + noSrc + ')']);
+  checks.push([tcCount('[data-lab]') === 8, 'Interactive labs = 8 (mile: ' + tcCount('[data-lab]') + ')']);
+  checks.push([tcCount('[data-faq]') === 36, 'FAQs = 36 (mile: ' + tcCount('[data-faq]') + ')']);
+  checks.push([document.querySelectorAll('.sb-link').length === 84, 'Sidebar entries = 84 (mile: ' + document.querySelectorAll('.sb-link').length + ')']);
+  var phRe = /^\s*(q|a)\s*$/i, phRe2 = /^\s*(placeholder|lorem|todo)/i, badFaq = 0;
+  document.querySelectorAll('[data-faq] .faq-q').forEach(function(q){
+    var t = q.textContent.replace(/Q\d+\s*/, '').trim();
+    if(phRe.test(t) || phRe2.test(t)) badFaq++;
+  });
+  checks.push([badFaq === 0, 'Koi placeholder FAQ nahi (mile: ' + badFaq + ')']);
+  checks.push([tcCount('[loading]') === 0, 'Koi loading attribute nahi (mile: ' + tcCount('[loading]') + ')']);
+  checks.push([tcCount('.fig') >= 20, 'Figures (SVG recreations) \u2265 20 (mile: ' + tcCount('.fig') + ')']);
+  var ids = {}, dupIds = 0;
+  document.querySelectorAll('[id]').forEach(function(el){
+    if(ids[el.id]) dupIds++; ids[el.id] = true;
+  });
+  checks.push([dupIds === 0, 'Koi duplicate id nahi (mile: ' + dupIds + ')']);
+  var leaks = nameLeakCount();
+  checks.push([leaks === 0, 'Koi personal-name leak nahi visible text me (mile: ' + leaks + ')']);
+  var pass = checks.every(function(c){ return c[0]; });
+  var res = document.getElementById('check-result');
+  res.hidden = false; res.className = 'check-result ' + (pass ? 'pass' : 'fail');
+  res.innerHTML = '<strong>' + (pass ? 'PASS — kitab ke saare 16 doc sections, 8 labs aur 36 FAQs is SPA me maujood hain.' : 'FAIL — neeche wali jaanch dekho.') + '</strong><ul>' +
+    checks.map(function(c){ return '<li>' + (c[0] ? '\u2713 ' : '\u2717 ') + c[1] + '</li>'; }).join('') + '</ul>';
+  res.scrollIntoView({behavior:'smooth', block:'center'});
+}); }
+
+/* ---------- Seeded RNG (labs ke liye deterministic) ---------- */
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- Lab 1: Frozen Lake transitions ---------- */
+function lab1Run(){
+  var st = parseInt(document.getElementById('l1-state').value, 10);
+  var act = parseInt(document.getElementById('l1-action').value, 10);
+  var holes = {5:1, 7:1, 11:1, 12:1};
+  var names = ['Left', 'Down', 'Right', 'Up'];
+  var dr = [0, 1, 0, -1], dc = [-1, 0, 1, 0];
+  function step(s, a){
+    var r = Math.floor(s / 4), c = s % 4;
+    var nr = r + dr[a], nc = c + dc[a];
+    if(nr < 0 || nr > 3 || nc < 0 || nc > 3) return s;
+    return nr * 4 + nc;
+  }
+  function cell(s){
+    if(s === 15) return 'Goal (G)';
+    if(holes[s]) return 'Hole (H)';
+    if(s === 0) return 'Start (S)';
+    return 'Frozen (F)';
+  }
+  var perp = (act === 0 || act === 2) ? [3, 1] : [0, 2];
+  var outs = [[act, 0.33], [perp[0], 0.33], [perp[1], 0.33]];
+  var lines = [], expR = 0;
+  outs.forEach(function(o){
+    var ns = step(st, o[0]);
+    var rw = (ns === 15) ? 1 : 0;
+    expR += o[1] * rw;
+    lines.push(names[o[0]] + ' &rarr; state ' + ns + ' (' + cell(ns) + '), p = ' + o[1].toFixed(2) + ', reward = ' + rw + (ns === 15 ? ' — episode khatm (goal)' : '') + (holes[ns] ? ' — episode khatm (hole)' : ''));
+  });
+  var note = (st === 15) ? '<br>Note: state 15 goal hai — episode already khatm.' : (holes[st] ? '<br>Note: state ' + st + ' hole hai — episode already khatm.' : '');
+  document.getElementById('l1-out').innerHTML = '<div class="lab-out-title">Result — State ' + st + ' se action ' + names[act] + '</div>' + lines.join('<br>') +
+    '<br><b>Expected reward:</b> ' + expR.toFixed(2) + ' (sirf goal transition par +1 milta hai).<br>Kitab ke Table 2.1 ke hisaab se probabilities 0.33 + 0.33 + 0.33 = 0.99 hoti hain (Discrepancy D7 — printed total 1.00 nahi hai).' + note;
+}
+
+/* ---------- Lab 2: Return calculator ---------- */
+function lab2Calc(){
+  var raw = document.getElementById('l2-rewards').value;
+  var g = parseFloat(document.getElementById('l2-gamma').value);
+  var rw = raw.split(',').map(function(x){ return parseFloat(x.trim()); }).filter(function(x){ return !isNaN(x); });
+  if(rw.length === 0 || isNaN(g) || g < 0 || g > 1){
+    document.getElementById('l2-out').innerHTML = '<div class="lab-out-title">Error</div>Rewards comma se alag likho aur &gamma; 0 se 1 ke beech rakho.';
+    return;
+  }
+  var tot = 0, parts = [];
+  rw.forEach(function(r, i){
+    var w = Math.pow(g, i);
+    tot += w * r;
+    parts.push('&gamma;<sup>' + i + '</sup>&middot;r<sub>' + i + '</sub> = ' + w.toFixed(4) + ' &times; ' + r + ' = ' + (w * r).toFixed(4));
+  });
+  document.getElementById('l2-out').innerHTML = '<div class="lab-out-title">Result — G&#8320; = ' + tot.toFixed(4) + '</div>' + parts.join('<br>') +
+    '<br><b>G&#8320; = ' + tot.toFixed(4) + '</b> (rewards ' + JSON.stringify(rw) + ', &gamma; = ' + g + ').<br>&gamma; = 0 hota to sirf pehla reward milta (' + rw[0] + '); &gamma; = 1 hota to total ' + rw.reduce(function(a,b){return a+b;},0) + ' milta.';
+}
+
+/* ---------- Lab 3: Bandit simulator ---------- */
+function lab3Sim(){
+  var strat = document.getElementById('l3-strategy').value;
+  var steps = parseInt(document.getElementById('l3-steps').value, 10) || 1000;
+  if(steps < 10) steps = 10; if(steps > 5000) steps = 5000;
+  var means = [0.15, 0.35, 0.55, 0.25, 0.85, 0.45, 0.65, 0.20, 0.75, 0.30];
+  var best = 4, bestMean = 0.85, runs = 100;
+  var totOpt = 0, totRegret = 0;
+  for(var run = 0; run < runs; run++){
+    var rng = mulberry32(1000 + run);
+    var Q = [], N = [], aSum = [], bSum = [];
+    for(var i = 0; i < 10; i++){ Q.push(strat === 'optimistic' ? 5 : 0); N.push(0); aSum.push(1); bSum.push(1); }
+    for(var t = 1; t <= steps; t++){
+      var a = 0;
+      if(strat === 'eps'){
+        if(rng() < 0.1) a = Math.floor(rng() * 10);
+        else { a = 0; for(var k = 1; k < 10; k++) if(Q[k] > Q[a]) a = k; }
+      } else if(strat === 'ucb'){
+        var bestU = -1e9;
+        for(var k2 = 0; k2 < 10; k2++){
+          var u = (N[k2] === 0) ? 1e9 : Q[k2] + 2 * Math.sqrt(Math.log(t) / N[k2]);
+          if(u > bestU){ bestU = u; a = k2; }
+        }
+      } else if(strat === 'thompson'){
+        var bestS = -1;
+        for(var k3 = 0; k3 < 10; k3++){
+          var s = betaSample(rng, aSum[k3], bSum[k3]);
+          if(s > bestS){ bestS = s; a = k3; }
+        }
+      } else {
+        a = 0; for(var k4 = 1; k4 < 10; k4++) if(Q[k4] > Q[a]) a = k4;
+      }
+      var rew = (rng() < means[a]) ? 1 : 0;
+      N[a]++; Q[a] += (rew - Q[a]) / N[a];
+      if(strat === 'thompson'){ if(rew) aSum[a]++; else bSum[a]++; }
+      if(a === best) totOpt++;
+      totRegret += (bestMean - rew);
+    }
+  }
+  var optRate = totOpt / (runs * steps);
+  var avgRegret = totRegret / runs;
+  var label = {eps: '\u03b5-greedy (\u03b5 = 0.1)', ucb: 'UCB (c = 2)', thompson: 'Thompson sampling', optimistic: 'Optimistic init (Q\u2080 = 5)'}[strat];
+  document.getElementById('l3-out').innerHTML = '<div class="lab-out-title">Result — ' + label + '</div>' +
+    'Steps per run: ' + steps + ' &nbsp; Runs: ' + runs + ' &nbsp; Arms: 10 (best arm = 5, mean 0.85)<br>' +
+    '<b>Mean optimal-action rate: ' + optRate.toFixed(3) + '</b> (kitab ke runs me best 0.83 tha)<br>' +
+    '<b>Average cumulative regret: ' + avgRegret.toFixed(1) + '</b> (per run)<br>' +
+    'UCB aur Thompson sampling plain \u03b5-greedy se kam cumulative regret dete hain — regret badhna rokna hi exploration ka goal hai.';
+}
+function betaSample(rng, a, b){
+  function gammaInt(k){
+    var p = 1; for(var i = 0; i < k; i++) p *= rng();
+    return -Math.log(p);
+  }
+  var x = gammaInt(a), y = gammaInt(b);
+  return x / (x + y);
+}
+
+/* ---------- Lab 4: MC vs TD on Random Walk ---------- */
+function lab4Est(){
+  var eps = parseInt(document.getElementById('l4-episodes').value, 10) || 100;
+  var alpha = parseFloat(document.getElementById('l4-alpha').value) || 0.1;
+  var lam = parseFloat(document.getElementById('l4-lambda').value);
+  if(isNaN(lam)) lam = 0.8;
+  if(eps < 10) eps = 10; if(eps > 2000) eps = 2000;
+  var Vmc = [0,0,0,0,0,0,0], Vtd = [0,0,0,0,0,0,0], Vlam = [0,0,0,0,0,0,0];
+  var names = ['', 'A', 'B', 'C', 'D', 'E', ''];
+  for(var e = 0; e < eps; e++){
+    var rng = mulberry32(5000 + e);
+    var traj = [], s = 3;
+    while(true){
+      var a = rng() < 0.5 ? -1 : 1;
+      var ns = s + a;
+      var r = 0, done = false;
+      if(ns === 6){ r = 1; done = true; }
+      if(ns === 0){ r = 0; done = true; }
+      traj.push([s, r, ns]);
+      if(done) break;
+      s = ns;
+    }
+    var G = 0;
+    var seen = {};
+    for(var i = traj.length - 1; i >= 0; i--){
+      G = traj[i][1] + G;
+      var st = traj[i][0];
+      if(!seen[st]){ seen[st] = true; Vmc[st] += alpha * (G - Vmc[st]); }
+    }
+    for(var j = 0; j < traj.length; j++){
+      var s2 = traj[j][0], r2 = traj[j][1], ns2 = traj[j][2];
+      Vtd[s2] += alpha * (r2 + Vtd[ns2] - Vtd[s2]);
+    }
+    var elig = [0,0,0,0,0,0,0];
+    for(var m = 0; m < traj.length; m++){
+      var s3 = traj[m][0], r3 = traj[m][1], ns3 = traj[m][2];
+      elig[s3] += 1;
+      var delta = r3 + Vlam[ns3] - Vlam[s3];
+      for(var k = 1; k <= 5; k++){
+        Vlam[k] += alpha * delta * elig[k];
+        elig[k] *= lam;
+      }
+    }
+  }
+  function fmt(V){
+    var out = [];
+    for(var i = 1; i <= 5; i++) out.push(names[i] + ' = ' + V[i].toFixed(3));
+    return out.join(' &nbsp; ');
+  }
+  document.getElementById('l4-out').innerHTML = '<div class="lab-out-title">Result — ' + eps + ' episodes, \u03b1 = ' + alpha + ', \u03bb = ' + lam + '</div>' +
+    '<b>MC:</b> ' + fmt(Vmc) + '<br><b>TD(0):</b> ' + fmt(Vtd) + '<br><b>TD(\u03bb = ' + lam + '):</b> ' + fmt(Vlam) +
+    '<br>Kitab ke runs me TD early episodes me MC se tez seekhta hai; TD(\u03bb) \u03bb \u2248 0.8 se sabse kam RMS error milta hai. (True values kitab ke figure me hain — yahan sirf estimates compare ki gayi hain.)';
+}
+
+/* ---------- Lab 5: SARSA vs Q-learning on Slippery Walk ---------- */
+function lab5Run(){
+  var eps = parseInt(document.getElementById('l5-episodes').value, 10) || 500;
+  var epsG = parseFloat(document.getElementById('l5-eps').value);
+  if(isNaN(epsG)) epsG = 0.1;
+  if(eps < 50) eps = 50; if(eps > 5000) eps = 5000;
+  var alpha = 0.1, gamma = 0.99;
+  function dyn(rng, s, a){
+    var u = rng();
+    var act = a;
+    if(u < 0.3333) act = a;
+    else if(u < 0.3333 + 0.5) act = (a === 0) ? 0 : 1;
+    else act = (a === 0) ? 1 : 0;
+    if(act === 0) return Math.max(0, s - 1);
+    return Math.min(8, s + 1);
+  }
+  function runAgent(kind){
+    var Q = [];
+    for(var i = 0; i < 9; i++) Q.push([0, 0]);
+    var rng = mulberry32(9000);
+    var last100 = [];
+    for(var e = 0; e < eps; e++){
+      var s = 4;
+      var a = (rng() < epsG) ? Math.floor(rng() * 2) : (Q[s][1] >= Q[s][0] ? 1 : 0);
+      var steps = 0;
+      while(true){
+        var ns = dyn(rng, s, a);
+        var r = (ns === 8) ? 1 : 0;
+        var done = (ns === 8 || ns === 0);
+        steps++;
+        if(kind === 'sarsa'){
+          var na = done ? 0 : ((rng() < epsG) ? Math.floor(rng() * 2) : (Q[ns][1] >= Q[ns][0] ? 1 : 0));
+          var tgt = done ? r : r + gamma * Q[ns][na];
+          Q[s][a] += alpha * (tgt - Q[s][a]);
+          s = ns; a = na;
+        } else {
+          var maxQ = done ? 0 : Math.max(Q[ns][0], Q[ns][1]);
+          Q[s][a] += alpha * (r + gamma * maxQ - Q[s][a]);
+          s = ns;
+          a = (rng() < epsG) ? Math.floor(rng() * 2) : (Q[s][1] >= Q[s][0] ? 1 : 0);
+        }
+        if(done || steps > 200) break;
+      }
+      if(e >= eps - 100) last100.push(steps);
+    }
+    var avg = last100.reduce(function(x, y){ return x + y; }, 0) / last100.length;
+    return avg;
+  }
+  var sarsaAvg = runAgent('sarsa');
+  var qAvg = runAgent('qlearn');
+  var better = qAvg < sarsaAvg ? 'Q-learning' : 'SARSA';
+  document.getElementById('l5-out').innerHTML = '<div class="lab-out-title">Result — Slippery Walk, ' + eps + ' episodes (\u03b5 = ' + epsG + ', \u03b1 = 0.1, \u03b3 = 0.99)</div>' +
+    '<b>SARSA</b> — aakhri 100 episodes me goal tak average steps: ' + sarsaAvg.toFixed(1) + '<br>' +
+    '<b>Q-learning</b> — aakhri 100 episodes me goal tak average steps: ' + qAvg.toFixed(1) + '<br>' +
+    '<b>Is run me ' + better + ' behtar raha.</b><br>Kitab ke figures me Q-learning aur Double Q-learning SWS par SARSA se behtar hain; Double Q-learning ke do estimates ek dusre ke paas rehte hain.';
+}
+
+/* ---------- Lab 6: DQN stability toggles ---------- */
+function lab6Stab(){
+  var boxes = document.querySelectorAll('.l6-stab');
+  var on = {target: false, replay: false, huber: false};
+  boxes.forEach(function(b){ if(b.checked) on[b.value] = true; });
+  var score = 30 + (on.target ? 25 : 0) + (on.replay ? 25 : 0) + (on.huber ? 20 : 0);
+  var verdict = score === 100 ? 'DQN jaisa stable — teeno stabilisers on hain.' : (score >= 75 ? 'Kaafi stable — ek stabiliser band hai.' : (score >= 50 ? 'NFQ jaisa unstable — ek se zyada stabiliser band hain.' : 'Bahut unstable — bina stabilisers ke Q-net diverge kar sakta hai.'));
+  var missing = [];
+  if(!on.target) missing.push('Target network band — target har step badal raha hai, updates chasing the target ho jaate hain.');
+  if(!on.replay) missing.push('Experience replay band — correlated sequential updates se net unstable hota hai.');
+  if(!on.huber) missing.push('Huber loss band — MSE outliers par bade gradients deta hai.');
+  document.getElementById('l6-out').innerHTML = '<div class="lab-out-title">Stability score: ' + score + ' / 100</div>' +
+    'Target network: ' + (on.target ? 'ON (+25)' : 'OFF') + '<br>Experience replay: ' + (on.replay ? 'ON (+25)' : 'OFF') + '<br>Huber loss: ' + (on.huber ? 'ON (+20)' : 'OFF') + '<br>' +
+    '<b>' + verdict + '</b>' + (missing.length ? '<br>' + missing.join('<br>') : '');
+}
+
+/* ---------- Lab 7: Policy-gradient lab ---------- */
+function lab7Pg(){
+  var algo = document.getElementById('l7-algo').value;
+  var data = {
+    reinforce: {name: 'REINFORCE', cfg: 'Policy-gradient theorem: \u0398 \u2190 \u0398 + \u03b1\u00b7\u2207log \u03c0(a|s)\u00b7G_t (Monte Carlo — poora return chahiye)', res: 'CartPole par VPG se peeche hai — high variance, kyunki baseline nahi hai. DRL ka basic policy method hai.'},
+    vpg: {name: 'VPG (Vanilla Policy Gradient)', cfg: 'FCPolicy (4, 128, 64, 2), Adam lr = 0.0007, \u03b3 = 0.99, entropy coefficient = 0.001; advantage = return \u2212 value baseline', res: 'REINFORCE se behtar hai — baseline se variance kam hoti hai; CartPole solve karta hai.'},
+    a3c: {name: 'A3C', cfg: 'FCAC (4, 256, 128, 3), 8 parallel workers, har worker ka apna env, async gradients shared net ko; n-step returns n = 50', res: 'VPG se tez aur zyada stable tareeke se CartPole solve karta hai.'},
+    a2c: {name: 'A2C', cfg: 'FCAC (4, 256, 128, 3), 8 parallel workers (synchronous), 10-step returns; policy weight 1.0, value weight 0.6, entropy coefficient 0.001', res: 'VPG se tez aur zyada stable tareeke se CartPole solve karta hai — A3C ka synchronous version.'}
+  };
+  var d = data[algo];
+  document.getElementById('l7-out').innerHTML = '<div class="lab-out-title">' + d.name + '</div><b>Config:</b> ' + d.cfg + '<br><b>Kitab ke hisaab se result:</b> ' + d.res;
+}
+
+/* ---------- Lab 8: Algorithm chooser ---------- */
+function lab8Choose(){
+  var st = document.getElementById('l8-state').value;
+  var ac = document.getElementById('l8-action').value;
+  var sm = document.getElementById('l8-sample').value;
+  var rec = '', why = '';
+  if(ac === 'continuous'){
+    if(sm === 'high'){ rec = 'SAC (Soft Actor-Critic)'; why = 'Continuous action, sample efficiency zaroori — SAC HalfCheetah-v2 par sabse sample-efficient hai (entropy bonus, auto-tuned temperature, twin Q-nets).'; }
+    else { rec = 'TD3 (ya DDPG)'; why = 'Continuous action, data bahut hai — TD3 DDPG se behtar hai (twin critics, target-policy smoothing, delayed updates).'; }
+  } else if(st === 'small'){
+    rec = 'Q-learning / SARSA (tabular)'; why = 'Chhota state space — table hi kaafi hai; Q-learning off-policy aur optimal hai, SARSA on-policy aur safe hai.';
+  } else {
+    if(sm === 'high'){ rec = 'Dueling DDQN + PER'; why = 'Bada state space, discrete action, har sample keemti — PER TD-error priority se sample karta hai, Dueling value/advantage alag karta hai.'; }
+    else { rec = 'DQN / DDQN (ya PPO)'; why = 'Bada state space, discrete action, data bahut hai — DQN + target net + replay stable hai; PPO stable on-policy alternative hai.'; }
+  }
+  document.getElementById('l8-out').innerHTML = '<div class="lab-out-title">Recommendation — ' + rec + '</div>' + why + '<br><b>Ch 13 recap table ke hisaab se:</b> ' + rec + ' kitab ke algorithm parivaar me aata hai — details ke liye Ch 13 section dekho.';
+}
+
+</script>
+</body>
+</html>

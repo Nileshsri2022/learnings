@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Building AI-Powered Products — Poori Book, Hinglish me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#121316; --surface-lowest:#0d0e11; --surface-low:#1b1b1f; --surface:#1f1f23;
+  --surface-high:#292a2d; --surface-highest:#343538; --bright:#38393c;
+  --text:#e3e2e6; --text-var:#c1cab0; --muted:#8b947d; --outline-var:#424936;
+  --lime:#9ee939; --lime-strong:#84cc16; --lime-dim:#334f00; --on-lime:#1f3700;
+  --blue:#7bd0ff; --blue-soft:#a1dbff;
+  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-soft)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-high);padding:.1em .38em;border-radius:4px;color:var(--lime);word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+strong{color:#fff}
+::selection{background:rgba(132,204,22,.35)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:36px}
+#topbar{display:none}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:300px;background:var(--surface-low);border-right:1px solid var(--surface-highest);z-index:60;display:flex;flex-direction:column}
+.sb-top{padding:16px 16px 10px;border-bottom:1px solid var(--surface-high)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sb-logo{width:34px;height:34px;border-radius:8px;background:var(--lime-strong);color:var(--on-lime);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;flex:none}
+.sb-brand h2{font-family:var(--font-head);font-size:17px;margin:0;letter-spacing:-.01em}
+.sb-brand small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.sb-search{position:relative}
+.sb-search input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:8px 12px 8px 34px;font-family:var(--font-body);font-size:13.5px;min-height:38px}
+.sb-search input:focus{outline:none;border-color:var(--lime-strong)}
+.sb-search span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px 20px;scrollbar-width:thin;scrollbar-color:var(--surface-highest) transparent}
+.sb-group{margin-bottom:14px}
+.sb-group-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.sb-count{background:var(--surface-high);color:var(--text-var);border-radius:99px;padding:1px 8px;font-size:10.5px}
+.sb-link{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;color:var(--text-var);text-decoration:none;font-size:13.5px;line-height:1.35;border-left:2px solid transparent;min-height:36px}
+.sb-link:hover{background:var(--surface);color:var(--text)}
+.sb-link.active{background:var(--surface-high);color:var(--lime);font-weight:600;border-left-color:var(--lime-strong)}
+.sb-num{font-family:var(--font-mono);font-size:10.5px;background:var(--surface-highest);color:var(--text-var);border-radius:5px;padding:2px 5px;min-width:27px;text-align:center;flex:none}
+.sb-link.active .sb-num{background:var(--lime-strong);color:var(--on-lime)}
+.sb-link.hidden{display:none}
+.sb-foot{padding:10px 16px;background:var(--surface-lowest);border-top:1px solid var(--surface-high);font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.sb-dot{width:8px;height:8px;border-radius:99px;background:var(--lime);display:inline-block;margin-right:7px;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+#scrim{display:none}
+#main{margin-left:300px;min-height:100vh}
+#progress{position:fixed;top:0;left:300px;right:0;height:3px;background:transparent;z-index:70}
+#progress-bar{height:100%;width:0;background:var(--lime-strong);transition:width .25s}
+.wrap{max-width:880px;margin:0 auto;padding:34px 28px 70px}
+.section{display:none}
+.section.active{display:block}
+.section h1{font-family:var(--font-head);font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 14px;font-weight:700}
+.section h3{font-family:var(--font-head);font-size:20px;margin:30px 0 10px;letter-spacing:-.01em;color:#fff}
+.section h4{font-family:var(--font-head);font-size:16.5px;margin:22px 0 8px;color:var(--text)}
+.section p{margin:10px 0;color:#d6d8ce}
+.section ul,.section ol{margin:10px 0;padding-left:22px;color:#d6d8ce}
+.section li{margin:5px 0}
+.section li>ul,.section li>ol{margin:4px 0}
+.sec-meta{display:flex;align-items:center;gap:10px}
+.num-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--lime-strong);color:var(--on-lime);border-radius:6px;padding:3px 9px}
+.num-chip.lab-chip{background:var(--blue);color:#00354a}
+.sec-group{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:17px;line-height:1.6;color:var(--text);background:var(--surface-low);border:1px solid var(--surface-high);border-radius:10px;padding:14px 16px;margin:14px 0 20px}
+.lead strong{color:var(--lime)}
+.codeblock{background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:10px;margin:14px 0;overflow:hidden}
+.codeblock-head{display:flex;justify-content:space-between;align-items:center;background:var(--surface-high);padding:5px 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.codeblock pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;color:#d9e7c8}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--surface-highest);border-radius:10px;background:var(--surface-low)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:480px}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);background:var(--surface-high);padding:9px 12px}
+td{padding:8px 12px;border-top:1px solid var(--surface-high);vertical-align:top;color:#d6d8ce}
+td code{white-space:nowrap}
+.note{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--text-var)}
+.livecheck{background:#1d2410;border:1px solid var(--lime-dim);border-radius:10px;padding:13px 16px;margin:16px 0}
+.livecheck-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.livecheck p{margin:4px 0;color:#e6efc9}
+.source-box{display:flex;gap:10px;align-items:flex-start;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:13px 16px;margin:28px 0 8px;font-size:13.5px;word-break:break-all}
+.source-tag{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;background:var(--lime-strong);color:var(--on-lime);border-radius:5px;padding:3px 7px;flex:none}
+.source-box a{color:var(--blue-soft);text-decoration:none}
+.source-box a:hover{text-decoration:underline}
+.pn-nav{display:flex;gap:12px;margin-top:22px}
+.pn-btn{flex:1;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center}
+.pn-btn:hover{border-color:var(--lime-strong)}
+.pn-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pn-title{color:var(--text);font-weight:600;font-size:14.5px}
+.pn-btn:last-child{text-align:right}
+.pn-spacer{flex:1}
+.lab{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:18px;margin:18px 0}
+.lab-head{display:flex;gap:10px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+.lab-badge{background:var(--blue);color:#00354a;font-weight:700;border-radius:5px;padding:3px 8px;letter-spacing:.05em}
+.lab-label{display:block;font-size:13px;color:var(--text-var);margin-bottom:6px}
+.lab-input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.lab-input:focus{outline:none;border-color:var(--lime-strong)}
+.mono{font-family:var(--font-mono)}
+.lab-select{background:var(--surface);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;padding:7px 10px;font-size:13.5px;font-family:var(--font-mono);width:100%;min-width:0;max-width:100%}
+.lab-controls{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.lab-controls label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-var);font-family:var(--font-mono);min-width:0;flex:1}
+.lab-controls label.lab-check{flex-direction:row;align-items:center;gap:8px;font-family:var(--font-body);font-size:13.5px;min-height:36px;flex:1 1 100%}
+.lab-check input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.lab-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip-btn{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.chip-btn:hover{border-color:var(--lime-strong);color:var(--lime)}
+.chip-btn.on{background:var(--lime-strong);color:var(--on-lime);font-weight:600}
+.lab-out{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:12px 14px;margin-top:12px}
+.lab-out-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.lab-note{font-size:13.5px;color:var(--text-var);margin-top:10px}
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.faq{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px}
+.faq summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq-q{font-weight:600;font-size:15px}
+.faq-num{font-family:var(--font-mono);font-size:11px;color:var(--lime);background:var(--surface-high);border-radius:5px;padding:2px 6px;margin-right:8px}
+.faq-a{padding:2px 16px 16px;color:#d6d8ce;font-size:14.5px}
+.cnt{font-family:var(--font-mono);font-size:11px;background:var(--surface-high);border-radius:99px;padding:2px 8px;color:var(--text-var)}
+.tc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.tc-card{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:14px;text-align:center}
+.tc-num{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--lime)}
+.tc-lbl{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.run-check{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:9px;padding:11px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)}
+.run-check:hover{background:var(--lime)}
+.check-result{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.check-result.pass{background:#1d2410;border:1px solid var(--lime-dim);color:#e6efc9}
+.check-result.fail{background:#2a1215;border:1px solid #7f1d1d;color:#fecaca}
+.check-result ul{margin:8px 0 0;padding-left:20px}
+.oos li{margin:8px 0}
+.home-hero{padding:12px 0 6px}
+.home-hero h1{font-size:38px;margin-bottom:10px}
+.home-stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.home-stat{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px}
+.home-stat b{font-family:var(--font-head);font-size:21px;color:var(--lime);display:block}
+.home-stat span{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.fig{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:16px;margin:16px 0}
+.fig-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:10px}
+.fig svg{width:100%;height:auto;display:block}
+.fig-cap{font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
+.fig-note{font-size:13px;color:var(--text-var);margin:8px 0 0;background:var(--surface);border:1px solid var(--surface-high);border-radius:8px;padding:8px 12px}
+.lc-flow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:6px 0}
+.lc-box{flex:1;min-width:110px;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:12px 10px;text-align:center;font-family:var(--font-mono);font-size:12px;color:var(--text-var);display:flex;align-items:center;justify-content:center}
+.lc-hot{flex:1;min-width:110px;background:#1d2410;border:1px solid var(--lime-strong);border-radius:8px;padding:12px 10px;text-align:center;font-family:var(--font-mono);font-size:12px;color:var(--lime);display:flex;align-items:center;justify-content:center;font-weight:700}
+.lc-arrow{align-self:center;color:var(--muted);font-size:16px;flex:none}
+.lc-back{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-top:10px;text-align:center}
+.risk-table{border:1px solid var(--surface-highest);border-radius:8px;overflow:hidden}
+.risk-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;font-family:var(--font-mono);font-size:12.5px}
+.risk-row span{padding:9px 12px;border-top:1px solid var(--surface-high);color:#d6d8ce;min-width:0;overflow-wrap:break-word}
+.risk-row.risk-head span{background:var(--surface-high);color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.05em;border-top:none}
+@media (max-width:900px){
+  #sidebar{display:none;width:300px;max-width:88vw}
+  #sidebar.open{display:flex;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+  #scrim.on{display:block}
+  #main{margin-left:0}
+  #progress{left:0}
+  #topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;background:rgba(18,19,22,.92);backdrop-filter:blur(8px);padding:10px 16px;border-bottom:1px solid var(--surface-high)}
+  #topbar .tb-title{font-family:var(--font-head);font-weight:700;font-size:16px}
+  #topbar .tb-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #menu-btn{background:var(--surface-high);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+  .wrap{padding:22px 16px 60px}
+  .section h1{font-size:26px}
+  .home-hero h1{font-size:29px}
+  .pn-nav{flex-direction:column}
+  .pn-btn:last-child{text-align:left}
+  td code{white-space:normal}
+  .risk-row{grid-template-columns:1fr 1fr}
+  .risk-row span:nth-child(-n+2){border-top:none}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .sb-dot{animation:none}
+}
+</style>
+</head>
+<body>
+<header id="topbar"><button id="menu-btn" type="button" aria-label="Sidebar kholo">☰</button><div><div class="tb-title">Building AI-Powered Products</div><div class="tb-sub" id="tb-current">Home</div></div></header>
+<div id="scrim"></div>
+<aside id="sidebar" aria-label="Saare sections">
+<div class="sb-top"><div class="sb-brand"><div class="sb-logo">AI</div><div><h2>Building AI-Powered Products</h2><small>Poori book · Hinglish · O'Reilly</small></div></div><div class="sb-search"><span>⌕</span><input id="sb-search-input" type="text" placeholder="Search karo…" aria-label="Sections search karo"></div></div>
+<nav class="sb-nav"><div class="sb-group"><div class="sb-group-head"><span>Shuruaat</span><span class="sb-count">2</span></div><a class="sb-link" href="#/home" data-nav="home" data-search="home shuruaat"><span class="sb-num">00</span><span class="sb-title">Home</span></a><a class="sb-link" href="#/preface" data-nav="preface" data-search="preface shuruaat"><span class="sb-num">01</span><span class="sb-title">Preface</span></a></div><div class="sb-group"><div class="sb-group-head"><span>AI PM ka Role</span><span class="sb-count">3</span></div><a class="sb-link" href="#/ch1" data-nav="ch1" data-search="ch 1   ai product manager ka role ai pm ka role"><span class="sb-num">02</span><span class="sb-title">Ch 1 — AI Product Manager ka Role</span></a><a class="sb-link" href="#/ch2" data-nav="ch2" data-search="ch 2   ai product development lifecycle ai pm ka role"><span class="sb-num">03</span><span class="sb-title">Ch 2 — AI Product Development Lifecycle</span></a><a class="sb-link" href="#/ch3" data-nav="ch3" data-search="ch 3   essential ai pm knowledge ai pm ka role"><span class="sb-num">04</span><span class="sb-title">Ch 3 — Essential AI PM Knowledge</span></a></div><div class="sb-group"><div class="sb-group-head"><span>Strategy aur Metrics</span><span class="sb-count">3</span></div><a class="sb-link" href="#/ch4" data-nav="ch4" data-search="ch 4   ai pm ka day-to-day strategy aur metrics"><span class="sb-num">05</span><span class="sb-title">Ch 4 — AI PM ka Day-to-Day</span></a><a class="sb-link" href="#/ch5" data-nav="ch5" data-search="ch 5   strategic thinking in ai strategy aur metrics"><span class="sb-num">06</span><span class="sb-title">Ch 5 — Strategic Thinking in AI</span></a><a class="sb-link" href="#/ch6" data-nav="ch6" data-search="ch 6   setting goals and measuring success strategy aur metrics"><span class="sb-num">07</span><span class="sb-title">Ch 6 — Setting Goals and Measuring Success</span></a></div><div class="sb-group"><div class="sb-group-head"><span>Tools aur Agents</span><span class="sb-count">2</span></div><a class="sb-link" href="#/ch7" data-nav="ch7" data-search="ch 7   ai tools for product managers tools aur agents"><span class="sb-num">08</span><span class="sb-title">Ch 7 — AI Tools for Product Managers</span></a><a class="sb-link" href="#/ch8" data-nav="ch8" data-search="ch 8   building ai agents tools aur agents"><span class="sb-num">09</span><span class="sb-title">Ch 8 — Building AI Agents</span></a></div><div class="sb-group"><div class="sb-group-head"><span>Appendix aur Index</span><span class="sb-count">3</span></div><a class="sb-link" href="#/appendix" data-nav="appendix" data-search="appendix   templates aur worksheets appendix aur index"><span class="sb-num">10</span><span class="sb-title">Appendix — Templates aur Worksheets</span></a><a class="sb-link" href="#/index" data-nav="index" data-search="index   lookup reference appendix aur index"><span class="sb-num">11</span><span class="sb-title">Index — Lookup Reference</span></a><a class="sb-link" href="#/about" data-nav="about" data-search="about the author appendix aur index"><span class="sb-num">12</span><span class="sb-title">About the Author</span></a></div><div class="sb-group"><div class="sb-group-head"><span>Labs</span><span class="sb-count">8</span></div><a class="sb-link" href="#/labs" data-nav="lab-1" data-anchor="lab-1" data-search="lab 1 rice scorer"><span class="sb-num">L1</span><span class="sb-title">Lab 1 — RICE Scorer</span></a><a class="sb-link" href="#/labs" data-nav="lab-2" data-anchor="lab-2" data-search="lab 2 roi calculator"><span class="sb-num">L2</span><span class="sb-title">Lab 2 — ROI Calculator</span></a><a class="sb-link" href="#/labs" data-nav="lab-3" data-anchor="lab-3" data-search="lab 3 build vs buy vs partner"><span class="sb-num">L3</span><span class="sb-title">Lab 3 — Build vs Buy vs Partner</span></a><a class="sb-link" href="#/labs" data-nav="lab-4" data-anchor="lab-4" data-search="lab 4 aipdl stage planner"><span class="sb-num">L4</span><span class="sb-title">Lab 4 — AIPDL Stage Planner</span></a><a class="sb-link" href="#/labs" data-nav="lab-5" data-anchor="lab-5" data-search="lab 5 superpower matcher"><span class="sb-num">L5</span><span class="sb-title">Lab 5 — Superpower Matcher</span></a><a class="sb-link" href="#/labs" data-nav="lab-6" data-anchor="lab-6" data-search="lab 6 metrics picker + okr builder"><span class="sb-num">L6</span><span class="sb-title">Lab 6 — Metrics Picker + OKR Builder</span></a><a class="sb-link" href="#/labs" data-nav="lab-7" data-anchor="lab-7" data-search="lab 7 prompt builder"><span class="sb-num">L7</span><span class="sb-title">Lab 7 — Prompt Builder</span></a><a class="sb-link" href="#/labs" data-nav="lab-8" data-anchor="lab-8" data-search="lab 8 agent pattern chooser"><span class="sb-num">L8</span><span class="sb-title">Lab 8 — Agent Pattern Chooser</span></a></div><div class="sb-group"><div class="sb-group-head"><span>End Matter</span><span class="sb-count">3</span></div><a class="sb-link" href="#/labs" data-nav="labs" data-search="labs   interactive exercises labs"><span class="sb-num">L1–L8</span><span class="sb-title">Labs — Interactive Exercises</span></a><a class="sb-link" href="#/faqs" data-nav="faqs" data-search="faqs   36 sawaal end matter"><span class="sb-num">F</span><span class="sb-title">FAQs — 36 sawaal</span></a><a class="sb-link" href="#/trust" data-nav="trust" data-search="trust check end matter"><span class="sb-num">✓</span><span class="sb-title">Trust Check</span></a></div></nav>
+<div class="sb-foot"><span><span class="sb-dot"></span>16 views · 12 book sections</span><span>63 / 300</span></div>
+</aside>
+<main id="main"><div id="progress"><div id="progress-bar"></div></div><div class="wrap"><section class="section" id="sec-home">
+<div class="home-hero">
+<div class="sec-meta"><span class="num-chip">00</span><span class="sec-group">Shuruaat · Home</span></div>
+<h1>Building AI-Powered Products</h1>
+<p class="lead">AI products banana <strong>normal products banana jaisa nahi hai</strong> — AI probabilistic hai, data par depend karta hai, aur launch ke baad bhi seekhta rehta hai. Ye SPA poori book ka Hinglish notes version hai: <strong>AI PM ka role kya hai, AI product development lifecycle kaise chalta hai, strategy aur metrics kaise set karein, tools kaise use karein, aur AI agents kaise banayein</strong> — sab kuch, ek hi page par.</p>
+<div class="home-stats">
+<div class="home-stat"><b>230</b><span>pages</span></div>
+<div class="home-stat"><b>5h 58m</b><span>reading time</span></div>
+<div class="home-stat"><b>8</b><span>chapters + appendix</span></div>
+<div class="home-stat"><b>13</b><span>AI superpowers</span></div>
+<div class="home-stat"><b>5</b><span>AIPDL stages</span></div>
+<div class="home-stat"><b>8</b><span>labs</span></div>
+<div class="home-stat"><b>36</b><span>FAQs</span></div>
+</div>
+</div>
+<h3>Is SPA me kya-kya hai</h3>
+<ul>
+<li><strong>Preface:</strong> AI product management alag kyun hai, aur ye book kiske liye hai.</li>
+<li><strong>Ch 1 — AI PM ka Role:</strong> traditional PM vs AI PM, AI products ki 6 khaas baatein, 13 superpowers, teen tarah ke AI PMs.</li>
+<li><strong>Ch 2 — AI Product Development Lifecycle (AIPDL):</strong> Discover, Define, Design, Develop, Deploy — RICE scoring, ROI, aur Spotify case study.</li>
+<li><strong>Ch 3 — Essential AI PM Knowledge:</strong> product craft, leadership, engineering foundations, ethics.</li>
+<li><strong>Ch 4 — AI PM ka Day-to-Day:</strong> daily/weekly/monthly kaam, career ladder level 4 se 9+, saat leader profiles.</li>
+<li><strong>Ch 5 — Strategic Thinking:</strong> business/AI/data strategy, build vs buy, data strategy.</li>
+<li><strong>Ch 6 — Goals aur Metrics:</strong> product health, system health, proxy metrics, OKRs, FitAI example.</li>
+<li><strong>Ch 7 — AI Tools for PMs:</strong> har AIPDL stage ke tools, prompt engineering, collaboration tools.</li>
+<li><strong>Ch 8 — Building AI Agents:</strong> agent kya hai, chaar design patterns, success kaise naapein.</li>
+<li><strong>Appendix:</strong> Product Review Template, AI PRD Template, aur do worksheets.</li>
+<li><strong>Labs:</strong> 8 interactive exercises — RICE scorer, ROI calculator, build-vs-buy chooser, AIPDL planner, superpower matcher, metrics picker, prompt builder, agent pattern chooser.</li>
+<li><strong>Trust Check:</strong> live ginti, cross-check table, discrepancies, aur imaandar out-of-scope list.</li>
+</ul>
+<h3>Kaise use karo</h3>
+<p>Sidebar se kisi bhi chapter par jao — har section ke ant me <strong>Source</strong> line hai. Labs section me jaakar haath se karke seekho. Aakhir me FAQs aur Trust Check dekho.</p>
+<div class="note"><strong>Dhyan do:</strong> is book me koi formal code listings nahi hain aur koi companion code repository bhi nahi hai — sirf Chapter 7 me prompt examples hain, jo yahan paraphrase roop me dikhaye gaye hain. Isliye labs bhi process/scenario exercises hain, code labs nahi. Figures reader me images hain — unhe caption aur surrounding text se recreate kiya gaya hai, andar ki values invent nahi ki gayi.</div>
+<h3>Book ke baare me (jaise book page par dikha)</h3>
+<ul>
+<li><strong>Publisher:</strong> O'Reilly Media, Inc. · <strong>Published:</strong> February 2025</li>
+<li><strong>Print length:</strong> 230 pages · <strong>Reading time:</strong> 5 hours 58 minutes (book page); reader sidebar "Approx. 5 hours left" kehta hai 0% par</li>
+<li><strong>Level:</strong> Beginner to intermediate · <strong>Skill:</strong> Generative AI</li>
+<li><strong>Rating:</strong> 4 out of 5 stars, based on 7 reviews (book page par dikha)</li>
+<li><strong>ISBN:</strong> book page ya Preface/copyright material me koi ISBN display nahi hua — isliye yahan koi ISBN nahi likha. URL me jo number hai, use ISBN nahi mana gaya.</li>
+<li><strong>Audiobook:</strong> ek audiobook version bhi available hai (jaise book page par list hai).</li>
+<li><strong>Code repo:</strong> book me kahin koi companion repository mention nahi hai.</li>
+</ul>
+<div class="pn-nav"><span class="pn-spacer"></span><a class="pn-btn" href="#/preface"><span class="pn-label">Next →</span><span class="pn-title">Preface</span></a></div></section><section class="section" id="sec-preface" data-doc="1" data-url="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">
+<div class="sec-meta"><span class="num-chip">01</span><span class="sec-group">Shuruaat · Preface</span></div>
+<h1>Preface</h1>
+<p class="lead">AI research dashakon se chal raha hai, lekin hardware aur software ki limits ne use roka hua tha. <strong>Recent breakthroughs ne sab badal diya</strong> — aur ChatGPT ke 2023 me aane ke baad large language models ne kai industries ko reshape kar diya.</p>
+<h3>01.1 AI products ki wave kyun aayi</h3>
+<p>ChatGPT ke baad Midjourney, Stable Diffusion, DALL-E, DeepSeek search aur Gemini (multimodal) jaise tools ne AI products ki baadh la di. 2024 tak zyadatar technology companies AI ko apne products me weave kar rahi thi — narrow, task-specific tools se lekar general-purpose, multimodal systems aur personalized agents tak ka safar.</p>
+<h3>01.2 Central claim — AI products alag kyun hain</h3>
+<p>AI products banana alag hai kyunki AI <strong>probabilistic</strong> hai, <strong>data par depend</strong> karta hai, aur <strong>launch ke baad bhi seekhta aur improve hota</strong> rehta hai. LLMs, retrieval-augmented generation (RAG) aur fine-tuning — ye concepts non-technical product managers ke liye apne aap samajhna mushkil hain, aur ye book unhi ko samjhane ke liye hai.</p>
+<h3>01.3 Kaun likh raha hai — aur kyun</h3>
+<p>Book ke author ne AI Product Academy aur uske certification programs shuru kiye. Preface kehta hai ki lagbhag <strong>8,000 professionals</strong> ne AI PM Bootcamp liya hai — lekin About the Author section ek alag number deta hai (10,000 se zyada certifications). Dono numbers jaise dikhe waise Trust Check me report kiye gaye hain, reconcile nahi kiye.</p>
+<h3>01.4 Ye book kiske liye hai</h3>
+<ul>
+<li><strong>Experienced product leaders</strong> — jo AI organizations ko staff aur lead karte hain.</li>
+<li><strong>Product managers</strong> — jo AI me move kar rahe hain ya apni AI skills sharpen kar rahe hain.</li>
+<li><strong>Entrepreneurs aur innovators</strong> — jo AI se naya kuch banana chahte hain.</li>
+<li><strong>Engineers aur data scientists</strong> — jo product aur user side samajhna chahte hain.</li>
+</ul>
+<h3>01.5 Core thesis</h3>
+<p class="lead">AI khud product nahi hai — <strong>user experience hi product hai</strong>. Technology chahe kitni bhi advanced ho, agar user experience achha nahi, to product fail hai.</p>
+<h3>01.6 Chapter map (Preface ke hisaab se)</h3>
+<ul>
+<li>Ch. 1 — AI PM ka role</li>
+<li>Ch. 2 — AI product development lifecycle</li>
+<li>Ch. 3 — Essential AI PM knowledge</li>
+<li>Ch. 4 — Day-to-day kaam</li>
+<li>Ch. 5 — Strategic thinking</li>
+<li>Ch. 6 — Goals aur metrics</li>
+<li>Ch. 7 — PMs ke liye AI tools</li>
+<li>Ch. 8 — AI agents banana</li>
+<li>Appendix — worksheets ke saath</li>
+</ul>
+<h3>01.7 O'Reilly ke baare me</h3>
+<p>Preface batata hai ki O'Reilly 40+ saal se operate kar raha hai aur 200 se zyada publishers ke saath kaam karta hai — technology, business, design aur related fields cover karte hue.</p>
+<h3>01.8 Contact details (jaise book me printed hain)</h3>
+<ul>
+<li>O'Reilly Media, Inc., 1005 Gravenstein Highway North, Sebastopol, CA 95472</li>
+<li>Phone: 800-889-8969 · Fax: 707-827-7019 · Email: support@oreilly.com</li>
+<li>Book page: https://oreil.ly/bldg-ai-pwrd-prdcts</li>
+</ul>
+<h3>01.9 Acknowledgments aur closing claim</h3>
+<p>Acknowledgments me parivaar, ek professor jinhone 2018 me teaching ke liye encourage kiya, aur research assistance ke liye dhanyavaad diya gaya hai. Closing claim ye hai: <strong>aane wale samay me saare product managers, AI product managers honge</strong>.</p>
+<div class="source-box"><span class="source-tag">Source</span><div>Is section ki jaankari O'Reilly book se hai: <a href="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/</a></div></div><div class="pn-nav"><a class="pn-btn" href="#/home"><span class="pn-label">← Previous</span><span class="pn-title">Home</span></a><a class="pn-btn" href="#/ch1"><span class="pn-label">Next →</span><span class="pn-title">Ch 1 — AI Product Manager ka Role</span></a></div></section><section class="section" id="sec-ch1" data-doc="1" data-url="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">
+<div class="sec-meta"><span class="num-chip">02</span><span class="sec-group">AI PM ka Role · Chapter 1</span></div>
+<h1>Ch 1 — AI Product Manager ka Role</h1>
+<p class="lead">AI PM ka kaam traditional PM jaisa dikhta hai — lekin andar se <strong>poori tarah alag</strong> hai. Data, models aur uncertainty har decision me ghus jaate hain.</p>
+<h3>02.1 AI versus Traditional Product Management</h3>
+<p>Figure 1-1 dono ko aath activities par compare karta hai:</p>
+<div class="tbl-wrap"><table><tr><th>Activity</th><th>Traditional PM</th><th>AI PM</th></tr><tr><td>Problem identification</td><td>Market gaps</td><td>Data-driven gaps</td></tr><tr><td>Product strategy</td><td>Market / competitive analysis</td><td>Data quality, model choice, aur AI regulations</td></tr><tr><td>Feature prioritization</td><td>User value aur effort</td><td>User value, effort, model accuracy aur data feasibility</td></tr><tr><td>Development</td><td>Fixed deterministic features</td><td>Iterative training, data pipelines, probabilistic outcomes</td></tr><tr><td>Testing</td><td>Functional tests</td><td>Accuracy, bias aur robustness testing</td></tr><tr><td>Launch</td><td>Feature release</td><td>Model deployment, monitoring aur iteration</td></tr><tr><td>User feedback</td><td>Surveys aur usage data</td><td>Feedback loops jo models ko retrain karte hain</td></tr><tr><td>Success metrics</td><td>Engagement aur revenue</td><td>Accuracy, fairness aur model performance</td></tr></table></div>
+<p>Matlab: traditional PM me feature ek baar ban gaya to waisa hi rehta hai; AI PM me feature <strong>seekhta aur badalta</strong> rehta hai — aur usi hisaab se testing, launch aur metrics bhi badal jaate hain.</p>
+<h3>02.2 AI products ko alag banane wali 6 baatein</h3>
+<ol>
+<li><strong>Probabilistic outcomes:</strong> wahi input, har baar bilkul wahi output de — iski guarantee nahi.</li>
+<li><strong>Data dependence:</strong> data core asset hai — bina achhe data ke model kuch nahi.</li>
+<li><strong>Continuous learning:</strong> launch ke baad bhi model seekhta aur optimize hota rehta hai.</li>
+<li><strong>Ethical aur legal risks:</strong> bias, privacy, transparency — ye sab product decisions hain, baad ki cheez nahi.</li>
+<li><strong>Non-deterministic behavior:</strong> system ka behavior kam predictable hota hai.</li>
+<li><strong>Human-AI interaction design:</strong> trust aur communication — system user se kaise baat karta hai, ye design ka hissa hai.</li>
+</ol>
+<h3>02.3 AI ke chaar historical stages</h3>
+<figure class="fig"><div class="fig-tag">Figure 1-3</div><div class="lc-flow"><div class="lc-box">Symbolic AI aur expert systems<br/>rule-based · 1950s–1980s</div><div class="lc-arrow">→</div><div class="lc-box">Machine learning<br/>data se seekhna · 1990s–2000s</div><div class="lc-arrow">→</div><div class="lc-box">Deep learning<br/>neural networks · 2010s</div><div class="lc-arrow">→</div><div class="lc-hot">Generative AI<br/>content creation · 2020s</div></div><figcaption class="fig-cap">AI ke chaar stages — rule-based se generative tak</figcaption><p class="fig-note">Har stage ne agle stage ki neev rakhi — generative AI pehle waale stages ke bina possible nahi tha.</p></figure>
+<h3>02.4 AI products kya-kya kar sakte hain — 13 superpowers</h3>
+<p>Book AI products ki 13 "superpowers" list karta hai (yehi list Table 2-1 me descriptions ke saath aati hai):</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Learning</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Personalization</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Generating</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Distillation</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Prediction</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Real-time adaptation</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Automating</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Creative collaboration</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Immersive experiences</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Error detection aur correction</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Reasoning</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Multimodality</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Human-like interaction</span></div>
+<ul>
+<li><strong>Learning:</strong> systems data se improve hote hain.</li>
+<li><strong>Personalization:</strong> har user ke liye tailored experience.</li>
+<li><strong>Generating:</strong> text, images, video banana.</li>
+<li><strong>Distillation:</strong> knowledge ko chhote models me compress karna.</li>
+<li><strong>Prediction:</strong> forecasting — aage kya hoga, andaza lagana.</li>
+<li><strong>Real-time adaptation:</strong> turant adjust karna.</li>
+<li><strong>Automating:</strong> repetitive kaam apne aap karna.</li>
+<li><strong>Creative collaboration:</strong> users ke saath co-create karna.</li>
+<li><strong>Immersive experiences:</strong> AR/VR.</li>
+<li><strong>Error detection aur correction:</strong> galti pehchan kar theek karna.</li>
+<li><strong>Reasoning:</strong> logical inference.</li>
+<li><strong>Multimodality:</strong> text, image, audio aur video combine karna.</li>
+<li><strong>Human-like interaction:</strong> natural conversation.</li>
+</ul>
+<h3>02.5 Lifecycle — seedhi line vs loop</h3>
+<figure class="fig"><div class="fig-tag">Figure 1-2</div><div class="lc-flow"><div class="lc-box">Problem Identification</div><div class="lc-arrow">→</div><div class="lc-box">Product Strategy</div><div class="lc-arrow">→</div><div class="lc-box">Design &amp; Development</div><div class="lc-arrow">→</div><div class="lc-box">Launch &amp; Iterate</div></div><figcaption class="fig-cap">Traditional product lifecycle — ek seedhi line</figcaption></figure><figure class="fig"><div class="fig-tag">Figure 1-4</div><div class="lc-flow"><div class="lc-box">Problem identification</div><div class="lc-arrow">→</div><div class="lc-hot">Model development</div><div class="lc-arrow">→</div><div class="lc-box">Data collection</div><div class="lc-arrow">→</div><div class="lc-box">Deployment</div></div><figcaption class="fig-cap">AI lifecycle — non-linear aur iterative</figcaption><p class="fig-note">↩ AI lifecycle loop karta hai — deployment se feedback wapas problem identification aur data collection me jaata hai. Seedhi line nahi, loop hai.</p></figure>
+<h3>02.6 Teen tarah ke AI PMs</h3>
+<figure class="fig"><div class="fig-tag">Figure 1-5</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:12px"><strong style="color:var(--lime)">1 · Product-focused AI PM</strong><br/><span style="font-size:13.5px;color:var(--text-var)">Strategy aur roadmap own karte hain; engineers aur data scientists ke saath kaam; business sense + kuch technical knowledge chahiye.</span></div><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:12px"><strong style="color:var(--lime)">2 · Platform AI PM</strong><br/><span style="font-size:13.5px;color:var(--text-var)">Shared AI infrastructure, tools aur services banate hain; deep technical skill chahiye; infrastructure aur ML teams ke saath kaam.</span></div><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:12px"><strong style="color:var(--lime)">3 · Research AI PM</strong><br/><span style="font-size:13.5px;color:var(--text-var)">Research ko products me badalte hain; advanced technical understanding chahiye; research scientists ke saath kaam.</span></div></div><figcaption class="fig-cap">Teen tarah ke AI PMs</figcaption></figure>
+<h3>02.7 Conclusion</h3>
+<p>AI PMs product, business aur technology — teeno ko blend karte hain. Unhe <strong>data aur model uncertainty manage</strong> karni hoti hai aur data science teams ke saath closely kaam karna hota hai. Ye chapter ki seedhi baat hai: AI PM ek alag discipline hai, traditional PM ka extension nahi.</p>
+<div class="source-box"><span class="source-tag">Source</span><div>Is section ki jaankari O'Reilly book se hai: <a href="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/</a></div></div><div class="pn-nav"><a class="pn-btn" href="#/preface"><span class="pn-label">← Previous</span><span class="pn-title">Preface</span></a><a class="pn-btn" href="#/ch2"><span class="pn-label">Next →</span><span class="pn-title">Ch 2 — AI Product Development Lifecycle</span></a></div></section><section class="section" id="sec-ch2" data-doc="1" data-url="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">
+<div class="sec-meta"><span class="num-chip">03</span><span class="sec-group">AI PM ka Role · Chapter 2</span></div>
+<h1>Ch 2 — AI Product Development Lifecycle (AIPDL)</h1>
+<p class="lead">AI product development ka apna lifecycle hai — <strong>AIPDL</strong>. Paanch stages, iterative, feedback loops ke saath. Seedha waterfall nahi, loop hai.</p>
+<h3>03.1 AIPDL ke paanch stages</h3>
+<figure class="fig"><div class="fig-tag">Figure 2-1</div><div class="lc-flow"><div class="lc-box">Discover</div><div class="lc-arrow">→</div><div class="lc-box">Define</div><div class="lc-arrow">→</div><div class="lc-box">Design</div><div class="lc-arrow">→</div><div class="lc-box">Develop</div><div class="lc-arrow">→</div><div class="lc-box">Deploy</div></div><figcaption class="fig-cap">AIPDL — paanch stages, iterative</figcaption><p class="fig-note">↩ Stages strictly linear nahi hain — feedback loops har stage ko wapas le jaate hain.</p></figure>
+<h3>03.2 AI value chain aur data lifecycle</h3>
+<figure class="fig"><div class="fig-tag">Figure 2-2</div><div class="lc-flow"><div class="lc-box">Collect Data</div><div class="lc-arrow">→</div><div class="lc-box">Store Data</div><div class="lc-arrow">→</div><div class="lc-box">Train Models</div><div class="lc-arrow">→</div><div class="lc-box">Deploy Models</div><div class="lc-arrow">→</div><div class="lc-box">Provide Insights</div><div class="lc-arrow">→</div><div class="lc-box">Make Decisions</div></div><figcaption class="fig-cap">AI value chain — raw data se outcomes tak</figcaption></figure><figure class="fig"><div class="fig-tag">Figure 2-3</div><div class="lc-flow"><div class="lc-box">Collect</div><div class="lc-arrow">→</div><div class="lc-box">Clean</div><div class="lc-arrow">→</div><div class="lc-box">Store</div><div class="lc-arrow">→</div><div class="lc-box">Analyze</div><div class="lc-arrow">→</div><div class="lc-box">Use</div></div><figcaption class="fig-cap">Data lifecycle</figcaption></figure>
+<h3>03.3 Stage 1 — Discover</h3>
+<p>User pain points aur market gaps ko study karke product opportunities dhoondho. Qualitative research, quantitative analysis aur social listening use karo. Phir AI use cases spot karo — AI ki strengths ko un problems se match karo. Key question hamesha ye: <strong>AI kis human problem ko solve kar raha hai?</strong></p>
+<h3>03.4 Product–market fit</h3>
+<figure class="fig"><div class="fig-tag">Figure 2-4</div><div><div class="lc-box" style="text-align:left;display:block">1 · Idea validation</div><div class="lc-back">↓</div><div class="lc-box" style="text-align:left;display:block">2 · Minimum viable product</div><div class="lc-back">↓</div><div class="lc-box" style="text-align:left;display:block">3 · Product–market fit</div><div class="lc-back">↓</div><div class="lc-box" style="text-align:left;display:block">4 · Growth</div><div class="lc-back">↓</div><div class="lc-box" style="text-align:left;display:block">5 · Scale</div></div><figcaption class="fig-cap">Product–market fit — paanch-step ladder</figcaption></figure>
+<p>Fit subjective hai — signals hain growth aur user feedback. AI products ko ethical aur regulatory checks bhi pass karne hote hain.</p>
+<h3>03.5 Stage 2 — Define</h3>
+<p>Product requirements likho: problem, target users, goals, features, success criteria aur constraints. AI capability assess karo — data availability, model feasibility aur technical limits check karo. Stakeholders ke saath expectations set karo — <strong>AI kya nahi kar sakta, is baare me imaandar raho</strong>.</p>
+<h3>03.6 Stage 3 — Design</h3>
+<p>Prototype aur test karo. Transparency, explainability, trust aur user control ke liye design karo. Real users ke saath jaldi test karo — der se nahi.</p>
+<h3>03.7 Stage 4 — Develop</h3>
+<p>Models train aur validate karo, performance tune karo, aur feedback loops banao taaki user input model ko retrain karke improve kare.</p>
+<h3>03.8 Stage 5 — Deploy</h3>
+<p>Production me monitor karo, model maintain karo, drift par nazar rakho, aur ethical/regulatory issues (privacy, bias, transparency) launch ke baad bhi handle karo.</p>
+<h3>03.9 Table 2-1 — 13 AI product superpowers (descriptions ke saath)</h3>
+<div class="tbl-wrap"><table><tr><th>Superpower</th><th>Description</th></tr><tr><td>Learning</td><td>Systems data se improve hote hain</td></tr><tr><td>Personalization</td><td>Tailored experiences</td></tr><tr><td>Generating</td><td>Text, images, video banana</td></tr><tr><td>Distillation</td><td>Knowledge ko chhote models me compress karna</td></tr><tr><td>Prediction</td><td>Forecasting</td></tr><tr><td>Real-time adaptation</td><td>Turant adjust karna</td></tr><tr><td>Automating</td><td>Repetitive kaam apne aap karna</td></tr><tr><td>Creative collaboration</td><td>Users ke saath co-create karna</td></tr><tr><td>Immersive experiences</td><td>AR/VR</td></tr><tr><td>Error detection aur correction</td><td>Galti pehchan kar theek karna</td></tr><tr><td>Reasoning</td><td>Logical inference</td></tr><tr><td>Multimodality</td><td>Text, image, audio aur video combine karna</td></tr><tr><td>Human-like interaction</td><td>Natural conversation</td></tr></table></div>
+<h3>03.10 Table 2-2 — RICE worked example (recompute karke verify kiya gaya)</h3>
+<p>RICE = Reach × Impact × Confidence ÷ Effort. Book ke teeno features:</p>
+<div class="tbl-wrap"><table><tr><th>Feature</th><th>Reach</th><th>Impact</th><th>Confidence</th><th>Effort</th><th>RICE score</th></tr><tr><td>A</td><td>8,000</td><td>3</td><td>90%</td><td>4</td><td><strong>5,400</strong></td></tr><tr><td>B</td><td>6,000</td><td>2</td><td>80%</td><td>2</td><td><strong>4,800</strong></td></tr><tr><td>C</td><td>5,000</td><td>2</td><td>70%</td><td>3</td><td><strong>2,333</strong></td></tr></table></div>
+<p>Calculation: A = 8,000 × 3 × 90% ÷ 4 = <strong>5,400</strong>; B = 6,000 × 2 × 80% ÷ 2 = <strong>4,800</strong>; C = 5,000 × 2 × 70% ÷ 3 = 2,333.33, round karke <strong>2,333</strong>. Priority order: <strong>A, phir B, phir C</strong>.</p>
+<div class="note"><strong>Discrepancy — jaise printed hai:</strong> Table 2-2 ka header book me "R × I × C / E × A" likha hai, jabki worked numbers (Reach × Impact × Confidence) ÷ Effort use karte hain. Dono forms jaise hain waise report kiye gaye hain — reconcile nahi kiye. Detail Trust Check me hai.</div>
+<h3>03.11 ROI — return on investment</h3>
+<p>ROI = (gain from investment − cost of investment) ÷ cost of investment. Book ka worked idea: <strong>$100,000 ka investment jo $150,000 return de, uska ROI 50%</strong> hai — ($150,000 − $100,000) ÷ $100,000 = 0.50.</p>
+<h3>03.12 Case study — Spotify</h3>
+<ul>
+<li><strong>Discover:</strong> users ko naya music dhoondhne me mushkil hoti thi.</li>
+<li><strong>Define:</strong> personalized recommendation engine banao.</li>
+<li><strong>Design:</strong> recommendation interface ka prototype banao.</li>
+<li><strong>Develop:</strong> listening history par models train karo.</li>
+<li><strong>Deploy:</strong> release karo, engagement monitor karo, aur naye listening data par retrain karo.</li>
+</ul>
+<h3>03.13 Conclusion</h3>
+<p>AIPDL iterative hai; <strong>discovery aur definition sabse zyada matter</strong> karte hain; feedback loops models ko improve karte rehte hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><div>Is section ki jaankari O'Reilly book se hai: <a href="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/</a></div></div><div class="pn-nav"><a class="pn-btn" href="#/ch1"><span class="pn-label">← Previous</span><span class="pn-title">Ch 1 — AI Product Manager ka Role</span></a><a class="pn-btn" href="#/ch3"><span class="pn-label">Next →</span><span class="pn-title">Ch 3 — Essential AI PM Knowledge</span></a></div></section><section class="section" id="sec-ch3" data-doc="1" data-url="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">
+<div class="sec-meta"><span class="num-chip">04</span><span class="sec-group">AI PM ka Role · Chapter 3</span></div>
+<h1>Ch 3 — Essential AI PM Knowledge</h1>
+<p class="lead">AI PM ko teen cheezein ek saath chahiye: <strong>product craft, technical knowledge, aur leadership</strong>. Koi ek kaafi nahi.</p>
+<h3>04.1 Teen skill sets</h3>
+<figure class="fig"><div class="fig-tag">Figure 3-1</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px"><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:12px;text-align:center"><strong style="color:var(--lime)">Product Management</strong></div><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:12px;text-align:center"><strong style="color:var(--lime)">Technical Knowledge</strong></div><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:12px;text-align:center"><strong style="color:var(--lime)">Leadership</strong></div></div><figcaption class="fig-cap">AI PM ke teen skill sets</figcaption></figure>
+<h3>04.2 AI PM's mind — paanch cheezein ek saath</h3>
+<figure class="fig"><div class="fig-tag">Figure 3-2</div><div style="text-align:center"><div style="display:inline-block;background:#1d2410;border:1px solid var(--lime-strong);border-radius:10px;padding:12px 18px;font-family:var(--font-mono);font-size:13px;color:var(--lime);font-weight:700">AI PM&apos;s Mind</div><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px"><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">User Needs</span><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Data</span><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Technology</span><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Business</span><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Ethics</span></div></div><figcaption class="fig-cap">AI PM's mind — circular diagram</figcaption><p class="fig-note">Paanch cheezein circular tareeke se judi hain — koi ek alag nahi, sab ek doosre ko affect karte hain.</p></figure>
+<h3>04.3 AI PM knowledge pyramid</h3>
+<figure class="fig"><div class="fig-tag">Figure 3-3</div><div style="margin:10px 0"><div style="width:96%;margin:4px auto;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:10px;text-align:center;font-family:var(--font-mono);font-size:12.5px;color:var(--text-var)">Leadership</div><div style="width:80%;margin:4px auto;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:10px;text-align:center;font-family:var(--font-mono);font-size:12.5px;color:var(--text-var)">Product Management</div><div style="width:64%;margin:4px auto;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:10px;text-align:center;font-family:var(--font-mono);font-size:12.5px;color:var(--text-var)">AI Models</div><div style="width:48%;margin:4px auto;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:10px;text-align:center;font-family:var(--font-mono);font-size:12.5px;color:var(--text-var)">Data Management</div><div style="width:32%;margin:4px auto;background:#1d2410;border:1px solid var(--surface-highest);border-radius:8px;padding:10px;text-align:center;font-family:var(--font-mono);font-size:12.5px;color:var(--text-var)">Engineering Foundations</div></div><div class="lc-back">Neeche se upar — foundation se leadership tak</div><figcaption class="fig-cap">AI PM knowledge pyramid — neeche se upar</figcaption></figure>
+<h3>04.4 Product management responsibilities</h3>
+<figure class="fig"><div class="fig-tag">Figure 3-4</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Vision &amp; Strategy</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">User Research</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Data Analysis</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Roadmap</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Requirements</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Launch</span></div><figcaption class="fig-cap">Product management responsibilities</figcaption></figure>
+<h3>04.5 AI concepts ka map</h3>
+<figure class="fig"><div class="fig-tag">Figure 3-5</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px"><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:10px;text-align:center;font-family:var(--font-mono);font-size:12.5px;color:var(--text-var)">AI</div><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:10px;text-align:center;font-family:var(--font-mono);font-size:12.5px;color:var(--text-var)">Machine Learning</div><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:10px;text-align:center;font-family:var(--font-mono);font-size:12.5px;color:var(--text-var)">Deep Learning</div><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:10px;text-align:center;font-family:var(--font-mono);font-size:12.5px;color:var(--text-var)">NLP</div><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:10px;text-align:center;font-family:var(--font-mono);font-size:12.5px;color:var(--text-var)">Computer Vision</div><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:10px;text-align:center;font-family:var(--font-mono);font-size:12.5px;color:var(--text-var)">Generative AI</div><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:10px;text-align:center;font-family:var(--font-mono);font-size:12.5px;color:var(--text-var)">LLMs</div></div><figcaption class="fig-cap">AI concepts ka map</figcaption><p class="fig-note">Ye saat concepts ek doosre se connected hain — AI sabse bada circle, uske andar ML, uske andar Deep Learning, aur NLP / Computer Vision / Generative AI / LLMs usse judde hue.</p></figure>
+<h3>04.6 Core product management craft</h3>
+<ul>
+<li><strong>User needs aur data samajhna:</strong> user research — interviews, surveys, usability tests.</li>
+<li><strong>Product vision aur strategy:</strong> kahan jaana hai, ye tay karna.</li>
+<li><strong>Roadmaps banana:</strong> kaunsa feature kab.</li>
+<li><strong>Requirements likhna:</strong> clear, testable, prioritized.</li>
+<li><strong>Data-driven decisions:</strong> gut feel nahi, data se decide karo.</li>
+<li><strong>Collaboration aur communication:</strong> cross-functional teams ke saath.</li>
+</ul>
+<h3>04.7 Leadership — aur AI-specific leadership</h3>
+<p>Leadership ka matlab: <strong>influence without authority</strong> — bina direct power ke stakeholders ko align karna, teams ko mentor karna. AI-specific leadership isme teen cheezein aur jodta hai: AI vision set karna, AI ethics manage karna, aur AI-literate teams banana.</p>
+<h3>04.8 Engineering foundations</h3>
+<ul>
+<li><strong>Technical architecture:</strong> APIs, microservices, cloud.</li>
+<li><strong>Data management:</strong> collection, cleaning, storage, governance.</li>
+<li><strong>Model types:</strong> machine learning (supervised, unsupervised, reinforcement learning), deep learning (neural networks, CNNs, RNNs, transformers), NLP (tokenization, embeddings, sentiment analysis), generative AI (GANs, VAEs, diffusion models), LLMs (GPT, BERT, transformers).</li>
+</ul>
+<h3>04.9 Deployment aur scaling</h3>
+<p>On-device vs cloud, model serving, latency, cost. Performance metrics: accuracy, precision, recall, F1 score, AUC-ROC. Evaluation: held-out data par test karo, aur production me monitor karo.</p>
+<div class="tbl-wrap"><table><tr><th></th><th>On-device</th><th>Cloud</th></tr><tr><td>Pros</td><td>Low latency, privacy, offline kaam karta hai</td><td>Powerful compute, easy updates, scalable</td></tr><tr><td>Cons</td><td>Limited compute, model size limits, updates mushkil</td><td>Latency, privacy concerns, connectivity chahiye</td></tr></table></div>
+<p class="fig-note">Table 3-1 — On-device vs cloud deployment. Choice latency, privacy, cost aur connectivity par depend karta hai.</p>
+<h3>04.10 Seekhne ke chaar tareeke</h3>
+<ol>
+<li><strong>Supervised learning:</strong> labeled examples se seekhna.</li>
+<li><strong>Unsupervised learning:</strong> unlabeled data me patterns dhoondhna.</li>
+<li><strong>Semi-supervised learning:</strong> labeled + unlabeled data ka mix.</li>
+<li><strong>Reinforcement learning:</strong> trial aur error se, rewards ke saath seekhna.</li>
+</ol>
+<h3>04.11 Ethics — bias, transparency, security, responsible AI</h3>
+<ul>
+<li><strong>Bias aur fairness:</strong> data aur models me bias check karo, diverse data use karo.</li>
+<li><strong>Transparency aur explainability:</strong> AI ke decisions samajh me aane chahiye.</li>
+<li><strong>Security aur compliance:</strong> data protect karo, regulations follow karo.</li>
+<li><strong>Responsible AI:</strong> ethical AI use ke liye frameworks banao.</li>
+</ul>
+<div class="note"><strong>Discrepancy — jaise printed hai:</strong> Chapter 3 compliance example ke roop me GDPR ko "in the United Kingdom" cite karta hai. GDPR ek EU regulation hai (UK ka apna UK GDPR hai). Dono baatein jaise hain waise report ki gayi hain — detail Trust Check me hai.</div>
+<h3>04.12 Trade space — AIPDL aur operational awareness</h3>
+<p>AI PMs ko balance karna hota hai: <strong>accuracy, latency, cost, privacy aur user experience</strong> — aur poora lifecycle samajhna hota hai, data collection se deployment tak.</p>
+<h3>04.13 Conclusion</h3>
+<p>AI PMs ko product, technical aur leadership skills — teeno ek saath — chahiye, plus ethics aur operational awareness. Koi shortcut nahi.</p>
+<div class="note"><strong>Cross-reference note (jaise book me hai):</strong> Chapter 3 kehta hai ki road mapping Chapter 4 me cover hai, lekin roadmapping/strategy asal me Chapter 5 me hai. Ye discrepancy Trust Check me dono taraf report ki gayi hai.</div>
+<div class="source-box"><span class="source-tag">Source</span><div>Is section ki jaankari O'Reilly book se hai: <a href="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/</a></div></div><div class="pn-nav"><a class="pn-btn" href="#/ch2"><span class="pn-label">← Previous</span><span class="pn-title">Ch 2 — AI Product Development Lifecycle</span></a><a class="pn-btn" href="#/ch4"><span class="pn-label">Next →</span><span class="pn-title">Ch 4 — AI PM ka Day-to-Day</span></a></div></section><section class="section" id="sec-ch4" data-doc="1" data-url="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">
+<div class="sec-meta"><span class="num-chip">05</span><span class="sec-group">Strategy aur Metrics · Chapter 4</span></div>
+<h1>Ch 4 — AI PM ka Day-to-Day</h1>
+<p class="lead">AI PM ka din kaisa dikhta hai? <strong>Metrics, meetings, prioritization aur testing</strong> — har din, har hafte, har mahine.</p>
+<h3>05.1 Daily tasks</h3>
+<ul>
+<li>Metrics aur dashboards review karo.</li>
+<li>Model performance check karo.</li>
+<li>User feedback par respond karo.</li>
+<li>Engineers aur data scientists se milo.</li>
+<li>Backlog prioritize karo.</li>
+<li>Naye features test karo.</li>
+</ul>
+<h3>05.2 Weekly tasks</h3>
+<ul>
+<li>Sprint planning.</li>
+<li>Stakeholder updates.</li>
+<li>User research sessions.</li>
+<li>Experiments review karo.</li>
+<li>Roadmap update karo.</li>
+</ul>
+<h3>05.3 Monthly tasks</h3>
+<ul>
+<li>Strategy review karo.</li>
+<li>Long-term trends analyze karo.</li>
+<li>Agle quarter ki planning karo.</li>
+<li>Team performance review karo.</li>
+</ul>
+<h3>05.4 Career ladder — level 4 se 9+</h3>
+<p>Figure 4-1 ladder ko table ke roop me dikhata hai — columns: Tasks, Focus, Titles, Levels. Focus junior levels par execution se senior levels par strategy aur vision ki taraf shift hota hai.</p>
+<div class="tbl-wrap"><table><tr><th>Level</th><th>Title</th><th>Kya karta hai</th></tr><tr><td>4</td><td>Associate PM</td><td>Tasks execute karta hai, craft seekhta hai</td></tr><tr><td>5</td><td>PM</td><td>Ek feature own karta hai, engineers ke saath kaam karta hai</td></tr><tr><td>6</td><td>Senior PM</td><td>Ek product area own karta hai, doosron ko mentor karta hai</td></tr><tr><td>7</td><td>Group PM</td><td>Kai PMs lead karta hai, ek area ki strategy set karta hai</td></tr><tr><td>8</td><td>Director</td><td>Product organization lead karta hai, strategy set karta hai</td></tr><tr><td>9+</td><td>VP of Product / CPO</td><td>Company ki product vision set karta hai, saare product lead karta hai</td></tr></table></div>
+<p>Visible rows ke hisaab se: VP of Product / CPO (level 9+) ke tasks hain Shape, Invest, Set Strategy, Align, Lead — focus Strategy &amp; Vision.</p>
+<h3>05.5 Career paths by role</h3>
+<figure class="fig"><div class="fig-tag">Figure 4-2</div><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;color:var(--text-var)">AI PM path</span><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;color:var(--text-var)">Engineering</span><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;color:var(--text-var)">Data Science</span><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;color:var(--text-var)">Design</span><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;color:var(--text-var)">Business</span></div><figcaption class="fig-cap">Career paths by role</figcaption><p class="fig-note">Diagram AI PM path ko engineering, data science, design aur business paths ke saath map karta hai — paths alag hain lekin ek doosre se connected hain.</p></figure>
+<h3>05.6 Saat AI product leader profiles</h3>
+<ol>
+<li><strong>The Visionary:</strong> bold AI vision set karta hai.</li>
+<li><strong>The Strategist:</strong> AI strategy aur roadmap plan karta hai.</li>
+<li><strong>The Executor:</strong> AI products time par deliver karta hai.</li>
+<li><strong>The Innovator:</strong> naye AI ideas ke saath experiment karta hai.</li>
+<li><strong>The Collaborator:</strong> cross-functional partnerships banata hai.</li>
+<li><strong>The Ethicist:</strong> responsible AI par focus karta hai.</li>
+<li><strong>The Evangelist:</strong> company ke andar aur bahar AI adoption promote karta hai.</li>
+</ol>
+<h3>05.7 Key collaborators</h3>
+<p>Engineers, data scientists, designers, researchers, legal, marketing, sales, customer support, executives — AI PM sabke saath kaam karta hai.</p>
+<h3>05.8 Conclusion</h3>
+<p>Day-to-day kaam metrics, meetings, prioritization aur testing ka mix hai. Careers <strong>execution se strategy</strong> ki taraf badhte hain.</p>
+<div class="note"><strong>Cross-reference note (jaise book me hai):</strong> Chapter 4 ki conclusion kehti hai ki Chapter 5 metrics explore karega, lekin metrics asal me Chapter 6 me hain. Ye discrepancy Trust Check me dono taraf report ki gayi hai.</div>
+<div class="source-box"><span class="source-tag">Source</span><div>Is section ki jaankari O'Reilly book se hai: <a href="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/</a></div></div><div class="pn-nav"><a class="pn-btn" href="#/ch3"><span class="pn-label">← Previous</span><span class="pn-title">Ch 3 — Essential AI PM Knowledge</span></a><a class="pn-btn" href="#/ch5"><span class="pn-label">Next →</span><span class="pn-title">Ch 5 — Strategic Thinking in AI</span></a></div></section><section class="section" id="sec-ch5" data-doc="1" data-url="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">
+<div class="sec-meta"><span class="num-chip">06</span><span class="sec-group">Strategy aur Metrics · Chapter 5</span></div>
+<h1>Ch 5 — Strategic Thinking in AI</h1>
+<p class="lead">Strategy pehle, tooling baad me. <strong>AI strategy ko business goals serve karne chahiye</strong> — ulta nahi.</p>
+<h3>06.1 Strategy types — hierarchy</h3>
+<figure class="fig"><div class="fig-tag">Figure 5-1</div><div><div class="lc-box" style="text-align:left;display:block">Corporate Strategy</div><div class="lc-back">↓</div><div class="lc-box" style="text-align:left;display:block">Business Strategy</div><div class="lc-back">↓</div><div class="lc-box" style="text-align:left;display:block">Product Strategy</div><div class="lc-back">↓</div><div class="lc-box" style="text-align:left;display:block">AI Strategy</div></div><figcaption class="fig-cap">Strategy hierarchy</figcaption></figure>
+<h3>06.2 Teen strategies — linked</h3>
+<figure class="fig"><div class="fig-tag">Figure 5-2</div><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;color:var(--text-var)">Business Strategy</span><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;color:var(--text-var)">AI Strategy</span><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;color:var(--text-var)">Data Strategy</span></div><figcaption class="fig-cap">Business, AI aur Data strategy — linked</figcaption><p class="fig-note">Teeno strategies ek doosre se linked hain — koi bhi akele kaam nahi karti.</p></figure>
+<h3>06.3 AI strategy framework</h3>
+<ol>
+<li>Vision define karo.</li>
+<li>Current capabilities assess karo.</li>
+<li>Gaps identify karo.</li>
+<li>Initiatives prioritize karo.</li>
+<li>Roadmap banao.</li>
+<li>Progress measure karo.</li>
+</ol>
+<h3>06.4 Innovator's Dilemma</h3>
+<p>Successful companies disruptive AI shifts miss kar sakti hain — kyunki wo apne existing customers ko over-serve karne me busy rehti hain. Ye warning hai: aaj ka success kal ki blind spot ban sakta hai.</p>
+<h3>06.5 Build vs buy — aur partner</h3>
+<div class="tbl-wrap"><table><tr><th></th><th>Build</th><th>Buy</th></tr><tr><td>Pros</td><td>Full control, custom fit, competitive advantage</td><td>Fast, lower upfront cost, proven solution</td></tr><tr><td>Cons</td><td>High cost, long time, talent chahiye</td><td>Kam control, vendor lock-in, exact fit na mile</td></tr></table></div>
+<p><strong>Partner</strong> beech ka option hai — risk aur expertise share karo.</p>
+<h3>06.6 Model options</h3>
+<div class="tbl-wrap"><table><tr><th>Use case</th><th>Example options</th></tr><tr><td>General language tasks</td><td>GPT-4o / Gemini jaise frontier models</td></tr><tr><td>Customization chahiye</td><td>Open-source models</td></tr><tr><td>Specific domain</td><td>Specialized models</td></tr></table></div>
+<p>Choice cost, performance, latency aur privacy par depend karta hai.</p>
+<h3>06.7 Data strategy — chhe hisse</h3>
+<figure class="fig"><div class="fig-tag">Figure 5-3</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Collection</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Labeling</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Storage</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Processing</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Governance</span><span style="background:var(--surface-high);border:1px solid var(--surface-highest);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--text-var)">Privacy</span></div><figcaption class="fig-cap">Data strategy ke chhe hisse</figcaption></figure><div class="tbl-wrap"><table><tr><th>Data strategy row</th><th>Matlab</th></tr><tr><td>Collection</td><td>Diverse, high-quality data gather karo</td></tr><tr><td>Labeling</td><td>Training ke liye data annotate karo</td></tr><tr><td>Storage</td><td>Secure, scalable storage</td></tr><tr><td>Processing</td><td>Clean aur transform karo</td></tr><tr><td>Governance</td><td>Data use ki policies</td></tr><tr><td>Privacy</td><td>User data protect karo, regulations follow karo</td></tr></table></div>
+<h3>06.8 Data collection, labeling, synthetic data</h3>
+<ul>
+<li><strong>Collection:</strong> users, sensors, public datasets aur partners se — diversity aur quality ensure karo.</li>
+<li><strong>Labeling:</strong> human annotation, automated labeling, ya active learning.</li>
+<li><strong>Synthetic data:</strong> artificially generated data. Pros — cheap, scalable, privacy-safe. Cons — reality reflect na kare, bias introduce kare, validation chahiye.</li>
+</ul>
+<h3>06.9 Fine-tuning, RAG aur grounding</h3>
+<ul>
+<li><strong>Fine-tuning:</strong> pre-trained model ko labeled data se specific task ke liye adapt karo.</li>
+<li><strong>RAG:</strong> query time par relevant documents retrieve karke responses ko real data me ground karo.</li>
+<li><strong>Grounding:</strong> model outputs ko verified sources me anchor karo taaki hallucination kam ho.</li>
+</ul>
+<h3>06.10 AI strategy roadmap</h3>
+<figure class="fig"><div class="fig-tag">Figure 5-4</div><div class="lc-flow"><div class="lc-box">Current state</div><div class="lc-arrow">→</div><div class="lc-box">Milestone 1</div><div class="lc-arrow">→</div><div class="lc-box">Milestone 2</div><div class="lc-arrow">→</div><div class="lc-hot">Target state</div></div><figcaption class="fig-cap">AI strategy roadmap — timeline</figcaption><p class="fig-note">Roadmap current state se target state tak ka timeline hai — beech me milestones ke saath.</p></figure>
+<h3>06.11 Product reviews</h3>
+<p>AI products review karne ka checklist: problem, user needs, data quality, model performance, ethics, business impact aur launch readiness check karo. Reviews me cross-functional stakeholders involve hone chahiye aur ye regularly hone chahiye.</p>
+<h3>06.12 Conclusion</h3>
+<p>Strategy ka kaam hai: vision se shuru karo, capabilities check karo, gaps bharo, aur roadmap se measure karte hue aage badho. Build vs buy, data strategy aur product reviews — ye sab strategy ke tools hain, strategy khud nahi.</p>
+<div class="source-box"><span class="source-tag">Source</span><div>Is section ki jaankari O'Reilly book se hai: <a href="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/</a></div></div><div class="pn-nav"><a class="pn-btn" href="#/ch4"><span class="pn-label">← Previous</span><span class="pn-title">Ch 4 — AI PM ka Day-to-Day</span></a><a class="pn-btn" href="#/ch6"><span class="pn-label">Next →</span><span class="pn-title">Ch 6 — Setting Goals and Measuring Success</span></a></div></section><section class="section" id="sec-ch6" data-doc="1" data-url="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">
+<div class="sec-meta"><span class="num-chip">07</span><span class="sec-group">Strategy aur Metrics · Chapter 6</span></div>
+<h1>Ch 6 — Setting Goals and Measuring Success</h1>
+<p class="lead">Jo measure nahi karte, use improve nahi kar sakte. <strong>Product health aur system health — dono</strong> measure karo.</p>
+<h3>07.1 Success metrics — do dimensions</h3>
+<figure class="fig"><div class="fig-tag">Figure 6-1</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:12px"><strong style="color:var(--lime)">Product Health</strong><br/><span style="font-size:13.5px;color:var(--text-var)">User-facing — engagement, satisfaction, business impact.</span></div><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:12px"><strong style="color:var(--lime)">System Health</strong><br/><span style="font-size:13.5px;color:var(--text-var)">Technical — model performance, data quality, infrastructure.</span></div></div><figcaption class="fig-cap">Success metrics — do dimensions</figcaption></figure>
+<h3>07.2 Product health metrics</h3>
+<ul>
+<li><strong>Engagement:</strong> daily/monthly active users, session length, retention.</li>
+<li><strong>Satisfaction:</strong> NPS, CSAT, ratings.</li>
+<li><strong>Business impact:</strong> revenue, conversion, cost savings.</li>
+</ul>
+<h3>07.3 System health metrics</h3>
+<ul>
+<li><strong>Model performance:</strong> accuracy, latency, throughput.</li>
+<li><strong>Data quality:</strong> completeness, freshness, bias.</li>
+<li><strong>Infrastructure:</strong> uptime, error rate, cost per inference.</li>
+</ul>
+<h3>07.4 Model performance metrics</h3>
+<div class="tbl-wrap"><table><tr><th>Metric</th><th>Matlab</th></tr><tr><td>Accuracy</td><td>Correct predictions ÷ total predictions</td></tr><tr><td>Precision</td><td>True positives ÷ (true positives + false positives)</td></tr><tr><td>Recall</td><td>True positives ÷ (true positives + false negatives)</td></tr><tr><td>F1 score</td><td>Precision aur recall ka harmonic mean</td></tr><tr><td>AUC-ROC</td><td>Model ki classes distinguish karne ki ability</td></tr></table></div>
+<p class="fig-note">Figure 6-2 — model performance metrics ka table/chart: accuracy, precision, recall, F1 aur AUC. In definitions ko Lab 6 me haath se try karo.</p>
+<h3>07.5 Confusion matrix</h3>
+<figure class="fig"><div class="fig-tag">Figure 6-3</div><div class="tbl-wrap"><table><tr><th></th><th>Predicted Positive</th><th>Predicted Negative</th></tr><tr><td>Actual Positive</td><td>True Positive</td><td>False Negative</td></tr><tr><td>Actual Negative</td><td>False Positive</td><td>True Negative</td></tr></table></div><figcaption class="fig-cap">Confusion matrix — predicted vs actual</figcaption></figure><div class="tbl-wrap"><table><tr><th></th><th>Predicted Positive</th><th>Predicted Negative</th></tr><tr><td>Actual Positive</td><td>True Positive</td><td>False Negative</td></tr><tr><td>Actual Negative</td><td>False Positive</td><td>True Negative</td></tr></table></div>
+<p class="fig-note">Table 6-1 — Confusion matrix. Rows: Actual Positive / Actual Negative. Columns: Predicted Positive / Predicted Negative.</p>
+<h3>07.6 Worked example — FitAI (fitness AI app)</h3>
+<p>FitAI ek fitness AI app hai — model user ka workout plan predict karta hai. Recall ka worked example: <strong>100 actual cases me se 80 correct predictions = 80% recall</strong>.</p>
+<p><strong>MSE worked example:</strong> Week 1 me model ne 100 workouts predict kiye, actual number 50 tha — error 50. Book kehta hai Week 1 ka MSE 50 hai.</p>
+<div class="note"><strong>Discrepancy — jaise printed hai:</strong> 50 absolute error hai, mean squared error nahi (single point ke liye squared error 2,500 hota). Book me "MSE = 50" likha hai — dono baatein jaise hain waise report ki gayi hain, reconcile nahi kiye. Detail Trust Check me hai.</div>
+<p><strong>Sensitivity vs recall:</strong> Chapter 6 sensitivity aur recall ko ek hi tareeke se define karta hai (true positives identify karne ka proportion) — bina dono me farq bataye. Ye bhi discrepancy ke roop me report kiya gaya hai.</p>
+<h3>07.7 AI proxy metrics</h3>
+<p>Jab true outcome directly measure karna mushkil ho, to proxy metrics use karo — jaise relevance ke liye click-through rate, ya model error ke proxy ke roop me user corrections.</p>
+<h3>07.8 OKRs — Objectives and Key Results</h3>
+<p>Objectives ambitious aur qualitative hone chahiye; key results measurable aur time-bound. Quarterly review karo; team OKRs ko company goals se align karo.</p>
+<div class="tbl-wrap"><table><tr><th>OKR example — streaming service</th><th>Target</th></tr><tr><td>Objective</td><td>Personalized recommendations improve karo</td></tr><tr><td>Key result 1</td><td>User engagement 25% badhao</td></tr><tr><td>Key result 2</td><td>Song skips 20% kam karo</td></tr><tr><td>Key result 3</td><td>Listening time 5% se zyada kam na ho</td></tr><tr><td>Key result 4</td><td>99% uptime maintain karo</td></tr><tr><td>Key result 5</td><td>Loading time 1 second se kam rakho</td></tr><tr><td>Key result 6</td><td>Recommendation precision 15% improve karo</td></tr></table></div>
+<p class="fig-note">Table 6-2 — OKR example (streaming service). Note karo: ek key result guardrail hai (listening time 5% se zyada kam na ho) — sirf growth nahi, limits bhi OKR ka hissa hain.</p>
+<h3>07.9 Conclusion</h3>
+<p>Product health aur system health — <strong>dono</strong> measure karo. Jab direct measurement mushkil ho to proxy metrics use karo. Aur clear OKRs set karo — warna team ko pata hi nahi chalega ki success kya hai.</p>
+<div class="source-box"><span class="source-tag">Source</span><div>Is section ki jaankari O'Reilly book se hai: <a href="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/</a></div></div><div class="pn-nav"><a class="pn-btn" href="#/ch5"><span class="pn-label">← Previous</span><span class="pn-title">Ch 5 — Strategic Thinking in AI</span></a><a class="pn-btn" href="#/ch7"><span class="pn-label">Next →</span><span class="pn-title">Ch 7 — AI Tools for Product Managers</span></a></div></section><section class="section" id="sec-ch7" data-doc="1" data-url="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">
+<div class="sec-meta"><span class="num-chip">08</span><span class="sec-group">Tools aur Agents · Chapter 7</span></div>
+<h1>Ch 7 — AI Tools for Product Managers</h1>
+<p class="lead">AI tools har AIPDL stage ko tez karte hain — lekin <strong>product judgment ko replace nahi karte</strong>.</p>
+<h3>08.1 User-centric AI product development process</h3>
+<figure class="fig"><div class="fig-tag">Figure 7-1</div><div class="lc-flow"><div class="lc-box">User research</div><div class="lc-arrow">→</div><div class="lc-box">Prototyping</div><div class="lc-arrow">→</div><div class="lc-box">Testing</div><div class="lc-arrow">→</div><div class="lc-box">Iteration</div></div><figcaption class="fig-cap">User-centric AI product development process</figcaption><p class="fig-note">↩ User research se shuru, prototyping aur testing se hokar, iteration par wapas — user hamesha center me.</p></figure>
+<h3>08.2 Table 7-1 — Tools by AIPDL stage (poora data)</h3>
+<div class="tbl-wrap"><table><tr><th>AIPDL stage</th><th>Tools</th></tr><tr><td>Discover</td><td>ChatGPT, Claude, Perplexity, Google Trends, Hotjar, UserTesting</td></tr><tr><td>Define</td><td>ChatGPT, Claude, Notion AI, Miro AI, FigJam AI</td></tr><tr><td>Design</td><td>Figma AI, Uizard, Framer AI, Midjourney, DALL-E</td></tr><tr><td>Develop</td><td>GitHub Copilot, Cursor, Replit AI, v0, Bolt</td></tr><tr><td>Deploy</td><td>LaunchDarkly, Statsig, Amplitude, Mixpanel, Datadog</td></tr></table></div>
+<p>Book note karta hai: ye tools tezi se badalte hain — PMs ko apne use case ke liye khud evaluate karna chahiye.</p>
+<h3>08.3 Discovery tools</h3>
+<p>AI chatbots se research summarize karo, user feedback analyze karo, trends spot karo. Perplexity research ke liye; Hotjar aur UserTesting user behavior ke liye.</p>
+<h3>08.4 Define tools</h3>
+<p>Notion AI aur Miro AI — requirements draft karne aur ideas organize karne ke liye. AI chatbots se PRDs aur user stories likhwana.</p>
+<h3>08.5 Design tools</h3>
+<p>Figma AI UI generation ke liye, Midjourney aur DALL-E images ke liye, Uizard aur Framer AI rapid prototyping ke liye.</p>
+<h3>08.6 Develop tools</h3>
+<p>GitHub Copilot aur Cursor code assistance ke liye, Replit AI, v0 aur Bolt prototypes banane ke liye.</p>
+<h3>08.7 Deploy tools</h3>
+<p>LaunchDarkly feature flags ke liye, Statsig experimentation ke liye, Amplitude aur Mixpanel analytics ke liye, Datadog monitoring ke liye.</p>
+<h3>08.8 Prompt engineering — teen example patterns</h3>
+<p>Book ke teen prompt patterns (paraphrase — sirf chhote fragments quote kiye gaye hain):</p>
+<ol>
+<li><strong>Role prompt:</strong> assistant ko product manager ka role dekar fitness app ke liye PRD outline maangna.</li>
+<li><strong>Structured prompt:</strong> user personas ki table maangna — columns: name, age, goals, pain points.</li>
+<li><strong>Iterative prompt:</strong> feature description ko refine karwana, phir improvements suggest karwana.</li>
+</ol>
+<p>Chapter ki advice: <strong>specific raho, context do, format set karo, aur iterate karo</strong>.</p>
+<div class="codeblock"><div class="codeblock-head"><span>Prompt pattern — role (reconstructed, verbatim nahi)</span><span>Ch 7</span></div><pre><code>Role: tum ek product manager ho.
+Task: ek fitness app ke liye PRD outline banao.
+Context: users apne workouts track karna chahte hain.
+Format: sections ke saath outline — problem, users, features, metrics.</code></pre></div>
+<div class="codeblock"><div class="codeblock-head"><span>Prompt pattern — structured (reconstructed, verbatim nahi)</span><span>Ch 7</span></div><pre><code>Ek table banao — user personas ke liye.
+Columns: name | age | goals | pain points
+Kam se kam 3 personas do.</code></pre></div>
+<div class="codeblock"><div class="codeblock-head"><span>Prompt pattern — iterative (reconstructed, verbatim nahi)</span><span>Ch 7</span></div><pre><code>Step 1: is feature description ko refine karo.
+Step 2: ab isme improvements suggest karo.</code></pre></div>
+<h3>08.9 Collaboration aur tracking tools</h3>
+<ul>
+<li><strong>Aha!</strong> — roadmapping ke liye.</li>
+<li><strong>Trello</strong> — simple boards ke liye.</li>
+<li><strong>Jira</strong> — agile tracking ke liye.</li>
+<li><strong>Productboard</strong> — feature prioritization aur customer feedback ke liye.</li>
+</ul>
+<p>Choice team size, workflow aur integrations par depend karta hai.</p>
+<h3>08.10 Conclusion</h3>
+<p>AI tools har stage ko speed dete hain, lekin decision tumhara hai. <strong>Experiment karo aur current raho</strong> — tools har mahine badalte hain.</p>
+<div class="source-box"><span class="source-tag">Source</span><div>Is section ki jaankari O'Reilly book se hai: <a href="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/</a></div></div><div class="pn-nav"><a class="pn-btn" href="#/ch6"><span class="pn-label">← Previous</span><span class="pn-title">Ch 6 — Setting Goals and Measuring Success</span></a><a class="pn-btn" href="#/ch8"><span class="pn-label">Next →</span><span class="pn-title">Ch 8 — Building AI Agents</span></a></div></section><section class="section" id="sec-ch8" data-doc="1" data-url="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">
+<div class="sec-meta"><span class="num-chip">09</span><span class="sec-group">Tools aur Agents · Chapter 8</span></div>
+<h1>Ch 8 — Building AI Agents</h1>
+<p class="lead">Chatbot sirf respond karta hai. <strong>Agent plan karta hai aur multi-step tasks execute karta hai</strong> — yehi farq hai.</p>
+<h3>09.1 Agent kya hai</h3>
+<p>Agent ek aisa system hai jo environment ko perceive karta hai, reason karta hai, aur goals achieve karne ke liye <strong>autonomously act</strong> karta hai. Chatbot se farq: chatbot sirf jawab deta hai, agent plan karke multi-step kaam poora karta hai.</p>
+<h3>09.2 Agent architecture</h3>
+<figure class="fig"><div class="fig-tag">Figure 8-1</div><div style="text-align:center"><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px"><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--text-var)">Abilities</span><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--text-var)">Goals / preferences</span><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--text-var)">Prior knowledge</span><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--text-var)">Past experiences (dashed)</span><span style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--text-var)">Stimuli</span></div><div style="font-size:20px;color:var(--muted)">↓ inputs</div><div style="display:inline-block;background:#1d2410;border:1px solid var(--lime-strong);border-radius:10px;padding:14px 26px;font-family:var(--font-mono);font-size:14px;color:var(--lime);font-weight:700;margin:8px 0">AGENT</div><div style="font-size:20px;color:var(--muted)">↓ actions</div><div style="display:inline-block;background:var(--surface);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 22px;font-family:var(--font-mono);font-size:13px;color:var(--text-var);margin-top:8px">ENVIRONMENT (cloud)</div></div><figcaption class="fig-cap">Agent architecture — Poole &amp; Mackworth model</figcaption><p class="fig-note">Central Agent box inputs leta hai — Abilities, Goals/preferences, Prior knowledge, Past experiences (dashed dikhaya gaya), Stimuli — aur Environment ko Actions bhejta hai.</p></figure>
+<h3>09.3 Agent types</h3>
+<ul>
+<li><strong>Reactive agents:</strong> stimuli par respond karte hain.</li>
+<li><strong>Deliberative agents:</strong> act karne se pehle plan karte hain.</li>
+<li><strong>Hybrid agents:</strong> dono combine karte hain.</li>
+<li><strong>Learning agents:</strong> experience se improve hote hain.</li>
+</ul>
+<h3>09.4 Capabilities aur limitations</h3>
+<p><strong>Capabilities:</strong> perception, reasoning, planning, tool use, memory, communication.</p>
+<p><strong>Limitations:</strong> hallucination, limited context, tool errors, high cost, safety risks.</p>
+<h3>09.5 Agentic products — examples</h3>
+<ul>
+<li>Customer-support agents jo tickets resolve karte hain.</li>
+<li>Coding agents jo code likhte aur debug karte hain.</li>
+<li>Research agents jo information gather karke summarize karte hain.</li>
+</ul>
+<p>Ek agent product ka example jo book cite karta hai: ek aisa agent jo web browse karke users ke liye tasks complete kar sakta hai.</p>
+<h3>09.6 Chaar design patterns</h3>
+<figure class="fig"><div class="fig-tag">Figure 8-2</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:12px"><strong style="color:var(--lime)">1 · Reflection</strong><br/><span style="font-size:13.5px;color:var(--text-var)">Agent apna output review karke improve karta hai.</span></div><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:12px"><strong style="color:var(--lime)">2 · Tool use</strong><br/><span style="font-size:13.5px;color:var(--text-var)">Agent external tools aur APIs call karta hai.</span></div><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:12px"><strong style="color:var(--lime)">3 · Planning</strong><br/><span style="font-size:13.5px;color:var(--text-var)">Agent goal ko steps me todkar execute karta hai.</span></div><div style="background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;padding:12px"><strong style="color:var(--lime)">4 · Multi-agent collaboration</strong><br/><span style="font-size:13.5px;color:var(--text-var)">Kai agents ek saath kaam karte hain, har ek ka apna role.</span></div></div><figcaption class="fig-cap">AI agents ke chaar design patterns</figcaption></figure>
+<h3>09.7 Single-agent vs multi-agent</h3>
+<div class="tbl-wrap"><table><tr><th></th><th>Single-agent</th><th>Multi-agent</th></tr><tr><td>Pros</td><td>Simpler, debug karna aasan, lower cost</td><td>Specialized roles, parallel kaam, zyada robust</td></tr><tr><td>Cons</td><td>Limited capability, single point of failure</td><td>Complex coordination, higher cost, debug karna mushkil</td></tr></table></div>
+<p class="fig-note">Table 8-1 — Single-agent vs multi-agent. Choice capability aur complexity ke trade-off par depend karta hai.</p>
+<h3>09.8 Sahi agent kaise banao</h3>
+<ol>
+<li>Goal define karo.</li>
+<li>Sahi model chuno.</li>
+<li>Sahi tools do.</li>
+<li>Guardrails set karo.</li>
+<li>Real users ke saath test karo.</li>
+<li>Iterate karo.</li>
+</ol>
+<h3>09.9 Success kaise naapein</h3>
+<p>Task completion rate, accuracy, time saved, user satisfaction, cost per task, error rate. Harmful actions ke liye bhi monitor karo, aur jahan zaroorat ho wahan human oversight rakho.</p>
+<h3>09.10 AI Agent Questionnaire — closing checklist</h3>
+<p>Chapter 8 ke ant me ek questionnaire hai — questions cover karte hain: agent kis problem ko solve karta hai, target users kaun hain, goals kya hain, kaunse tools aur data chahiye, success metrics kya hain, risks kya hain, ethics, aur launch criteria.</p>
+<h3>09.11 Conclusion</h3>
+<p>Agents chatbots se aage ka kadam hain. PMs ko <strong>clear problem se shuru</strong> karna chahiye, sahi pattern chunna chahiye, aur success carefully measure karni chahiye.</p>
+<div class="source-box"><span class="source-tag">Source</span><div>Is section ki jaankari O'Reilly book se hai: <a href="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/</a></div></div><div class="pn-nav"><a class="pn-btn" href="#/ch7"><span class="pn-label">← Previous</span><span class="pn-title">Ch 7 — AI Tools for Product Managers</span></a><a class="pn-btn" href="#/appendix"><span class="pn-label">Next →</span><span class="pn-title">Appendix — Templates aur Worksheets</span></a></div></section><section class="section" id="sec-appendix" data-doc="1" data-url="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">
+<div class="sec-meta"><span class="num-chip">10</span><span class="sec-group">Appendix aur Index · Appendix</span></div>
+<h1>Appendix — Templates aur Worksheets</h1>
+<p class="lead">Appendix me <strong>use karne layak templates</strong> hain — copy karo, bharo, aur apne product par lagao.</p>
+<h3>10.1 Product Review Template</h3>
+<p>Sections: problem statement, target users, solution overview, data aur model details, metrics, risks, aur launch plan.</p>
+<h3>10.2 AI PRD Template — nau sections</h3>
+<ol>
+<li>Problem statement</li>
+<li>Goals aur objectives</li>
+<li>User stories</li>
+<li>Functional requirements</li>
+<li>Data requirements</li>
+<li>Model requirements</li>
+<li>UX requirements</li>
+<li>Success metrics</li>
+<li>Risks aur mitigations</li>
+</ol>
+<h3>10.3 Table A-1 — RICE example</h3>
+<p>Ek personalized recommendation feature (ek video channel ke liye): Reach 100%, Impact 7, Confidence 5, Effort 8. Book me score cell <strong>blank</strong> chhoda gaya hai. Book ka formula lagane par: (100 × 7 × 5) ÷ 8 = <strong>437.5</strong>.</p>
+<div class="tbl-wrap"><table><tr><th></th><th>Value</th></tr><tr><td>Reach</td><td>100%</td></tr><tr><td>Impact</td><td>7</td></tr><tr><td>Confidence</td><td>5</td></tr><tr><td>Effort</td><td>8</td></tr><tr><td>RICE score (book me blank)</td><td>437.5 (formula se)</td></tr></table></div>
+<div class="note"><strong>Discrepancy — jaise printed hai:</strong> Table A-1 me score cell blank hai, jabki inputs (100, 7, 5, 8) formula se 437.5 dete hain. Dono baatein jaise hain waise report ki gayi hain.</div>
+<h3>10.4 Table A-2 — Product snapshot</h3>
+<p>Ek blank template table — reader khud bhare: product name, stage, owner, status, key metrics.</p>
+<div class="tbl-wrap"><table><tr><th>Field</th><th>Tumhara input</th></tr><tr><td>Product name</td><td>—</td></tr><tr><td>Stage</td><td>—</td></tr><tr><td>Owner</td><td>—</td></tr><tr><td>Status</td><td>—</td></tr><tr><td>Key metrics</td><td>—</td></tr></table></div>
+<h3>10.5 Table A-3 — AI capabilities checklist (10 rows)</h3>
+<div class="tbl-wrap"><table><tr><th>Capability</th><th>Use-case prompt</th></tr><tr><td>Learning</td><td>Product data se kaise seekhega?</td></tr><tr><td>Personalization</td><td>Experiences kaise tailor karega?</td></tr><tr><td>Generating</td><td>Kaunsa content create karega?</td></tr><tr><td>Prediction</td><td>Kya forecast karega?</td></tr><tr><td>Automating</td><td>Kaunse tasks automate karega?</td></tr><tr><td>Distillation</td><td>Knowledge chhote model me kaise compress hoga?</td></tr><tr><td>Real-time adaptation</td><td>Turant adjust kaise karega?</td></tr><tr><td>Creative collaboration</td><td>Users ke saath co-create kaise karega?</td></tr><tr><td>Immersive experiences</td><td>AR/VR kahan use hoga?</td></tr><tr><td>Error detection</td><td>Galti kaise pehchan kar theek karega?</td></tr></table></div>
+<h3>10.6 Worksheet 1 — Building an AI Product from Scratch (aath sections)</h3>
+<ol>
+<li>Problem</li>
+<li>Users</li>
+<li>AI opportunity</li>
+<li>Data</li>
+<li>Model</li>
+<li>UX</li>
+<li>Metrics</li>
+<li>Risks</li>
+</ol>
+<h3>10.7 Worksheet 2 — Metrics and Evaluation Worksheet (chhe sections)</h3>
+<ol>
+<li>Product goals</li>
+<li>Product health metrics</li>
+<li>System health metrics</li>
+<li>AI proxy metrics</li>
+<li>OKRs</li>
+<li>Evaluation plan</li>
+</ol>
+<div class="note"><strong>Cross-reference note (jaise book me hai):</strong> Appendix kehta hai ki product reviews Chapter 3 me discuss hain, lekin product reviews ka main treatment Chapter 5 me hai. Ye discrepancy Trust Check me dono taraf report ki gayi hai.</div>
+<div class="source-box"><span class="source-tag">Source</span><div>Is section ki jaankari O'Reilly book se hai: <a href="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/</a></div></div><div class="pn-nav"><a class="pn-btn" href="#/ch8"><span class="pn-label">← Previous</span><span class="pn-title">Ch 8 — Building AI Agents</span></a><a class="pn-btn" href="#/index"><span class="pn-label">Next →</span><span class="pn-title">Index — Lookup Reference</span></a></div></section><section class="section" id="sec-index" data-doc="1" data-url="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">
+<div class="sec-meta"><span class="num-chip">11</span><span class="sec-group">Appendix aur Index · Index</span></div>
+<h1>Index — Lookup Reference</h1>
+<p class="lead">Book ka index alphabetical hai — A–Z plus ek "0-to-1" entry. Reader ke index view me <strong>page numbers nahi hain</strong> — entries seedha relevant sections se link karti hain. Isliye ye section lookup reference hai, entry-by-entry full transcription nahi.</p>
+<h3>11.1 Index me kya-kya hai (sampled entries)</h3>
+<p>AI agents aur agent patterns; AI PM career levels; bias aur fairness; build vs buy; ChatGPT; confusion matrix; data governance aur data strategy; fine-tuning; generative AI; GPT models; hallucination; human-AI interaction; Innovator's Dilemma; LLMs; metrics (accuracy, precision, recall, F1, MSE, AUC-ROC); OKRs; personalization; product–market fit; prompt engineering; RAG; RICE; responsible AI; Spotify case study; synthetic data; transparency aur explainability.</p>
+<h3>11.2 Kaise use karo</h3>
+<p>Koi term dhoondhna ho to sidebar search use karo, ya us chapter par jao jahan wo term cover hua hai. Har chapter ke headings sidebar me numbered hain.</p>
+<div class="note"><strong>Imaandar note:</strong> reader me index entries ke page numbers nahi dikhte, isliye yahan koi page numbers invent nahi kiye gaye. Index ka scope summary hai — poora entry-by-entry transcription is SPA ka hissa nahi hai.</div>
+<div class="source-box"><span class="source-tag">Source</span><div>Is section ki jaankari O'Reilly book se hai: <a href="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/</a></div></div><div class="pn-nav"><a class="pn-btn" href="#/appendix"><span class="pn-label">← Previous</span><span class="pn-title">Appendix — Templates aur Worksheets</span></a><a class="pn-btn" href="#/about"><span class="pn-label">Next →</span><span class="pn-title">About the Author</span></a></div></section><section class="section" id="sec-about" data-doc="1" data-url="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">
+<div class="sec-meta"><span class="num-chip">12</span><span class="sec-group">Appendix aur Index · About the Author</span></div>
+<h1>About the Author</h1>
+<p class="lead">Book ke author ek <strong>GenAI product lead</strong> hain aur AI Product Academy ke founder hain. Unke paas computer science me PhD hai aur AI products banane ka <strong>13 saal se zyada ka experience</strong> hai — bade tech companies me kaam kar chuke hain.</p>
+<h3>12.1 Background (jaise About the Author page par dikha)</h3>
+<ul>
+<li>Silicon Valley based hain.</li>
+<li>AI Product Academy ke founder — page kehta hai ki academy ne <strong>10,000 se zyada certifications</strong> award kiye hain.</li>
+<li>AI PM Bootcamp ke founder aur AI Product Hub ke co-founder — AI builders ko educate, connect aur empower karne ka global platform.</li>
+<li>Substack aur LinkedIn par AI product management par likhte hain — lagbhag <strong>150,000 readers</strong> tak pahunch.</li>
+<li>2024 me ek industry list me "Best Product Industry Influencer" ke roop me named; "40 Under 40" list me featured; TED AI, TechCrunch, The Guardian aur aur jagah featured.</li>
+<li>Harvard Business School Fellow, author, aur TEDx speaker.</li>
+</ul>
+<div class="note"><strong>Discrepancy — jaise printed hai:</strong> Preface kehta hai ki lagbhag 8,000 professionals ne AI PM Bootcamp liya hai, jabki About the Author page kehta hai ki academy ne 10,000 se zyada certifications award kiye hain. Bootcamp attendees aur certifications alag metrics ho sakte hain — book dono numbers deta hai, reconcile nahi karta. Detail Trust Check me hai.</div>
+<div class="source-box"><span class="source-tag">Source</span><div>Is section ki jaankari O'Reilly book se hai: <a href="https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/">https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/</a></div></div><div class="pn-nav"><a class="pn-btn" href="#/index"><span class="pn-label">← Previous</span><span class="pn-title">Index — Lookup Reference</span></a><a class="pn-btn" href="#/labs"><span class="pn-label">Next →</span><span class="pn-title">Labs — Interactive Exercises</span></a></div></section><section class="section" id="sec-labs">
+<div class="sec-meta"><span class="num-chip lab-chip">LABS</span><span class="sec-group">Interactive Labs · 8 exercises</span></div>
+<h1>Labs — Haath se karke seekho</h1>
+<p class="lead">Is book me koi formal code listings nahi hain — isliye ye labs <strong>process aur scenario exercises</strong> hain: RICE score karo, ROI nikaalo, build-vs-buy decide karo, AIPDL plan banao, superpower match karo, metrics chuno, prompt banao, aur agent pattern chuno.</p>
+
+<div class="lab" data-lab="1" id="lab-1">
+<div class="lab-head"><span class="lab-badge">LAB 1</span><span>RICE Scorer — Chapter 2 (Table 2-2)</span></div>
+<p>Reach, Impact, Confidence aur Effort daalo — RICE score live milega. Book ke teeno features preset se bhi try karo.</p>
+<div class="lab-controls">
+<label>Reach<input id="lab1-r" class="lab-input" type="number" min="0" value="8000"></label>
+<label>Impact (1–3)<input id="lab1-i" class="lab-input" type="number" min="1" max="3" value="3"></label>
+<label>Confidence (%)<input id="lab1-c" class="lab-input" type="number" min="0" max="100" value="90"></label>
+<label>Effort<input id="lab1-e" class="lab-input" type="number" min="1" value="4"></label>
+</div>
+<div class="lab-presets">
+<button class="chip-btn" type="button" onclick="lab1Preset(8000,3,90,4)">Book: Feature A (5,400)</button>
+<button class="chip-btn" type="button" onclick="lab1Preset(6000,2,80,2)">Book: Feature B (4,800)</button>
+<button class="chip-btn" type="button" onclick="lab1Preset(5000,2,70,3)">Book: Feature C (2,333)</button>
+</div>
+<button class="run-check" type="button" onclick="lab1Run()">RICE score nikaalo</button>
+<div class="lab-out" id="lab1-out"><div class="lab-out-title">Result</div><div id="lab1-res">Abhi tak calculate nahi kiya.</div></div>
+<p class="lab-note">Formula: (Reach × Impact × Confidence) ÷ Effort. Book ka header "R × I × C / E × A" likha hai — worked numbers isi formula se match karte hain.</p>
+</div>
+
+<div class="lab" data-lab="2" id="lab-2">
+<div class="lab-head"><span class="lab-badge">LAB 2</span><span>ROI Calculator — Chapter 2</span></div>
+<p>Investment aur return daalo — ROI % live milega. Book ka example preset se try karo.</p>
+<div class="lab-controls">
+<label>Cost of investment ($)<input id="lab2-cost" class="lab-input" type="number" min="0" value="100000"></label>
+<label>Gain from investment ($)<input id="lab2-gain" class="lab-input" type="number" min="0" value="150000"></label>
+</div>
+<div class="lab-presets">
+<button class="chip-btn" type="button" onclick="lab2Preset(100000,150000)">Book example: $100,000 → $150,000</button>
+</div>
+<button class="run-check" type="button" onclick="lab2Run()">ROI nikaalo</button>
+<div class="lab-out" id="lab2-out"><div class="lab-out-title">Result</div><div id="lab2-res">Abhi tak calculate nahi kiya.</div></div>
+<p class="lab-note">ROI = (gain − cost) ÷ cost. Book ka example: ($150,000 − $100,000) ÷ $100,000 = 50%.</p>
+</div>
+
+<div class="lab" data-lab="3" id="lab-3">
+<div class="lab-head"><span class="lab-badge">LAB 3</span><span>Build vs Buy vs Partner — Chapter 5 (Table 5-1)</span></div>
+<p>Jo cheezein tumhare liye sabse zyada matter karti hain, unhe tick karo — recommendation milega.</p>
+<div class="lab-controls" style="flex-direction:column;align-items:flex-start">
+<label class="lab-check"><input type="checkbox" class="lab3-cb" value="control"> Full control chahiye — solution bilkul hamare hisaab se ho</label>
+<label class="lab-check"><input type="checkbox" class="lab3-cb" value="speed"> Jaldi chahiye — time-to-market sabse important hai</label>
+<label class="lab-check"><input type="checkbox" class="lab3-cb" value="talent"> Hamare paas AI talent ki kami hai</label>
+<label class="lab-check"><input type="checkbox" class="lab3-cb" value="edge"> Ye capability hamara competitive advantage hai</label>
+<label class="lab-check"><input type="checkbox" class="lab3-cb" value="budget"> Upfront cost kam rakhni hai</label>
+<label class="lab-check"><input type="checkbox" class="lab3-cb" value="risk"> Risk aur expertise share karna hai</label>
+</div>
+<button class="run-check" type="button" onclick="lab3Run()">Recommendation dikhao</button>
+<div class="lab-out" id="lab3-out"><div class="lab-out-title">Result</div><div id="lab3-res">Abhi tak kuch chuna nahi.</div></div>
+<p class="lab-note">Build: full control, custom fit, competitive advantage — lekin high cost, long time, talent chahiye. Buy: fast, lower upfront cost, proven — lekin kam control, vendor lock-in. Partner: beech ka option.</p>
+</div>
+
+<div class="lab" data-lab="4" id="lab-4">
+<div class="lab-head"><span class="lab-badge">LAB 4</span><span>AIPDL Stage Planner — Chapter 2</span></div>
+<p>Stage chuno — us stage me kya karna hai, checklist ke saath milega.</p>
+<div class="lab-controls">
+<label>AIPDL stage<select id="lab4-stage" class="lab-select"><option value="discover">Discover</option><option value="define">Define</option><option value="design">Design</option><option value="develop">Develop</option><option value="deploy">Deploy</option></select></label>
+</div>
+<button class="run-check" type="button" onclick="lab4Run()">Checklist dikhao</button>
+<div class="lab-out" id="lab4-out"><div class="lab-out-title">Result</div><div id="lab4-res">Abhi tak kuch chuna nahi.</div></div>
+<p class="lab-note">AIPDL iterative hai — stages seedhi line me nahi chalte, feedback loops har stage ko wapas le jaate hain.</p>
+</div>
+
+<div class="lab" data-lab="5" id="lab-5">
+<div class="lab-head"><span class="lab-badge">LAB 5</span><span>Superpower Matcher — Chapter 1 &amp; 2 (Table 2-1)</span></div>
+<p>Business problem chuno — kaunsi AI superpower fit baithti hai, wo milega.</p>
+<div class="lab-controls">
+<label>Problem<select id="lab5-pb" class="lab-select"><option value="0">Users ko har baar naya content chahiye — text, images, video</option><option value="1">Har user ko alag experience dena hai</option><option value="2">Bada model chhota karna hai taaki phone par chale</option><option value="3">Repetitive manual kaam khatm karna hai</option><option value="4">User ke sawaal ka jawab natural conversation me dena hai</option><option value="5">Text, image aur audio — teeno ek saath samajhne hain</option></select></label>
+</div>
+<button class="run-check" type="button" onclick="lab5Run()">Superpower batao</button>
+<div class="lab-out" id="lab5-out"><div class="lab-out-title">Result</div><div id="lab5-res">Abhi tak kuch chuna nahi.</div></div>
+<p class="lab-note">13 superpowers: Learning, Personalization, Generating, Distillation, Prediction, Real-time adaptation, Automating, Creative collaboration, Immersive experiences, Error detection aur correction, Reasoning, Multimodality, Human-like interaction.</p>
+</div>
+
+<div class="lab" data-lab="6" id="lab-6">
+<div class="lab-head"><span class="lab-badge">LAB 6</span><span>Metrics Picker + OKR Builder — Chapter 6</span></div>
+<p>Goal chuno — kaunse metrics track karne hain, aur ek OKR key result likho. Recall ka worked example bhi check karo.</p>
+<div class="lab-controls">
+<label>Goal<select id="lab6-goal" class="lab-select"><option value="engage">User engagement badhana hai</option><option value="model">Model ki quality measure karni hai</option><option value="infra">System reliable aur sasta rakhna hai</option></select></label>
+<label>True positives<input id="lab6-tp" class="lab-input" type="number" min="0" value="80"></label>
+<label>False negatives<input id="lab6-fn" class="lab-input" type="number" min="0" value="20"></label>
+</div>
+<button class="run-check" type="button" onclick="lab6Run()">Metrics aur recall dikhao</button>
+<div class="lab-out" id="lab6-out"><div class="lab-out-title">Result</div><div id="lab6-res">Abhi tak calculate nahi kiya.</div></div>
+<p class="lab-note">Recall = true positives ÷ (true positives + false negatives). Book ka FitAI example: 80 correct out of 100 actual = 80% recall.</p>
+</div>
+
+<div class="lab" data-lab="7" id="lab-7">
+<div class="lab-head"><span class="lab-badge">LAB 7</span><span>Prompt Builder — Chapter 7</span></div>
+<p>Prompt pattern chuno aur apna topic daalo — taiyaar prompt skeleton milega.</p>
+<div class="lab-controls">
+<label>Pattern<select id="lab7-pat" class="lab-select"><option value="role">Role prompt</option><option value="structured">Structured prompt</option><option value="iterative">Iterative prompt</option></select></label>
+<label>Topic / product<input id="lab7-topic" class="lab-input" type="text" value="fitness app"></label>
+</div>
+<button class="run-check" type="button" onclick="lab7Run()">Prompt banao</button>
+<div class="lab-out" id="lab7-out"><div class="lab-out-title">Result</div><div id="lab7-res">Abhi tak kuch banaya nahi.</div></div>
+<p class="lab-note">Chapter ki advice: specific raho, context do, format set karo, aur iterate karo. Ye skeletons book ke teen patterns par based hain — verbatim quotes nahi hain.</p>
+</div>
+
+<div class="lab" data-lab="8" id="lab-8">
+<div class="lab-head"><span class="lab-badge">LAB 8</span><span>Agent Pattern Chooser — Chapter 8 (Figure 8-2)</span></div>
+<p>Problem chuno — kaunsa design pattern fit hai, aur success kaise naapoge, wo milega.</p>
+<div class="lab-controls">
+<label>Problem<select id="lab8-pb" class="lab-select"><option value="0">Agent ka pehla draft galat hai — use khud sudhaarna hai</option><option value="1">Agent ko bahar ki duniya se data lena hai — APIs, databases</option><option value="2">Goal bada hai — steps me todkar execute karna hai</option><option value="3">Kaam itna bada hai ki ek agent kaafi nahi — kai specialists chahiye</option></select></label>
+</div>
+<button class="run-check" type="button" onclick="lab8Run()">Pattern batao</button>
+<div class="lab-out" id="lab8-out"><div class="lab-out-title">Result</div><div id="lab8-res">Abhi tak kuch chuna nahi.</div></div>
+<p class="lab-note">Chaar patterns: Reflection, Tool use, Planning, Multi-agent collaboration. Success metrics: task completion rate, accuracy, time saved, user satisfaction, cost per task, error rate — plus harmful actions ki monitoring.</p>
+</div>
+<div class="pn-nav"><a class="pn-btn" href="#/about"><span class="pn-label">← Previous</span><span class="pn-title">About the Author</span></a><a class="pn-btn" href="#/faqs"><span class="pn-label">Next →</span><span class="pn-title">FAQs — 36 sawaal</span></a></div></section><section class="section" id="sec-faqs"><div class="sec-meta"><span class="num-chip">F</span><span class="sec-group">End Matter · FAQs</span></div><h1>FAQs — 36 sawaal</h1><p class="lead">Book ke sabse zyada poochhe jaane wale sawaal — AI PM ka role, AIPDL, RICE aur ROI, strategy, metrics, tools aur AI agents tak. Har jawaab book ke content se hai.</p><div class="faq-list"><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q01</span>AI product management traditional product management se alag kyun hai?</span></summary><div class="faq-a">Kyunki AI probabilistic hai, data par depend karta hai, aur launch ke baad bhi seekhta rehta hai. Traditional PM me feature ek baar ban gaya to waisa hi rehta hai; AI PM me model badalta rehta hai — isliye testing, launch aur metrics bhi alag hote hain. Book kehta hai: AI PM ek alag discipline hai, traditional PM ka extension nahi.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q02</span>AI products ko alag banane wali 6 baatein kaunsi hain?</span></summary><div class="faq-a">1) Probabilistic outcomes — wahi input, har baar wahi output ki guarantee nahi. 2) Data dependence — data core asset hai. 3) Continuous learning — launch ke baad bhi model improve hota hai. 4) Ethical aur legal risks — bias, privacy, transparency. 5) Non-deterministic behavior — kam predictable. 6) Human-AI interaction design — trust aur communication design ka hissa hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q03</span>Book ki core thesis kya hai?</span></summary><div class="faq-a">AI khud product nahi hai — user experience hi product hai. Technology chahe kitni bhi advanced ho, agar user experience achha nahi, to product fail hai. Ye thesis poori book me repeat hoti hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q04</span>AI products ki 13 superpowers kaunsi hain?</span></summary><div class="faq-a">Learning, Personalization, Generating, Distillation, Prediction, Real-time adaptation, Automating, Creative collaboration, Immersive experiences, Error detection aur correction, Reasoning, Multimodality, Human-like interaction. Ye list Chapter 1 me hai aur Table 2-1 me har ek ki description hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q05</span>Teen tarah ke AI PMs kaun se hain?</span></summary><div class="faq-a">1) Product-focused AI PM — strategy aur roadmap own karte hain, engineers aur data scientists ke saath kaam karte hain. 2) Platform AI PM — shared AI infrastructure, tools aur services banate hain, deep technical skill chahiye. 3) Research AI PM — research ko products me badalte hain, advanced technical understanding chahiye.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q06</span>AIPDL kya hai aur uske paanch stages kaun se hain?</span></summary><div class="faq-a">AIPDL matlab AI Product Development Lifecycle. Paanch stages: Discover, Define, Design, Develop, Deploy. Ye strictly linear nahi hai — feedback loops har stage ko wapas le jaate hain. Discovery aur definition sabse zyada matter karte hain.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q07</span>Discover stage me kya karte hain?</span></summary><div class="faq-a">User pain points aur market gaps study karke opportunities dhoondhte hain — qualitative research, quantitative analysis aur social listening se. Phir AI use cases spot karte hain: AI ki strengths ko problems se match karna. Key question hamesha: AI kis human problem ko solve kar raha hai?</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q08</span>Product-market fit kaise pehchante hain?</span></summary><div class="faq-a">Book paanch-step ladder deta hai: idea validation, minimum viable product, product-market fit, growth, scale. Fit subjective hai — signals hain growth aur user feedback. AI products ko ethical aur regulatory checks bhi pass karne hote hain.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q09</span>RICE score kaise nikaalte hain?</span></summary><div class="faq-a">RICE = (Reach × Impact × Confidence) ÷ Effort. Book ka example: Feature A = 8,000 × 3 × 90% ÷ 4 = 5,400; Feature B = 6,000 × 2 × 80% ÷ 2 = 4,800; Feature C = 5,000 × 2 × 70% ÷ 3 = 2,333. Priority order: A, phir B, phir C. Lab 1 me khud try karo.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q10</span>RICE table ka header kyun confusing hai?</span></summary><div class="faq-a">Table 2-2 ka header book me 'R × I × C / E × A' likha hai, jabki worked numbers (Reach × Impact × Confidence) ÷ Effort use karte hain. Ye ek printed discrepancy hai — dono forms jaise hain waise Trust Check me report kiye gaye hain, reconcile nahi kiye.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q11</span>ROI kaise calculate karte hain?</span></summary><div class="faq-a">ROI = (gain from investment − cost of investment) ÷ cost of investment. Book ka example: $100,000 ka investment jo $150,000 return de, uska ROI 50% hai. Lab 2 me apne numbers daal kar try karo.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q12</span>Spotify case study AIPDL kaise dikhata hai?</span></summary><div class="faq-a">Discover: users ko naya music dhoondhne me mushkil. Define: personalized recommendation engine banao. Design: recommendation interface ka prototype. Develop: listening history par models train karo. Deploy: release karo, engagement monitor karo, naye data par retrain karo.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q13</span>AI PM ko kaunse teen skill sets chahiye?</span></summary><div class="faq-a">Product Management, Technical Knowledge, aur Leadership. Figure 3-1 yehi teen dikhata hai. Knowledge pyramid me neeche se upar: Engineering Foundations, Data Management, AI Models, Product Management, Leadership.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q14</span>Seekhne ke chaar tareeke kaun se hain?</span></summary><div class="faq-a">Supervised learning (labeled examples se), Unsupervised learning (unlabeled data me patterns), Semi-supervised learning (labeled + unlabeled mix), Reinforcement learning (trial aur error, rewards ke saath).</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q15</span>On-device vs cloud deployment — kaunsa kab?</span></summary><div class="faq-a">On-device: low latency, privacy, offline kaam karta hai — lekin limited compute, model size limits, updates mushkil. Cloud: powerful compute, easy updates, scalable — lekin latency, privacy concerns, connectivity chahiye. Choice in trade-offs par depend karta hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q16</span>AI PM ka din kaisa hota hai?</span></summary><div class="faq-a">Daily: metrics aur dashboards review, model performance check, user feedback, engineers/data scientists se milna, backlog prioritize, naye features test. Weekly: sprint planning, stakeholder updates, user research, experiments review, roadmap update. Monthly: strategy review, long-term trends, agle quarter ki planning, team performance review.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q17</span>AI PM career ladder kya hai?</span></summary><div class="faq-a">Level 4 Associate PM (tasks execute, craft seekho), Level 5 PM (ek feature own karo), Level 6 Senior PM (product area own karo, mentor karo), Level 7 Group PM (kai PMs lead karo), Level 8 Director (product organization lead karo), Level 9+ VP/CPO (company product vision set karo). Focus execution se strategy ki taraf shift hota hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q18</span>Saat AI product leader profiles kaun se hain?</span></summary><div class="faq-a">The Visionary (bold AI vision), The Strategist (AI strategy aur roadmap), The Executor (time par delivery), The Innovator (naye ideas experiment), The Collaborator (cross-functional partnerships), The Ethicist (responsible AI), The Evangelist (AI adoption promote).</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q19</span>AI strategy ka framework kya hai?</span></summary><div class="faq-a">Chhe steps: vision define karo, current capabilities assess karo, gaps identify karo, initiatives prioritize karo, roadmap banao, progress measure karo. Aur hamesha yaad rakho: AI strategy ko business goals serve karne chahiye, ulta nahi.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q20</span>Innovator's Dilemma se PM ko kya seekhna chahiye?</span></summary><div class="faq-a">Successful companies disruptive AI shifts miss kar sakti hain kyunki wo existing customers ko over-serve karne me busy rehti hain. Aaj ka success kal ki blind spot ban sakta hai — isliye strategy me ye warning built-in rakhni chahiye.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q21</span>Build vs buy vs partner — kaise decide karein?</span></summary><div class="faq-a">Build: full control, custom fit, competitive advantage — lekin high cost, long time, talent chahiye. Buy: fast, lower upfront cost, proven — lekin kam control, vendor lock-in. Partner: beech ka option — risk aur expertise share karo. Lab 3 me apni priorities se recommendation lo.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q22</span>Data strategy ke chhe hisse kaun se hain?</span></summary><div class="faq-a">Collection, Labeling, Storage, Processing, Governance, Privacy. Collection me diversity aur quality; labeling me human annotation ya automated labeling; synthetic data cheap aur privacy-safe hai lekin reality reflect na kare aur bias la sakta hai — validation chahiye.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q23</span>Fine-tuning, RAG aur grounding me farq kya hai?</span></summary><div class="faq-a">Fine-tuning pre-trained model ko labeled data se specific task ke liye adapt karta hai. RAG query time par relevant documents retrieve karke responses ko real data me ground karta hai. Grounding model outputs ko verified sources me anchor karta hai taaki hallucination kam ho.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q24</span>Product health aur system health metrics me farq kya hai?</span></summary><div class="faq-a">Product health user-facing hai: engagement (DAU/MAU, session length, retention), satisfaction (NPS, CSAT, ratings), business impact (revenue, conversion, cost savings). System health technical hai: model performance (accuracy, latency, throughput), data quality (completeness, freshness, bias), infrastructure (uptime, error rate, cost per inference).</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q25</span>Precision, recall aur F1 ka matlab kya hai?</span></summary><div class="faq-a">Precision = true positives ÷ (true positives + false positives). Recall = true positives ÷ (true positives + false negatives). F1 = precision aur recall ka harmonic mean. Accuracy = correct predictions ÷ total predictions. AUC-ROC model ki classes distinguish karne ki ability measure karta hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q26</span>FitAI example me recall 80% kaise aaya?</span></summary><div class="faq-a">FitAI ek fitness AI app hai — model workout plan predict karta hai. 100 actual cases me se 80 correct predictions = 80% recall. Lab 6 me apne true positives aur false negatives daal kar recall nikaalo.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q27</span>Book ka MSE example kyun galat lagta hai?</span></summary><div class="faq-a">Chapter 6 kehta hai Week 1 ka MSE 50 hai, jahan prediction 100 aur actual 50 tha. 50 absolute error hai, mean squared error nahi — single point ke liye squared error 2,500 hota. Ye ek printed discrepancy hai, Trust Check me dono taraf report ki gayi hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q28</span>OKR kaise likhte hain? Book ka example kya hai?</span></summary><div class="faq-a">Objectives ambitious aur qualitative; key results measurable aur time-bound; quarterly review; team OKRs company goals se align karo. Streaming service example: objective — personalized recommendations improve karo; key results — engagement 25% up, song skips 20% down, listening time 5% se zyada kam na ho, 99% uptime, loading time 1 second se kam, precision 15% up.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q29</span>Har AIPDL stage ke liye kaunse tools hain?</span></summary><div class="faq-a">Discover: ChatGPT, Claude, Perplexity, Google Trends, Hotjar, UserTesting. Define: ChatGPT, Claude, Notion AI, Miro AI, FigJam AI. Design: Figma AI, Uizard, Framer AI, Midjourney, DALL-E. Develop: GitHub Copilot, Cursor, Replit AI, v0, Bolt. Deploy: LaunchDarkly, Statsig, Amplitude, Mixpanel, Datadog. Book kehta hai tools tezi se badalte hain — khud evaluate karo.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q30</span>Prompt engineering ke teen patterns kaun se hain?</span></summary><div class="faq-a">Role prompt (assistant ko product manager ka role dekar PRD outline maangna), Structured prompt (user personas ki table — name, age, goals, pain points columns ke saath), Iterative prompt (feature description refine karwana, phir improvements maangna). Advice: specific raho, context do, format set karo, iterate karo.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q31</span>AI agent chatbot se alag kaise hai?</span></summary><div class="faq-a">Chatbot sirf respond karta hai. Agent environment ko perceive karta hai, reason karta hai, aur goals achieve karne ke liye autonomously act karta hai — plan karke multi-step tasks execute karta hai. Yehi farq hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q32</span>Agent ke chaar design patterns kaun se hain?</span></summary><div class="faq-a">Reflection (agent apna output review karke improve kare), Tool use (external tools aur APIs call kare), Planning (goal ko steps me todkar execute kare), Multi-agent collaboration (kai agents, har ek ka apna role). Lab 8 me apne problem ke liye pattern chuno.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q33</span>Single-agent vs multi-agent — kaunsa kab?</span></summary><div class="faq-a">Single-agent: simpler, debug karna aasan, lower cost — lekin limited capability, single point of failure. Multi-agent: specialized roles, parallel kaam, zyada robust — lekin complex coordination, higher cost, debug karna mushkil. Choice capability aur complexity ke trade-off par hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q34</span>Agent ki success kaise naapein?</span></summary><div class="faq-a">Task completion rate, accuracy, time saved, user satisfaction, cost per task, error rate. Harmful actions ke liye bhi monitor karo, aur jahan zaroorat ho wahan human oversight rakho. Chapter 8 ke ant ka questionnaire yehi sawaal poochta hai: problem, users, goals, tools, data, metrics, risks, ethics, launch criteria.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q35</span>Appendix me kaunse templates hain?</span></summary><div class="faq-a">Product Review Template (problem, users, solution, data/model, metrics, risks, launch plan), AI PRD Template (nau sections — problem se risks tak), Worksheet 1 (AI product from scratch — aath sections), Worksheet 2 (metrics aur evaluation — chhe sections). Table A-1 ka RICE example: Reach 100%, Impact 7, Confidence 5, Effort 8 — score blank hai, formula se 437.5 aata hai.</div></details><details class="faq" data-faq="1"><summary><span class="faq-q"><span class="faq-num">Q36</span>Book me koi ISBN ya code repository kyun nahi hai?</span></summary><div class="faq-a">Book page ya Preface/copyright material me koi ISBN display nahi hua — isliye is SPA me koi ISBN nahi likha. URL me jo number hai, use ISBN nahi mana gaya. Aur book me kahin koi companion code repository mention nahi hai — sirf Chapter 7 me prompt examples hain.</div></details></div><div class="pn-nav"><a class="pn-btn" href="#/labs"><span class="pn-label">← Previous</span><span class="pn-title">Labs — Interactive Exercises</span></a><a class="pn-btn" href="#/trust"><span class="pn-label">Next →</span><span class="pn-title">Trust Check</span></a></div></section><section class="section" id="sec-trust">
+<div class="sec-meta"><span class="num-chip">✓</span><span class="sec-group">End Matter · Trust Check</span></div>
+<h1>Trust Check — Sab kuch included hai?</h1>
+<p class="lead">Neeche wali ginti <strong>live page se</strong> gin kar dikhayi gayi hai — ye daave nahi, measurements hain. <strong>"Self-check chalao"</strong> button dabao — ye page ko scan karke PASS/FAIL batayega.</p>
+<div class="tc-cards">
+<div class="tc-card"><div class="tc-num" id="tc-sections">–</div><div class="tc-lbl">Book sections</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sidebar">–</div><div class="tc-lbl">Sidebar entries</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sources">–</div><div class="tc-lbl">Source boxes</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-urls">–</div><div class="tc-lbl">Distinct URLs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-faqs">–</div><div class="tc-lbl">FAQs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-labs">–</div><div class="tc-lbl">Labs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-figures">–</div><div class="tc-lbl">Figures</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-tables">–</div><div class="tc-lbl">Tables</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-hinglish">–</div><div class="tc-lbl">Hinglish markers</div></div>
+</div>
+<button class="run-check" type="button" id="run-check">Self-check chalao</button>
+<div class="check-result" id="check-result" hidden></div>
+
+<h3>Cross-check — book ki table of contents vs is SPA</h3>
+<div class="tbl-wrap"><table>
+<tr><th>Book me (reader TOC)</th><th>Is SPA me</th><th>Status</th></tr>
+<tr><td>Preface</td><td>Section 01 — Preface</td><td>✓ Included</td></tr>
+<tr><td>Ch 1 — The Role of AI Product Managers</td><td>Section 02</td><td>✓ Included</td></tr>
+<tr><td>Ch 2 — The AI Product Development Lifecycle</td><td>Section 03</td><td>✓ Included</td></tr>
+<tr><td>Ch 3 — Essential AI PM Knowledge</td><td>Section 04</td><td>✓ Included</td></tr>
+<tr><td>Ch 4 — The AI PM's Day-to-Day</td><td>Section 05</td><td>✓ Included</td></tr>
+<tr><td>Ch 5 — Strategic Thinking in AI</td><td>Section 06</td><td>✓ Included</td></tr>
+<tr><td>Ch 6 — Setting Goals and Measuring Success</td><td>Section 07</td><td>✓ Included</td></tr>
+<tr><td>Ch 7 — AI Tools for Product Managers</td><td>Section 08</td><td>✓ Included</td></tr>
+<tr><td>Ch 8 — Building AI Agents</td><td>Section 09</td><td>✓ Included</td></tr>
+<tr><td>Appendix — Templates aur Worksheets</td><td>Section 10</td><td>✓ Included</td></tr>
+<tr><td>Index (A–Z + "0-to-1")</td><td>Section 11 — Lookup Reference</td><td>✓ Included</td></tr>
+<tr><td>About the Author</td><td>Section 12</td><td>✓ Included</td></tr>
+<tr><td>Appendices (alawa Appendix ke)</td><td>—</td><td>Book me hain hi nahi</td></tr>
+</table></div>
+
+<h3>Discrepancies — dono taraf jaise hain waise (reconcile nahi kiye)</h3>
+<ol class="oos">
+<li><strong>Bootcamp / certification numbers:</strong> Preface kehta hai lagbhag 8,000 professionals ne AI PM Bootcamp liya hai; About the Author page kehta hai academy ne 10,000 se zyada certifications award kiye hain. Dono numbers jaise dikhe waise likhe hain.</li>
+<li><strong>Cross-references:</strong> Chapter 3 kehta hai road mapping Chapter 4 me hai, lekin roadmapping/strategy asal me Chapter 5 me hai. Chapter 4 ki conclusion kehti hai Chapter 5 metrics explore karega, lekin metrics Chapter 6 me hain. Appendix kehta hai product reviews Chapter 3 me discuss hain, lekin main treatment Chapter 5 me hai.</li>
+<li><strong>GDPR location:</strong> Chapter 3 compliance example ke roop me GDPR ko "in the United Kingdom" cite karta hai; GDPR ek EU regulation hai (UK ka apna UK GDPR hai). Dono baatein jaise hain waise report ki gayi hain.</li>
+<li><strong>RICE notation:</strong> Chapter 2 ke table ka header "R × I × C / E × A" likha hai, jabki worked numbers (Reach × Impact × Confidence) ÷ Effort use karte hain. Appendix Table A-1 me score cell blank hai, jabki inputs (100, 7, 5, 8) formula se 437.5 dete hain.</li>
+<li><strong>Sensitivity vs recall:</strong> Chapter 6 sensitivity aur recall ko ek hi tareeke se define karta hai (true positives identify karne ka proportion), bina dono me farq bataye.</li>
+<li><strong>MSE worked example:</strong> Chapter 6 kehta hai Week 1 ka MSE 50 hai, jahan prediction 100 aur actual 50 tha; 50 absolute error hai, mean squared error nahi (single point ke liye squared error 2,500 hota).</li>
+<li><strong>Reading time:</strong> book page "5 hours 58 minutes" kehta hai; reader sidebar 0% par "Approx. 5 hours left" kehta hai.</li>
+<li><strong>ISBN:</strong> book page ya Preface/copyright material me koi ISBN display nahi hua — isliye yahan koi ISBN nahi likha. URL me jo number hai, use ISBN nahi mana gaya.</li>
+</ol>
+
+<h3>Honest out-of-scope list — jo genuinely is SPA me nahi hai</h3>
+<ul class="oos">
+<li><strong>Figures ki andar ki data:</strong> figures reader me images hain. Jahan text layer me sirf caption aur surrounding prose thi, wahan figure ko caption + surrounding text se recreate kiya gaya hai — andar ki values invent nahi ki gayi. Khaas taur par Figure 1-2, 1-3, 1-4, 1-5, 2-1, 2-2, 2-3, 2-4, 3-1 se 3-5, 4-2, 5-1 se 5-4, 6-1, 6-3, 7-1, 8-1, 8-2 — in sab ke internal labels sirf caption/prose se liye gaye hain.</li>
+<li><strong>Code listings:</strong> book me koi formal code listings nahi hain aur koi companion repository bhi nahi hai. Sirf Chapter 7 ke prompt examples hain — yahan paraphrase/reconstructed roop me dikhaye gaye hain, verbatim claim nahi hai.</li>
+<li><strong>Index:</strong> headwords ka scope summary hai — entry-by-entry full transcription nahi, kyunki reader me index entries ke page numbers nahi hain.</li>
+<li><strong>Audiobook:</strong> book page par ek audiobook version list hai — wo alag format hai, is SPA ka hissa nahi.</li>
+<li><strong>O'Reilly platform extras:</strong> live online training, learning paths aur interactive coding environments platform ki cheezein hain — book ka content nahi, isliye is SPA me nahi hain.</li>
+</ul>
+<div class="pn-nav"><a class="pn-btn" href="#/faqs"><span class="pn-label">← Previous</span><span class="pn-title">FAQs — 36 sawaal</span></a></div></section></div></main>
+<script>
+var ORDER = ["home", "preface", "ch1", "ch2", "ch3", "ch4", "ch5", "ch6", "ch7", "ch8", "appendix", "index", "about", "labs", "faqs", "trust"];
+var TITLES = {"home": "Home", "preface": "Preface", "ch1": "Ch 1 — AI Product Manager ka Role", "ch2": "Ch 2 — AI Product Development Lifecycle", "ch3": "Ch 3 — Essential AI PM Knowledge", "ch4": "Ch 4 — AI PM ka Day-to-Day", "ch5": "Ch 5 — Strategic Thinking in AI", "ch6": "Ch 6 — Setting Goals and Measuring Success", "ch7": "Ch 7 — AI Tools for Product Managers", "ch8": "Ch 8 — Building AI Agents", "appendix": "Appendix — Templates aur Worksheets", "index": "Index — Lookup Reference", "about": "About the Author", "labs": "Labs — Interactive Exercises", "faqs": "FAQs — 36 sawaal", "trust": "Trust Check"};
+var BOOK_URL = "https://learning.oreilly.com/library/view/building-ai-powered-products/9781098152697/";
+function currentId(){
+  var h = (location.hash || "").replace(/^#\//, "");
+  if(ORDER.indexOf(h) === -1) h = "home";
+  return h;
+}
+function showSection(id, anchor){
+  document.querySelectorAll(".section").forEach(function(s){ s.classList.remove("active"); });
+  var el = document.getElementById("sec-" + id);
+  if(el) el.classList.add("active");
+  var navId = id;
+  if(id === "labs" && anchor){ navId = anchor; }
+  document.querySelectorAll(".sb-link").forEach(function(l){ l.classList.remove("active"); });
+  var link = document.querySelector('.sb-link[data-nav="' + navId + '"]');
+  if(!link && id === "labs"){ link = document.querySelector('.sb-link[data-nav="lab-1"]'); }
+  if(link) link.classList.add("active");
+  var tb = document.getElementById("tb-current");
+  if(tb) tb.textContent = TITLES[id] || id;
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("scrim").classList.remove("on");
+  window.scrollTo(0, 0);
+  if(anchor){
+    setTimeout(function(){ var t = document.getElementById(anchor); if(t) t.scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
+  }
+}
+function route(){
+  var id = currentId();
+  showSection(id, null);
+}
+window.addEventListener("hashchange", route);
+document.querySelectorAll("[data-anchor]").forEach(function(l){
+  l.addEventListener("click", function(e){
+    e.preventDefault();
+    var a = l.getAttribute("data-anchor");
+    if(location.hash === "#/labs"){ showSection("labs", a); }
+    else { location.hash = "#/labs"; setTimeout(function(){ showSection("labs", a); }, 80); }
+  });
+});
+var menuBtn = document.getElementById("menu-btn");
+if(menuBtn){ menuBtn.addEventListener("click", function(){
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("scrim").classList.toggle("on");
+}); }
+var scrim = document.getElementById("scrim");
+if(scrim){ scrim.addEventListener("click", function(){
+  document.getElementById("sidebar").classList.remove("open");
+  scrim.classList.remove("on");
+}); }
+var searchInput = document.getElementById("sb-search-input");
+if(searchInput){ searchInput.addEventListener("input", function(){
+  var q = searchInput.value.toLowerCase();
+  document.querySelectorAll(".sb-link").forEach(function(l){
+    var t = (l.getAttribute("data-search") || "") + " " + l.textContent.toLowerCase();
+    l.classList.toggle("hidden", q !== "" && t.indexOf(q) === -1);
+  });
+}); }
+window.addEventListener("scroll", function(){
+  var h = document.documentElement;
+  var max = h.scrollHeight - h.clientHeight;
+  var p = max > 0 ? (h.scrollTop / max) * 100 : 0;
+  var bar = document.getElementById("progress-bar");
+  if(bar) bar.style.width = p + "%";
+});
+/* ---------- Trust Check ---------- */
+function count(sel){ return document.querySelectorAll(sel).length; }
+function visibleText(){
+  var clone = document.body.cloneNode(true);
+  clone.querySelectorAll("script, style").forEach(function(n){ n.remove(); });
+  return clone.textContent;
+}
+function hinglishCount(){
+  var markers = ["hai","ka","ki","se","mein","aur","yeh","matlab","kyunki","lekin","jaise","phir","pehle","ab","agar","toh","nahi","karo","dekho","samjho","dhyaan","zaroori","kaise","kya","kab","bhi","par","tak","liye","saath","baad","jab","isliye","waisa","aisa","aisa","chahiye","hota","hoti","hote","raha","rahi","rahe","gaya","gayi","karte","karta","karti","milta","milti","hoga","hogi","sakte","sakta","sakti"];
+  var text = visibleText().toLowerCase();
+  var total = 0;
+  markers.forEach(function(m){
+    var re = new RegExp("\\b" + m + "\\b", "g");
+    var found = text.match(re);
+    if(found) total += found.length;
+  });
+  return total;
+}
+function refreshCounts(){
+  var docs = document.querySelectorAll('[data-doc="1"]');
+  var urls = {}; docs.forEach(function(d){ urls[d.getAttribute("data-url")] = true; });
+  var set = function(id, v){ var el = document.getElementById(id); if(el) el.textContent = v; };
+  set("tc-sections", docs.length);
+  set("tc-sidebar", count(".sb-link"));
+  set("tc-sources", count(".source-box"));
+  set("tc-urls", Object.keys(urls).length);
+  set("tc-faqs", count("[data-faq]"));
+  set("tc-labs", count("[data-lab]"));
+  set("tc-figures", count(".fig"));
+  set("tc-tables", count(".tbl-wrap table"));
+  set("tc-hinglish", hinglishCount());
+}
+refreshCounts();
+var runBtn = document.getElementById("run-check");
+if(runBtn){ runBtn.addEventListener("click", function(){
+  refreshCounts();
+  var checks = [], docs = document.querySelectorAll('[data-doc="1"]');
+  var urls = {}, noSrc = 0;
+  docs.forEach(function(d){
+    var u = d.getAttribute("data-url");
+    urls[u] = true;
+    var sb = d.querySelector(".source-box a");
+    if(!sb || sb.getAttribute("href") !== u) noSrc++;
+  });
+  var distinct = Object.keys(urls).length;
+  checks.push([docs.length === 12, "Book sections = 12 (Preface + Ch 1–8 + Appendix + Index + About; mile: " + docs.length + ")"]);
+  checks.push([count(".source-box") === 12, "Source boxes = 12 (har book section ke ant me ek; mile: " + count(".source-box") + ")"]);
+  checks.push([noSrc === 0, "Har section ki Source line usi ke book URL se judi hai (bina Source wale: " + noSrc + ")"]);
+  checks.push([distinct === 1, "Distinct Source URLs = 1 (mile: " + distinct + ")"]);
+  checks.push([count("[data-faq]") === 36, "FAQs = 36 (mile: " + count("[data-faq]") + ")"]);
+  var badFaq = 0;
+  document.querySelectorAll("[data-faq]").forEach(function(f){
+    var q = (f.querySelector(".faq-q") || {}).textContent || "";
+    var a = (f.querySelector(".faq-a") || {}).textContent || "";
+    if(/^\s*(q|a)\s*$/i.test(q) || /^\s*(placeholder|lorem|todo)\b/i.test(q) || /^\s*(placeholder|lorem|todo)\b/i.test(a)) badFaq++;
+  });
+  checks.push([badFaq === 0, "Koi placeholder FAQ nahi (mile: " + badFaq + ")"]);
+  checks.push([count("[data-lab]") === 8, "Labs = 8 (mile: " + count("[data-lab]") + ")"]);
+  checks.push([count(".fig") === 23, "Figures = 23 (mile: " + count(".fig") + ")"]);
+  checks.push([count(".tbl-wrap table") === 18, "Tables = 18 (17 content + 1 Trust cross-check; mile: " + count(".tbl-wrap table") + ")"]);
+  var names = ["Nika","Marily","Lakhani","Karim","Jessie","Christensen","Nilesh","Srivastava"];
+  var text = visibleText();
+  var foundNames = names.filter(function(n){ return text.indexOf(n) !== -1; });
+  checks.push([foundNames.length === 0, "Visible text me koi personal name nahi (mile: " + (foundNames.length ? foundNames.join(", ") : "koi nahi") + ")"]);
+  checks.push([document.querySelectorAll('[loading="lazy"]').length === 0, "Koi lazy-loading figure nahi (mile: " + document.querySelectorAll('[loading="lazy"]').length + ")"]);
+  checks.push([hinglishCount() >= 500, "Hinglish markers ≥ 500 (mile: " + hinglishCount() + ")"]);
+  var pass = checks.every(function(c){ return c[0]; });
+  var res = document.getElementById("check-result");
+  res.hidden = false; res.className = "check-result " + (pass ? "pass" : "fail");
+  res.innerHTML = "<strong>" + (pass ? "TRUST CHECK: PASS — sab kuch included hai" : "TRUST CHECK: FAIL — neeche wali jaanch dekho") + "</strong><ul>" +
+    checks.map(function(c){ return "<li>" + (c[0] ? "✓ " : "✗ ") + c[1] + "</li>"; }).join("") + "</ul>";
+  res.scrollIntoView({behavior:"smooth", block:"center"});
+}); }
+
+/* ---------- Labs (top-level window functions) ---------- */
+window.lab1Preset = function(r, i, c, e){
+  document.getElementById("lab1-r").value = r;
+  document.getElementById("lab1-i").value = i;
+  document.getElementById("lab1-c").value = c;
+  document.getElementById("lab1-e").value = e;
+  window.lab1Run();
+};
+window.lab1Run = function(){
+  var r = parseFloat(document.getElementById("lab1-r").value) || 0;
+  var im = parseFloat(document.getElementById("lab1-i").value) || 0;
+  var c = parseFloat(document.getElementById("lab1-c").value) || 0;
+  var e = parseFloat(document.getElementById("lab1-e").value) || 1;
+  var score = (r * im * (c / 100)) / e;
+  var shown = Math.round(score * 100) / 100;
+  var verdict = score >= 5000 ? "Top priority — pehle banao." : (score >= 4000 ? "High priority — jald banao." : (score >= 2000 ? "Medium priority — backlog me rakho." : "Low priority — abhi mat banao."));
+  document.getElementById("lab1-res").innerHTML = "RICE = (" + r + " × " + im + " × " + c + "%) ÷ " + e + " = <strong>" + shown + "</strong>. " + verdict + " Book ke hisaab se order: A (5,400) &gt; B (4,800) &gt; C (2,333).";
+};
+window.lab2Preset = function(cost, gain){
+  document.getElementById("lab2-cost").value = cost;
+  document.getElementById("lab2-gain").value = gain;
+  window.lab2Run();
+};
+window.lab2Run = function(){
+  var cost = parseFloat(document.getElementById("lab2-cost").value) || 0;
+  var gain = parseFloat(document.getElementById("lab2-gain").value) || 0;
+  if(cost <= 0){ document.getElementById("lab2-res").innerHTML = "Cost 0 se zyada honi chahiye — warna ROI ka matlab nahi."; return; }
+  var roi = ((gain - cost) / cost) * 100;
+  var verdict = roi >= 50 ? "Strong ROI — investment justified hai." : (roi >= 0 ? "Positive ROI — lekin margin thin hai, dobara socho." : "Negative ROI — paise doob rahe hain, investment mat karo.");
+  document.getElementById("lab2-res").innerHTML = "ROI = ($" + gain.toLocaleString("en-US") + " − $" + cost.toLocaleString("en-US") + ") ÷ $" + cost.toLocaleString("en-US") + " = <strong>" + (Math.round(roi * 10) / 10) + "%</strong>. " + verdict;
+};
+window.lab3Run = function(){
+  var checked = [];
+  document.querySelectorAll(".lab3-cb").forEach(function(cb){ if(cb.checked) checked.push(cb.value); });
+  if(checked.length === 0){ document.getElementById("lab3-res").innerHTML = "Pehle kam se kam ek priority tick karo."; return; }
+  var rec = "";
+  if(checked.indexOf("edge") !== -1 && checked.indexOf("control") !== -1){ rec = "<strong>BUILD</strong> — ye capability tumhara competitive advantage hai aur full control chahiye. High cost aur long time ke liye taiyaar raho."; }
+  else if(checked.indexOf("speed") !== -1 && checked.indexOf("talent") !== -1){ rec = "<strong>BUY</strong> — jaldi chahiye aur talent ki kami hai, to proven solution lena samajhdari hai. Vendor lock-in ka dhyaan rakho."; }
+  else if(checked.indexOf("risk") !== -1){ rec = "<strong>PARTNER</strong> — risk aur expertise share karo. Beech ka option: na poora build, na poora buy."; }
+  else if(checked.indexOf("budget") !== -1 && checked.indexOf("speed") !== -1){ rec = "<strong>BUY</strong> — lower upfront cost aur fast time-to-market. Exact fit na mile to tradeoff accept karna padega."; }
+  else if(checked.indexOf("control") !== -1){ rec = "<strong>BUILD</strong> — full control aur custom fit chahiye, to build karo. Talent aur time ka budget banao."; }
+  else { rec = "<strong>PARTNER</strong> — priorities mixed hain; partnership se risk share karke shuru karo, phir decide karo."; }
+  document.getElementById("lab3-res").innerHTML = rec + " (Table 5-1 ke trade-offs par based hai.)";
+};
+window.lab4Run = function(){
+  var stage = document.getElementById("lab4-stage").value;
+  var plans = {
+    discover: "<strong>Discover:</strong> user pain points study karo — qualitative research, quantitative analysis, social listening. AI use cases spot karo: AI ki strengths ko problems se match karo. Key question: AI kis human problem ko solve kar raha hai?",
+    define: "<strong>Define:</strong> requirements likho — problem, target users, goals, features, success criteria, constraints. AI capability assess karo — data availability, model feasibility, technical limits. Stakeholders se imaandari se batao AI kya nahi kar sakta.",
+    design: "<strong>Design:</strong> prototype banao aur test karo. Transparency, explainability, trust aur user control ke liye design karo. Real users ke saath jaldi test karo.",
+    develop: "<strong>Develop:</strong> models train aur validate karo, performance tune karo, feedback loops banao taaki user input model ko retrain karke improve kare.",
+    deploy: "<strong>Deploy:</strong> production me monitor karo, model maintain karo, drift par nazar rakho, ethical/regulatory issues (privacy, bias, transparency) launch ke baad bhi handle karo."
+  };
+  document.getElementById("lab4-res").innerHTML = plans[stage] || "Stage chuno.";
+};
+window.lab5Run = function(){
+  var v = document.getElementById("lab5-pb").value;
+  var map = {
+    "0": "<strong>Generating</strong> — text, images, video banana. Ye superpower content creation ke liye hai.",
+    "1": "<strong>Personalization</strong> — har user ke liye tailored experience.",
+    "2": "<strong>Distillation</strong> — knowledge ko chhote models me compress karna, taaki phone par chale.",
+    "3": "<strong>Automating</strong> — repetitive kaam apne aap karna.",
+    "4": "<strong>Human-like interaction</strong> — natural conversation me jawab dena.",
+    "5": "<strong>Multimodality</strong> — text, image, audio aur video combine karke samajhna."
+  };
+  document.getElementById("lab5-res").innerHTML = map[v] || "Problem chuno.";
+};
+window.lab6Run = function(){
+  var goal = document.getElementById("lab6-goal").value;
+  var tp = parseFloat(document.getElementById("lab6-tp").value) || 0;
+  var fn = parseFloat(document.getElementById("lab6-fn").value) || 0;
+  var recall = (tp + fn) > 0 ? (tp / (tp + fn)) * 100 : 0;
+  var metrics = {
+    engage: "Product health metrics: engagement (daily/monthly active users, session length, retention), satisfaction (NPS, CSAT, ratings), business impact (revenue, conversion, cost savings).",
+    model: "System health metrics: model performance (accuracy, latency, throughput), data quality (completeness, freshness, bias). Recall jaise metrics held-out data par test karo.",
+    infra: "System health metrics: infrastructure (uptime, error rate, cost per inference), latency aur throughput. OKR example: 99% uptime, loading time 1 second se kam."
+  };
+  document.getElementById("lab6-res").innerHTML = metrics[goal] + "<br><br>Recall = " + tp + " ÷ (" + tp + " + " + fn + ") = <strong>" + (Math.round(recall * 10) / 10) + "%</strong>. Book ka FitAI example: 80 correct out of 100 actual = 80% recall.";
+};
+window.lab7Run = function(){
+  var pat = document.getElementById("lab7-pat").value;
+  var topic = (document.getElementById("lab7-topic").value || "fitness app").trim();
+  var out = "";
+  if(pat === "role"){
+    out = "<strong>Role prompt:</strong><br>Role: tum ek product manager ho.<br>Task: " + topic + " ke liye PRD outline banao.<br>Context: users apne workouts track karna chahte hain.<br>Format: sections ke saath outline — problem, users, features, metrics.";
+  } else if(pat === "structured"){
+    out = "<strong>Structured prompt:</strong><br>Ek table banao — " + topic + " ke user personas ke liye.<br>Columns: name | age | goals | pain points<br>Kam se kam 3 personas do.";
+  } else {
+    out = "<strong>Iterative prompt:</strong><br>Step 1: " + topic + " ki feature description ko refine karo.<br>Step 2: ab isme improvements suggest karo.";
+  }
+  document.getElementById("lab7-res").innerHTML = out;
+};
+window.lab8Run = function(){
+  var v = document.getElementById("lab8-pb").value;
+  var map = {
+    "0": "<strong>Reflection</strong> — agent apna output review karke khud improve karta hai. Success: accuracy badhe, error rate gire. Guardrail: review loop me human spot-check rakho.",
+    "1": "<strong>Tool use</strong> — agent external tools aur APIs call karta hai. Success: task completion rate, time saved. Guardrail: tool errors aur cost per task monitor karo.",
+    "2": "<strong>Planning</strong> — agent goal ko steps me todkar execute karta hai. Success: multi-step tasks poore hon. Guardrail: har step ka outcome check karo, blind execution nahi.",
+    "3": "<strong>Multi-agent collaboration</strong> — kai agents, har ek ka apna role. Success: parallel kaam, zyada robust output. Guardrail: coordination cost aur debugging complexity monitor karo."
+  };
+  document.getElementById("lab8-res").innerHTML = map[v] || "Problem chuno.";
+};
+
+route();
+</script>
+</body>
+</html>

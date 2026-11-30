@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Machine Learning, 2nd Edition — Poori Kitab Hinglish Me</title><style>
+
+
+:root{
+  color-scheme: dark;
+  --bg:#121316; --surface-lowest:#0d0e11; --surface-low:#1b1b1f; --surface:#1f1f23;
+  --surface-high:#292a2d; --surface-highest:#343538; --bright:#38393c;
+  --text:#e3e2e6; --text-var:#c1cab0; --muted:#8b947d; --outline-var:#424936;
+  --lime:#9ee939; --lime-strong:#84cc16; --lime-dim:#334f00; --on-lime:#1f3700;
+  --blue:#7bd0ff; --blue-soft:#a1dbff;
+  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-soft)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-high);padding:.1em .38em;border-radius:4px;color:var(--lime);word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+strong{color:#fff}
+::selection{background:rgba(132,204,22,.35)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:36px}
+/* ---------- layout ---------- */
+#topbar{display:none}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:300px;background:var(--surface-low);border-right:1px solid var(--surface-highest);z-index:60;display:flex;flex-direction:column}
+.sb-top{padding:16px 16px 10px;border-bottom:1px solid var(--surface-high)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sb-logo{width:34px;height:34px;border-radius:8px;background:var(--lime-strong);color:var(--on-lime);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;flex:none}
+.sb-brand h2{font-family:var(--font-head);font-size:17px;margin:0;letter-spacing:-.01em}
+.sb-brand small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.sb-search{position:relative}
+.sb-search input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:8px 12px 8px 34px;font-family:var(--font-body);font-size:13.5px;min-height:38px}
+.sb-search input:focus{outline:none;border-color:var(--lime-strong)}
+.sb-search span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px 20px;scrollbar-width:thin;scrollbar-color:var(--surface-highest) transparent}
+.sb-group{margin-bottom:14px}
+.sb-group-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.sb-count{background:var(--surface-high);color:var(--text-var);border-radius:99px;padding:1px 8px;font-size:10.5px}
+.sb-group-intro{display:none}
+.sb-link{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;color:var(--text-var);text-decoration:none;font-size:13.5px;line-height:1.35;border-left:2px solid transparent;min-height:36px}
+.sb-link:hover{background:var(--surface);color:var(--text)}
+.sb-link.active{background:var(--surface-high);color:var(--lime);font-weight:600;border-left-color:var(--lime-strong)}
+.sb-num{font-family:var(--font-mono);font-size:10.5px;background:var(--surface-highest);color:var(--text-var);border-radius:5px;padding:2px 5px;min-width:27px;text-align:center;flex:none}
+.sb-link.active .sb-num{background:var(--lime-strong);color:var(--on-lime)}
+.sb-link.hidden{display:none}
+.sb-foot{padding:10px 16px;background:var(--surface-lowest);border-top:1px solid var(--surface-high);font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.sb-dot{width:8px;height:8px;border-radius:99px;background:var(--lime);display:inline-block;margin-right:7px;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+#scrim{display:none}
+#main{margin-left:300px;min-height:100vh}
+#progress{position:fixed;top:0;left:300px;right:0;height:3px;background:transparent;z-index:70}
+#progress-bar{height:100%;width:0;background:var(--lime-strong);transition:width .25s}
+.wrap{max-width:880px;margin:0 auto;padding:34px 28px 70px}
+/* ---------- sections ---------- */
+.section h1{font-family:var(--font-head);font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 14px;font-weight:700}
+.section h3{font-family:var(--font-head);font-size:20px;margin:30px 0 10px;letter-spacing:-.01em;color:#fff}
+.section h4{font-family:var(--font-head);font-size:16.5px;margin:22px 0 8px;color:var(--text)}
+.section p{margin:10px 0;color:#d6d8ce}
+.section ul,.section ol{margin:10px 0;padding-left:22px;color:#d6d8ce}
+.section li{margin:5px 0}
+.section li>ul,.section li>ol{margin:4px 0}
+.sec-meta{display:flex;align-items:center;gap:10px}
+.num-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--lime-strong);color:var(--on-lime);border-radius:6px;padding:3px 9px}
+.num-chip.lab-chip{background:var(--blue);color:#00354a}
+.sec-group{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:17px;line-height:1.6;color:var(--text);background:var(--surface-low);border:1px solid var(--surface-high);border-radius:10px;padding:14px 16px;margin:14px 0 20px}
+.lead strong{color:var(--lime)}
+.codeblock{background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:10px;margin:14px 0;overflow:hidden}
+.codeblock-head{display:flex;justify-content:space-between;align-items:center;background:var(--surface-high);padding:5px 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.codeblock pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;color:#d9e7c8}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--surface-highest);border-radius:10px;background:var(--surface-low)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:480px}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);background:var(--surface-high);padding:9px 12px}
+td{padding:8px 12px;border-top:1px solid var(--surface-high);vertical-align:top;color:#d6d8ce}
+td code{white-space:nowrap}
+.note{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--text-var)}
+.livecheck{background:#1d2410;border:1px solid var(--lime-dim);border-radius:10px;padding:13px 16px;margin:16px 0}
+.livecheck-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.livecheck p{margin:4px 0;color:#e6efc9}
+.source-box{display:flex;gap:10px;align-items:flex-start;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:13px 16px;margin:28px 0 8px;font-size:13.5px;word-break:break-all}
+.source-tag{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;background:var(--lime-strong);color:var(--on-lime);border-radius:5px;padding:3px 7px;flex:none}
+.source-box a{color:var(--blue-soft);text-decoration:none}
+.source-box a:hover{text-decoration:underline}
+.pn-nav{display:flex;gap:12px;margin-top:22px}
+.pn-btn{flex:1;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center}
+.pn-btn:hover{border-color:var(--lime-strong)}
+.pn-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pn-title{color:var(--text);font-weight:600;font-size:14.5px}
+.pn-btn:last-child{text-align:right}
+.pn-spacer{flex:1}
+/* ---------- labs ---------- */
+.lab{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:18px;margin:18px 0}
+.lab-head{display:flex;gap:10px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+.lab-badge{background:var(--blue);color:#00354a;font-weight:700;border-radius:5px;padding:3px 8px;letter-spacing:.05em}
+.lab-label{display:block;font-size:13px;color:var(--text-var);margin-bottom:6px}
+.lab-input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.lab-input:focus{outline:none;border-color:var(--lime-strong)}
+.mono{font-family:var(--font-mono)}
+.lab-select{background:var(--surface);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;padding:7px 10px;font-size:13.5px;font-family:var(--font-mono);max-width:100%}
+.lab-controls{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.lab-controls label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-var);font-family:var(--font-mono)}
+.lab-controls label.lab-check{flex-direction:row;align-items:center;gap:8px;font-family:var(--font-body);font-size:13.5px;min-height:36px}
+.lab-check input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.lab-range{accent-color:var(--lime-strong);width:170px;min-height:36px}
+.lab-color{width:56px;height:38px;border:1px solid var(--surface-highest);border-radius:8px;background:var(--surface);padding:3px}
+.lab-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip-btn{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.chip-btn:hover{border-color:var(--lime-strong);color:var(--lime)}
+.chip-btn.on{background:var(--lime-strong);color:var(--on-lime);font-weight:600}
+.lab-stage{background:#0a0b0d;border:1px dashed var(--surface-highest);border-radius:10px;padding:18px;margin:12px 0;min-height:110px}
+.lab-out{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:12px 14px;margin-top:12px}
+.lab-out-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.lab-css{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:#d9e7c8;white-space:pre-wrap;word-break:break-word}
+.lab-note{font-size:13.5px;color:var(--text-var);margin-top:10px}
+.demo-box{background:var(--lime-strong);color:var(--on-lime);font-family:var(--font-mono);font-weight:700;border-radius:8px;display:flex;align-items:center;justify-content:center;min-width:52px;min-height:52px;padding:10px}
+.demo-box.tall{min-height:84px}
+.fx-stage{display:flex;min-height:150px;background:var(--surface);border-radius:8px;padding:10px}
+.gr-stage{display:grid;background:var(--surface);border-radius:8px;padding:10px}
+.sp-stage{display:flex;justify-content:center}
+#sp-box{background:rgba(132,204,22,.22);border:1px solid var(--lime-dim);border-radius:6px;transition:padding .15s}
+.sp-inner{background:var(--surface-high);border-radius:6px;padding:16px 20px;text-align:center}
+.rp-box{border-radius:10px;padding:26px;text-align:center;font-family:var(--font-mono);font-weight:700;color:#12100a;transition:background .2s}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.st-cell{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.st-cell code{align-self:flex-start}
+.st-btn-hover{background:#0369a1;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-hover:hover{background:#075985}
+.st-input{width:100%;background:var(--bg);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.st-input:focus{outline:none;border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.55)}
+.st-btn-active{background:#65a30d;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-active:active{background:#3f6212}
+.st-btn-disabled{background:#525252;color:#d4d4d4;border:none;border-radius:8px;padding:10px 16px;opacity:.5;cursor:not-allowed;font-size:14px}
+.st-group{cursor:pointer}
+.st-group-inner{border:1px solid var(--surface-highest);border-radius:8px;padding:12px;width:100%}
+.st-group:hover .st-group-inner{color:var(--lime);border-color:var(--lime-dim)}
+.st-peer-label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.st-peer-label input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.st-peer-msg{visibility:hidden;background:#450a0a;color:#fca5a5;border-radius:6px;padding:8px 10px;font-size:13px}
+.st-peer-msg.show{visibility:visible}
+.dk-card{background:#fff;color:#374151;border-radius:12px;padding:22px;box-shadow:0 1px 6px rgba(0,0,0,.35);transition:background .25s,color .25s}
+.dk-card .dk-title{font-family:var(--font-head);font-weight:700;font-size:18px;color:#111827;margin-bottom:6px}
+.dk-card.dark{background:#1f2937;color:#9ca3af}
+.dk-card.dark .dk-title{color:#f9fafb}
+.mo-stage{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.mo-box{width:92px;height:92px;background:var(--blue);color:#00354a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;cursor:pointer}
+.mo-box:hover{transform:scale(1.18) rotate(8deg)}
+.mo-anim{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mo-dot{width:34px;height:34px;border-radius:99px;background:var(--lime-strong);display:block}
+.mo-anim-label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.mo-spin{animation:mspin 1.4s linear infinite;border-radius:8px}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.mo-pulse{animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mo-bounce{animation:mbounce 1.2s ease-in-out infinite}
+@keyframes mbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.mo-ping{animation:mping 1.2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes mping{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+.gd-box{height:130px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;color:rgba(0,0,0,.55)}
+.th-swatches{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.th-swatch{border-radius:10px;padding:18px 14px;font-family:var(--font-mono);font-size:12.5px;flex:1;min-width:140px;text-align:center;background:var(--surface);border:1px solid var(--surface-high)}
+/* ---------- faq / sources / trust ---------- */
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.faq{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px}
+.faq summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq-q{font-weight:600;font-size:15px}
+.faq-num{font-family:var(--font-mono);font-size:11px;color:var(--lime);background:var(--surface-high);border-radius:5px;padding:2px 6px;margin-right:8px}
+.faq-a{padding:2px 16px 16px;color:#d6d8ce;font-size:14.5px}
+.src-list{list-style:none;padding:0;margin:6px 0 18px}
+.src-list li{padding:6px 0;border-bottom:1px solid var(--surface-high);display:flex;gap:10px;align-items:baseline}
+.src-num{font-family:var(--font-mono);font-size:11px;color:var(--muted);flex:none}
+.src-list a{font-family:var(--font-mono);font-size:12.5px;word-break:break-all;text-decoration:none}
+.src-list a:hover{text-decoration:underline}
+.cnt{font-family:var(--font-mono);font-size:11px;background:var(--surface-high);border-radius:99px;padding:2px 8px;color:var(--text-var)}
+.tc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.tc-card{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:14px;text-align:center}
+.tc-num{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--lime)}
+.tc-lbl{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.tc-n{font-family:var(--font-mono)}
+.tc-ok{color:var(--lime);font-family:var(--font-mono);font-size:12px;font-weight:700}
+.run-check{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:9px;padding:11px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)}
+.run-check:hover{background:var(--lime)}
+.check-result{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.check-result.pass{background:#1d2410;border:1px solid var(--lime-dim);color:#e6efc9}
+.check-result.fail{background:#2a1215;border:1px solid #7f1d1d;color:#fecaca}
+.check-result ul{margin:8px 0 0;padding-left:20px}
+.oos li{margin:8px 0}
+/* ---------- home ---------- */
+.home-hero{padding:12px 0 6px}
+.home-hero h1{font-size:38px;margin-bottom:10px}
+.home-stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.home-stat{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px}
+.home-stat b{font-family:var(--font-head);font-size:21px;color:var(--lime);display:block}
+.home-stat span{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.home-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.home-group{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px;text-decoration:none;color:var(--text);display:block}
+.home-group:hover{border-color:var(--lime-strong)}
+.home-group h3{margin:0 0 6px;font-size:16.5px;color:#fff}
+.home-group p{margin:0;font-size:13.5px;color:var(--text-var)}
+.home-group .cnt{float:right}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  #sidebar{display:none;width:300px;max-width:88vw}
+  #sidebar.open{display:flex;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+  #scrim.on{display:block}
+  #main{margin-left:0}
+  #progress{left:0}
+  #topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;background:rgba(18,19,22,.92);backdrop-filter:blur(8px);padding:10px 16px;border-bottom:1px solid var(--surface-high)}
+  #topbar .tb-title{font-family:var(--font-head);font-weight:700;font-size:16px}
+  #topbar .tb-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #menu-btn{background:var(--surface-high);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+  .wrap{padding:22px 16px 60px}
+  .section h1{font-size:26px}
+  .home-hero h1{font-size:29px}
+  .pn-nav{flex-direction:column}
+  .pn-btn:last-child{text-align:left}
+  td code{white-space:normal}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .mo-spin,.mo-pulse,.mo-bounce,.mo-ping,.sb-dot{animation:none}
+}
+
+.fig{margin:18px 0;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px}
+.fig-box{background:#0a0b0d;border:1px solid var(--surface-high);border-radius:10px;padding:16px;overflow-x:auto}
+.fig-box svg{max-width:100%;height:auto;display:block}
+.fig figcaption{margin-top:12px;font-size:13.5px;color:var(--text-var)}
+.fig figcaption strong{color:var(--text)}
+.fig-note{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+
+.code-block{margin:12px 0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:#d9e7c8;white-space:pre-wrap;word-break:break-word;background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:12px 14px}
+.lab-controls label{min-width:0;max-width:100%;box-sizing:border-box}
+.lab-select{width:100%;max-width:100%;box-sizing:border-box}
+.lab-input{box-sizing:border-box}
+</style></head>
+<body><header id="topbar"><button id="menu-btn" type="button" aria-label="Sidebar kholo">☰</button><div><div class="tb-title">Machine Learning, 2nd Edition</div><div class="tb-sub" id="tb-current">Home</div></div></header><div id="scrim"></div><aside id="sidebar" aria-label="Saare sections">
+<div class="sb-top"><div class="sb-brand"><div class="sb-logo">ML</div><div><h2>Machine Learning, 2nd Edition</h2><small>Poori kitab · Hinglish · #212</small></div></div>
+<div class="sb-search"><span>⌕</span><input id="sb-search-input" type="text" placeholder="Search karo… (Ctrl+K)" aria-label="Sections search karo"></div></div>
+<nav class="sb-nav">
+<div class="sb-group"><div class="sb-group-head"><span>Shuruaat</span><span class="sb-count">8</span></div>
+<a class="sb-link" href="#/home" data-nav="home" data-search="home shuruaat start"><span class="sb-num">⌂</span><span class="sb-title">Home</span></a>
+<a class="sb-link" href="#/fm" data-nav="fm" data-search="front matter cover title copyright preface"><span class="sb-num">01</span><span class="sb-title">Front Matter</span></a>
+<a class="sb-link" href="#/fm/fm-1" data-nav="fm" data-anchor="fm-1" data-search="cover title page second edition"><span class="sb-num">01.1</span><span class="sb-title">Cover aur Title Page</span></a>
+<a class="sb-link" href="#/fm/fm-2" data-nav="fm" data-anchor="fm-2" data-search="copyright isbn wiley public domain"><span class="sb-num">01.2</span><span class="sb-title">Copyright</span></a>
+<a class="sb-link" href="#/fm/fm-3" data-nav="fm" data-anchor="fm-3" data-search="preface working knowledge background"><span class="sb-num">01.3</span><span class="sb-title">Preface</span></a>
+<a class="sb-link" href="#/fm/fm-4" data-nav="fm" data-anchor="fm-4" data-search="organization how to use book chapters order"><span class="sb-num">01.4</span><span class="sb-title">Organization — Kaise Padho</span></a>
+<a class="sb-link" href="#/fm/fm-5" data-nav="fm" data-anchor="fm-5" data-search="acknowledgments thanks dedication"><span class="sb-num">01.5</span><span class="sb-title">Acknowledgments</span></a>
+<a class="sb-link" href="#/fm/fm-6" data-nav="fm" data-anchor="fm-6" data-search="companion website solutions exercises"><span class="sb-num">01.6</span><span class="sb-title">Companion Website</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Ch. 1–2 · Seekhna kya hai</span><span class="sb-count">8</span></div>
+<a class="sb-link" href="#/c1" data-nav="c1" data-search="ch 1 introduction real life examples shuttle ballot heart"><span class="sb-num">02</span><span class="sb-title">Ch. 1 — Introduction: Real Life Examples</span></a>
+<a class="sb-link" href="#/c1/c1-1" data-nav="c1" data-anchor="c1-1" data-search="six problems shuttle ballot heart postal spam vault"><span class="sb-num">1.1</span><span class="sb-title">Chhe problems</span></a>
+<a class="sb-link" href="#/c1/c1-2" data-nav="c1" data-anchor="c1-2" data-search="features response stakes prediction"><span class="sb-num">1.2</span><span class="sb-title">Har problem me kya hai</span></a>
+<a class="sb-link" href="#/c2" data-nav="c2" data-search="ch 2 problem of learning domain range data loss risk"><span class="sb-num">03</span><span class="sb-title">Ch. 2 — The Problem of Learning</span></a>
+<a class="sb-link" href="#/c2/c2-1" data-nav="c2" data-anchor="c2-1" data-search="domain range supervised unsupervised semi-supervised"><span class="sb-num">2.1</span><span class="sb-title">Domain, Range aur Data</span></a>
+<a class="sb-link" href="#/c2/c2-2" data-nav="c2" data-anchor="c2-2" data-search="loss function risk generalisation error"><span class="sb-num">2.2</span><span class="sb-title">Loss aur Risk</span></a>
+<a class="sb-link" href="#/c2/c2-3" data-nav="c2" data-anchor="c2-3" data-search="training model selection parametric nonparametric"><span class="sb-num">2.3</span><span class="sb-title">Training aur Model Selection</span></a>
+<a class="sb-link" href="#/c2/c2-4" data-nav="c2" data-anchor="c2-4" data-search="notation symbols exercises kl divergence"><span class="sb-num">2.4</span><span class="sb-title">Notation aur Exercises</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Ch. 3–4 · Regression aur Classification</span><span class="sb-count">16</span></div>
+<a class="sb-link" href="#/c3" data-nav="c3" data-search="ch 3 regression least squares linear model"><span class="sb-num">04</span><span class="sb-title">Ch. 3 — Regression</span></a>
+<a class="sb-link" href="#/c3/c3-1" data-nav="c3" data-anchor="c3-1" data-search="framework squared error loss residuals"><span class="sb-num">3.1</span><span class="sb-title">Framework aur Loss</span></a>
+<a class="sb-link" href="#/c3/c3-2" data-nav="c3" data-anchor="c3-2" data-search="estimation hat matrix r squared variance"><span class="sb-num">3.2</span><span class="sb-title">Estimation aur Fitted Values</span></a>
+<a class="sb-link" href="#/c3/c3-3" data-nav="c3" data-anchor="c3-3" data-search="normality t test f test qr decomposition"><span class="sb-num">3.3</span><span class="sb-title">Normality, Tests aur Computation</span></a>
+<a class="sb-link" href="#/c3/c3-4" data-nav="c3" data-anchor="c3-4" data-search="categorical dummy variables expansions centering"><span class="sb-num">3.4</span><span class="sb-title">Categorical Features aur Expansions</span></a>
+<a class="sb-link" href="#/c3/c3-5" data-nav="c3" data-anchor="c3-5" data-search="ridge lasso penalised weighted logistic nonlinear"><span class="sb-num">3.5</span><span class="sb-title">Ridge, Lasso aur Variations</span></a>
+<a class="sb-link" href="#/c3/c3-6" data-nav="c3" data-anchor="c3-6" data-search="nonparametric knn regression trees"><span class="sb-num">3.6</span><span class="sb-title">Nonparametric Regression</span></a>
+<a class="sb-link" href="#/c4" data-nav="c4" data-search="ch 4 classification optimal running example"><span class="sb-num">05</span><span class="sb-title">Ch. 4 — Classification</span></a>
+<a class="sb-link" href="#/c4/c4-1" data-nav="c4" data-anchor="c4-1" data-search="optimal classifier running example three classes normal components"><span class="sb-num">4.1</span><span class="sb-title">Optimal Classifier aur Running Example</span></a>
+<a class="sb-link" href="#/c4/c4-2" data-nav="c4" data-anchor="c4-2" data-search="qda lda gmm likelihood methods"><span class="sb-num">4.2</span><span class="sb-title">Likelihood Methods — QDA, LDA, GMM</span></a>
+<a class="sb-link" href="#/c4/c4-3" data-nav="c4" data-anchor="c4-3" data-search="kde histograms naive independence kernels bandwidth"><span class="sb-num">4.3</span><span class="sb-title">KDE, Histograms, Naive Independence</span></a>
+<a class="sb-link" href="#/c4/c4-4" data-nav="c4" data-anchor="c4-4" data-search="knn prototype condensed lvq nearest cluster"><span class="sb-num">4.4</span><span class="sb-title">Prototype Methods — kNN, LVQ</span></a>
+<a class="sb-link" href="#/c4/c4-5" data-nav="c4" data-anchor="c4-5" data-search="logistic regression neural networks activations"><span class="sb-num">4.5</span><span class="sb-title">Logistic Regression aur Neural Nets</span></a>
+<a class="sb-link" href="#/c4/c4-6" data-nav="c4" data-anchor="c4-6" data-search="classification trees pruning svm margin kernels"><span class="sb-num">4.6</span><span class="sb-title">Trees aur SVM</span></a>
+<a class="sb-link" href="#/c4/c4-7" data-nav="c4" data-anchor="c4-7" data-search="postscript comparison risks table standard errors"><span class="sb-num">4.7</span><span class="sb-title">Postscript — Kaun jeeta</span></a>
+<a class="sb-link" href="#/c4/c4-8" data-nav="c4" data-anchor="c4-8" data-search="biased data biased software loss prior adjustment"><span class="sb-num">4.8</span><span class="sb-title">Biases se kaise bachein</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Ch. 5–7 · Trade-offs aur Risk</span><span class="sb-count">15</span></div>
+<a class="sb-link" href="#/c5" data-nav="c5" data-search="ch 5 bias variance trade-off decomposition"><span class="sb-num">06</span><span class="sb-title">Ch. 5 — Bias-Variance Trade-Off</span></a>
+<a class="sb-link" href="#/c5/c5-1" data-nav="c5" data-anchor="c5-1" data-search="squared error intrinsic bias variance polynomial"><span class="sb-num">5.1</span><span class="sb-title">Squared-Error Decomposition</span></a>
+<a class="sb-link" href="#/c5/c5-2" data-nav="c5" data-anchor="c5-2" data-search="general loss archery knn averages"><span class="sb-num">5.2</span><span class="sb-title">General Loss aur kNN</span></a>
+<a class="sb-link" href="#/c5/c5-3" data-nav="c5" data-anchor="c5-3" data-search="single dataset averages discrepancy"><span class="sb-num">5.3</span><span class="sb-title">Ch. 4 vs Ch. 5 — alag risks kyun</span></a>
+<a class="sb-link" href="#/c6" data-nav="c6" data-search="ch 6 combining classifiers ensembles bagging"><span class="sb-num">07</span><span class="sb-title">Ch. 6 — Combining Classifiers</span></a>
+<a class="sb-link" href="#/c6/c6-1" data-nav="c6" data-anchor="c6-1" data-search="wisdom crowds ox weight ensembles bad classifiers"><span class="sb-num">6.1</span><span class="sb-title">Wisdom of Crowds aur Ensembles</span></a>
+<a class="sb-link" href="#/c6/c6-2" data-nav="c6" data-anchor="c6-2" data-search="bagging bootstrap random forests subsample"><span class="sb-num">6.2</span><span class="sb-title">Bagging aur Random Forests</span></a>
+<a class="sb-link" href="#/c6/c6-3" data-nav="c6" data-anchor="c6-3" data-search="adaboost exponential loss gradient boosting trees"><span class="sb-num">6.3</span><span class="sb-title">AdaBoost aur Gradient Boosting</span></a>
+<a class="sb-link" href="#/c6/c6-4" data-nav="c6" data-anchor="c6-4" data-search="stacking mixture experts summary table"><span class="sb-num">6.4</span><span class="sb-title">Stacking aur Mixture of Experts</span></a>
+<a class="sb-link" href="#/c6/c6-5" data-nav="c6" data-anchor="c6-5" data-search="exercises 6.1 6.15"><span class="sb-num">6.5</span><span class="sb-title">Exercises</span></a>
+<a class="sb-link" href="#/c7" data-nav="c7" data-search="ch 7 risk estimation model selection cross-validation"><span class="sb-num">08</span><span class="sb-title">Ch. 7 — Risk Estimation aur Model Selection</span></a>
+<a class="sb-link" href="#/c7/c7-1" data-nav="c7" data-anchor="c7-1" data-search="training risk optimistic test risk holdout"><span class="sb-num">7.1</span><span class="sb-title">Training Risk vs Test Risk</span></a>
+<a class="sb-link" href="#/c7/c7-2" data-nav="c7" data-anchor="c7-2" data-search="cross-validation leave-one-out k-fold bootstrap"><span class="sb-num">7.2</span><span class="sb-title">Cross-Validation</span></a>
+<a class="sb-link" href="#/c7/c7-3" data-nav="c7" data-anchor="c7-3" data-search="aic bic mdl validation multiple comparisons"><span class="sb-num">7.3</span><span class="sb-title">AIC, BIC aur Selection</span></a>
+<a class="sb-link" href="#/c7/c7-4" data-nav="c7" data-anchor="c7-4" data-search="recommendation prototypes support vectors"><span class="sb-num">7.4</span><span class="sb-title">Recommendation</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Ch. 8–10 · Theory aur Optimization</span><span class="sb-count">15</span></div>
+<a class="sb-link" href="#/c8" data-nav="c8" data-search="ch 8 consistency convergence theorems"><span class="sb-num">09</span><span class="sb-title">Ch. 8 — Consistency</span></a>
+<a class="sb-link" href="#/c8/c8-1" data-nav="c8" data-anchor="c8-1" data-search="convergence probability almost surely distribution mean square"><span class="sb-num">8.1</span><span class="sb-title">Convergence ke tareeke</span></a>
+<a class="sb-link" href="#/c8/c8-2" data-nav="c8" data-anchor="c8-2" data-search="consistency estimation prediction universal"><span class="sb-num">8.2</span><span class="sb-title">Consistent Classifiers</span></a>
+<a class="sb-link" href="#/c8/c8-3" data-nav="c8" data-anchor="c8-3" data-search="asymptopia slow non-uniform curse dimensionality"><span class="sb-num">8.3</span><span class="sb-title">Asymptopia — dheere kyun</span></a>
+<a class="sb-link" href="#/c9" data-nav="c9" data-search="ch 9 clustering k-means mixtures hierarchical"><span class="sb-num">10</span><span class="sb-title">Ch. 9 — Clustering</span></a>
+<a class="sb-link" href="#/c9/c9-1" data-nav="c9" data-anchor="c9-1" data-search="clustering unsupervised k-means lloyd algorithm"><span class="sb-num">9.1</span><span class="sb-title">Clustering kya hai — k-means</span></a>
+<a class="sb-link" href="#/c9/c9-2" data-nav="c9" data-anchor="c9-2" data-search="normal mixture em k-medoids mean shift"><span class="sb-num">9.2</span><span class="sb-title">Mixtures, Medoids aur Modes</span></a>
+<a class="sb-link" href="#/c9/c9-3" data-nav="c9" data-anchor="c9-3" data-search="hierarchical dendrogram number clusters jump method"><span class="sb-num">9.3</span><span class="sb-title">Hierarchical aur Cluster Count</span></a>
+<a class="sb-link" href="#/c9/c9-4" data-nav="c9" data-anchor="c9-4" data-search="impossibility scale richness consistency validation"><span class="sb-num">9.4</span><span class="sb-title">Impossibility aur Validation</span></a>
+<a class="sb-link" href="#/c10" data-nav="c10" data-search="ch 10 optimization gradient newton quasi-newton"><span class="sb-num">11</span><span class="sb-title">Ch. 10 — Optimization</span></a>
+<a class="sb-link" href="#/c10/c10-1" data-nav="c10" data-anchor="c10-1" data-search="gradient descent newton hessian convergence"><span class="sb-num">10.1</span><span class="sb-title">Gradient Descent aur Newton</span></a>
+<a class="sb-link" href="#/c10/c10-2" data-nav="c10" data-anchor="c10-2" data-search="bfgs nelder mead simulated annealing"><span class="sb-num">10.2</span><span class="sb-title">Quasi-Newton, Simplex, Annealing</span></a>
+<a class="sb-link" href="#/c10/c10-3" data-nav="c10" data-anchor="c10-3" data-search="genetic algorithms em quadratic programming smo"><span class="sb-num">10.3</span><span class="sb-title">Genetic, EM aur Quadratic Programming</span></a>
+<a class="sb-link" href="#/c10/c10-4" data-nav="c10" data-anchor="c10-4" data-search="backpropagation chain rule particle swarm"><span class="sb-num">10.4</span><span class="sb-title">Backpropagation aur Particle Swarm</span></a>
+<a class="sb-link" href="#/c10/c10-5" data-nav="c10" data-anchor="c10-5" data-search="convergence theory rates conditions"><span class="sb-num">10.5</span><span class="sb-title">Convergence Theory</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Ch. 11–14 · Aage ke topics aur Code</span><span class="sb-count">22</span></div>
+<a class="sb-link" href="#/c11" data-nav="c11" data-search="ch 11 high dimensional data curse pca"><span class="sb-num">12</span><span class="sb-title">Ch. 11 — High-Dimensional Data</span></a>
+<a class="sb-link" href="#/c11/c11-1" data-nav="c11" data-anchor="c11-1" data-search="curse dimensionality volume distances concentrate"><span class="sb-num">11.1</span><span class="sb-title">Curse of Dimensionality</span></a>
+<a class="sb-link" href="#/c11/c11-2" data-nav="c11" data-anchor="c11-2" data-search="simplex text documents tf-idf cosine"><span class="sb-num">11.2</span><span class="sb-title">Do Running Examples</span></a>
+<a class="sb-link" href="#/c11/c11-3" data-nav="c11" data-anchor="c11-3" data-search="pca mds isomap autoencoders"><span class="sb-num">11.3</span><span class="sb-title">Dimension Reduce karna</span></a>
+<a class="sb-link" href="#/c11/c11-4" data-nav="c11" data-anchor="c11-4" data-search="regularisation penalties priors"><span class="sb-num">11.4</span><span class="sb-title">Regularisation</span></a>
+<a class="sb-link" href="#/c12" data-nav="c12" data-search="ch 12 communication clients confusion matrix"><span class="sb-num">13</span><span class="sb-title">Ch. 12 — Communication with Clients</span></a>
+<a class="sb-link" href="#/c12/c12-1" data-nav="c12" data-anchor="c12-1" data-search="confusion matrix fpr fnr precision recall f1"><span class="sb-num">12.1</span><span class="sb-title">Confusion Matrices aur F1</span></a>
+<a class="sb-link" href="#/c12/c12-2" data-nav="c12" data-anchor="c12-2" data-search="kappa agreement multiple comparisons fdr"><span class="sb-num">12.2</span><span class="sb-title">Kappa aur Multiple Comparisons</span></a>
+<a class="sb-link" href="#/c12/c12-3" data-nav="c12" data-anchor="c12-3" data-search="expert systems uncertainty ethics bias privacy"><span class="sb-num">12.3</span><span class="sb-title">Expert Systems aur Ethics</span></a>
+<a class="sb-link" href="#/c12/c12-4" data-nav="c12" data-anchor="c12-4" data-search="exercises 12.1 12.7"><span class="sb-num">12.4</span><span class="sb-title">Exercises</span></a>
+<a class="sb-link" href="#/c13" data-nav="c13" data-search="ch 13 current challenges streaming distributed"><span class="sb-num">14</span><span class="sb-title">Ch. 13 — Current Challenges</span></a>
+<a class="sb-link" href="#/c13/c13-1" data-nav="c13" data-anchor="c13-1" data-search="streaming concept drift distributed semi-supervised"><span class="sb-num">13.1</span><span class="sb-title">Streaming, Distributed, Semi-supervised</span></a>
+<a class="sb-link" href="#/c13/c13-2" data-nav="c13" data-anchor="c13-2" data-search="active learning transfer interpretability adversarial"><span class="sb-num">13.2</span><span class="sb-title">Active, Transfer, Interpretability</span></a>
+<a class="sb-link" href="#/c13/c13-3" data-nav="c13" data-anchor="c13-3" data-search="active learning five steps uncertainty query retrain"><span class="sb-num">13.3</span><span class="sb-title">Active Learning ke 5 Steps</span></a>
+<a class="sb-link" href="#/c14" data-nav="c14" data-search="ch 14 r python source code procedures"><span class="sb-num">15</span><span class="sb-title">Ch. 14 — R aur Python Source Code</span></a>
+<a class="sb-link" href="#/c14/c14-1" data-nav="c14" data-anchor="c14-1" data-search="packages running example draw sample risk test"><span class="sb-num">14.1</span><span class="sb-title">Setup — Packages aur Running Example</span></a>
+<a class="sb-link" href="#/c14/c14-2" data-nav="c14" data-anchor="c14-2" data-search="optimal qda lda gmm multistart fit risk"><span class="sb-num">14.2</span><span class="sb-title">Optimal, QDA, LDA, GMM</span></a>
+<a class="sb-link" href="#/c14/c14-3" data-nav="c14" data-anchor="c14-3" data-search="kde histograms naive independence bandwidth loo"><span class="sb-num">14.3</span><span class="sb-title">KDE, Histograms, Naive Independence</span></a>
+<a class="sb-link" href="#/c14/c14-4" data-nav="c14" data-anchor="c14-4" data-search="knn lvq logistic neural nets multistart"><span class="sb-num">14.4</span><span class="sb-title">kNN, LVQ, Logistic, Neural Nets</span></a>
+<a class="sb-link" href="#/c14/c14-5" data-nav="c14" data-anchor="c14-5" data-search="trees rpart svm kernels loo heatmap"><span class="sb-num">14.5</span><span class="sb-title">Trees aur SVM</span></a>
+<a class="sb-link" href="#/c14/c14-6" data-nav="c14" data-anchor="c14-6" data-search="bagging random forests boosting arcing gradient boosted"><span class="sb-num">14.6</span><span class="sb-title">Bagging, Forests, Boosting, Arcing</span></a>
+<a class="sb-link" href="#/c14/c14-7" data-nav="c14" data-anchor="c14-7" data-search="package versions r python 2017 2022"><span class="sb-num">14.7</span><span class="sb-title">Versions — R aur Python</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>End Matter</span><span class="sb-count">22</span></div>
+<a class="sb-link" href="#/app" data-nav="app" data-search="appendices symbols condition number ellipsoids geometry training data solutions"><span class="sb-num">16</span><span class="sb-title">Appendices A–F</span></a>
+<a class="sb-link" href="#/app/app-1" data-nav="app" data-anchor="app-1" data-search="symbols notation list"><span class="sb-num">16.1</span><span class="sb-title">A — List of Symbols</span></a>
+<a class="sb-link" href="#/app/app-2" data-nav="app" data-anchor="app-2" data-search="condition number matrix norm ridge"><span class="sb-num">16.2</span><span class="sb-title">B — Condition Number</span></a>
+<a class="sb-link" href="#/app/app-3" data-nav="app" data-anchor="app-3" data-search="normal parameters ellipsoids eigen decomposition"><span class="sb-num">16.3</span><span class="sb-title">C — Normal Parameters aur Ellipsoids</span></a>
+<a class="sb-link" href="#/app/app-4" data-nav="app" data-anchor="app-4" data-search="geometry linear functions hyperplanes svm lda"><span class="sb-num">16.4</span><span class="sb-title">D — Linear Functions ki Geometry</span></a>
+<a class="sb-link" href="#/app/app-5" data-nav="app" data-anchor="app-5" data-search="training data 150 rows fitted parameters"><span class="sb-num">16.5</span><span class="sb-title">E — Training Data aur Fitted Parameters</span></a>
+<a class="sb-link" href="#/app/app-6" data-nav="app" data-anchor="app-6" data-search="solutions selected exercises 41"><span class="sb-num">16.6</span><span class="sb-title">F — Solutions to Selected Exercises</span></a>
+<a class="sb-link" href="#/end" data-nav="end" data-search="end matter bibliography index eula"><span class="sb-num">17</span><span class="sb-title">End Matter — Bibliography, Index, EULA</span></a>
+<a class="sb-link" href="#/end/end-1" data-nav="end" data-anchor="end-1" data-search="bibliography references 300 entries"><span class="sb-num">17.1</span><span class="sb-title">Bibliography</span></a>
+<a class="sb-link" href="#/end/end-2" data-nav="end" data-anchor="end-2" data-search="index alphabetical page numbers"><span class="sb-num">17.2</span><span class="sb-title">Index</span></a>
+<a class="sb-link" href="#/end/end-3" data-nav="end" data-anchor="end-3" data-search="eula license pointer"><span class="sb-num">17.3</span><span class="sb-title">EULA</span></a>
+<a class="sb-link" href="#/labs" data-nav="labs" data-search="labs interactive least squares knn bias variance confusion ridge"><span class="sb-num">18</span><span class="sb-title">Labs — Khud Aazmao</span></a>
+<a class="sb-link" href="#/labs/lab-1" data-nav="labs" data-anchor="lab-1" data-search="lab 1 least squares slope intercept r squared"><span class="sb-num">18.1</span><span class="sb-title">Lab 1 — Least Squares</span></a>
+<a class="sb-link" href="#/labs/lab-2" data-nav="labs" data-anchor="lab-2" data-search="lab 2 knn classifier k neighbours"><span class="sb-num">18.2</span><span class="sb-title">Lab 2 — kNN Classifier</span></a>
+<a class="sb-link" href="#/labs/lab-3" data-nav="labs" data-anchor="lab-3" data-search="lab 3 bias variance polynomial degree"><span class="sb-num">18.3</span><span class="sb-title">Lab 3 — Bias–Variance</span></a>
+<a class="sb-link" href="#/labs/lab-4" data-nav="labs" data-anchor="lab-4" data-search="lab 4 confusion matrix precision recall f1"><span class="sb-num">18.4</span><span class="sb-title">Lab 4 — Confusion Matrix</span></a>
+<a class="sb-link" href="#/labs/lab-5" data-nav="labs" data-anchor="lab-5" data-search="lab 5 ridge lambda bias variance"><span class="sb-num">18.5</span><span class="sb-title">Lab 5 — Ridge Penalty</span></a>
+<a class="sb-link" href="#/labs/lab-6" data-nav="labs" data-anchor="lab-6" data-search="lab 6 optimal threshold normal classes"><span class="sb-num">18.6</span><span class="sb-title">Lab 6 — Optimal Threshold</span></a>
+<a class="sb-link" href="#/labs/lab-7" data-nav="labs" data-anchor="lab-7" data-search="lab 7 bagging subsample fraction risk"><span class="sb-num">18.7</span><span class="sb-title">Lab 7 — Bagging</span></a>
+<a class="sb-link" href="#/labs/lab-8" data-nav="labs" data-anchor="lab-8" data-search="lab 8 quiz poori kitab"><span class="sb-num">18.8</span><span class="sb-title">Lab 8 — Quiz</span></a>
+<a class="sb-link" href="#/faqs" data-nav="faqs" data-search="faqs sawaal jawaab"><span class="sb-num">19</span><span class="sb-title">FAQs — 36 Sawaal-Jawaab</span></a>
+<a class="sb-link" href="#/trust" data-nav="trust" data-search="trust check discrepancies"><span class="sb-num">20</span><span class="sb-title">Trust Check</span></a>
+</div>
+</nav></aside>
+<main id="main"><div id="progress"><div id="progress-bar"></div></div><div class="wrap">
+
+<section class="section" id="sec-home" data-title="Home">
+
+<div class="home-hero">
+<div class="sec-meta"><span class="num-chip">O'REILLY · #212</span><span class="sec-group">Wiley · March 2026 · 432 pages</span></div>
+<h1>Machine Learning, 2nd Edition</h1>
+<p class="lead">Machine learning ko maths ki nazar se samjho — working knowledge, poori depth ke saath. Regression, classification, bias-variance, ensembles, risk estimation, consistency, clustering, optimization, high-dimensional data — aur har classifier ka R aur Python code. Poori kitab Hinglish me, ek hi page par.</p>
+<div class="home-stats">
+<div class="home-stat"><b>17</b><span>Sections</span></div>
+<div class="home-stat"><b>106</b><span>Sidebar entries</span></div>
+<div class="home-stat"><b>11</b><span>Figures</span></div>
+<div class="home-stat"><b>12</b><span>Tables</span></div>
+<div class="home-stat"><b>8</b><span>Labs</span></div>
+<div class="home-stat"><b>36</b><span>FAQs</span></div>
+</div></div>
+<h3>Kitab ke facts — ek nazar me</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Cheez</th><th>Detail</th></tr></thead><tbody>
+<tr><td><strong>Title</strong></td><td>Machine Learning, 2nd Edition (cover par poora title: "Machine Learning: A Concise Introduction, Second Edition")</td></tr>
+<tr><td><strong>Author</strong></td><td>Ek hi author hai — ek mathematician jo ek sarkari suraksha agency me kaam karte hain; naam is page par kahin nahi diya gaya</td></tr>
+<tr><td><strong>Publisher</strong></td><td>John Wiley &amp; Sons, Inc., Hoboken, New Jersey — Wiley Series in Probability and Statistics</td></tr>
+<tr><td><strong>Published</strong></td><td>March 2026 (book page); inside copyright page par sirf "This Edition first published 2026" — koi month nahi diya</td></tr>
+<tr><td><strong>Pages</strong></td><td>432 (book page); aakhri numbered page 419 hai, front matter xiv tak — 419 + 14 = 433 (Trust Check me dekho)</td></tr>
+<tr><td><strong>Reading time</strong></td><td>21 hours 5 minutes (book page); reader shuru me "Approx 21 hours left" dikhata hai</td></tr>
+<tr><td><strong>Level</strong></td><td>Intermediate</td></tr>
+<tr><td><strong>Skill / Topics</strong></td><td>Machine Learning; AI &amp; ML, Data Science, Natural Language Processing</td></tr>
+<tr><td><strong>Rating</strong></td><td>Koi rating nahi — book page par "Write the first review" likha hai, zero reviews</td></tr>
+<tr><td><strong>ISBN (copyright page)</strong></td><td>Hardback 9781394325252 · ePDF 9781394325290 · epub 9781394325276 · oBook 9781394325313 — URL number 9781394325252 hardback ISBN se exactly match karta hai</td></tr>
+<tr><td><strong>Description</strong></td><td>PROSE Award Finalist; nayi edition latest developments ke saath, Python aur R implementations side-by-side; advanced undergraduates, beginning graduate students aur data-science/ML practitioners ke liye</td></tr>
+<tr><td><strong>Structure</strong></td><td>Front matter · 14 chapters · Appendices A–F · Bibliography · Index · EULA</td></tr>
+<tr><td><strong>Figures / Tables / Code</strong></td><td>133 numbered figures · 7 numbered tables + unnumbered tables · 123 exercises (41 solutions App. F me) · 16 theorems · code Ch. 14 me concentrated (~75 named procedures, har ek R aur Python dono me)</td></tr>
+</tbody></table></div>
+<h3>Ye kitab kiske liye hai?</h3>
+<p>Kitab 2005 se chali aa rahi teaching notes se bani hai — mathematicians ko machine learning sikhane ke liye. Aim "working knowledge, not training in every detail" hai. Reader ke paas probability, statistics aur linear algebra ka undergraduate ya early-graduate background mana gaya hai; R ya Python pehle se aana chahiye ya seekha ja sakta hai. Statistics dobara derive nahi ki gayi — use assume kiya gaya hai. Proofs diye gaye hain, lekin technical detail jahan mumkin ho appendices me rakha gaya hai.</p>
+<h3>Kaise padho?</h3>
+<p>Sidebar se chapter chuno — har chapter ke sub-topics decimal numbers ke saath hain. Ch. 1–2 motivate karte hain, Ch. 3–4 pehle padhne hain usi order me, Ch. 5–7 bias-variance, ensembles aur risk estimation hain, aur Ch. 8–14 specialised hain — kisi bhi order me padh sakte ho, bas Ch. 14 ke liye Ch. 4, 6, 7 aur 10 chahiye. Har section ke end me Source line hai. Labs me 8 interactive labs hain, FAQs me 36 sawaal-jawaab, aur Trust Check me live counts + self-check button + saare 11 discrepancies dono taraf se.</p>
+<p class="note">Note: is page par author ka naam, epigraphs aur cited researchers ke naam, acknowledgments ke naam, companion-website URL aur EU representative ka email — kuch bhi nahi diya gaya hai. Sab kuch role se generically describe kiya gaya hai. Sirf ek O'Reilly URL hai, jo har Source line me hai. Kitab ke mathematical formulas reader me images ke roop me render hote hain, isliye formulas yahan conceptually describe kiye gaye hain — jo values notes me visible thi, wahi di gayi hain.</p>
+
+</section>
+
+
+<section class="section" id="sec-fm" data-doc data-title="Front Matter">
+
+<div class="sec-meta"><span class="num-chip">01</span><span class="sec-group">Shuruaat</span></div>
+<h1>Front Matter</h1>
+<p class="lead">Cover, title page, copyright, preface, organization, acknowledgments aur companion website — kitab shuru hone se pehle jo kuch hai, wo sab.</p>
+<h3 id="fm-1">01.1 Cover aur Title Page</h3>
+<p>Cover dark navy hai — upar white me "SECOND EDITION", phir "MACHINE LEARNING", phir "A CONCISE INTRODUCTION", aur neeche author ka naam; background me binary 0/1 pattern hai. Title page par wahi title hai, author, "Second Edition" aur "WILEY". O'Reilly listing ka title "Machine Learning, 2nd Edition" hai — cover ka subtitle "A Concise Introduction" listing me drop ho gaya hai. Ye farq Trust Check me dono taraf se diya gaya hai.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 260" width="100%" role="img" aria-label="Cover recreation"><rect x="10" y="10" width="540" height="240" rx="10" fill="#0d1b2e" stroke="#84cc16" stroke-width="2"/><text x="280" y="80" text-anchor="middle" fill="#e3e2e6" font-size="15" font-family="sans-serif" letter-spacing="4">SECOND EDITION</text><text x="280" y="125" text-anchor="middle" fill="#e3e2e6" font-size="26" font-family="sans-serif" font-weight="bold">MACHINE LEARNING</text><text x="280" y="160" text-anchor="middle" fill="#9ee939" font-size="16" font-family="sans-serif">A CONCISE INTRODUCTION</text><text x="280" y="205" text-anchor="middle" fill="#8b947d" font-size="13" font-family="sans-serif">0 1 0 1 1 0 0 1 0 1 1 0 1 0 0 1</text><text x="280" y="230" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">WILEY · Wiley Series in Probability and Statistics</text></svg></div><p class="fig-cap">Concept diagram — Cover jaisa dikhta hai (cover ki recreation; listing title me "A Concise Introduction" subtitle nahi hai).</p></div>
+<h3 id="fm-2">01.2 Copyright</h3>
+<p>Copyright page kehta hai: "This Edition first published 2026" (koi month nahi diya). Isi page par do baatein ek saath chhapi hain jo ek doosre se takrati hain — ek taraf likha hai kaam "is in the public domain in the U.S.A." (ek U.S. Government work ke roop me) aur "Published 2026 by John Wiley &amp; Sons, Inc.", doosri taraf "All rights reserved" aur reproduction sirf law ki permission se ya publisher ki permission se. Dono values Trust Check me dono taraf se di gayi hain — reconcile nahi ki gayi hain. Page par ye bhi hai: cover design Wiley ka hai, cover image ek stock-photo agency ki hai (naam yahan nahi diya gaya), EU representative ka naam-pata Germany me hai (email yahan reproduce nahi kiya gaya), aur Library of Congress Cataloging-in-Publication Data "applied for" hai. ISBNs: Hardback 9781394325252, ePDF 9781394325290, epub 9781394325276, oBook 9781394325313.</p>
+<h3 id="fm-3">01.3 Preface</h3>
+<p>Preface batata hai kitab ka idea 2005 se chali aa rahi teaching notes se aaya — mathematicians ko machine learning sikhane ke liye. Aim working knowledge hai, har detail ki exhaustive training nahi. Reader se probability, statistics aur linear algebra ka undergraduate/early-graduate background assume kiya gaya hai; R ya Python pehle se aana chahiye ya seekha ja sakta hai. Statistics ko dobara derive nahi kiya gaya — background assume kiya gaya hai. Proofs diye gaye hain, lekin technical detail jahan mumkin ho appendices me rakha gaya hai. Author ke views unke apne hain, unki agency ke nahi.</p>
+<h3 id="fm-4">01.4 Organization — Kaise Padho</h3>
+<p>Ch. 1–2 problem ko motivate aur frame karte hain. Ch. 3–4 regression aur classification introduce karte hain aur inhe pehle, usi order me padhna hai. Ch. 5–7 bias-variance, combining classifiers aur risk estimation/model selection cover karte hain. Ch. 8–14 zyada specialised hain aur kisi bhi order me padhe ja sakte hain — sirf Ch. 14 ke liye Ch. 4, 6, 7 aur 10 chahiye. Har chapter me exercises hain, aur selected exercises ke solutions App. F me hain.</p>
+<h3 id="fm-5">01.5 Acknowledgments</h3>
+<p>Notes discussions se improve hui hain — bahut se logon ke saath, jinme se zyadaatar ko list nahi kiya ja sakta. Ek shaks ka khaas shukriya ada kiya gaya hai (naam reader text me nahi diya gaya) aur colleagues ka bhi. Kitab US intelligence services aur unke allies ke silent professionals ko dedicate ki gayi hai. Views author ke apne hain, unki agency ke nahi.</p>
+<h3 id="fm-6">01.6 Companion Website</h3>
+<p>Exercises ke solutions companion website par hain — QR code bhi dikhaya gaya hai. Website ka URL is page par reproduce nahi kiya gaya hai (sirf ek O'Reilly URL ki rule hai). Reader me "About the Companion Website" section p. xv par hai.</p>
+<div class="source-box"><span class="source-tag">Source</span> Machine Learning, 2nd Edition — O'Reilly: <a href="https://learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/">learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/</a></div>
+
+</section>
+
+
+<section class="section" id="sec-c1" data-doc data-title="Ch. 1 — Introduction: Real Life Examples">
+
+<div class="sec-meta"><span class="num-chip">02</span><span class="sec-group">Ch. 1–2 · Seekhna kya hai</span></div>
+<h1>Ch. 1 — Introduction: Examples from Real Life</h1>
+<p class="lead">Pp. 1–4. Machine learning kya karta hai, ye samjhane ke liye kitab chhe asli problems se shuru hoti hai — har ek me features, response aur practical stakes saaf bataye gaye hain. Is chapter me na figures hain, na tables, na code, na exercises — sirf problems.</p>
+<h3 id="c1-1">1.1 Chhe problems</h3>
+<p><strong>(1) Shuttle —</strong> space shuttle ke O-ring failure ka andaza lagana: temperature, pressure jaise features se failure predict karna. Galat prediction ki keemat bahut zyada hai.</p>
+<p><strong>(2) Ballot —</strong> punch-card images se voter ki intent pehchanana: ballot par chhed kahan hai, usse vote kya tha — image se intent ka pata lagana.</p>
+<p><strong>(3) Heart —</strong> clinical measurements se heart-attack ka risk predict karna: patient ke measurements features hain, response hai risk.</p>
+<p><strong>(4) Postal Code —</strong> haath se likhe ZIP codes padhna: 8×8 pixel images, har pixel 0–255 greyscale — image se digit pehchanana.</p>
+<p><strong>(5) Spam —</strong> email filter karna: spam hai ya nahi, ye decide karna. Ek footnote batata hai 2013 me roz 182.9 billion emails bheje jaate the, aur 2026 ke liye projection 392.5 billion per day hai.</p>
+<p><strong>(6) Vault —</strong> system logs se intrusion detect karna: logs me pattern dekhkar pata lagana ki koi ghuspaith hui hai ya nahi.</p>
+<h3 id="c1-2">1.2 Har problem me kya hai</h3>
+<p>Har problem me teen cheezein common hain: <strong>features</strong> (jo hum measure kar sakte hain), <strong>response</strong> (jo hum predict karna chahte hain) aur <strong>practical stakes</strong> (galat prediction ki keemat). Shuttle me galti ka matlab haadsa hai, Ballot me galti ka matlab vote galat gina jana hai, Heart me galti ka matlab patient ki zindagi hai. Machine learning ka kaam yahi hai — features se response ka andaza lagana, jab stakes real hon. Chapter ka epigraph ek 1938 ke statistician ka hai — kitab ke opening me hi ye signal hai ki ye maths-first kitab hai.</p>
+<div class="source-box"><span class="source-tag">Source</span> Machine Learning, 2nd Edition — O'Reilly: <a href="https://learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/">learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/</a></div>
+
+</section>
+
+
+<section class="section" id="sec-c2" data-doc data-title="Ch. 2 — The Problem of Learning">
+
+<div class="sec-meta"><span class="num-chip">03</span><span class="sec-group">Ch. 1–2 · Seekhna kya hai</span></div>
+<h1>Ch. 2 — The Problem of Learning</h1>
+<p class="lead">Pp. 5–14. Seekhne ka problem kya hai — ye chapter poori kitab ki foundation rakhta hai. Feature space, unknown function, loss, risk, training aur model selection — sab kuch yahin define hota hai. Exercises 2.1–2.7.</p>
+<h3 id="c2-1">2.1 Domain, Range aur Data</h3>
+<p><strong>Learning problem:</strong> ek known feature space X hai, ek unknown function f hai — marked data dekar f ka ek achha approximation f-hat banana hai. <strong>2.1 Domain:</strong> features continuous ho sakte hain, discrete ordered ya discrete unordered. Examples: Shuttle temperature (−60, 140)°F ya Kelvin me; Postal Code 8×8 matrices, values 0–255; Ballot N^p. <strong>2.2 Range:</strong> finite unordered range = classification; continuum = regression; finite ordered = ordinal regression. <strong>2.3 Data:</strong> supervised = marked pairs (x, y); unsupervised = sirf unmarked x (clustering, density estimation); semi-supervised = dono. Fig. 2.1 chaar data categories dikhata hai — laal teer batate hain kaun se transformations Ch. 3, 4, 6 aur 9 me aate hain.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Four data categories"><rect x="10" y="10" width="540" height="180" rx="10" fill="#1b1b1f" stroke="#343538" stroke-width="1"/><text x="280" y="40" text-anchor="middle" fill="#e3e2e6" font-size="15" font-family="sans-serif" font-weight="bold">Fig. 2.1 — Chaar data categories</text><rect x="40" y="60" width="220" height="50" rx="8" fill="#292a2d" stroke="#84cc16" stroke-width="1"/><text x="150" y="90" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Marked pairs (x, y) — supervised</text><rect x="300" y="60" width="220" height="50" rx="8" fill="#292a2d" stroke="#7bd0ff" stroke-width="1"/><text x="410" y="90" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Unmarked x — unsupervised</text><rect x="40" y="125" width="220" height="50" rx="8" fill="#292a2d" stroke="#9ee939" stroke-width="1"/><text x="150" y="155" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Dono — semi-supervised</text><rect x="300" y="125" width="220" height="50" rx="8" fill="#292a2d" stroke="#a1dbff" stroke-width="1"/><text x="410" y="155" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Laal teer → Ch. 3, 4, 6, 9</text></svg></div><p class="fig-cap">Concept diagram — Fig. 2.1: chaar data categories aur unke transformations (recreation).</p></div>
+<h3 id="c2-2">2.2 Loss aur Risk</h3>
+<p><strong>2.4 Loss:</strong> loss function L(d, c) batata hai ki jab sach c ho aur hum d predict karein to keemat kya hai. Loss table (unnumbered): squared-error, absolute-error, zero-one, hinge, exponential, cross-entropy. Loss matrix K×K hoti hai, diagonal zero. <strong>2.5 Risk:</strong> generalisation error = expected loss. Risk ek point par, ek approximation ka risk, ek method ka risk — teeno alag cheezein hain. Transductive learning sirf diye gaye unmarked points par predict karta hai. <strong>2.6 Reality of the unknown function:</strong> f ko minimum-risk predictor ke roop me define kiya gaya hai; ties arbitrary hain.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Loss</th><th>Kya measure karta hai</th></tr></thead><tbody><tr><td>Squared-error</td><td>Prediction aur sach ke beech ka squared farq</td></tr><tr><td>Absolute-error</td><td>Prediction aur sach ke beech ka absolute farq</td></tr><tr><td>Zero-one</td><td>Galat class = 1, sahi class = 0 (classification)</td></tr><tr><td>Hinge</td><td>Margin-based loss — SVM me use hota hai</td></tr><tr><td>Exponential</td><td>Boosting me use hone wala loss</td></tr><tr><td>Cross-entropy</td><td>Probabilities ke liye loss — logistic regression me</td></tr></tbody></table></div>
+<h3 id="c2-3">2.3 Training aur Model Selection</h3>
+<p><strong>2.7 Training and model selection:</strong> functions ke ek subset M me se chuno. Parametric models ke finitely many parameters hote hain; nonparametric models ke parameters n ke saath badhte hain. Fig. 2.2 chaar cells dikhata hai: parametric/nonparametric × regression/classification. <strong>2.8 Purposes:</strong> predictive vs explanatory — kitab prediction par focus karti hai. <strong>2.9 Notation:</strong> uppercase = random, lowercase = fixed/observed; poori list App. A me hai.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 180" width="100%" role="img" aria-label="Parametric vs nonparametric"><rect x="10" y="10" width="540" height="160" rx="10" fill="#1b1b1f" stroke="#343538" stroke-width="1"/><text x="280" y="38" text-anchor="middle" fill="#e3e2e6" font-size="14" font-family="sans-serif" font-weight="bold">Fig. 2.2 — Chaar cells</text><rect x="60" y="55" width="200" height="40" rx="8" fill="#292a2d" stroke="#84cc16" stroke-width="1"/><text x="160" y="80" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Parametric × Regression</text><rect x="300" y="55" width="200" height="40" rx="8" fill="#292a2d" stroke="#84cc16" stroke-width="1"/><text x="400" y="80" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Parametric × Classification</text><rect x="60" y="110" width="200" height="40" rx="8" fill="#292a2d" stroke="#7bd0ff" stroke-width="1"/><text x="160" y="135" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Nonparametric × Regression</text><rect x="300" y="110" width="200" height="40" rx="8" fill="#292a2d" stroke="#7bd0ff" stroke-width="1"/><text x="400" y="135" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Nonparametric × Classification</text></svg></div><p class="fig-cap">Concept diagram — Fig. 2.2: parametric/nonparametric × regression/classification (recreation).</p></div>
+<h3 id="c2-4">2.4 Notation aur Exercises</h3>
+<p>Exercises 2.1–2.7: Ex. 2.1 — KL divergence cross-entropy ke barabar hoti hai, ek constant tak. Ex. 2.2 — log-odds. Ex. 2.3 — do normal classes, equal variance, threshold classifier — jab priors aur losses equal hon to threshold midpoint hota hai. Ex. 2.4 — classifier ka pointwise improvement. Ex. 2.5 — ek memoriser ka training risk zero hota hai. Ex. 2.6 — open challenge. Ex. 2.7 — class-averaged accuracy. Notes me 7 footnotes hain (sources aur asides). Chapter ka epigraph ek 1962 ke statistician ka hai.</p>
+<div class="source-box"><span class="source-tag">Source</span> Machine Learning, 2nd Edition — O'Reilly: <a href="https://learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/">learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/</a></div>
+
+</section>
+
+
+<section class="section" id="sec-c3" data-doc data-title="Ch. 3 — Regression">
+
+<div class="sec-meta"><span class="num-chip">04</span><span class="sec-group">Ch. 3–4 · Regression aur Classification</span></div>
+<h1>Ch. 3 — Regression</h1>
+<p class="lead">Pp. 15–44. Kitab ka ekmatra regression chapter — classical least squares, chaar reasons se: ye useful hai, analytic/closed-form hai, ye classification ko regression me badal deta hai (logistic Ch. 4, neural nets, gradient boosting Ch. 6), aur ye ek high bar set karta hai. Exercises 3.1–3.20.</p>
+<h3 id="c3-1">3.1 Framework aur Loss</h3>
+<p><strong>3.1 Framework:</strong> y = xθ + e, errors iid, mean 0, variance σ²; normal §3.6 tak assume nahi ki gayi. Matrix form: y = Xθ + e. <strong>3.2 Loss:</strong> squared error dominate karta hai, absolute error door-doosre number par hai. Ex. 3.1: mean squared loss minimise karta hai, median absolute loss minimise karta hai. <strong>3.3 Estimation:</strong> residuals, RSS, least squares θ-hat = (XᵀX)⁻¹Xᵀy (Ex. 3.2: prove karo).</p>
+<h3 id="c3-2">3.2 Estimation aur Fitted Values</h3>
+<p><strong>3.4 Fitted values:</strong> hat matrix H = X(XᵀX)⁻¹Xᵀ, y-hat = Hy. Ex. 3.3: H idempotent hai, HX = X, aur Hz = 0 jab z X ke columns se orthogonal ho (projection). θ-hat unbiased hai. Ex. 3.4–3.5: expectations, variances, risks. TSS/MSS/RSS, R² = 1 − RSS/TSS = MSS/TSS. Ex. 3.6: TSS = MSS + RSS. Ex. 3.7: koi features nahi to R² = 0. Ex. 3.8: R² = r² (squared correlation). Ex. 3.9: residuals ko refit karo to zero milta hai. <strong>3.5 Variance:</strong> σ-hat² = RSS/(n − m − 1) unbiased hai, trace(H) = m + 1.</p>
+<h3 id="c3-3">3.3 Normality, Tests aur Computation</h3>
+<p><strong>3.6 Normality:</strong> normal errors se t-statistic (3.1) t_{n−m−1} distribution follow karta hai aur F-statistic (3.2) F_{m, n−m−1} follow karta hai. Fig. 3.1: t-test ke steps; Fig. 3.2: F-test ke steps. Likelihood (3.3). Ex. 3.10: ML = LS for θ, lekin ML σ-hat² alag hai (biased). normality ko graphically check karo (Q–Q plot). <strong>3.7 Computation:</strong> XᵀX ko kabhi invert mat karo; QR decomposition X = QR use karo. Ex. 3.11: triangular system. R me lm.fit → Cdqrls → dqrls → dqrdc2 (orthogonal reflections se); Python me sklearn LinearRegression.fit → numpy lstsq → dgelsd.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="t-test and F-test steps"><rect x="10" y="10" width="540" height="180" rx="10" fill="#1b1b1f" stroke="#343538" stroke-width="1"/><text x="280" y="40" text-anchor="middle" fill="#e3e2e6" font-size="14" font-family="sans-serif" font-weight="bold">Fig. 3.1–3.2 — t-test aur F-test ke steps</text><rect x="40" y="60" width="220" height="100" rx="8" fill="#292a2d" stroke="#84cc16" stroke-width="1"/><text x="150" y="90" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">t-test (3.1)</text><text x="150" y="115" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Ek coefficient test karo</text><text x="150" y="140" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">t, n−m−1 df</text><rect x="300" y="60" width="220" height="100" rx="8" fill="#292a2d" stroke="#7bd0ff" stroke-width="1"/><text x="410" y="90" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">F-test (3.2)</text><text x="410" y="115" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Poora model test karo</text><text x="410" y="140" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">F, m aur n−m−1 df</text></svg></div><p class="fig-cap">Concept diagram — Fig. 3.1–3.2: t-test aur F-test ke steps (recreation).</p></div>
+<h3 id="c3-4">3.4 Categorical Features aur Expansions</h3>
+<p><strong>3.8 Categorical features:</strong> one-hot dummy variables, K ya K−1 columns. Rank deficiency hoti hai (dummies ka sum 1 = intercept column). Intercept omit karo to θ_j category j ka mean ban jata hai; aakhri category drop karo to θ_0 default (purple) category ka mean ban jata hai aur θ_j contrasts hote hain. Example: orange/blue/purple. <strong>3.9 Expansions:</strong> quadratic, interactions ke saath ya bina; centering (mean 0, sd σ-hat), standardisation (sd 1), correlation transform (sd (n−1)^−1/2, XᵀX = correlation matrix). Ex. 3.12: food example (asparagus/bacon/chocolate). Ex. 3.13: centered → intercept = y-bar, fit bina intercept ke. Ex. 3.14: X*ᵀX* correlation matrix hai.</p>
+<h3 id="c3-5">3.5 Ridge, Lasso aur Variations</h3>
+<p><strong>3.10 Penalised/ridge:</strong> eigenvalues λ_1 ≥ … ≥ λ_m, X*ᵀX* ke. Chhota eigenvalue → bada risk. Ridge λI add karta hai (1970 ka kaam); λ = 0 OLS hai. Ex. 3.15: ridge = augmented data par LS. Penalty λ‖θ*‖². Ex. 3.16–3.17: bias–variance. Fig. 3.3 (table): intrinsic risk 0 vs σ²; squared bias λ = 0 par 0, λ = ∞ par ‖θ*‖² tak badhta hai; variance σ²(1/n + Σ…) se σ²/n tak ghatti hai. Ex. 3.18: variance strictly decreasing, bias λ me increasing. Lasso: RSS + λΣ|θ| (1996 ka kaam), costlier hai, §11.4 dekho.</p>
+<div class="tbl-wrap"><table><thead><tr><th>λ (penalty)</th><th>Squared bias</th><th>Variance</th></tr></thead><tbody><tr><td>λ = 0 (OLS)</td><td>0</td><td>Sabse zyada — σ²(1/n + Σ…)</td></tr><tr><td>λ beech me</td><td>Badhta hai</td><td>Ghatti hai</td></tr><tr><td>λ = ∞</td><td>‖θ*‖² tak</td><td>σ²/n tak — sabse kam</td></tr></tbody></table></div>
+<p><strong>3.11 Variations:</strong> weighted LS (heteroscedastic, W^1/2, inverse triangular factorization), multivariate response, logistic regression (probability simplex → R^{k−1}, GLM, §4.8), random-effects/mixed models (θ_i random). <strong>3.12 Nonlinear:</strong> f_θ parametric, RSS minimise karo, ∇RSS = 0 ek nonlinear system hai; ek iterative method hai: θ-hat^t ke aas-paas Taylor-linearise karo, successive linear LS, Fig. 3.4: ek iteration. Ex. 3.20: linear case ek step me converge karta hai.</p>
+<h3 id="c3-6">3.6 Nonparametric Regression</h3>
+<p><strong>3.13 Nonparametric:</strong> k-NN regression (squared loss ke under k neighbours ka mean), regression trees (leaf mean, impurity = sample variance). Parameters n ke saath badhte hain. Footnotes me least squares ka itihaas hai (1700s ke end se), "regression to the mean" ka purana observation (betiyon ki height ka example), rank-deficient case me generalised inverse, y random aur θ fixed (traditional view), robust loss, dummy-variable etymology, condition number, ridge-analysis naam, lasso acronym, aur Ch. 10 §10.7 me convergence. Chapter ke epigraphs me ek mashhoor quote hai: "all models are wrong, but some are useful" — sirf 8 words, isliye yahan quote kiya gaya hai.</p>
+<div class="source-box"><span class="source-tag">Source</span> Machine Learning, 2nd Edition — O'Reilly: <a href="https://learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/">learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/</a></div>
+
+</section>
+
+
+<section class="section" id="sec-c4" data-doc data-title="Ch. 4 — Classification">
+
+<div class="sec-meta"><span class="num-chip">05</span><span class="sec-group">Ch. 3–4 · Regression aur Classification</span></div>
+<h1>Ch. 4 — Classification</h1>
+<p class="lead">Pp. 45–120. Kitab ka sabse bada chapter — 47 figures, 32 exercises. Classification ke saare tareeke ek hi running example par test kiye gaye hain, taaki risks seedha compare ho sakein. Epigraphs me ek 2006 ka personal communication aur ek 1971 ki classic kitab hai.</p>
+<h3 id="c4-1">4.1 Optimal Classifier aur Running Example</h3>
+<p><strong>4.1 Optimal classifier:</strong> conditional risk minimise karta hai; 0–1 loss ke under ye us class ko predict karta hai jiski posterior probability sabse zyada hai. Lowest achievable error ko optimal error rate kehte hain. Ex. 4.1 (Ex. 2.3 revisited): one-dimensional normal classes ke liye optimal classifier banao. Ex. 4.2: classification ≠ density estimation — optimal classifier jaanne se P(Y|X) determine nahi hota. Ex. 4.3: 0–1 loss specialisation. <strong>4.2 Introduction to classifiers:</strong> likelihood methods P(X|Y) approximate karte hain; prototype methods P(Y|X) ko locally approximate karte hain; logistic regression log-odds ko linearly approximate karta hai; neural nets log-odds ko nonlinearly approximate karte hain; trees feature space ko partition karte hain; SVM is paradigm me fit nahi hota (uska loss point par bhi depend karta hai, sirf prediction par nahi).</p>
+<p><strong>4.5 Running example (§4.5, Ch. 4–6 me use hota hai):</strong> X = R², 3 classes equally likely (orange/blue/purple), har class 3 two-dimensional normal distributions ka equal-weight mixture hai, unit covariance ke saath; means radii 3 par, angles (2i+1)π/9 par. 150 training points (48 orange, 49 blue, 53 purple); test set 50,000 points; lowest achievable error 0.191705 (6 decimal places tak accurate). Fig. 4.1: means diagram + 150 training points; Fig. 4.2: true class densities aur true class probabilities (3-D).</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 220" width="100%" role="img" aria-label="Running example means"><rect x="10" y="10" width="540" height="200" rx="10" fill="#1b1b1f" stroke="#343538" stroke-width="1"/><text x="280" y="40" text-anchor="middle" fill="#e3e2e6" font-size="14" font-family="sans-serif" font-weight="bold">Fig. 4.1 — Running example: 3 classes, 9 means</text><circle cx="280" cy="115" r="70" fill="none" stroke="#343538" stroke-width="1" stroke-dasharray="4 4"/><circle cx="280" cy="45" r="10" fill="#e8913a"/><circle cx="340" cy="85" r="10" fill="#e8913a"/><circle cx="340" cy="145" r="10" fill="#e8913a"/><circle cx="280" cy="185" r="10" fill="#4a90d9"/><circle cx="220" cy="145" r="10" fill="#4a90d9"/><circle cx="220" cy="85" r="10" fill="#4a90d9"/><circle cx="280" cy="115" r="8" fill="#9b59b6"/><text x="280" y="205" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Orange / Blue / Purple — har class 3 normal components, radius 3, 150 training points</text></svg></div><p class="fig-cap">Concept diagram — Fig. 4.1: running example ke 9 means (recreation).</p></div>
+<h3 id="c4-2">4.2 Likelihood Methods — QDA, LDA, GMM</h3>
+<p><strong>4.6 Likelihood methods: QDA (§4.6.1)</strong> — har class ke liye normal distribution, ML means/covariances, Ex. 4.8–4.9, Fig. 4.3, risk 0.204. <strong>LDA (§4.6.2)</strong> — common covariance, Ex. 4.10–4.11, Fig. 4.4, risk 0.229. <strong>GMM (§4.6.3)</strong> — EM algorithm (§10.9), J_c components, Fig. 4.5, Fig. 4.6 log-likelihood table: fitted 3-component model −136.41/−145.45/−158.60 vs true model −153.10/−168.40/−179.53 per class — matlab fitted model ka fit behtar hai, phir bhi risk zyada hai (0.228 vs 0.205 for J=(2,2,2)). Ye fit-vs-risk reversal Trust Check me discrepancy ke roop me hai.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Model</th><th>Log-likelihood (3 classes)</th><th>Risk</th></tr></thead><tbody><tr><td>True model</td><td>−153.10 / −168.40 / −179.53</td><td>0.205 (J=(2,2,2))</td></tr><tr><td>Fitted 3-component</td><td>−136.41 / −145.45 / −158.60</td><td>0.228</td></tr></tbody></table></div>
+<h3 id="c4-3">4.3 KDE, Histograms, Naive Independence</h3>
+<p><strong>KDE (§4.6.4)</strong> — normal aur parabolic kernels, Fig. 4.7, bandwidth h smoothness control karta hai, Fig. 4.8 h = 0.1/0.5/5, Fig. 4.9 product kernel normal-reference bandwidths h_11 = 0.76, h_12 = 0.62, h_21 = 0.79, h_22 = 0.67, h_31 = 0.49, h_32 = 0.98, risk 0.199. <strong>Histograms (§4.6.5)</strong> — Fig. 4.10 grid, Fig. 4.11 h = 0.5/2/8, risks 0.443/0.260/0.281, MSE rates O(n^−2/3) histogram vs O(n^−4/5) KDE vs O(n^−1) parametric; Ex. 4.12. <strong>Naive independence classifier (§4.6.6)</strong> — Fig. 4.12, risk 0.212; Ex. 4.13: normal naive independence ≡ LDA.</p>
+<h3 id="c4-4">4.4 Prototype Methods — kNN, LVQ</h3>
+<p><strong>4.7 Prototype methods: kNN (§4.7.1)</strong> — Fig. 4.13, k = 1/9/100 risks 0.248/0.202/0.247, k = 9 LOO-optimal, 1-nearest-neighbour ka ek mashhoor bound (1967), k-d tree O(n log n) build / O(log n) query; Ex. 4.14. <strong>Condensed kNN (§4.7.2)</strong> — 1968 ka method, Fig. 4.14 algorithm. <strong>Nearest-cluster (§4.7.3)</strong>. <strong>LVQ (§4.7.4)</strong> — learning vector quantization (1986), Fig. 4.15 algorithm, ε_0 = 0.3, 6000 iterations, Fig. 4.16: 60/6/3 prototypes, risk 0.195 for 6 prototypes.</p>
+
+
+<h3 id="c4-5">4.5 Logistic Regression aur Neural Nets</h3>
+<p><strong>4.8 Logistic regression:</strong> model (4.2) log-odds x me linear, softmax, ML = cross-entropy minimisation (Ex. 4.15–4.16), Fig. 4.17 risk 0.220. §4.8.2 implicit prior = training proportions (Ex. 4.18) aur bias adjustment; §4.8.3 class boundaries hyperplanes hain (Ex. 4.17), App. D. <strong>4.9 Neural networks:</strong> activation functions Fig. 4.18 (sigmoid, symmetric sigmoid, ReLU, radial basis); neuron = σ(θ_0 + θ_*·v), hyperplane geometry Fig. 4.19, activation rate ‖θ_*‖; single-hidden-layer net Fig. 4.20, parameters θ^(1), θ^(2), N(m+1) + C(N+1) parameters; Fig. 4.21: N = 1/2/3/4/5/256 neurons, risks 0.401/0.201/0.213/… (256-neuron risk text extraction me legible nahi tha, isliye yahan nahi diya gaya); Fig. 4.22: 2-neuron net ke components; multi-hidden-layer Figs. 4.23–4.24; hyperplanes R^m ko Σ C(N, j) polyhedra me partition karte hain (1943 ka result); §4.9.5 prior adjustment logistic jaisa hi; §4.9.6 logistic = zero-hidden-layer net (Figs. 4.25–4.26); Ex. 4.19: Boolean functions via NNs.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Activation functions"><rect x="10" y="10" width="540" height="180" rx="10" fill="#1b1b1f" stroke="#343538" stroke-width="1"/><text x="280" y="38" text-anchor="middle" fill="#e3e2e6" font-size="14" font-family="sans-serif" font-weight="bold">Fig. 4.18 — Activation functions</text><rect x="40" y="55" width="110" height="50" rx="8" fill="#292a2d" stroke="#84cc16" stroke-width="1"/><text x="95" y="85" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Sigmoid</text><rect x="160" y="55" width="110" height="50" rx="8" fill="#292a2d" stroke="#84cc16" stroke-width="1"/><text x="215" y="85" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Symmetric sigmoid</text><rect x="280" y="55" width="110" height="50" rx="8" fill="#292a2d" stroke="#7bd0ff" stroke-width="1"/><text x="335" y="85" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">ReLU</text><rect x="400" y="55" width="110" height="50" rx="8" fill="#292a2d" stroke="#7bd0ff" stroke-width="1"/><text x="455" y="85" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Radial basis</text><text x="280" y="140" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Neuron = σ(θ_0 + θ_*·v) — hyperplane geometry, activation rate ‖θ_*‖</text><text x="280" y="165" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">N = 1 → risk 0.401 · N = 2 → 0.201 · N = 3 → 0.213</text></svg></div><p class="fig-cap">Concept diagram — Fig. 4.18: chaar activation functions (recreation).</p></div>
+<h3 id="c4-6">4.6 Trees aur SVM</h3>
+<p><strong>4.10 Classification trees:</strong> Fig. 4.27 (5-leaf tree, root x_1 &lt; −0.311). §4.10.1 leaf classification minimum estimated posterior risk se (Ex. 4.20). §4.10.2 impurity table — proportion not majority class, entropy, aur ek diversity index. §4.10.3 growing impurity-minimising splits se (Fig. 4.28 pehle chaar steps; Fig. 4.29: 1/2/5/9/15/25 leaves, γ ≈ 2^−1/2^−2/2^−4/2^−6.2/2^−7/0, risks 0.665/0.423/0.236/0.221/0.243/…). §4.10.4 pruning, cost-complexity γ × (#leaves) + training risk (Ex. 4.23–4.24: Fig. 4.30, 20 points per quadrant, optimal subtree T_4 hai jab 0 ≤ γ &lt; 1/6, T_1 jab γ ≥ 1/6, T_2 ya T_3 kabhi nahi). §4.10.5 regression trees (variance, mean absolute deviation; leaf mean/median).</p>
+<p><strong>4.11 SVM:</strong> §4.11.1 margin = d_+ + d_−, best classifier me d_− = d_+. §4.11.2 separable case, quadratic program (4.6), margin 2/‖θ_*‖, Fig. 4.31–4.32 (3 support vectors: 2 orange, 1 purple). §4.11.3 dual problem, sirf inner products, support vectors = α-hat_i &gt; 0. §4.11.4 slack variables ξ_i = max(0, 1 − y_i(θ_*x_i + θ_0)), problem (4.8) penalty γ ke saath, Fig. 4.33 (7 support vectors). §4.11.5 hinge loss max(0, 1 − y(θ_*x + θ_0)), Fig. 4.34 (γ = 0.003906, ‖θ_*‖ = 0.356 vs γ = 2.112, ‖θ_*‖ = 1.49, slope 4.19× zyada). §4.11.6 multiclass via binary SVMs, Fig. 4.35 (γ = 2^−9.75, 2^−7, 1.3 ≈ 2^0.375, 2^5; risks 0.547/0.247/0.219/…), Fig. 4.36 (one-vs-one, tie orange se tootta hai, R svm() se). §4.11.7 optimal approximation via hinge loss (Ex. 4.25–4.28, Eq. 4.11). §4.11.8 kernels: rings example Fig. 4.37 (koi line orange/purple ko alag nahi karti), map ψ: R² → R³, ψ(x) = (x_1², √2 x_1 x_2, x_2²), cone Fig. 4.38, separating hyperplane Fig. 4.39, θ-hat_* = (−16.27, …), θ-hat_0 = 5.86, Fig. 4.40 (cone/hyperplane intersection, 4 support vectors, 2 per class), Fig. 4.41 (pre-images: class boundary ellipse solid, margins dashed). Kernel K(x, w) = ⟨ψ(x), ψ(w)⟩ — ψ compute kiye bina. Kernel table neeche hai. Ex. 4.30: Figs. 4.37–4.41 polynomial kernel σ = 1, τ = 0, δ = 2 hain. Discriminant f-hat(x) = sign(θ-hat_0 + Σ α-hat_i y_i K(x_i, x)). RKHS ℋ: K positive definite hai iff ek RKHS exist karta hai. Fig. 4.42: φ_{x_i}(x) = K(x_i, x) = (x_iᵀx)² har ek 4 support vectors ke liye. Fig. 4.43: θ-hat_* Hilbert-space element ke roop me, weights 153.71, 107.96, −131.89, −129.79. Fig. 4.44: discriminant function, θ-hat_0 = 5.86, boundary solid, margins ±1 dashed. Fig. 4.45: radial kernel (γ = 1, σ = 0.177) vs polynomial kernel (γ = 1.065, σ = 0.624, τ = 0.183, δ = 2.897), risks 0.200 aur 0.212. Ex. 4.31: polynomial kernel feature map ki dimension C(m+δ, δ) (fractional δ bhi use hota hai); radial kernel map countably infinite-dimensional hai. Ex. 4.32: sigmoid-kernel SVM ≡ single-hidden-layer NN, 0–1 loss ke under, symmetric sigmoid aur equal bias terms ke saath.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Kernel</th><th>Formula</th><th>Parameters</th></tr></thead><tbody><tr><td>Polynomial</td><td>(σxᵀw + τ)^δ</td><td>σ &gt; 0, τ ≥ 0, δ ∈ {1,2,3,…}</td></tr><tr><td>Sigmoid (tanh)</td><td>tanh(σxᵀw + τ)</td><td>σ &gt; 0, τ &gt; 0</td></tr><tr><td>Radial</td><td>exp(−σ‖x − w‖²)</td><td>σ &gt; 0</td></tr></tbody></table></div>
+<h3 id="c4-7">4.7 Postscript — Kaun jeeta</h3>
+<p><strong>4.12 Postscript:</strong> Fig. 4.46 table — saare classifiers ke risks ek jagah, Fig. 4.47 uska graphical version (kaale dots = estimated risk, laal lines = ±1 SE, Fig. 6.17 me dobara dekha gaya). Classifiers do sets me batte hain — risk ≤ 0.212 vs ≥ 0.219 ke beech ek performance gap hai. Risk ≥ 0.219 wale aath me se saat piecewise-hyperplane boundaries banate hain, aur jab hyperplanes coordinate axes ke orthogonal force kiye jayein to aur bhi bura hota hai. Classifiers fit karna ek exploratory process hai.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Classifier</th><th>Risk</th></tr></thead><tbody><tr><td>Lowest achievable (optimal)</td><td>0.191705</td></tr><tr><td>LVQ (6 prototypes)</td><td>0.195</td></tr><tr><td>Product KDE</td><td>0.199</td></tr><tr><td>Radial SVM</td><td>0.200</td></tr><tr><td>Neural net (2 neurons)</td><td>0.201</td></tr><tr><td>kNN (k=9)</td><td>0.202</td></tr><tr><td>QDA</td><td>0.204</td></tr><tr><td>2-comp GMM</td><td>0.205</td></tr><tr><td>Polynomial SVM</td><td>0.212</td></tr><tr><td>Naive independence</td><td>0.212</td></tr><tr><td>Linear SVM</td><td>0.219</td></tr><tr><td>Logistic regression</td><td>0.220</td></tr><tr><td>3-comp GMM</td><td>0.228</td></tr><tr><td>LDA</td><td>0.229</td></tr><tr><td>Tree</td><td>0.243</td></tr><tr><td>Histogram</td><td>0.260</td></tr></tbody></table></div>
+<p>Standard errors 0.0018–0.0020 hain. Notes me footnotes 1–51 hain (sources aur asides).</p>
+<h3 id="c4-8">4.8 Biases se kaise bachein</h3>
+<p><strong>4.3 Mitigating biases:</strong> biased training data (P_train ≠ P_test — Shuttle aur Heart examples) aur biased software (hard-coded priors). <strong>4.3.1</strong> loss/prior adjust karo diagonal equivalence se (Ex. 4.4: class-dependent loss ≡ zero-one loss with a changed prior). <strong>4.3.2</strong> sample bias ke liye adjust karo (Ex. 4.5: nayi loss L_2 jisse risks proportional ho jayein). <strong>4.3.3</strong> zero/one probability estimates (Ex. 4.6: agar estimated posterior class e ke liye 1 hai to prediction e hai; converse ke liye diagonal equivalence chahiye; part C ke liye C ≥ 3 chahiye). <strong>4.4 Class boundaries:</strong> sets jahan do classes minimum D_c ke liye tie karti hain; (m−1)-dimensional ya m-dimensional ho sakte hain. Ex. 4.7: boundary jab loss diagonally-equivalent-to-0–1 ho.</p>
+<div class="source-box"><span class="source-tag">Source</span> Machine Learning, 2nd Edition — O'Reilly: <a href="https://learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/">learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/</a></div>
+
+</section>
+
+
+<section class="section" id="sec-c5" data-doc data-title="Ch. 5 — Bias-Variance Trade-Off">
+
+<div class="sec-meta"><span class="num-chip">06</span><span class="sec-group">Ch. 5–7 · Trade-offs aur Risk</span></div>
+<h1>Ch. 5 — Bias-Variance Trade-Off</h1>
+<p class="lead">Pp. 121–130. Bias aur variance ka trade-off — model kitna flexible ho, ye decide karne ka sabse important idea. Exercises 5.1–5.5. Chapter ka epigraph ek 1998 ke researcher ka hai.</p>
+<h3 id="c5-1">5.1 Squared-Error Decomposition</h3>
+<p><strong>5.1 Squared-error loss:</strong> decomposition (5.1) — risk = intrinsic + squared bias + variance (1992 ka classic result). Example: f(x) = 3/4 x + sin(πx), x ∈ [−1, 1], n = 17 (15 + 2 endpoints), normal unit-variance noise, intrinsic risk 1. Fig. 5.1: degree-6 polynomial low bias/high variance, degree-3 moderate, degree-0 high bias/low variance.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 220" width="100%" role="img" aria-label="Polynomial degrees bias variance"><rect x="10" y="10" width="540" height="200" rx="10" fill="#1b1b1f" stroke="#343538" stroke-width="1"/><text x="280" y="40" text-anchor="middle" fill="#e3e2e6" font-size="14" font-family="sans-serif" font-weight="bold">Fig. 5.1 — Polynomial degree: bias vs variance</text><rect x="40" y="60" width="140" height="60" rx="8" fill="#292a2d" stroke="#84cc16" stroke-width="1"/><text x="110" y="85" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Degree 0</text><text x="110" y="108" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">High bias · Low variance</text><rect x="210" y="60" width="140" height="60" rx="8" fill="#292a2d" stroke="#7bd0ff" stroke-width="1"/><text x="280" y="85" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Degree 3</text><text x="280" y="108" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Moderate dono</text><rect x="380" y="60" width="140" height="60" rx="8" fill="#292a2d" stroke="#9ee939" stroke-width="1"/><text x="450" y="85" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">Degree 6</text><text x="450" y="108" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Low bias · High variance</text><text x="280" y="155" text-anchor="middle" fill="#e3e2e6" font-size="13" font-family="sans-serif">n = 17 · intrinsic risk 1 · f(x) = ¾x + sin(πx)</text><text x="280" y="180" text-anchor="middle" fill="#8b947d" font-size="12" font-family="sans-serif">Degree 6 ka variance 1.43 (n=17) → 0.000047 (n=1000)</text></svg></div><p class="fig-cap">Concept diagram — Fig. 5.1: degree-0/3/6 polynomials, bias vs variance (recreation).</p></div>
+<h3 id="c5-2">5.2 General Loss aur kNN</h3>
+<p><strong>5.2 General loss:</strong> intuitive bias/variance definitions. Fig. 5.3 archery analogy (4 targets × 6 arrows) — bias matlab teer ka centre se door hona, variance matlab teeron ka bikhra hona. Fig. 5.4: kNN k = 1/9/100, 150-point datasets par, lowest achievable error 0.191705, 1000 datasets, modal-prediction row. Ek 1996 ke decomposition (5.2) ki table:</p>
+<div class="tbl-wrap"><table><thead><tr><th>kNN (k)</th><th>Bias</th><th>Variance</th><th>Total</th></tr></thead><tbody><tr><td>k = 1</td><td>0.00002</td><td>0.082</td><td>0.275</td></tr><tr><td>k = 9</td><td>0.00049</td><td>0.021</td><td>0.215</td></tr><tr><td>k = 100</td><td>0.021</td><td>0.058</td><td>0.272</td></tr></tbody></table></div>
+<p>Variance k me non-monotonic hai — k = 9 par sabse kam, k = 100 par phir badh jata hai. Fig. 5.2 table (n = 17, 50, 100, 1000): degree 0 — bias 1.164361 constant, variance 0.116805 → 0.000014, total 2.281166 → 2.164375; degree 3 — bias 0.006018 → 0.004427, variance 0.231417 → 0.000027, total 1.237435 → 1.004454; degree 6 — bias 0.000163 → 0.000019, variance 1.433968 → 0.000047, total 2.434132 → 1.000065. Variance ≈ 1/|S| hoti hai, degree 6 at n = 17 ke alawa.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Archery analogy"><rect x="10" y="10" width="540" height="180" rx="10" fill="#1b1b1f" stroke="#343538" stroke-width="1"/><text x="280" y="38" text-anchor="middle" fill="#e3e2e6" font-size="14" font-family="sans-serif" font-weight="bold">Fig. 5.3 — Archery analogy: bias vs variance</text><circle cx="110" cy="110" r="35" fill="none" stroke="#84cc16" stroke-width="2"/><circle cx="110" cy="110" r="12" fill="none" stroke="#84cc16" stroke-width="1"/><text x="110" y="170" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Low bias · Low variance</text><circle cx="250" cy="110" r="35" fill="none" stroke="#7bd0ff" stroke-width="2"/><circle cx="250" cy="110" r="12" fill="none" stroke="#7bd0ff" stroke-width="1"/><text x="250" y="170" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">High bias · Low variance</text><circle cx="390" cy="110" r="35" fill="none" stroke="#9ee939" stroke-width="2"/><circle cx="390" cy="110" r="12" fill="none" stroke="#9ee939" stroke-width="1"/><text x="390" y="170" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Low bias · High variance</text><circle cx="500" cy="110" r="35" fill="none" stroke="#e8913a" stroke-width="2"/><circle cx="500" cy="110" r="12" fill="none" stroke="#e8913a" stroke-width="1"/><text x="500" y="170" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">High bias · High variance</text></svg></div><p class="fig-cap">Concept diagram — Fig. 5.3: chaar targets, bias vs variance (recreation).</p></div>
+<h3 id="c5-3">5.3 Ch. 4 vs Ch. 5 — alag risks kyun</h3>
+<p><strong>Footnote (important discrepancy):</strong> Ch. 4 ke single-dataset risks (0.248/0.202/0.247, k = 1/9/100) Ch. 5 ke 1000-dataset averages (0.275/0.215/0.272) se alag hain — same kNN settings ke liye. Ye galti nahi hai: alag evaluations hain, dono dikhaye gaye hain. Trust Check me ye discrepancy dono taraf se hai. Exercises: Ex. 5.1 — (5.1) prove karo. Ex. 5.2 — LS bias/variance, ridge λ → ∞. Ex. 5.3 — (5.2) prove karo. Ex. 5.4 — optimal classifier ka bias zero hota hai. Ex. 5.5 — noisy optimal classifier, noise γ, C classes, γ = 1/C par discontinuity.</p>
+<div class="source-box"><span class="source-tag">Source</span> Machine Learning, 2nd Edition — O'Reilly: <a href="https://learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/">learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/</a></div>
+
+</section>
+
+
+<section class="section" id="sec-c6" data-doc data-title="Ch. 6 — Combining Classifiers">
+
+<div class="sec-meta"><span class="num-chip">07</span><span class="sec-group">Ch. 5–7 · Trade-offs aur Risk</span></div>
+<h1>Ch. 6 — Combining Classifiers</h1>
+<p class="lead">Pp. 131–162. Ek classifier kamzor ho to kayi ko jodo — ensembles, bagging, random forests, boosting, stacking. Exercises 6.1–6.15. Figs. 6.1–6.17.</p>
+<h3 id="c6-1">6.1 Wisdom of Crowds aur Ensembles</h3>
+<p><strong>6.1 One-vs-one SVM (Ch. 4 §4.11.6):</strong> 3 binary SVMs, tie orange se tootta hai. <strong>6.2 Wisdom of crowds:</strong> 1907 ka ek mashhoor ox-weight contest — 787 guesses, 5th–95th percentiles [1074, 1293] lb. Bheed ka median asal weight ke bahut kareeb tha. <strong>6.3 Ensembles:</strong> Fig. 6.1 — 20 kharab classifiers ka ensemble, risk 0.210 (individuals 0.219–0.665). Matlab: kharab classifiers bhi milkar achha kar sakte hain, agar unki galtiyan alag-alag hon.</p>
+<h3 id="c6-2">6.2 Bagging aur Random Forests</h3>
+<p><strong>6.4 Bagging:</strong> bootstrap — har bag me ~36.8% data excluded rehta hai (e^−1, Ex. 6.5), ~63.2% included. Fig. 6.3: top risks 1NN 0.248, LDA 0.229, stump 0.423; middle bagged ρ = 1: 0.248/0.228/0.419; bottom: 1NN ρ = 1/8 → 0.199, LDA ρ = 1/32 → 0.205, stumps ρ = 1/16 → 0.219. Fig. 6.4: ρ = 2^−5 → 5 points, ρ = 2^−6 → 2 points; ρ &lt; log 2 ≈ 0.693 threshold (Ex. 6.6). <strong>6.5 Random forests:</strong> 100 trees, Fig. 6.5, √m features per split, risk 0.220 Fig. 6.16 table me; proximity definition.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Method</th><th>Risk (bagged, best ρ)</th></tr></thead><tbody><tr><td>1NN (ρ = 1/8)</td><td>0.199</td></tr><tr><td>LDA (ρ = 1/32)</td><td>0.205</td></tr><tr><td>Stumps (ρ = 1/16)</td><td>0.219</td></tr><tr><td>Bagged, ρ = 1 (no subsample)</td><td>0.248 / 0.228 / 0.419</td></tr></tbody></table></div>
+<h3 id="c6-3">6.3 AdaBoost aur Gradient Boosting</h3>
+<p><strong>6.6 AdaBoost:</strong> Fig. 6.7, multiclass version (2009 ka kaam), R-hat &lt; 1/2 requirement, "opposite day" (ek comic strip se liya gaya naam). <strong>6.7 Exponential loss → AdaBoost equivalence;</strong> LogitBoost cross-entropy. <strong>6.8 Gradient boosting (2001):</strong> pseudoresponses, Figs. 6.9–6.10, Fig. 6.11: L = 27 trees, depth 3, J = 8, ρ = 0.1, risk 0.218.</p>
+<h3 id="c6-4">6.4 Stacking aur Mixture of Experts</h3>
+<p><strong>6.9 Stacking / mixture of experts:</strong> 100 train base + 50 train top; 20 kharab classifiers risks 0.223 (linear SVM, γ = 2.112) se 0.665 tak; tree stacking 0.252, MoE tree 0.238, SVM stacking 0.204, SVM MoE 0.205. Fig. 6.16 table (25 rows, best: ensemble of 20 bad 0.210, SVM stacking 0.204, LVQ 0.195, optimal 0.191705); Fig. 6.17 dot plot. Notes me footnotes 1–20 hain.</p>
+<h3 id="c6-5">6.5 Exercises</h3>
+<p>Ex. 6.1–6.15 chapter me titled hain — bagging ke bootstrap fractions, ρ threshold, boosting weights aur stacking ke upar. Solutions selected exercises ke liye App. F me hain (Ex. 6.2, 6.3, 6.7 ke solutions diye gaye hain).</p>
+<div class="source-box"><span class="source-tag">Source</span> Machine Learning, 2nd Edition — O'Reilly: <a href="https://learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/">learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/</a></div>
+
+</section>
+
+
+<section class="section" id="sec-c7" data-doc data-title="Ch. 7 — Risk Estimation and Model Selection">
+
+<div class="sec-meta"><span class="num-chip">08</span><span class="sec-group">Ch. 5–7 · Trade-offs aur Risk</span></div>
+<h1>Ch. 7 — Risk Estimation and Model Selection</h1>
+<p class="lead">Pp. 163–186. Model ka risk sahi tareeke se kaise naapo — aur kaun sa model chuno. Exercises 7.1–7.3. Figs. 7.1–7.6.</p>
+<h3 id="c7-1">7.1 Training Risk vs Test Risk</h3>
+<p><strong>7.1 Training risk optimistically biased hota hai</strong> (memoriser: zero training risk — Ch. 2 Ex. 2.5 yaad karo). <strong>7.2 Test risk:</strong> hold-out test set. Sample sizes — test n = 2201 (Scenario 3), validation 1882 (δ = 0.028), 3687 (δ = 0.02), 5594 (Scenario 1, α = β = 0.05). Fig. 7.5 table neeche hai.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Scenario</th><th>Test</th><th>Validation</th><th>Training (of 15,000)</th></tr></thead><tbody><tr><td>Scenario 1</td><td>0</td><td>5594</td><td>9406</td></tr><tr><td>Scenario 2</td><td>1722</td><td>1882</td><td>11396</td></tr><tr><td>Scenario 3</td><td>2201</td><td>3687</td><td>9130</td></tr></tbody></table></div>
+<h3 id="c7-2">7.2 Cross-Validation</h3>
+<p><strong>7.3 Cross-validation:</strong> leave-one-out, K-fold, .632 bootstrap. LVQ k = 32 minimum, k = 2 within 0.5 SD. Tree γ = 2^−12.1 → 42 leaves minimum, γ = 2^−8.3 → 6 leaves, γ = 2^12.6 → 237 leaves; γ = 0 → 1956 leaves, γ = 0.2164 → 1 leaf.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Cross-validation"><rect x="10" y="10" width="540" height="180" rx="10" fill="#1b1b1f" stroke="#343538" stroke-width="1"/><text x="280" y="38" text-anchor="middle" fill="#e3e2e6" font-size="14" font-family="sans-serif" font-weight="bold">Cross-validation — teen tareeke</text><rect x="40" y="55" width="140" height="60" rx="8" fill="#292a2d" stroke="#84cc16" stroke-width="1"/><text x="110" y="80" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Leave-one-out</text><text x="110" y="102" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">n folds, har baar 1 test</text><rect x="210" y="55" width="140" height="60" rx="8" fill="#292a2d" stroke="#7bd0ff" stroke-width="1"/><text x="280" y="80" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">K-fold</text><text x="280" y="102" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">K hisson me baanto</text><rect x="380" y="55" width="140" height="60" rx="8" fill="#292a2d" stroke="#9ee939" stroke-width="1"/><text x="450" y="80" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">.632 bootstrap</text><text x="450" y="102" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Resample + correction</text><text x="280" y="150" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Tree: γ = 0 → 1956 leaves · γ = 0.2164 → 1 leaf</text></svg></div><p class="fig-cap">Concept diagram — Cross-validation ke teen tareeke (recreation).</p></div>
+<h3 id="c7-3">7.3 AIC, BIC aur Selection</h3>
+<p><strong>7.4 AIC/BIC/MDL:</strong> penalties 2k, k log n, description length. <strong>7.5–7.11:</strong> validation vs test, multiple comparisons, nested CV, learning curves, selection bias. Notes me footnotes 1–21 hain (t_3686 aur normal (0,1) ke 0.95 quantiles dono 1.645 hain).</p>
+<h3 id="c7-4">7.4 Recommendation</h3>
+<p><strong>7.12 Recommendation:</strong> LVQ with k = 2, SVM ke muqable jiske parameters (γ, σ, δ, τ) = (100.09, 0.2223, 3.0423, 18.468) aur 3685 support vectors hain (best valid risk, lekin 6 prototypes vs 3685 support vectors). Test comparison: LHS −0.0033 vs RHS −0.0201 — lower risk ka evidence hai, lekin 10% improvement ka nahi. Matlab: chhota, simple model jeet ta hai jab performance barabar ho.</p>
+<div class="source-box"><span class="source-tag">Source</span> Machine Learning, 2nd Edition — O'Reilly: <a href="https://learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/">learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/</a></div>
+
+</section>
+
+
+<section class="section" id="sec-c8" data-doc data-title="Ch. 8 — Consistency">
+
+<div class="sec-meta"><span class="num-chip">09</span><span class="sec-group">Ch. 8–10 · Theory aur Optimization</span></div>
+<h1>Ch. 8 — Consistency</h1>
+<p class="lead">Pp. 187–192. Sabse chhota chapter — sirf 6 pages, lekin theory ka core. Theorems 8.1–8.8. Fig. 8.1. Koi exercises nahi hain.</p>
+<h3 id="c8-1">8.1 Convergence ke tareeke</h3>
+<p><strong>8.1 Convergence of sequences of random variables:</strong> in probability, almost surely, in distribution, in mean square — chaar alag tareeke, chaar alag strengths. Fig. 8.1 inhe dikhata hai. Notes me distribution-function definition aur measure-theory note hai; strong/weak law par wordplay bhi hai.</p>
+<h3 id="c8-2">8.2 Consistent Classifiers</h3>
+<p><strong>8.2 Consistency for parameter estimation:</strong> ML, method of moments, LS. <strong>8.3 Consistency for prediction:</strong> risk convergence. <strong>8.4 There are consistent and universally consistent classifiers</strong> (kNN, histograms, trees — conditions ke under). Matlab: data badhne par kuch methods ka risk sach me optimal ki taraf converge karta hai.</p>
+<h3 id="c8-3">8.3 Asymptopia — dheere kyun</h3>
+<p><strong>8.5 Convergence to asymptopia is not uniform and may be slow</strong> (rates, curse of dimensionality ka preview — Ch. 11 me poora). Theory kehta hai "n → ∞ par sab theek ho jayega", lekin practical n par convergence slow ho sakti hai aur uniform nahi hoti. Isiliye Ch. 7 ka risk estimation aur Ch. 5 ka bias-variance practical me zyada kaam aate hain.</p>
+<div class="source-box"><span class="source-tag">Source</span> Machine Learning, 2nd Edition — O'Reilly: <a href="https://learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/">learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/</a></div>
+
+</section>
+
+
+<section class="section" id="sec-c9" data-doc data-title="Ch. 9 — Clustering">
+
+<div class="sec-meta"><span class="num-chip">10</span><span class="sec-group">Ch. 8–10 · Theory aur Optimization</span></div>
+<h1>Ch. 9 — Clustering</h1>
+<p class="lead">Pp. 193–202. Unsupervised learning — bina labels ke groups dhoondhna. Theorems 9.1–9.3. Figs. 9.1–9.7. Koi exercises nahi hain.</p>
+<h3 id="c9-1">9.1 Clustering kya hai — k-means</h3>
+<p><strong>9.1 What is clustering:</strong> unsupervised, no labels, ill-posed bina criterion ke — "cluster" ka matlab tabhi banta hai jab criterion define ho. <strong>9.2 k-means:</strong> classic iteration — assign karo, phir centres update karo, repeat karo. Fig. 9.1 algorithm dikhata hai.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="k-means Lloyd algorithm"><rect x="10" y="10" width="540" height="180" rx="10" fill="#1b1b1f" stroke="#343538" stroke-width="1"/><text x="280" y="38" text-anchor="middle" fill="#e3e2e6" font-size="14" font-family="sans-serif" font-weight="bold">Fig. 9.1 — k-means iteration</text><rect x="40" y="60" width="130" height="55" rx="8" fill="#292a2d" stroke="#84cc16" stroke-width="1"/><text x="105" y="82" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">1. Centres chuno</text><text x="105" y="102" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Initial prototypes</text><rect x="210" y="60" width="130" height="55" rx="8" fill="#292a2d" stroke="#7bd0ff" stroke-width="1"/><text x="275" y="82" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">2. Assign karo</text><text x="275" y="102" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Nearest centre ko</text><rect x="380" y="60" width="130" height="55" rx="8" fill="#292a2d" stroke="#9ee939" stroke-width="1"/><text x="445" y="82" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">3. Update karo</text><text x="445" y="102" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">Cluster ka mean lo</text><text x="280" y="150" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Repeat karo jab tak centres badalna band na ho jayein</text></svg></div><p class="fig-cap">Concept diagram — Fig. 9.1: k-means iteration (recreation).</p></div>
+<h3 id="c9-2">9.2 Mixtures, Medoids aur Modes</h3>
+<p><strong>9.3 Normal mixture models:</strong> EM algorithm, Fig. 9.2. <strong>9.4 k-medoids:</strong> prototypes observed points hote hain (means nahi). <strong>9.5 k-modes / density modes:</strong> mean shift — density ke modes ki taraf badho.</p>
+<h3 id="c9-3">9.3 Hierarchical aur Cluster Count</h3>
+<p><strong>9.6 Hierarchical clustering:</strong> agglomerative, dendrograms, Fig. 9.3–9.4. <strong>9.7 Choosing the number of clusters:</strong> jump method, Fig. 9.5–9.6. <strong>9.8 Validation:</strong> stability, Fig. 9.7. <strong>9.9–9.11:</strong> spectral clustering, clustering vs classification, summary.</p>
+<h3 id="c9-4">9.4 Impossibility aur Validation</h3>
+<p><strong>Impossibility (Th. 9.1–9.3):</strong> koi bhi clustering function scale-invariance, richness aur consistency — teeno ko ek saath satisfy nahi kar sakta. Ye kitab ke 16 theorems me se 3 hain. Notes me ek footnote hai jo do statisticians ke naam par hai (naam yahan nahi diye gaye) — ek rank-based test aur ek dusre researcher ke baare me.</p>
+<div class="source-box"><span class="source-tag">Source</span> Machine Learning, 2nd Edition — O'Reilly: <a href="https://learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/">learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/</a></div>
+
+</section>
+
+
+<section class="section" id="sec-c10" data-doc data-title="Ch. 10 — Optimization">
+
+<div class="sec-meta"><span class="num-chip">11</span><span class="sec-group">Ch. 8–10 · Theory aur Optimization</span></div>
+<h1>Ch. 10 — Optimization</h1>
+<p class="lead">Pp. 203–234. Training = training risk minimise karna — isliye optimization ML ka engine hai. Exercises 10.1–10.18. Figs. 10.1–10.8. Epigraphs me ek 1943 ki science-fiction kitab se liya gaya quote hai.</p>
+<h3 id="c10-1">10.1 Gradient Descent aur Newton</h3>
+<p><strong>10.1 Why optimization matters:</strong> training = minimising training risk. <strong>10.2 Gradient descent:</strong> step size, convergence. <strong>10.3 Newton's method:</strong> Hessian, quadratic convergence optimum ke paas.</p>
+<h3 id="c10-2">10.2 Quasi-Newton, Simplex, Annealing</h3>
+<p><strong>10.4 Quasi-Newton:</strong> BFGS, secant condition — Hessian ko approx karo, compute mat karo. <strong>10.5 Simplex method:</strong> derivative-free — function values se hi kaam chalao. <strong>10.6 Simulated annealing:</strong> temperature schedule, acceptance rule — kharab steps bhi kabhi-kabhi accept karo taaki local minimum se niklo.</p>
+<h3 id="c10-3">10.3 Genetic, EM aur Quadratic Programming</h3>
+<p><strong>10.7 Convergence theory:</strong> rates, conditions — §3.12 ke nonlinear LS se bhi juda hai. <strong>10.8 Genetic algorithms:</strong> selection, crossover, mutation. <strong>10.9 EM algorithm:</strong> E-step/M-step, monotone likelihood increase — Ch. 4 ke GMM me use hota hai. <strong>10.10 Quadratic programming / SMO:</strong> SVM dual, LIBSVM.</p>
+<h3 id="c10-4">10.4 Backpropagation aur Particle Swarm</h3>
+<p><strong>10.11 Backpropagation:</strong> chain rule layers se guzarta hai — neural nets ka training isi par chalta hai. <strong>10.12 Particle swarm optimization:</strong> constants c_1 = 2.8, c_2 = 1.3 (2000 ka kaam).</p>
+<h3 id="c10-5">10.5 Convergence Theory</h3>
+<p>Convergence theory batata hai kaun sa method kitni tez converge karta hai aur kin conditions me. Gradient descent linear rate se, Newton quadratic rate se (optimum ke paas), quasi-Newton beech me. Notes me footnotes 1–18 hain. Exercises 10.1–10.18 — inme se Ex. 10.2, 10.4, 10.7, 10.8, 10.9, 10.11, 10.16, 10.17 ke solutions App. F me hain, jinme backpropagation ki chain-rule derivations bhi hain.</p>
+<div class="source-box"><span class="source-tag">Source</span> Machine Learning, 2nd Edition — O'Reilly: <a href="https://learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/">learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/</a></div>
+
+</section>
+
+
+<section class="section" id="sec-c11" data-doc data-title="Ch. 11 — High-Dimensional Data">
+
+<div class="sec-meta"><span class="num-chip">12</span><span class="sec-group">Ch. 11–14 · Aage ke topics aur Code</span></div>
+<h1>Ch. 11 — High-Dimensional Data</h1>
+<p class="lead">Pp. 235–266. Dimensions badhne par kya tootta hai — curse of dimensionality, aur usse bachne ke tareeke. Theorems 11.1–11.5. Exercises 11.1–11.16. Figs. 11.1–11.16. Epigraph ek 1957 ke researcher ka hai.</p>
+<h3 id="c11-1">11.1 Curse of Dimensionality</h3>
+<p><strong>11.1 Curse of dimensionality:</strong> Fig. 11.1 — 90% volume boundary ke 0.90 (R), 0.68 (R²), 0.54 (R³) ke andar hai — matlab high dimensions me data zyadaatar "kinare" par hota hai. Fig. 11.3: 12 histograms, dimensions 1–1024, 20,000 pairs, distances √2 ke paas concentrate ho jate hain. Ex. 11.6: limit 2(1 − 2/π) ≈ 0.726.</p>
+<div class="fig-box"><div class="fig"><svg viewBox="0 0 560 200" width="100%" role="img" aria-label="Curse of dimensionality"><rect x="10" y="10" width="540" height="180" rx="10" fill="#1b1b1f" stroke="#343538" stroke-width="1"/><text x="280" y="38" text-anchor="middle" fill="#e3e2e6" font-size="14" font-family="sans-serif" font-weight="bold">Fig. 11.1 — 90% volume boundary ke kitne paas?</text><rect x="60" y="60" width="120" height="70" rx="8" fill="#292a2d" stroke="#84cc16" stroke-width="1"/><text x="120" y="88" text-anchor="middle" fill="#e3e2e6" font-size="14" font-family="sans-serif">R — 0.90</text><text x="120" y="112" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">1 dimension</text><rect x="220" y="60" width="120" height="70" rx="8" fill="#292a2d" stroke="#7bd0ff" stroke-width="1"/><text x="280" y="88" text-anchor="middle" fill="#e3e2e6" font-size="14" font-family="sans-serif">R² — 0.68</text><text x="280" y="112" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">2 dimensions</text><rect x="380" y="60" width="120" height="70" rx="8" fill="#292a2d" stroke="#9ee939" stroke-width="1"/><text x="440" y="88" text-anchor="middle" fill="#e3e2e6" font-size="14" font-family="sans-serif">R³ — 0.54</text><text x="440" y="112" text-anchor="middle" fill="#8b947d" font-size="11" font-family="sans-serif">3 dimensions</text><text x="280" y="165" text-anchor="middle" fill="#e3e2e6" font-size="12" font-family="sans-serif">Dimensions badhte hain → volume kinare ki taraf bhaagta hai</text></svg></div><p class="fig-cap">Concept diagram — Fig. 11.1: curse of dimensionality (recreation).</p></div>
+<h3 id="c11-2">11.2 Do Running Examples</h3>
+<p><strong>11.2 Two running examples:</strong> simplex — 650 points, 65 clusters, R^64, σ² = 1e−5; text — 146 documents, 78,509 5-grams, TF-IDF, cosine dissimilarity, Fig. 11.5 dissimilarity matrix.</p>
+<h3 id="c11-3">11.3 Dimension Reduce karna</h3>
+<p><strong>11.3 Reducing dimension while preserving information:</strong> PCA = linear MDS (Figs. 11.6–11.8); Isomap — simplex edges 1000 points, k = 13 connected; text k = 3, 29.9% of length preserved; autoencoders — p = 0.1, R = 10 (simplex) / R = 0.1 (text); Figs. 11.15–11.16: p = 1/2, 1, 2, 100 sparsity.</p>
+<h3 id="c11-4">11.4 Regularisation</h3>
+<p><strong>11.4 Model regularisation:</strong> L_p penalties. Ex. 11.16: p = 2 normal prior, p = 1 Laplace prior, λ prior variance ka reciprocal hai. Matlab: penalty ka matlab hai parameters par ek prior lagana — p = 2 smooth shrinkage deta hai, p = 1 sparsity (lasso) deta hai. Notes me footnotes hain.</p>
+<div class="source-box"><span class="source-tag">Source</span> Machine Learning, 2nd Edition — O'Reilly: <a href="https://learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/">learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/</a></div>
+
+</section>
+
+
+<section class="section" id="sec-c12" data-doc data-title="Ch. 12 — Communication with Clients">
+
+<div class="sec-meta"><span class="num-chip">13</span><span class="sec-group">Ch. 11–14 · Aage ke topics aur Code</span></div>
+<h1>Ch. 12 — Communication with Clients</h1>
+<p class="lead">Pp. 267–282. ML kaam tabhi karta hai jab client ko samajh aaye — metrics, uncertainty, ethics. Exercises 12.1–12.7. Figs. 12.1–12.5. Epigraphs me ek 2003 ke visualization expert aur ek 1813 ke upanyas se ek line hai.</p>
+<h3 id="c12-1">12.1 Confusion Matrices aur F1</h3>
+<p><strong>12.1 Why communication matters:</strong> client, algorithm nahi, decision ka malik hota hai. <strong>12.2 Confusion matrices:</strong> Fig. 12.2/12.3 tables (a/b/c/d cells; FPR, FNR, precision, recall). AUC = P(S_2 ≥ S_1). F_1 = 2·precision·recall/(precision + recall) = 2d/(b + c + 2d). Ex. 12.4: F_1 hamesha option 2 chunta hai (type II error kam karo) jab 0 &lt; ε &lt; b + c.</p>
+<div class="tbl-wrap"><table><thead><tr><th></th><th>Predicted: No</th><th>Predicted: Yes</th></tr></thead><tbody><tr><td>Actual: No</td><td>a (sahi)</td><td>b (false positive)</td></tr><tr><td>Actual: Yes</td><td>c (false negative)</td><td>d (sahi)</td></tr></tbody></table></div>
+<h3 id="c12-2">12.2 Kappa aur Multiple Comparisons</h3>
+<p><strong>12.3 Agreement coefficient κ:</strong> max 1, independence par 0, min −1/(C−1). <strong>12.4 Multiple comparisons:</strong> kai corrections hain — ek conservative, ek stepwise, aur false-discovery-rate control karne wale tareeke. Ek saath bahut saare tests karo to false positives badh jate hain — isliye correction zaroori hai.</p>
+<h3 id="c12-3">12.3 Expert Systems aur Ethics</h3>
+<p><strong>12.5 Expert systems:</strong> dialogue example (20 apples, 300 oranges; polar bears are not oranges — ek classic joke jo batata hai ki rule-based systems context nahi samajhte). <strong>12.6–12.8:</strong> presenting uncertainty, reproducibility, documentation. <strong>12.9 Ethics:</strong> §12.9.1–12.9.5 — bias, privacy, dual use, accountability, transparency. Notes me footnotes 1–11 hain.</p>
+<h3 id="c12-4">12.4 Exercises</h3>
+<p>Ex. 12.1–12.7 — confusion matrices, F1, κ aur multiple comparisons par. Solutions: Ex. 12.1, 12.2, 12.3, 12.7 ke solutions App. F me hain.</p>
+<div class="source-box"><span class="source-tag">Source</span> Machine Learning, 2nd Edition — O'Reilly: <a href="https://learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/">learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/</a></div>
+
+</section>
+
+
+<section class="section" id="sec-c13" data-doc data-title="Ch. 13 — Current Challenges in Machine Learning">
+
+<div class="sec-meta"><span class="num-chip">14</span><span class="sec-group">Ch. 11–14 · Aage ke topics aur Code</span></div>
+<h1>Ch. 13 — Current Challenges in Machine Learning</h1>
+<p class="lead">Pp. 283–286. Sabse chhota content chapter — sirf 4 pages, 7 challenges, koi exercises nahi. Fig. 13.1.</p>
+<h3 id="c13-1">13.1 Streaming, Distributed, Semi-supervised</h3>
+<p><strong>13.1 Streaming data:</strong> one pass, concept drift — data aata rehta hai, model ko ek baar me seekhna hai. <strong>13.2 Distributed learning:</strong> communication vs computation — machines ke beech data bhejna mehenga hai. <strong>13.3 Semi-supervised learning:</strong> unlabelled data tab madad karta hai jab labelled data kam ho.</p>
+<h3 id="c13-2">13.2 Active, Transfer, Interpretability</h3>
+<p><strong>13.5 Transfer learning:</strong> reuse across tasks/domains. <strong>13.6 Interpretability:</strong> high-stakes decisions ke liye explanations chahiye. <strong>13.7 Adversarial machine learning:</strong> chhoti perturbations predictions badal deti hain; robustness chahiye.</p>
+<h3 id="c13-3">13.3 Active Learning ke 5 Steps</h3>
+<p><strong>13.4 Active learning:</strong> Fig. 13.1 paanch steps — (1) sabse zyada uncertainty wala unmarked point chuno, (2) uski class poochho, (3) marked point add karo, (4) retrain karo, (5) repeat karo. Notes me footnotes hain.</p>
+<div class="source-box"><span class="source-tag">Source</span> Machine Learning, 2nd Edition — O'Reilly: <a href="https://learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/">learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/</a></div>
+
+</section>
+
+
+<section class="section" id="sec-c14" data-doc data-title="Ch. 14 — R and Python Source Code">
+
+<div class="sec-meta"><span class="num-chip">15</span><span class="sec-group">Ch. 11–14 · Aage ke topics aur Code</span></div>
+<h1>Ch. 14 — R and Python Source Code</h1>
+<p class="lead">Pp. 287–350. Kitab ka code chapter — Ch. 4 aur Ch. 6 ke lagbhag har classifier ka implementation, Ch. 7 ke risk/model selection aur Ch. 10 ke optimization ke saath. §§14.1–14.21. Figs. 14.1–14.10. Har listing do baar hai — R (laal) aur Python (baingani), language-agnostic parts kaale. Neeche diye gaye code snippets descriptions se reconstruct kiye gaye hain, verbatim claim nahi hai.</p>
+<h3 id="c14-1">14.1 Setup — Packages aur Running Example</h3>
+<p><strong>Purpose:</strong> transparent aur brief; har listing do baar — R aur Python; no input checking; focus tuning parameters ko dono languages me match karne par; ye R/Python tutorial nahi hai. <strong>14.1 Biases:</strong> native C, &gt;100,000 lines; standard packages prefer kiye gaye. <strong>14.2 Packages:</strong> R — class, e1071, hash, MASS, mclust, nnet, randomForest, rpart, stats, parallel; Python — matplotlib, numpy, scipy, scikit-learn; abbreviations lik/liks, loo, loo_one/loo_all, m = model. <strong>14.3 Running example (§4.5):</strong> m = 2, C = 3, equal priors, 3 normal means per class at radii (3, 2, 1), angles (2i+1)π/9, σ = I; draw_sample() (multinomial class/component counts, mvrnorm); nt = 150 training, ne = 50,000 test; tdat/edat aur data-frame versions; Fig. 14.1 plot; variable table; risk_test() estimate ± sd print karta hai.</p>
+<div class="code-block">R:  draw_sample(nt=150) -&gt; mvrnorm se 3 classes x 3 components
+Python: draw_sample(nt=150)  # multivariate_normal, same seed logic
+# Dono: risk_test(model) -&gt; estimate +/- sd print karta hai</div>
+<h3 id="c14-2">14.2 Optimal, QDA, LDA, GMM</h3>
+<p><strong>14.4 Optimal:</strong> bayes_lik_one/mix/predict_one/many, argmax random tie-break ke saath; constants 1/(2π), 1/3 omit kiye ja sakte hain. <strong>14.5 QDA:</strong> MASS qda(method="mle"), sklearn QuadraticDiscriminantAnalysis, scalings_ correction (n_c−1)/n_c, triangular-factorization W_c / spectral V_c. <strong>14.6 LDA:</strong> lda, LinearDiscriminantAnalysis, W Wᵀ = Σ-hat, store_covariance=True. <strong>14.7 GMM:</strong> MclustDA(G=J, modelNames="VVV"), GaussianMixture per class, J = (2,2,2) ya (3,3,3); gmm_onestart (meVVV, random γ, seed r), gmm_multistart (1000 starts, max log-likelihood), n_init=1000 Python me. Approach 1 (clustering-init) vs Approach 2 (multistart): J=(2,2,2) Approach 1 worse fit → higher risk; J=(3,3,3) Approach 1 worse fit → lower risk (better fit ≠ lower risk, dono directions me — Ch. 4 ki Fig. 4.6 wali baat yahan code me bhi dikhti hai).</p>
+<h3 id="c14-3">14.3 KDE, Histograms, Naive Independence</h3>
+<p><strong>14.8 KDE:</strong> normal kernel K = exp(−0.5 x·x), parabolic kernel max(0, m+4 − x·x) (normalisation omitted); kde_liks/predict_one/loo_one/loo_all/predict_many; Fig. 14.2 LOO risk vs h, [0.3, 1.2] equally good; simplex-method optim/minimize from (0.8, 0.8, 0.8); test h = (0.5, 0.5, 0.5). <strong>14.9 Histograms:</strong> hash table HT (C tables, h matrix, iv = 1/vol, prior), hist_key (floor(x/h)), hist_insert/train/lookup/post/predict_one/many, loo_one (apna mass 1/V subtract karo), loo_all; Fig. 14.3 bandwidth ≈ 2 best; train matrix(2.0, 3, 2). <strong>14.10 Naive independence:</strong> scalar kernels normal exp(−0.5x²), parabolic max(0, 5 − x²); nb_kde_liks product over dimensions, predict_one/loo_one/loo_all/predict_many. <strong>Note (jaisa chhapa hai):</strong> nb_kde_loo_all me nrow(dat) use hota hai datx ki jagah — ek latent bug, jaisa kitab me chhapa hai waisa hi yahan bataya gaya hai, fix nahi kiya gaya.</p>
+<h3 id="c14-4">14.4 kNN, LVQ, Logistic, Neural Nets</h3>
+<p><strong>14.11 kNN:</strong> class::knn, KNeighborsClassifier, k = 9, brute force O(n) vs k-d/ball tree O(n log n) build, O(log n) query; knn_loo_all (R sapply, Python cross_val_score + LeaveOneOut); Fig. 14.4 k = 1..100, k = 9 suggested. <strong>14.12 LVQ:</strong> lvqinit/olvq1, Python lvqinit/lvqtrain (ε = 0.25, ceps update, stop jab max ceps &lt; 5e−4), k = 2/class (6 total, counts 49/48/53), niter = 3000 × #prototypes; lvq_loo_one/all (300× per fold); Fig. 14.5 k = 1..7, k = 2 suggested. <strong>14.13 Logistic:</strong> multinom(maxit=10000, MaxNWts=3000), LogisticRegression(penalty=None); θ-hat extraction, Python top row subtracted; AIC: R AIC(m), Python −2Σloglik + 2(C−1)(m+1). <strong>14.14 NN:</strong> nnet(size=N, maxit=10000, MaxNWts=3000), MLPClassifier((2), activation="logistic", solver="lbfgs", random_state=941, max_iter=10000, max_fun=20000); N = 2, seed 791 (R); nnet_onestart/multistart (1000 starts, best by value/log-likelihood); LOO 150×20×16 = 48,000 trainings, parallel mclapply 8 cores; Fig. 14.6 N = 2..5 equally good; θ-hat^(1) N×(m+1), θ-hat^(2) C×(N+1) from m$wts / intercepts_/coefs_ (transposed).</p>
+
+
+<h3 id="c14-5">14.5 Trees aur SVM</h3>
+<p><strong>14.15 Trees:</strong> rpart(cp=0.06, minsplit=2, minbucket=1), DecisionTreeClassifier(ccp_alpha=0.02, min_samples_split=2, min_samples_leaf=1); sklearn criterion nonstandard hai (impurity, not risk — Ex. 4.24); Fig. 14.7; rpart cptable rows — CP 0.4021 → 0, leaves 1 → 25, training risk 0.6467 → 0, CV risk 0.6467 → 0.1867; optimal cp ∈ [2^−7.6, 2^−6.6] (15 leaves, rpart) vs cp = 2^−6.2 ≈ 0.0136 (9 leaves) / 2^−4.7 ≈ 0.038 (5 leaves) nuanced; Python table: ccp_alpha [0.016667, 0.22158) → 7 leaves optimal; tree storage m$frame/m$split (children 2b, 2b+1, −sτ) vs children_left/right/feature/threshold/value; Fig. 4.27 tree tables (counts 48/49/53; thresholds −0.3105329, −0.1973332, −1.8009377, 1.7666253). <strong>14.16 SVM:</strong> svm(kernel="linear", cost=γ=1.3, scale=FALSE), SVC(C=1.3); Fig. 14.8 log2 γ, γ = 2^0.325 ≈ 1.3; kernel table — polynomial (σxᵀw + τ)^δ ω = (γ, σ, τ, δ), sigmoid tanh(σxᵀw + τ) ω = (γ, σ, τ), radial exp(−σ‖x−w‖²) ω = (γ, σ); svmpoly_loo_all, simplex-method random starts; R ω = (1.065, 0.624, 0.183, 2.897), Python ω = (1.356, 0.067, 0.595, 2); svmrad_loo_all, Fig. 14.9 heatmap, optimum (γ, σ) = (1, 2^−2.5) = (1, 0.177); SVM storage m$rho/intercept_ = −θ-hat_0^(c,d), m$SV/support_vectors_, m$nSV/n_support_, m$coefs/dual_coef_ᵀ; Eq. (14.1) sign(θ-hat_0 + Σ α-hat_i y_i^(c,d) K(x_i, x)).</p>
+<h3 id="c14-6">14.6 Bagging, Forests, Boosting, Arcing</h3>
+<p><strong>14.17 Bagging:</strong> vote(v, w) argmax weighted, random tie-break; train_stump (rpart maxdepth=1, cp=0, minsplit=2, weights=wt; sklearn max_depth=1); nbase = 1000, bagsize = nt, committee + out-of-bag matrix (NA/np.nan), risk_oob. <strong>14.18 Random forests:</strong> randomForest(ntree=1000), RandomForestClassifier(n_estimators=1000, oob_score=True); OOB error m$err.rate / oob_decision_function_ + crosstab; getTree matrix N×7 vs estimators_[i].tree_ (children_left/right/feature/threshold/value). <strong>14.19 Boosting:</strong> nbase = 1000, data_weights = 1/nt, train_stump weighted, committee_risk, weights × (1−risk)/risk × (C−1), renormalise; vote weights log((1−risk)/risk × (C−1)). <strong>14.20 Arcing:</strong> weighted fit ki jagah sample(1:nt, nt, replace=TRUE, prob=data_weights) / np.random.choice. <strong>14.21 Gradient-boosted trees:</strong> xgboost xgb.train(objective="multi:softmax", num_class=nc, eval_metric="merror", eta=0.1, max_depth=6), labels decremented; nbase = 100; Fig. 14.10 LOO vs trees/depth 1–6; optimum L = 27, depth 3, ρ = 0.1. Notes footnotes 1–30.</p>
+<h3 id="c14-7">14.7 Versions — R aur Python</h3>
+<p><strong>Versions (Ch. 14 footnote 2):</strong> R — class 7.3-14, e1071 1.6-8, hash 2.2.6, MASS 7.3-12, mclust 5.4, nnet 7.3-12, parallel 3.4.1, randomForest 4.6-12, rpart 4.1-11, stats 3.4.1; Python — matplotlib 3.6.0, numpy 1.23.3, pandas 1.4.4, scipy 1.9.1, scikit-learn 1.1.2. <strong>Discrepancy:</strong> R versions 2017-era hain (R 3.4.1), Python versions 2022 ke hain — dono taraf Trust Check me diye gaye hain.</p>
+<div class="source-box"><span class="source-tag">Source</span> Machine Learning, 2nd Edition — O'Reilly: <a href="https://learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/">learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/</a></div>
+
+</section>
+
+
+<section class="section" id="sec-app" data-doc data-title="Appendices A–F">
+
+<div class="sec-meta"><span class="num-chip">16</span><span class="sec-group">End Matter</span></div>
+<h1>Appendices A–F</h1>
+<p class="lead">Pp. 351–398. Chhe appendices — symbols, condition number, ellipsoids, geometry, training data aur exercise solutions.</p>
+<h3 id="app-1">16.1 A — List of Symbols</h3>
+<p>Pp. 351–352. ~35 symbols — X feature space, m dimension, X random feature vector, x observed, f unknown function, f(X) codomain R^k / C = {1..C}, |·| cardinality, C #classes, k response dimension / parameter length, Y random response, y observed, P probability/density, P(Y) marginal, P(X|Y=c) likelihood, P(Y|X) conditional, θ parameters (θ_0, θ_*), hat = estimate, ᵀ transpose, [·] indicator, n training size, n_c per class, n-tilde validation/test size, (x_1,y_1)..(x_n,y_n) marked data, f-hat, f-hat_S, L(d,c) loss, R(f-hat|x) pointwise risk, R(f-hat) risk, R_n method risk, R-hat_valid/R-hat_test/R-hat_cv, g objective, ω input, L #base learners, S statistic/dataset, H(θ_*, θ_0) hyperplane, I identity, μ, Σ mean/covariance, N(μ, Σ), φ(x|μ, Σ) normal density, argmax/argmin, O(·) big-oh.</p>
+<h3 id="app-2">16.2 B — Condition Number</h3>
+<p>Pp. 353–356. κ(A) = ‖A⁻¹‖‖A‖ ≥ 1; Euclidean κ = σ_1/σ_k = λ_1/λ_k for symmetric; least-squares κ(X*ᵀX*) = λ_1/λ_k; ridge κ reduce karta hai, equality iff λ = 0. Notes footnotes 1–2.</p>
+<h3 id="app-3">16.3 C — Normal Parameters aur Ellipsoids</h3>
+<p>Pp. 357–358. φ(z) = (2π)^(−m/2)|Σ|^(−1/2) exp(−½(z−μ)ᵀΣ⁻¹(z−μ)); level curves ellipsoids hain; (Z−μ)ᵀΣ⁻¹(Z−μ) ~ χ²_m; ellipsoid (C.1) k²_{p;m} quantile ke saath; parameters → axes eigen-decomposition Σ = VΛVᵀ se, axes = columns of VΛ^{1/2}k; volume formula; axes → parameters Σ = AΛAᵀ; ek 1979 ki classic kitab ka Theorem 2.5.2.</p>
+<h3 id="app-4">16.4 D — Linear Functions ki Geometry</h3>
+<p>Pp. 359–367. Figs. D.1–D.5. D.1 linear functions aur hyperplanes (θ_*, θ_0, distance |θ_0|/‖θ_*‖, signed distance); D.2 logistic regression aur neural networks (log-odds planes, neuron hyperplanes); D.3 SVM (margin 2/‖θ_*‖, support vectors on margin); D.4 LDA (common covariance, linear boundaries); D.5 summary. Notes footnotes 1–6.</p>
+<h3 id="app-5">16.5 E — Training Data aur Fitted Parameters</h3>
+<p>Pp. 367–370. Poori 150-row × 6-column training table (orange/blue/purple × 2 features; pehli rows e.g. 1.01835311, 3.858188069, −2.44778619, 0.411762949, 0.88920445, −1.554771660…). Fitted parameters QDA/LDA/logistic/NN/SVM ke liye reader me image formulas ke roop me render hote hain — values text ke roop me extract nahi ho sakti thi, isliye yahan numbers invent nahi kiye gaye hain. Tree = Fig. 4.27.</p>
+<h3 id="app-6">16.6 F — Solutions to Selected Exercises</h3>
+<p>Pp. 371–398. 41 solutions — Ex. 2.3 (optimal posterior for normal classes, threshold midpoint jab priors/losses equal hon), 2.5, 2.7, 3.2, 3.5, 3.6, 3.12, 3.17, 4.1, 4.2, 4.5, 4.8, 4.11, 4.18, 4.25, 4.29, 4.31, 4.32, 6.2, 6.3, 6.7, 7.1, 7.3, 10.2, 10.4, 10.7, 10.8, 10.9, 10.11, 10.16, 10.17, 11.2, 11.4, 11.7, 11.9, 11.11, 11.15, 12.1, 12.2, 12.3, 12.7; plus ek footnote. Worked results: Ex. 3.6 TSS = MSS + RSS via H idempotent; Ex. 4.29 ek radius classifier rings problem solve karta hai bina transformation ke; Ex. 10.16–10.17 backpropagation chain-rule derivations.</p>
+<div class="source-box"><span class="source-tag">Source</span> Machine Learning, 2nd Edition — O'Reilly: <a href="https://learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/">learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/</a></div>
+
+</section>
+
+
+<section class="section" id="sec-end" data-doc data-title="End Matter — Bibliography, Index, EULA">
+
+<div class="sec-meta"><span class="num-chip">17</span><span class="sec-group">End Matter</span></div>
+<h1>End Matter — Bibliography, Index, EULA</h1>
+<p class="lead">Pp. 399–419. Bibliography, Index aur End User License Agreement — kitab ka aakhri hissa.</p>
+<h3 id="end-1">17.1 Bibliography</h3>
+<p>Pp. 399–412. Alphabetical, ~300 entries — pehli entry se lekar aakhri tak (multiclass boosting par kaam). References yahan reproduce nahi kiye gaye hain — sirf count aur range diya gaya hai, kyunki poori list is page ka hissa nahi hai.</p>
+<h3 id="end-2">17.2 Index</h3>
+<p>Pp. 413–418. Alphabetical a–z, page numbers ke saath (e.g. accuracy 8, 270; AdaBoost 7, 143; polar bears are not oranges — Index me ek entry bhi hai). Poori index list yahan nahi di gayi hai — sample entries hi hain.</p>
+<h3 id="end-3">17.3 EULA</h3>
+<p>P. 419. Single pointer — EULA ek publisher page par dekha ja sakta hai (URL yahan reproduce nahi kiya gaya hai — sirf ek O'Reilly URL ki rule hai).</p>
+<div class="source-box"><span class="source-tag">Source</span> Machine Learning, 2nd Edition — O'Reilly: <a href="https://learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/">learning.oreilly.com/library/view/machine-learning-2nd/9781394325252/</a></div>
+
+</section>
+
+
+<section class="section" id="sec-labs" data-title="Labs — Khud Aazmao">
+
+<div class="sec-meta"><span class="num-chip">18</span><span class="sec-group">End Matter</span></div>
+<h1>Labs — Khud Aazmao</h1>
+<p class="lead">8 interactive labs — least squares, kNN, bias-variance, confusion matrix, ridge, optimal threshold, bagging aur ek quiz. Sab kuch browser me chalta hai, seekho aur aazmao.</p>
+<div class="lab" id="lab-1"><div class="lab-head"><span class="lab-badge">LAB 1</span><span>Least Squares — slope, intercept, R²</span></div>
+<p>Dataset chuno — dekho least squares line ka slope, intercept aur R² kitna aata hai.</p>
+<div class="lab-controls">
+<label>Dataset <select class="lab-select" id="l1-set"><option value="a">A: y ≈ x (saaf line)</option><option value="b">B: y ≈ 2x + 1 (steep)</option><option value="c">C: bikhra data (kamzor fit)</option></select></label>
+</div><button class="run-check" type="button" onclick="lab1LS()">Fit karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l1-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 3 — θ-hat = (XᵀX)⁻¹Xᵀy; R² = 1 − RSS/TSS. Data jitna line par hoga, R² utna 1 ke kareeb.</p></div>
+<div class="lab" id="lab-2"><div class="lab-head"><span class="lab-badge">LAB 2</span><span>kNN Classifier — running example</span></div>
+<p>Ek point daalo (x, y) aur k chuno — 9 prototypes ke beech nearest neighbours se class dekho.</p>
+<div class="lab-controls">
+<label>x <input class="lab-input" type="text" id="l2-x" value="1.5"></label>
+<label>y <input class="lab-input" type="text" id="l2-y" value="1.0"></label>
+<label>k <select class="lab-select" id="l2-k"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="9" selected>9</option></select></label>
+</div><button class="run-check" type="button" onclick="lab2KNN()">Classify karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l2-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 4 — k = 9 LOO-optimal hai running example par (risk 0.202); k = 1 par 0.248, k = 100 par 0.247.</p></div>
+<div class="lab" id="lab-3"><div class="lab-head"><span class="lab-badge">LAB 3</span><span>Bias–Variance — degree aur n chuno</span></div>
+<p>Polynomial degree aur sample size chuno — Fig. 5.2 table se bias, variance aur total risk dekho.</p>
+<div class="lab-controls">
+<label>Degree <select class="lab-select" id="l3-deg"><option value="0">0 (constant)</option><option value="3" selected>3</option><option value="6">6</option></select></label>
+<label>n <select class="lab-select" id="l3-n"><option value="17" selected>17</option><option value="1000">1000</option></select></label>
+</div><button class="run-check" type="button" onclick="lab3BV()">Dikhao</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l3-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 5 — Fig. 5.2: degree 0 ka bias constant 1.164361 rehta hai; degree 6 ka variance n=17 par 1.433968, n=1000 par 0.000047.</p></div>
+<div class="lab" id="lab-4"><div class="lab-head"><span class="lab-badge">LAB 4</span><span>Confusion Matrix — precision, recall, F1</span></div>
+<p>a, b, c, d daalo — precision, recall, F1, accuracy, FPR aur FNR nikalo.</p>
+<div class="lab-controls">
+<label>a (sahi No) <input class="lab-input" type="text" id="l4-a" value="90"></label>
+<label>b (false positive) <input class="lab-input" type="text" id="l4-b" value="10"></label>
+<label>c (false negative) <input class="lab-input" type="text" id="l4-c" value="5"></label>
+<label>d (sahi Yes) <input class="lab-input" type="text" id="l4-d" value="85"></label>
+</div><button class="run-check" type="button" onclick="lab4Conf()">Calculate karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l4-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 12 — F1 = 2d/(b + c + 2d). Ex. 12.4: F1 hamesha option 2 chunta hai jab 0 &lt; ε &lt; b + c.</p></div>
+<div class="lab" id="lab-5"><div class="lab-head"><span class="lab-badge">LAB 5</span><span>Ridge Penalty — λ badhao, coefficients dekho</span></div>
+<p>λ chuno — ek chhote dataset par ridge coefficients (exact computation) aur RSS dekho.</p>
+<div class="lab-controls">
+<label>λ <select class="lab-select" id="l5-lam"><option value="0" selected>0 (OLS)</option><option value="0.1">0.1</option><option value="1">1</option><option value="10">10</option><option value="100">100</option></select></label>
+</div><button class="run-check" type="button" onclick="lab5Ridge()">Calculate karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l5-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 3 — Ridge λI add karta hai; λ = 0 OLS hai; λ badhne par coefficients shrink hote hain, bias badhta hai, variance ghatti hai.</p></div>
+<div class="lab" id="lab-6"><div class="lab-head"><span class="lab-badge">LAB 6</span><span>Optimal Threshold — do normal classes</span></div>
+<p>Do classes ke means aur priors daalo — optimal threshold aur error nikalo.</p>
+<div class="lab-controls">
+<label>Class 1 mean <input class="lab-input" type="text" id="l6-m1" value="0"></label>
+<label>Class 2 mean <input class="lab-input" type="text" id="l6-m2" value="2"></label>
+<label>Prior class 1 <input class="lab-input" type="text" id="l6-p1" value="0.5"></label>
+</div><button class="run-check" type="button" onclick="lab6Thresh()">Calculate karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l6-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 2 Ex. 2.3 / Ch. 4 Ex. 4.1 — equal variance aur equal priors/losses par threshold midpoint hota hai.</p></div>
+<div class="lab" id="lab-7"><div class="lab-head"><span class="lab-badge">LAB 7</span><span>Bagging — ρ aur base learner chuno</span></div>
+<p>Subsample fraction ρ aur base learner chuno — Fig. 6.3 se bagged risk dekho.</p>
+<div class="lab-controls">
+<label>Base learner <select class="lab-select" id="l7-base"><option value="1nn" selected>1NN</option><option value="lda">LDA</option><option value="stump">Stump</option></select></label>
+<label>ρ <select class="lab-select" id="l7-rho"><option value="1">1 (no subsample)</option><option value="0.125">1/8</option><option value="0.0625">1/16</option><option value="0.03125">1/32</option></select></label>
+</div><button class="run-check" type="button" onclick="lab7Bag()">Dikhao</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l7-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Ch. 6 — Fig. 6.3: 1NN ρ=1/8 → 0.199, LDA ρ=1/32 → 0.205, stumps ρ=1/16 → 0.219; jo combination kitab me nahi diya gaya, lab wahi batayega.</p></div>
+<div class="lab" id="lab-8"><div class="lab-head"><span class="lab-badge">LAB 8</span><span>Quiz — poori kitab</span></div>
+<p>Har part se ek sawaal — 8 sawaal, score dekho.</p>
+<div class="lab-controls">
+<label>1. Least squares me θ-hat ka formula kya hai?<select class="lab-select" id="l8-q1"><option value="">— chuno —</option><option value="a">(XᵀX)⁻¹Xᵀy</option><option value="b">Xᵀy</option><option value="c">(XXᵀ)⁻¹y</option></select></label>
+<label>2. Running example me lowest achievable error kitna hai?<select class="lab-select" id="l8-q2"><option value="">— chuno —</option><option value="a">0.229</option><option value="b">0.191705</option><option value="c">0.260</option></select></label>
+<label>3. kNN me k = 9 kyun khaas hai?<select class="lab-select" id="l8-q3"><option value="">— chuno —</option><option value="a">Sabse chhota k hai</option><option value="b">LOO-optimal hai</option><option value="c">Hamesha 9 hi use hota hai</option></select></label>
+<label>4. Bias + variance + intrinsic = ?<select class="lab-select" id="l8-q4"><option value="">— chuno —</option><option value="a">Accuracy</option><option value="b">Loss</option><option value="c">Risk</option></select></label>
+<label>5. Bagging me har bag me kitna data excluded rehta hai?<select class="lab-select" id="l8-q5"><option value="">— chuno —</option><option value="a">~10%</option><option value="b">~36.8%</option><option value="c">~50%</option></select></label>
+<label>6. Training risk kaisa biased hota hai?<select class="lab-select" id="l8-q6"><option value="">— chuno —</option><option value="a">Unbiased</option><option value="b">Pessimistically biased</option><option value="c">Optimistically biased</option></select></label>
+<label>7. k-means me centres kaise update hote hain?<select class="lab-select" id="l8-q7"><option value="">— chuno —</option><option value="a">Randomly</option><option value="b">Cluster ka mean lekar</option><option value="c">Median lekar</option></select></label>
+<label>8. F1 ka formula kya hai?<select class="lab-select" id="l8-q8"><option value="">— chuno —</option><option value="a">precision·recall</option><option value="b">(precision+recall)/2</option><option value="c">2·precision·recall/(precision+recall)</option></select></label>
+</div><button class="run-check" type="button" onclick="lab8Quiz()">Score dekho</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l8-out">Button dabao — output yahan aayega.</pre></div><p class="lab-note">Quiz — har part se ek sawaal.</p></div>
+
+</section>
+
+<section class="section" id="sec-faqs" data-title="FAQs — 36 Sawaal-Jawaab">
+
+<div class="sec-meta"><span class="num-chip">19</span><span class="sec-group">End Matter</span></div>
+<h1>FAQs — 36 Sawaal-Jawaab</h1>
+<p class="lead">Poori kitab ke 36 sawaal — har chapter se. Kisi sawaal par click karo, jawaab khulega. Seekho aur revise karo.</p>
+
+<details class="faq"><summary class="faq-q"><span class="faq-num">1</span> Machine learning kya hai?</summary><div class="faq-a"><p>Machine learning ka matlab hai data se seekhna — features se response ka andaza lagana. Kitab ke hisaab se: known feature space X, unknown function f, marked data se f ka achha approximation f-hat banana. Ch. 1 ke chhe problems (Shuttle, Ballot, Heart, Postal Code, Spam, Vault) dikhate hain ki ye kaam real stakes ke saath hota hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">2</span> Features aur response kya hote hain?</summary><div class="faq-a"><p>Features wo cheezein hain jo hum measure kar sakte hain (jaise temperature, clinical measurements, pixel values). Response wo hai jo hum predict karna chahte hain (jaise O-ring failure, heart-attack risk, digit). Har ML problem me ye dono saaf hone chahiye.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">3</span> Supervised, unsupervised aur semi-supervised me kya farq hai?</summary><div class="faq-a"><p>Supervised me marked pairs (x, y) milte hain — classification/regression. Unsupervised me sirf unmarked x milta hai — clustering, density estimation. Semi-supervised me dono milte hain. Fig. 2.1 chaar data categories dikhata hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">4</span> Loss function kya hai?</summary><div class="faq-a"><p>Loss function L(d, c) batata hai ki jab sach c ho aur hum d predict karein to keemat kya hai. Common losses: squared-error, absolute-error, zero-one, hinge, exponential, cross-entropy. Loss matrix K×K hoti hai, diagonal zero.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">5</span> Risk / generalisation error kya hai?</summary><div class="faq-a"><p>Risk = expected loss — naye data par model kitna galat hoga, uska andaza. Risk ek point par, ek approximation ka risk aur ek method ka risk — teeno alag cheezein hain. Training risk optimistically biased hota hai, isliye test risk alag se naapna padta hai (Ch. 7).</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">6</span> Parametric vs nonparametric models me kya farq hai?</summary><div class="faq-a"><p>Parametric models ke finitely many parameters hote hain (jaise linear regression). Nonparametric models ke parameters n ke saath badhte hain (jaise kNN, trees). Fig. 2.2 chaar cells dikhata hai: parametric/nonparametric × regression/classification.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">7</span> Least squares kya hai?</summary><div class="faq-a"><p>Least squares residuals ke squares ka sum (RSS) minimise karke θ-hat nikalta hai: θ-hat = (XᵀX)⁻¹Xᵀy. Ye analytic/closed-form hai — isiliye Ch. 3 isi se shuru hota hai. Kabhi XᵀX invert mat karo — QR decomposition use karo.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">8</span> Hat matrix kya hai?</summary><div class="faq-a"><p>Hat matrix H = X(XᵀX)⁻¹Xᵀ hai; fitted values y-hat = Hy. H idempotent hai, HX = X, aur Hz = 0 jab z X ke columns se orthogonal ho. Ye projection ka kaam karti hai — fitted values observed y ka X ke column space par projection hain.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">9</span> R² kya batata hai?</summary><div class="faq-a"><p>R² = 1 − RSS/TSS = MSS/TSS — model ne variance ka kitna hissa explain kiya. Koi features nahi to R² = 0. Simple regression me R² = r² (squared correlation). Lekin R² zyada hona hamesha achha model nahi batata — overfitting bhi R² badhata hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">10</span> Ridge aur lasso me kya farq hai?</summary><div class="faq-a"><p>Ridge penalty λ‖θ*‖² lagata hai — coefficients shrink hote hain, kabhi exactly zero nahi hote. Lasso penalty λΣ|θ| lagata hai — kuch coefficients exactly zero ho sakte hain, matlab feature selection. Ridge 1970 ka kaam hai, lasso 1996 ka. Dono bias badhate hain aur variance ghatate hain.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">11</span> Optimal classifier kya hai?</summary><div class="faq-a"><p>Optimal (minimum-risk) classifier conditional risk minimise karta hai; 0–1 loss ke under ye us class ko predict karta hai jiski posterior probability sabse zyada hai. Iska error lowest achievable error hota hai — running example me 0.191705. Koi bhi classifier isse behtar nahi kar sakta.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">12</span> QDA aur LDA me kya farq hai?</summary><div class="faq-a"><p>QDA har class ke liye alag covariance use karta hai (quadratic boundaries), risk 0.204. LDA common covariance assume karta hai (linear boundaries), risk 0.229. Dono likelihood methods hain — P(X|Y) approximate karte hain.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">13</span> kNN me k kaise chuno?</summary><div class="faq-a"><p>k = 1 par risk 0.248, k = 9 par 0.202, k = 100 par 0.247 — running example par k = 9 LOO-optimal hai. Chhota k low bias/high variance, bada k high bias/low variance. k-d tree se query O(log n) me hoti hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">14</span> KDE me bandwidth kya karta hai?</summary><div class="faq-a"><p>Bandwidth h smoothness control karta hai: h = 0.1 par bahut jagged, h = 5 par bahut smooth. Product kernel se risk 0.199 milta hai. Bandwidth bahut chhota ho to variance zyada, bahut bada ho to bias zyada — wahi bias-variance trade-off.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">15</span> Logistic regression kaise kaam karta hai?</summary><div class="faq-a"><p>Logistic regression log-odds ko x me linear model karta hai, softmax se probabilities deta hai. ML = cross-entropy minimisation. Class boundaries hyperplanes hote hain. Implicit prior training proportions ke barabar hota hai — bias adjust kiya ja sakta hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">16</span> Neural network me activation kya hai?</summary><div class="faq-a"><p>Neuron = σ(θ_0 + θ_*·v) — ek hyperplane aur ek activation function. Activations: sigmoid, symmetric sigmoid, ReLU, radial basis. Single-hidden-layer net ke N(m+1) + C(N+1) parameters hote hain. N = 2 par risk 0.201, N = 1 par 0.401.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">17</span> SVM me margin kya hai?</summary><div class="faq-a"><p>Margin = d_+ + d_− — do classes ke beech ki doori. Best classifier me d_− = d_+. Separable case me margin 2/‖θ_*‖ hota hai. Support vectors wo points hain jo margin par hote hain (α-hat_i > 0). Slack variables non-separable data sambhalte hain.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">18</span> Kernel trick kya hai?</summary><div class="faq-a"><p>Kernel trick se hum data ko high-dimensional space me map kiye bina wahan ka inner product compute kar lete hain: K(x, w) = ⟨ψ(x), ψ(w)⟩. Rings example me ψ(x) = (x_1², √2 x_1 x_2, x_2²) ek cone banata hai jahan line se separation mumkin ho jata hai. Polynomial, sigmoid aur radial kernels hain.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">19</span> Decision tree kaise grow aur prune hota hai?</summary><div class="faq-a"><p>Tree impurity-minimising splits se grow karta hai (proportion not majority, entropy, diversity index). Phir cost-complexity pruning: γ × (#leaves) + training risk. Fig. 4.30 me optimal subtree γ ke hisaab se badalta hai — T_4 jab 0 ≤ γ < 1/6, T_1 jab γ ≥ 1/6.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">20</span> Bias-variance trade-off kya hai?</summary><div class="faq-a"><p>Risk = intrinsic + squared bias + variance. Simple model: high bias, low variance. Complex model: low bias, high variance. Degree-6 polynomial ka variance n=17 par 1.43, n=1000 par 0.000047 — data badhne par variance ghatti hai, bias nahi.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">21</span> Bagging kya hai — 36.8% kyun?</summary><div class="faq-a"><p>Bagging me bootstrap samples par kayi models train karke vote liya jata hai. Har bag me ~36.8% data excluded rehta hai (e^−1), ~63.2% included. Subsample fraction ρ < log 2 ≈ 0.693 hona chahiye. 1NN ρ=1/8 par risk 0.199 tak gir jata hai (bina bagging 0.248).</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">22</span> Random forest kya hai?</summary><div class="faq-a"><p>Random forest bagging + random feature subsets hai: har split par sirf √m features try karte hain. 100 trees, risk 0.220. Proximity definition se points ke beech similarity bhi milti hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">23</span> AdaBoost kaise kaam karta hai?</summary><div class="faq-a"><p>AdaBoost galat classify huye points ka weight badhata hai aur naye weak learners unpar focus karte hain. Exponential loss se equivalence hai. Multiclass version me R-hat < 1/2 requirement hai. Vote weights log((1−risk)/risk × (C−1)) hote hain.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">24</span> Gradient boosting kya hai?</summary><div class="faq-a"><p>Gradient boosting loss ke gradient ke against fit karta hai — pseudoresponses par trees train hote hain (2001 ka method). Fig. 6.11: L = 27 trees, depth 3, J = 8, ρ = 0.1, risk 0.218. Ch. 14 me xgboost se implementation hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">25</span> Stacking kya hai?</summary><div class="faq-a"><p>Stacking me base classifiers ke outputs ko ek top-level model ko input diya jata hai (100 train base + 50 train top). SVM stacking ka risk 0.204 hai — ensemble of 20 bad classifiers (0.210) se bhi behtar. Mixture of experts alag hai: har expert ek region sambhalta hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">26</span> Training risk aur test risk me kya farq hai?</summary><div class="faq-a"><p>Training risk wohi data par naapa jata hai jis par model train hua — ye optimistically biased hota hai (memoriser ka training risk zero hota hai). Test risk naye hold-out data par naapa jata hai. Isiliye validation/test split zaroori hai — Fig. 7.5 ke scenarios dekho.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">27</span> Cross-validation kyun zaroori hai?</summary><div class="faq-a"><p>Cross-validation data ko baar-baar alag tareeke se split karke risk ka unbiased andaza deta hai: leave-one-out, K-fold, .632 bootstrap. LVQ k = 32 minimum, k = 2 within 0.5 SD. Tree ke liye γ = 2^−12.1 par 42 leaves minimum milte hain.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">28</span> AIC aur BIC kya hain?</summary><div class="faq-a"><p>AIC aur BIC model selection ke criteria hain jo fit ko complexity se penalise karte hain: AIC penalty 2k, BIC penalty k log n. MDL description length se penalise karta hai. Zyada complex model sirf tab chuno jab fit ka faida penalty se zyada ho.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">29</span> Consistency kya hai?</summary><div class="faq-a"><p>Consistency ka matlab hai: data badhne par estimator/method sach ki taraf converge karta hai. kNN, histograms aur trees (conditions ke under) universally consistent hain. Lekin convergence uniform nahi hoti aur slow ho sakti hai — isiliye practical n par Ch. 5 aur Ch. 7 zyada kaam aate hain.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">30</span> Clustering ill-posed kyun hai?</summary><div class="faq-a"><p>Clustering me koi labels nahi hote — 'cluster' ka matlab tabhi banta hai jab criterion define ho. Bina criterion ke clustering ill-posed hai. Aur impossibility result kehta hai: scale-invariance, richness aur consistency — teeno ek saath satisfy nahi ho sakte.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">31</span> k-means kaise kaam karta hai?</summary><div class="faq-a"><p>k-means iteration hai: centres chuno, har point ko nearest centre assign karo, phir har cluster ka mean lekar centres update karo, repeat karo jab tak centres badalna band na ho jayein. k-medoids me prototypes observed points hote hain; mean shift density ke modes ki taraf badhta hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">32</span> Gradient descent aur Newton me kya farq hai?</summary><div class="faq-a"><p>Gradient descent sirf gradient use karta hai — step size se chalta hai. Newton Hessian bhi use karta hai — optimum ke paas quadratic convergence. Quasi-Newton (BFGS) Hessian ko approximate karta hai. Simplex method derivative-free hai; simulated annealing kharab steps bhi kabhi accept karta hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">33</span> EM algorithm kya hai?</summary><div class="faq-a"><p>EM algorithm E-step aur M-step alternate karta hai — likelihood monotone increase hoti hai. GMM (mixture models) me use hota hai: E-step me responsibilities compute karo, M-step me parameters update karo. Ch. 4 ke GMM aur Ch. 9 ke mixtures dono isi par chalte hain.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">34</span> Curse of dimensionality kya hai?</summary><div class="faq-a"><p>Dimensions badhne par volume 'kinare' ki taraf bhaag jata hai: 90% volume boundary ke 0.90 (R), 0.68 (R²), 0.54 (R³) ke andar hai. 20,000 pairs ki distances √2 ke paas concentrate ho jati hain. Isiliye high dimensions me neighbours door ho jate hain aur data sparse lagta hai.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">35</span> F1 score kya hai?</summary><div class="faq-a"><p>F1 = 2·precision·recall/(precision + recall) = 2d/(b + c + 2d) — confusion matrix ke a/b/c/d cells se. Ye precision aur recall ka harmonic mean hai. Ex. 12.4 kehta hai F1 hamesha option 2 chunta hai (type II error kam karo) jab 0 < ε < b + c.</p></div></details>
+<details class="faq"><summary class="faq-q"><span class="faq-num">36</span> Ch. 14 ka R/Python code kis kaam ka hai?</summary><div class="faq-a"><p>Ch. 14 me Ch. 4 aur Ch. 6 ke lagbhag har classifier ka code hai — har listing R aur Python dono me (~75 named procedures). Focus tuning parameters ko dono languages me match karne par hai, tutorial par nahi. LOO 48,000 trainings tak ja sakta hai (neural nets), isliye parallel 8 cores use hote hain. Ek latent bug bhi hai — naive-independence LOO function me nrow(dat) use hota hai datx ki jagah — jaisa chhapa hai waisa hi bataya gaya hai.</p></div></details>
+
+</section>
+
+
+<section class="section" id="sec-trust" data-title="Trust Check">
+
+<div class="sec-meta"><span class="num-chip">20</span><span class="sec-group">End Matter</span></div>
+<h1>Trust Check</h1>
+<p class="lead">Trust Check — is page ne kitab ko kitna cover kiya, ye khud check karo. Neeche ke numbers live page se gine gaye hain, aur self-check button poora page scan karke PASS/FAIL batata hai. Seekho ki kya cover hua aur kya genuinely bahar hai.</p>
+<div class="tc-cards">
+<div class="tc-card"><div class="tc-num" id="tc-sections">17</div><div class="tc-lbl">Sections</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sidebar">106</div><div class="tc-lbl">Sidebar entries</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sources">17</div><div class="tc-lbl">Source boxes</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-pages">432</div><div class="tc-lbl">Book pages</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-faqs">36</div><div class="tc-lbl">FAQs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-labs">8</div><div class="tc-lbl">Labs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-figs">11</div><div class="tc-lbl">Figures</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-tables">12</div><div class="tc-lbl">Tables</div></div>
+</div>
+<button class="run-check" type="button" id="run-check-btn">Run self-check — abhi check karo</button>
+<div class="check-result" id="check-result" style="display:none"></div>
+<h3>Cross-check — Contents vs is page ke sections</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Book — Contents entry</th><th>SPA section</th><th>SPA title</th><th>Status</th></tr></thead><tbody>
+<tr><td>Cover</td><td>01.1</td><td>Cover aur Title Page</td><td>MATCH</td></tr><tr><td>Title Page</td><td>01.1</td><td>Cover aur Title Page</td><td>MATCH</td></tr><tr><td>Copyright</td><td>01.2</td><td>Copyright</td><td>MATCH</td></tr><tr><td>Preface</td><td>01.3</td><td>Preface</td><td>MATCH</td></tr><tr><td>Organization — How to Use This Book</td><td>01.4</td><td>Organization — Kaise Padho</td><td>MATCH</td></tr><tr><td>Acknowledgments</td><td>01.5</td><td>Acknowledgments</td><td>MATCH</td></tr><tr><td>About the Companion Website</td><td>01.6</td><td>Companion Website</td><td>MATCH</td></tr><tr><td>Ch. 1 — Introduction – Examples from Real Life</td><td>02</td><td>Ch. 1 — Introduction: Real Life Examples</td><td>MATCH</td></tr><tr><td>Ch. 2 — The Problem of Learning</td><td>03</td><td>Ch. 2 — The Problem of Learning</td><td>MATCH</td></tr><tr><td>Ch. 3 — Regression</td><td>04</td><td>Ch. 3 — Regression</td><td>MATCH</td></tr><tr><td>Ch. 4 — Classification</td><td>05</td><td>Ch. 4 — Classification</td><td>MATCH</td></tr><tr><td>Ch. 5 — Bias-Variance Trade-Off</td><td>06</td><td>Ch. 5 — Bias-Variance Trade-Off</td><td>MATCH</td></tr><tr><td>Ch. 6 — Combining Classifiers</td><td>07</td><td>Ch. 6 — Combining Classifiers</td><td>MATCH</td></tr><tr><td>Ch. 7 — Risk Estimation and Model Selection</td><td>08</td><td>Ch. 7 — Risk Estimation aur Model Selection</td><td>MATCH</td></tr><tr><td>Ch. 8 — Consistency</td><td>09</td><td>Ch. 8 — Consistency</td><td>MATCH</td></tr><tr><td>Ch. 9 — Clustering</td><td>10</td><td>Ch. 9 — Clustering</td><td>MATCH</td></tr><tr><td>Ch. 10 — Optimization</td><td>11</td><td>Ch. 10 — Optimization</td><td>MATCH</td></tr><tr><td>Ch. 11 — High-Dimensional Data</td><td>12</td><td>Ch. 11 — High-Dimensional Data</td><td>MATCH</td></tr><tr><td>Ch. 12 — Communication with Clients</td><td>13</td><td>Ch. 12 — Communication with Clients</td><td>MATCH</td></tr><tr><td>Ch. 13 — Current Challenges in Machine Learning</td><td>14</td><td>Ch. 13 — Current Challenges</td><td>MATCH</td></tr><tr><td>Ch. 14 — R and Python Source Code</td><td>15</td><td>Ch. 14 — R aur Python Source Code</td><td>MATCH</td></tr><tr><td>App. A — List of Symbols</td><td>16.1</td><td>A — List of Symbols</td><td>MATCH</td></tr><tr><td>App. B — The Condition Number of a Matrix</td><td>16.2</td><td>B — Condition Number</td><td>MATCH</td></tr><tr><td>App. C — Converting Between Normal Parameters and Ellipsoids</td><td>16.3</td><td>C — Normal Parameters aur Ellipsoids</td><td>MATCH</td></tr><tr><td>App. D — The Geometry of Linear Functions and Classifiers</td><td>16.4</td><td>D — Linear Functions ki Geometry</td><td>MATCH</td></tr><tr><td>App. E — Training Data and Fitted Parameters</td><td>16.5</td><td>E — Training Data aur Fitted Parameters</td><td>MATCH</td></tr><tr><td>App. F — Solutions to Selected Exercises</td><td>16.6</td><td>F — Solutions to Selected Exercises</td><td>MATCH</td></tr><tr><td>Bibliography</td><td>17.1</td><td>Bibliography</td><td>MATCH</td></tr><tr><td>Index</td><td>17.2</td><td>Index</td><td>MATCH</td></tr><tr><td>End User License Agreement</td><td>17.3</td><td>EULA</td><td>MATCH</td></tr>
+</tbody></table></div>
+<h3>Discrepancies — dono taraf se, kabhi reconcile nahi kiye</h3>
+<p>Kitab ke andar jo mismatches mile, wo yahan dono values ke saath diye gaye hain. Koi bhi value "correct" karke nahi dikhayi gayi — jo chhapa hai, wahi hai.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Kahan</th><th>Pehla hisaab</th><th>Doosra hisaab</th></tr></thead><tbody id="disc-body">
+<tr><td>Rank 212</td><td>Assignment: rank 212 = ye kitab (Machine Learning, 2nd Edition)</td><td>Live search 30 Nov 2026, page 5 position 12 (= rank 212): 'AI in Legal Tech' — kitab direct title/author search se mili, 2nd result thi; search ordering shift ho gayi hai</td></tr><tr><td>Dates</td><td>Book page: Published March 2026</td><td>Copyright page: 'This Edition first published 2026' — koi month nahi diya</td></tr><tr><td>Public domain vs rights</td><td>Copyright page: kaam 'is in the public domain in the U.S.A.' (U.S. Government work) aur 'Published 2026 by John Wiley & Sons'</td><td>Usi page par: 'All rights reserved' — reproduction sirf law ki permission se ya publisher ki permission se</td></tr><tr><td>Page count</td><td>Book page: 432 pages</td><td>Aakhri numbered page 419 (EULA) + front matter xiv tak — 419 + 14 = 433 ≠ 432</td></tr><tr><td>Chapter-boundary pages repeat</td><td>Ch. 6 ends p. 163; Ch. 9 ends p. 203; App. D ends p. 367</td><td>Ch. 7 begins p. 163; Ch. 10 begins p. 203; App. E begins p. 367 — teeno boundaries par page number repeat hota hai</td></tr><tr><td>Reader progress</td><td>Reader progressbar EULA par 1.0 pahunch gaya; 'Approx 20 hours left'</td><td>Usi waqt text padhta hai '1% complete' — poori kitab padhne ke baad bhi; History page bhi '1% Progress' dikhata hai</td></tr><tr><td>kNN risks — Ch. 4 vs Ch. 5</td><td>Ch. 4 single-dataset risks: 0.248 / 0.202 / 0.247 (k = 1/9/100)</td><td>Ch. 5 1000-dataset averages: 0.275 / 0.215 / 0.272 — same settings, alag evaluations, dono dikhaye gaye hain</td></tr><tr><td>GMM fit vs risk</td><td>Fitted 3-component GMM ka log-likelihood true model se behtar hai har class me (−136.41 vs −153.10; −145.45 vs −168.40; −158.60 vs −179.53)</td><td>Phir bhi risk zyada hai (0.228 vs 0.205 for J = (2,2,2)); Ch. 14 Approach 1 me ulta direction bhi hai J = (3,3,3) ke liye</td></tr><tr><td>Package-version years</td><td>Ch. 14 footnote: R 3.4.1-era package versions (2017)</td><td>Usi footnote me Python versions 2022 ke hain (numpy 1.23.3, scikit-learn 1.1.2)</td></tr><tr><td>Cover vs listing title</td><td>Cover: 'Machine Learning: A Concise Introduction'</td><td>O'Reilly listing: 'Machine Learning, 2nd Edition' — subtitle drop ho gaya hai</td></tr><tr><td>About the Author</td><td>Assignment me author section maanga gaya tha</td><td>Reader TOC ya book page par koi 'About the Author' section nahi hai — author info sirf Preface aur Acknowledgments se aati hai</td></tr>
+</tbody></table></div>
+<h3>Out of scope — jo genuinely is page me nahi hai</h3>
+<ul>
+<li><strong>Figures:</strong> kitab me 133 numbered figures hain — is page ke 11 figures concept diagrams hain (SVG/CSS recreations), kitab ke figures nahi. Baaki figures prose me describe kiye gaye hain, numbers ke saath, lekin recreate nahi kiye gaye.</li>
+<li><strong>Tables:</strong> kitab me 7 numbered tables + unnumbered tables hain — is page me 9 content tables hain (loss table, ridge table, GMM table, kernel table, Fig. 4.46 comparison, bias-variance table, bagging table, Fig. 7.5, confusion matrix); baaki tables prose me hain. Home facts table aur Trust Check ki do tables alag se gini jati hain.</li>
+<li><strong>Code:</strong> Ch. 14 ke ~75 named procedures descriptions se reconstruct kiye gaye hain, verbatim claim nahi. Ek latent bug jaisa chhapa hai waisa hi bataya gaya hai (naive-independence LOO function me nrow(dat) ki jagah datx hona chahiye tha) — fix nahi kiya gaya.</li>
+<li><strong>Formulas:</strong> mathematical formulas reader me images ke roop me render hote hain — yahan conceptually describe kiye gaye hain. App. E ke fitted parameters image formulas the, values extract nahi ho saki — isliye numbers invent nahi kiye gaye.</li>
+<li><strong>Fig. 4.21:</strong> 256-neuron net ka risk text extraction me legible nahi tha — isliye yahan nahi diya gaya, sirf 1/2/3-neuron risks diye gaye hain.</li>
+<li><strong>Bibliography:</strong> ~300 entries reproduce nahi kiye gaye hain — sirf count aur range diya gaya hai.</li>
+<li><strong>Index:</strong> sample entries hi diye gaye hain, poori A–Z list nahi.</li>
+<li><strong>Page ranges:</strong> chapter page ranges reader TOC se liye gaye hain — jo reader me dikhe, wahi diye gaye hain.</li>
+<li><strong>Reader progress:</strong> reader ke progress figures unreliable hain (progressbar 1.0 jabki text '1% complete') — isliye unhe facts ke roop me nahi, discrepancies ke roop me dikhaya gaya hai.</li>
+<li><strong>Names aur links:</strong> author ka naam, epigraphs aur cited researchers ke naam, acknowledgments ke naam, companion-website URL, EU representative ka email aur EULA URL — kuch bhi is page par nahi hai. Sab kuch generically describe kiya gaya hai. Sirf ek O'Reilly URL hai.</li>
+<li><strong>Home facts table:</strong> phone width par table apne container ke andar sideways scroll karta hai — page-level overflow 0 hai.</li>
+</ul>
+
+</section>
+
+</div></main>
+<script>
+function lab1LS(){
+  var sets = {
+    a: {x: [1,2,3,4,5], y: [2.1,4.0,5.9,8.2,9.8], name: 'A: y ≈ x (saaf line)'},
+    b: {x: [1,2,3,4,5], y: [3.0,5.1,7.0,8.9,11.2], name: 'B: y ≈ 2x + 1 (steep)'},
+    c: {x: [1,2,3,4,5], y: [2.0,5.5,4.0,8.0,6.5], name: 'C: bikhra data (kamzor fit)'}
+  };
+  var s = sets[document.getElementById('l1-set').value];
+  var n = s.x.length, mx = 0, my = 0, i;
+  for(i = 0; i < n; i++){ mx += s.x[i]; my += s.y[i]; }
+  mx /= n; my /= n;
+  var sxx = 0, sxy = 0, sst = 0;
+  for(i = 0; i < n; i++){ sxx += (s.x[i]-mx)*(s.x[i]-mx); sxy += (s.x[i]-mx)*(s.y[i]-my); sst += (s.y[i]-my)*(s.y[i]-my); }
+  var slope = sxy / sxx, inter = my - slope * mx, rss = 0;
+  for(i = 0; i < n; i++){ var r = s.y[i] - (inter + slope * s.x[i]); rss += r * r; }
+  var r2 = 1 - rss / sst;
+  document.getElementById('l1-out').textContent = s.name + '\nSlope θ1 = ' + slope.toFixed(3) + '\nIntercept θ0 = ' + inter.toFixed(3) + '\nRSS = ' + rss.toFixed(3) + '\nR² = ' + r2.toFixed(3) + '\n\nCh. 3 — θ-hat = (XᵀX)⁻¹Xᵀy; R² = 1 − RSS/TSS. Data jitna line par hoga, R² utna 1 ke kareeb.';
+}
+function lab2KNN(){
+  var pts = [
+    {x: 3, y: 0, c: 'Orange'}, {x: 1.5, y: 2.6, c: 'Orange'}, {x: 1.5, y: -2.6, c: 'Orange'},
+    {x: -3, y: 0, c: 'Blue'}, {x: -1.5, y: 2.6, c: 'Blue'}, {x: -1.5, y: -2.6, c: 'Blue'},
+    {x: 0, y: 3, c: 'Purple'}, {x: 2.6, y: 1.5, c: 'Purple'}, {x: -2.6, y: 1.5, c: 'Purple'}
+  ];
+  var px = parseFloat(document.getElementById('l2-x').value);
+  var py = parseFloat(document.getElementById('l2-y').value);
+  var k = parseInt(document.getElementById('l2-k').value, 10);
+  if(isNaN(px) || isNaN(py)){ document.getElementById('l2-out').textContent = 'x aur y me numbers daalo — jaise 1.5, 1.0'; return; }
+  var ds = pts.map(function(p){
+    var d = Math.sqrt((p.x-px)*(p.x-px) + (p.y-py)*(p.y-py));
+    return {d: d, c: p.c, x: p.x, y: p.y};
+  });
+  ds.sort(function(a, b){ return a.d - b.d; });
+  var near = ds.slice(0, k), counts = {}, i;
+  near.forEach(function(p){ counts[p.c] = (counts[p.c] || 0) + 1; });
+  var best = null, bestN = -1, tie = false;
+  Object.keys(counts).forEach(function(c){
+    if(counts[c] > bestN){ best = c; bestN = counts[c]; tie = false; }
+    else if(counts[c] === bestN){ tie = true; }
+  });
+  var lines = near.map(function(p, idx){ return (idx+1) + '. (' + p.x + ', ' + p.y + ') ' + p.c + ' — distance ' + p.d.toFixed(2); });
+  var out = 'Point (' + px + ', ' + py + '), k = ' + k + '\n' + lines.join('\n') + '\n\nVotes: ' + Object.keys(counts).map(function(c){ return c + ' ' + counts[c]; }).join(', ') + '\nPrediction: ' + best + (tie ? ' (tie — kitab me tie random tootta hai)' : '') + '\n\nCh. 4 — k = 9 LOO-optimal hai running example par (risk 0.202); k = 1 par 0.248, k = 100 par 0.247.';
+  document.getElementById('l2-out').textContent = out;
+}
+function lab3BV(){
+  var tab = {
+    '0': {'17': {b: 1.164361, v: 0.116805, t: 2.281166}, '1000': {b: 1.164361, v: 0.000014, t: 2.164375}},
+    '3': {'17': {b: 0.006018, v: 0.231417, t: 1.237435}, '1000': {b: 0.004427, v: 0.000027, t: 1.004454}},
+    '6': {'17': {b: 0.000163, v: 1.433968, t: 2.434132}, '1000': {b: 0.000019, v: 0.000047, t: 1.000065}}
+  };
+  var deg = document.getElementById('l3-deg').value;
+  var n = document.getElementById('l3-n').value;
+  var r = tab[deg][n];
+  var verdict = deg === '0' ? 'High bias, low variance — model bahut simple hai.' : deg === '3' ? 'Balance — bias aur variance dono moderate.' : 'Low bias, high variance (n=17 par) — n badhne par variance gir jata hai.';
+  document.getElementById('l3-out').textContent = 'Degree ' + deg + ', n = ' + n + '\nSquared bias = ' + r.b + '\nVariance = ' + r.v + '\nIntrinsic risk = 1\nTotal risk = ' + r.t + '\n\n' + verdict + '\n\nCh. 5 — Fig. 5.2: risk = intrinsic + squared bias + variance. Degree 0 ka bias constant 1.164361 rehta hai; degree 6 ka variance n=17 par 1.433968, n=1000 par 0.000047.';
+}
+function lab4Conf(){
+  var a = parseFloat(document.getElementById('l4-a').value);
+  var b = parseFloat(document.getElementById('l4-b').value);
+  var c = parseFloat(document.getElementById('l4-c').value);
+  var d = parseFloat(document.getElementById('l4-d').value);
+  if([a,b,c,d].some(function(v){ return isNaN(v) || v < 0; })){ document.getElementById('l4-out').textContent = 'a, b, c, d me 0 ya zyada numbers daalo.'; return; }
+  var tot = a + b + c + d;
+  var prec = d / (b + d), rec = d / (c + d), f1 = 2 * prec * rec / (prec + rec);
+  var acc = (a + d) / tot, fpr = b / (a + b), fnr = c / (c + d);
+  document.getElementById('l4-out').textContent = 'Total = ' + tot + '\nPrecision = ' + prec.toFixed(3) + '\nRecall = ' + rec.toFixed(3) + '\nF1 = ' + f1.toFixed(3) + '  (2d/(b+c+2d) = ' + (2*d/(b+c+2*d)).toFixed(3) + ')\nAccuracy = ' + acc.toFixed(3) + '\nFPR = ' + fpr.toFixed(3) + ' · FNR = ' + fnr.toFixed(3) + '\n\nCh. 12 — F1 = 2·precision·recall/(precision + recall). Ex. 12.4: F1 hamesha option 2 chunta hai jab 0 < ε < b + c.';
+}
+function lab5Ridge(){
+  var xs = [0.9, 1.1, 2.0, 2.1, 3.0], ys = [1.0, 1.2, 2.1, 2.0, 3.1];
+  var lam = parseFloat(document.getElementById('l5-lam').value);
+  var n = xs.length, sx = 0, sy = 0, sxx = 0, sxy = 0, i;
+  for(i = 0; i < n; i++){ sx += xs[i]; sy += ys[i]; sxx += xs[i]*xs[i]; sxy += xs[i]*ys[i]; }
+  var A11 = n, A12 = sx, A22 = sxx + lam, B1 = sy, B2 = sxy;
+  var det = A11 * A22 - A12 * A12;
+  var t0 = (A22 * B1 - A12 * B2) / det, t1 = (A11 * B2 - A12 * B1) / det;
+  var rss = 0;
+  for(i = 0; i < n; i++){ var r = ys[i] - (t0 + t1 * xs[i]); rss += r * r; }
+  document.getElementById('l5-out').textContent = 'λ = ' + lam + ' (intercept penalise nahi hota)\nθ0 (intercept) = ' + t0.toFixed(3) + '\nθ1 (slope) = ' + t1.toFixed(3) + '\nRSS = ' + rss.toFixed(3) + '\n\nCh. 3 — Ridge λI add karta hai; λ = 0 OLS hai; λ badhne par slope shrink hota hai, bias badhta hai, variance ghatti hai. Fig. 3.3: bias λ=0 par 0, λ=∞ par ‖θ*‖² tak; variance σ²(1/n+Σ…) se σ²/n tak.';
+}
+function normCdf(z){
+  var t = 1 / (1 + 0.2316419 * Math.abs(z));
+  var d = 0.3989423 * Math.exp(-z * z / 2);
+  var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return z > 0 ? 1 - p : p;
+}
+function lab6Thresh(){
+  var m1 = parseFloat(document.getElementById('l6-m1').value);
+  var m2 = parseFloat(document.getElementById('l6-m2').value);
+  var p1 = parseFloat(document.getElementById('l6-p1').value);
+  if(isNaN(m1) || isNaN(m2) || isNaN(p1) || m1 === m2 || p1 <= 0 || p1 >= 1){ document.getElementById('l6-out').textContent = 'Means alag hone chahiye aur prior 0 aur 1 ke beech hona chahiye.'; return; }
+  var p2 = 1 - p1;
+  var t = (m1 + m2) / 2 + (1 / (m2 - m1)) * Math.log(p1 / p2);
+  var err = p1 * (1 - normCdf(t - m1)) + p2 * normCdf(t - m2);
+  document.getElementById('l6-out').textContent = 'Class 1 ~ N(' + m1 + ', 1), Class 2 ~ N(' + m2 + ', 1)\nPriors: ' + p1 + ' / ' + p2 + '\nOptimal threshold = ' + t.toFixed(3) + '\nError rate = ' + err.toFixed(4) + '\n\nCh. 2 Ex. 2.3 / Ch. 4 Ex. 4.1 — equal variance aur equal priors/losses par threshold midpoint hota hai (' + ((m1+m2)/2).toFixed(2) + '). Prior badlo to threshold shift hota hai.';
+}
+function lab7Bag(){
+  var tab = {
+    '1nn': {'1': 0.248, '0.125': 0.199},
+    'lda': {'1': 0.228, '0.03125': 0.205},
+    'stump': {'1': 0.419, '0.0625': 0.219}
+  };
+  var base = document.getElementById('l7-base').value;
+  var rho = document.getElementById('l7-rho').value;
+  var names = {'1nn': '1NN', 'lda': 'LDA', 'stump': 'Stump'};
+  var v = tab[base][rho];
+  var out;
+  if(v === undefined){
+    out = names[base] + ', ρ = ' + rho + '\nYe combination kitab ki Fig. 6.3 me nahi diya gaya hai — isliye yahan koi number invent nahi kiya gaya.\n\nDiye gaye combinations: 1NN ρ=1/8 → 0.199 · LDA ρ=1/32 → 0.205 · Stumps ρ=1/16 → 0.219 · ρ=1 (bagged): 0.248 / 0.228 / 0.419.';
+  } else {
+    out = names[base] + ', ρ = ' + rho + '\nBagged risk = ' + v + '\n\nCh. 6 — Fig. 6.3: bagging se risk girta hai jab ρ chhota ho. ρ < log 2 ≈ 0.693 hona chahiye (Ex. 6.6).';
+  }
+  document.getElementById('l7-out').textContent = out;
+}
+function lab8Quiz(){
+  var ans = {'l8-q1': 'a', 'l8-q2': 'b', 'l8-q3': 'b', 'l8-q4': 'c', 'l8-q5': 'b', 'l8-q6': 'c', 'l8-q7': 'b', 'l8-q8': 'c'};
+  var score = 0, total = 0, wrong = [], k;
+  for(k in ans){
+    total++;
+    var v = document.getElementById(k).value;
+    if(v === ans[k]){ score++; } else { wrong.push(k.replace('l8-q', 'Q')); }
+  }
+  var out = 'Score: ' + score + '/' + total;
+  if(wrong.length > 0){ out += '\nGalat: ' + wrong.join(', ') + ' — wapas padho aur phir try karo.'; }
+  else { out += '\nPERFECT — poori kitab ka quiz 8/8!'; }
+  out += '\n\nCh. 3, 4, 5, 6, 7, 9, 12 — har part se ek sawaal.';
+  document.getElementById('l8-out').textContent = out;
+}
+
+</script>
+<script>
+var sections = Array.prototype.slice.call(document.querySelectorAll(".section"));
+var links = Array.prototype.slice.call(document.querySelectorAll(".sb-link"));
+var byId = {};
+sections.forEach(function(s){ byId[s.id.replace("sec-","")] = s; });
+var order = sections.map(function(s){ return s.id.replace("sec-",""); });
+var sidebar = document.getElementById("sidebar");
+var scrim = document.getElementById("scrim");
+function closeDrawer(){ sidebar.classList.remove("open"); scrim.classList.remove("on"); }
+document.getElementById("menu-btn").addEventListener("click", function(){
+  var open = sidebar.classList.toggle("open"); scrim.classList.toggle("on", open);
+});
+scrim.addEventListener("click", closeDrawer);
+function show(slug, anchor){
+  if(!byId[slug]) slug = "home";
+  sections.forEach(function(s){ s.hidden = s.id !== "sec-" + slug; });
+  links.forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === slug); });
+  var act = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+  if(act && window.innerWidth > 900){ act.scrollIntoView({block:"nearest"}); }
+  var idx = order.indexOf(slug);
+  document.getElementById("progress-bar").style.width = (order.length > 1 ? (idx/(order.length-1))*100 : 0) + "%";
+  var tb = document.getElementById("tb-current");
+  if(tb){ var sec = byId[slug]; tb.textContent = sec ? (sec.getAttribute("data-title") || "Machine Learning, 2nd Edition") : "Machine Learning, 2nd Edition"; }
+  window.scrollTo(0,0);
+  closeDrawer();
+  if(anchor){
+    var t = document.getElementById(anchor);
+    if(t){ setTimeout(function(){ t.scrollIntoView({block:"start"}); }, 80); }
+  }
+}
+function route(){
+  var h = location.hash.replace(/^#\/?/, "");
+  var parts = h.split("/");
+  var slug = parts[0] || "home";
+  var anchor = parts[1] || null;
+  if(!anchor){
+    var link = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+    anchor = link ? link.getAttribute("data-anchor") : null;
+  }
+  show(slug, anchor);
+}
+window.addEventListener("hashchange", route);
+var search = document.getElementById("sb-search-input");
+search.addEventListener("input", function(){
+  var q = search.value.trim().toLowerCase();
+  links.forEach(function(a){
+    var hay = a.getAttribute("data-search") || "";
+    a.classList.toggle("hidden", q !== "" && hay.indexOf(q) === -1);
+  });
+  document.querySelectorAll(".sb-group").forEach(function(g){
+    var any = g.querySelector(".sb-link:not(.hidden)");
+    g.style.display = any ? "" : "none";
+  });
+});
+document.addEventListener("keydown", function(e){
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); search.focus(); if(window.innerWidth<=900){ sidebar.classList.add("open"); scrim.classList.add("on"); } }
+});
+function count(sel){ return document.querySelectorAll(sel).length; }
+function refreshCounts(){
+  var set = function(id, v){ var el = document.getElementById(id); if(el) el.textContent = v; };
+  set('tc-sections', count('section[data-doc]'));
+  set('tc-sidebar', count('.sb-link[data-nav]'));
+  set('tc-sources', count('.source-box'));
+  set('tc-figs', count('.fig'));
+  set('tc-tables', count('table'));
+  set('tc-labs', count('.lab'));
+  set('tc-faqs', count('.faq'));
+}
+var EXP = {"sections": 17, "sidebar": 106, "sources": 17, "figs": 11, "tables": 12, "labs": 8, "faqs": 36};
+function runTrustCheck(){
+  var checks = [];
+  checks.push(['Doc sections: ' + count('section[data-doc]') + ' / ' + EXP.sections, count('section[data-doc]') === EXP.sections]);
+  checks.push(['Sidebar entries: ' + count('.sb-link[data-nav]') + ' / ' + EXP.sidebar, count('.sb-link[data-nav]') === EXP.sidebar]);
+  checks.push(['Source boxes: ' + count('.source-box') + ' / ' + EXP.sources, count('.source-box') === EXP.sources]);
+  checks.push(['Figures (class fig): ' + count('.fig') + ' / ' + EXP.figs, count('.fig') === EXP.figs]);
+  checks.push(['Tables: ' + count('table') + ' / ' + EXP.tables, count('table') === EXP.tables]);
+  checks.push(['Labs: ' + count('.lab') + ' / 8', count('.lab') === 8]);
+  checks.push(['FAQs: ' + count('.faq') + ' / 36', count('.faq') === 36]);
+  checks.push(['Figures par lazy-load attribute nahi (' + count('.fig[loading]') + ' mile)', count('.fig[loading]') === 0]);
+  var ph = false;
+  document.querySelectorAll('.faq-q').forEach(function(el){
+    var t = (el.textContent || '').trim();
+    if (/^(q|a)$/i.test(t) || /^(placeholder|lorem|todo)/i.test(t)) { ph = true; }
+  });
+  checks.push(['Placeholder FAQs nahi hain', !ph]);
+  var badAnchor = false;
+  document.querySelectorAll('.sb-link[data-nav]').forEach(function(a){
+    var slug = a.getAttribute('data-nav');
+    if(!document.getElementById('sec-' + slug)) { badAnchor = true; }
+    var an = a.getAttribute('data-anchor');
+    if(an && !document.getElementById(an)) { badAnchor = true; }
+  });
+  checks.push(['Saare sidebar links resolve hote hain', !badAnchor]);
+  var bt = document.body.textContent || '';
+  checks.push(['Hinglish text maujood hai (poora page scan)', bt.indexOf('hai') > -1 && bt.indexOf('seekho') > -1 && bt.indexOf('karo') > -1]);
+  checks.push(['Main element maujood hai', !!document.getElementById('main')]);
+  var urls = {};
+  document.querySelectorAll('.source-box a').forEach(function(a){ urls[a.getAttribute('href')] = true; });
+  var nUrls = Object.keys(urls).length;
+  checks.push(['Source URL sirf 1 hai (distinct: ' + nUrls + ')', nUrls === 1]);
+  var pass = 0;
+  var items = '';
+  checks.forEach(function(c){ if(c[1]) { pass++; items += '<li>\u2713 ' + c[0] + '</li>'; } else { items += '<li>\u2717 ' + c[0] + '</li>'; } });
+  var box = document.getElementById('check-result');
+  box.style.display = '';
+  var ok = pass === checks.length;
+  box.className = 'check-result ' + (ok ? 'pass' : 'fail');
+  box.innerHTML = '<strong>' + (ok ? '\u2713 PASS' : '\u2717 FAIL') + ' — ' + pass + '/' + checks.length + ' checks pass</strong><ul>' + items + '</ul>';
+  return ok;
+}
+var runBtn = document.getElementById('run-check-btn');
+if(runBtn){ runBtn.addEventListener('click', runTrustCheck); }
+refreshCounts();
+route();
+
+</script></body></html>

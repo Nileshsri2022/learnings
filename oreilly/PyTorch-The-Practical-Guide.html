@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>PyTorch: The Practical Guide — Poori Kitab, Hinglish me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  color-scheme: dark;
+  --bg:#121316; --surface-lowest:#0d0e11; --surface-low:#1b1b1f; --surface:#1f1f23;
+  --surface-high:#292a2d; --surface-highest:#343538; --bright:#38393c;
+  --text:#e3e2e6; --text-var:#c1cab0; --muted:#8b947d; --outline-var:#424936;
+  --lime:#9ee939; --lime-strong:#84cc16; --lime-dim:#334f00; --on-lime:#1f3700;
+  --blue:#7bd0ff; --blue-soft:#a1dbff;
+  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-soft)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-high);padding:.1em .38em;border-radius:4px;color:var(--lime);word-break:break-word}
+pre code{background:none;padding:0;color:inherit}
+strong{color:#fff}
+::selection{background:rgba(132,204,22,.35)}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:36px}
+/* ---------- layout ---------- */
+#topbar{display:none}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:300px;background:var(--surface-low);border-right:1px solid var(--surface-highest);z-index:60;display:flex;flex-direction:column}
+.sb-top{padding:16px 16px 10px;border-bottom:1px solid var(--surface-high)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sb-logo{width:34px;height:34px;border-radius:8px;background:var(--lime-strong);color:var(--on-lime);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;flex:none}
+.sb-brand h2{font-family:var(--font-head);font-size:17px;margin:0;letter-spacing:-.01em}
+.sb-brand small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.sb-search{position:relative}
+.sb-search input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:8px 12px 8px 34px;font-family:var(--font-body);font-size:13.5px;min-height:38px}
+.sb-search input:focus{outline:none;border-color:var(--lime-strong)}
+.sb-search span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 12px 20px;scrollbar-width:thin;scrollbar-color:var(--surface-highest) transparent}
+.sb-group{margin-bottom:14px}
+.sb-group-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.sb-count{background:var(--surface-high);color:var(--text-var);border-radius:99px;padding:1px 8px;font-size:10.5px}
+.sb-group-intro{display:none}
+.sb-link{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;color:var(--text-var);text-decoration:none;font-size:13.5px;line-height:1.35;border-left:2px solid transparent;min-height:36px}
+.sb-link:hover{background:var(--surface);color:var(--text)}
+.sb-link.active{background:var(--surface-high);color:var(--lime);font-weight:600;border-left-color:var(--lime-strong)}
+.sb-num{font-family:var(--font-mono);font-size:10.5px;background:var(--surface-highest);color:var(--text-var);border-radius:5px;padding:2px 5px;min-width:27px;text-align:center;flex:none}
+.sb-link.active .sb-num{background:var(--lime-strong);color:var(--on-lime)}
+.sb-link.hidden{display:none}
+.sb-foot{padding:10px 16px;background:var(--surface-lowest);border-top:1px solid var(--surface-high);font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.sb-dot{width:8px;height:8px;border-radius:99px;background:var(--lime);display:inline-block;margin-right:7px;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.35}}
+#scrim{display:none}
+#main{margin-left:300px;min-height:100vh}
+#progress{position:fixed;top:0;left:300px;right:0;height:3px;background:transparent;z-index:70}
+#progress-bar{height:100%;width:0;background:var(--lime-strong);transition:width .25s}
+.wrap{max-width:880px;margin:0 auto;padding:34px 28px 70px}
+/* ---------- sections ---------- */
+.section h1{font-family:var(--font-head);font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 14px;font-weight:700}
+.section h3{font-family:var(--font-head);font-size:20px;margin:30px 0 10px;letter-spacing:-.01em;color:#fff}
+.section h4{font-family:var(--font-head);font-size:16.5px;margin:22px 0 8px;color:var(--text)}
+.section p{margin:10px 0;color:#d6d8ce}
+.section ul,.section ol{margin:10px 0;padding-left:22px;color:#d6d8ce}
+.section li{margin:5px 0}
+.section li>ul,.section li>ol{margin:4px 0}
+.sec-meta{display:flex;align-items:center;gap:10px}
+.num-chip{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--lime-strong);color:var(--on-lime);border-radius:6px;padding:3px 9px}
+.num-chip.lab-chip{background:var(--blue);color:#00354a}
+.sec-group{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:17px;line-height:1.6;color:var(--text);background:var(--surface-low);border:1px solid var(--surface-high);border-radius:10px;padding:14px 16px;margin:14px 0 20px}
+.lead strong{color:var(--lime)}
+.codeblock{background:#0a0b0d;border:1px solid var(--surface-highest);border-radius:10px;margin:14px 0;overflow:hidden}
+.codeblock-head{display:flex;justify-content:space-between;align-items:center;background:var(--surface-high);padding:5px 12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.codeblock pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;color:#d9e7c8}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--surface-highest);border-radius:10px;background:var(--surface-low)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:480px}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:var(--muted);background:var(--surface-high);padding:9px 12px}
+td{padding:8px 12px;border-top:1px solid var(--surface-high);vertical-align:top;color:#d6d8ce}
+td code{white-space:nowrap}
+.note{background:var(--surface-low);border:1px solid var(--outline-var);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;color:var(--text-var)}
+.livecheck{background:#1d2410;border:1px solid var(--lime-dim);border-radius:10px;padding:13px 16px;margin:16px 0}
+.livecheck-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.livecheck p{margin:4px 0;color:#e6efc9}
+.source-box{display:flex;gap:10px;align-items:flex-start;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:13px 16px;margin:28px 0 8px;font-size:13.5px;word-break:break-all}
+.source-tag{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;background:var(--lime-strong);color:var(--on-lime);border-radius:5px;padding:3px 7px;flex:none}
+.source-box a{color:var(--blue-soft);text-decoration:none}
+.source-box a:hover{text-decoration:underline}
+.pn-nav{display:flex;gap:12px;margin-top:22px}
+.pn-btn{flex:1;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center}
+.pn-btn:hover{border-color:var(--lime-strong)}
+.pn-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pn-title{color:var(--text);font-weight:600;font-size:14.5px}
+.pn-btn:last-child{text-align:right}
+.pn-spacer{flex:1}
+/* ---------- labs ---------- */
+.lab{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:18px;margin:18px 0}
+.lab-head{display:flex;gap:10px;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+.lab-badge{background:var(--blue);color:#00354a;font-weight:700;border-radius:5px;padding:3px 8px;letter-spacing:.05em}
+.lab-label{display:block;font-size:13px;color:var(--text-var);margin-bottom:6px}
+.lab-input{width:100%;background:var(--surface);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.lab-input:focus{outline:none;border-color:var(--lime-strong)}
+.mono{font-family:var(--font-mono)}
+.lab-select{background:var(--surface);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;padding:7px 10px;font-size:13.5px;font-family:var(--font-mono);max-width:100%}
+.lab-controls{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.lab-controls label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-var);font-family:var(--font-mono)}
+.lab-controls label.lab-check{flex-direction:row;align-items:center;gap:8px;font-family:var(--font-body);font-size:13.5px;min-height:36px}
+.lab-check input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.lab-range{accent-color:var(--lime-strong);width:170px;min-height:36px}
+.lab-color{width:56px;height:38px;border:1px solid var(--surface-highest);border-radius:8px;background:var(--surface);padding:3px}
+.lab-presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip-btn{background:var(--surface-high);color:var(--text);border:1px solid var(--surface-highest);border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--font-body)}
+.chip-btn:hover{border-color:var(--lime-strong);color:var(--lime)}
+.chip-btn.on{background:var(--lime-strong);color:var(--on-lime);font-weight:600}
+.lab-stage{background:#0a0b0d;border:1px dashed var(--surface-highest);border-radius:10px;padding:18px;margin:12px 0;min-height:110px}
+.lab-out{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:12px 14px;margin-top:12px}
+.lab-out-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.lab-css{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:#d9e7c8;white-space:pre-wrap;word-break:break-word}
+.lab-note{font-size:13.5px;color:var(--text-var);margin-top:10px}
+.demo-box{background:var(--lime-strong);color:var(--on-lime);font-family:var(--font-mono);font-weight:700;border-radius:8px;display:flex;align-items:center;justify-content:center;min-width:52px;min-height:52px;padding:10px}
+.demo-box.tall{min-height:84px}
+.fx-stage{display:flex;min-height:150px;background:var(--surface);border-radius:8px;padding:10px}
+.gr-stage{display:grid;background:var(--surface);border-radius:8px;padding:10px}
+.sp-stage{display:flex;justify-content:center}
+#sp-box{background:rgba(132,204,22,.22);border:1px solid var(--lime-dim);border-radius:6px;transition:padding .15s}
+.sp-inner{background:var(--surface-high);border-radius:6px;padding:16px 20px;text-align:center}
+.rp-box{border-radius:10px;padding:26px;text-align:center;font-family:var(--font-mono);font-weight:700;color:#12100a;transition:background .2s}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.st-cell{background:var(--surface);border:1px solid var(--surface-high);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.st-cell code{align-self:flex-start}
+.st-btn-hover{background:#0369a1;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-hover:hover{background:#075985}
+.st-input{width:100%;background:var(--bg);border:1px solid var(--surface-highest);border-radius:8px;color:var(--text);padding:9px 12px;font-size:14px}
+.st-input:focus{outline:none;border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.55)}
+.st-btn-active{background:#65a30d;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px}
+.st-btn-active:active{background:#3f6212}
+.st-btn-disabled{background:#525252;color:#d4d4d4;border:none;border-radius:8px;padding:10px 16px;opacity:.5;cursor:not-allowed;font-size:14px}
+.st-group{cursor:pointer}
+.st-group-inner{border:1px solid var(--surface-highest);border-radius:8px;padding:12px;width:100%}
+.st-group:hover .st-group-inner{color:var(--lime);border-color:var(--lime-dim)}
+.st-peer-label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.st-peer-label input{width:19px;height:19px;accent-color:var(--lime-strong)}
+.st-peer-msg{visibility:hidden;background:#450a0a;color:#fca5a5;border-radius:6px;padding:8px 10px;font-size:13px}
+.st-peer-msg.show{visibility:visible}
+.dk-card{background:#fff;color:#374151;border-radius:12px;padding:22px;box-shadow:0 1px 6px rgba(0,0,0,.35);transition:background .25s,color .25s}
+.dk-card .dk-title{font-family:var(--font-head);font-weight:700;font-size:18px;color:#111827;margin-bottom:6px}
+.dk-card.dark{background:#1f2937;color:#9ca3af}
+.dk-card.dark .dk-title{color:#f9fafb}
+.mo-stage{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.mo-box{width:92px;height:92px;background:var(--blue);color:#00354a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;cursor:pointer}
+.mo-box:hover{transform:scale(1.18) rotate(8deg)}
+.mo-anim{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mo-dot{width:34px;height:34px;border-radius:99px;background:var(--lime-strong);display:block}
+.mo-anim-label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.mo-spin{animation:mspin 1.4s linear infinite;border-radius:8px}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.mo-pulse{animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.mo-bounce{animation:mbounce 1.2s ease-in-out infinite}
+@keyframes mbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.mo-ping{animation:mping 1.2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes mping{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+.gd-box{height:130px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;color:rgba(0,0,0,.55)}
+.th-swatches{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.th-swatch{border-radius:10px;padding:18px 14px;font-family:var(--font-mono);font-size:12.5px;flex:1;min-width:140px;text-align:center;background:var(--surface);border:1px solid var(--surface-high)}
+/* ---------- faq / sources / trust ---------- */
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.faq{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px}
+.faq summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq-q{font-weight:600;font-size:15px}
+.faq-num{font-family:var(--font-mono);font-size:11px;color:var(--lime);background:var(--surface-high);border-radius:5px;padding:2px 6px;margin-right:8px}
+.faq-a{padding:2px 16px 16px;color:#d6d8ce;font-size:14.5px}
+.src-list{list-style:none;padding:0;margin:6px 0 18px}
+.src-list li{padding:6px 0;border-bottom:1px solid var(--surface-high);display:flex;gap:10px;align-items:baseline}
+.src-num{font-family:var(--font-mono);font-size:11px;color:var(--muted);flex:none}
+.src-list a{font-family:var(--font-mono);font-size:12.5px;word-break:break-all;text-decoration:none}
+.src-list a:hover{text-decoration:underline}
+.cnt{font-family:var(--font-mono);font-size:11px;background:var(--surface-high);border-radius:99px;padding:2px 8px;color:var(--text-var)}
+.tc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.tc-card{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:14px;text-align:center}
+.tc-num{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--lime)}
+.tc-lbl{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.tc-n{font-family:var(--font-mono)}
+.tc-ok{color:var(--lime);font-family:var(--font-mono);font-size:12px;font-weight:700}
+.run-check{background:var(--lime-strong);color:var(--on-lime);border:none;border-radius:9px;padding:11px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font-body)}
+.run-check:hover{background:var(--lime)}
+.check-result{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.check-result.pass{background:#1d2410;border:1px solid var(--lime-dim);color:#e6efc9}
+.check-result.fail{background:#2a1215;border:1px solid #7f1d1d;color:#fecaca}
+.check-result ul{margin:8px 0 0;padding-left:20px}
+.oos li{margin:8px 0}
+/* ---------- home ---------- */
+.home-hero{padding:12px 0 6px}
+.home-hero h1{font-size:38px;margin-bottom:10px}
+.home-stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.home-stat{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:10px;padding:12px 16px}
+.home-stat b{font-family:var(--font-head);font-size:21px;color:var(--lime);display:block}
+.home-stat span{font-size:12px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em}
+.home-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.home-group{background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px;text-decoration:none;color:var(--text);display:block}
+.home-group:hover{border-color:var(--lime-strong)}
+.home-group h3{margin:0 0 6px;font-size:16.5px;color:#fff}
+.home-group p{margin:0;font-size:13.5px;color:var(--text-var)}
+.home-group .cnt{float:right}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  #sidebar{display:none;width:300px;max-width:88vw}
+  #sidebar.open{display:flex;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+  #scrim.on{display:block}
+  #main{margin-left:0}
+  #progress{left:0}
+  #topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;background:rgba(18,19,22,.92);backdrop-filter:blur(8px);padding:10px 16px;border-bottom:1px solid var(--surface-high)}
+  #topbar .tb-title{font-family:var(--font-head);font-weight:700;font-size:16px}
+  #topbar .tb-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #menu-btn{background:var(--surface-high);border:1px solid var(--surface-highest);color:var(--text);border-radius:8px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
+  .wrap{padding:22px 16px 60px}
+  .section h1{font-size:26px}
+  .home-hero h1{font-size:29px}
+  .pn-nav{flex-direction:column}
+  .pn-btn:last-child{text-align:left}
+  td code{white-space:normal}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .mo-spin,.mo-pulse,.mo-bounce,.mo-ping,.sb-dot{animation:none}
+}
+
+.fig{margin:18px 0;background:var(--surface-low);border:1px solid var(--surface-highest);border-radius:12px;padding:16px}
+.fig-box{background:#0a0b0d;border:1px solid var(--surface-high);border-radius:10px;padding:16px;overflow-x:auto}
+.fig-box svg{max-width:100%;height:auto;display:block}
+.fig figcaption{margin-top:12px;font-size:13.5px;color:var(--text-var)}
+.fig figcaption strong{color:var(--text)}
+.fig-note{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+
+</style>
+</head>
+<body>
+<header id="topbar"><button id="menu-btn" type="button" aria-label="Sidebar kholo">☰</button><div><div class="tb-title">PyTorch: The Practical Guide</div><div class="tb-sub" id="tb-current">Home</div></div></header>
+<div id="scrim"></div>
+<aside id="sidebar" aria-label="Saare sections">
+<div class="sb-top">
+<div class="sb-brand"><div class="sb-logo">PT</div><div><h2>PyTorch: The Practical Guide</h2><small>Poori kitab · Hinglish · #188</small></div></div>
+<div class="sb-search"><span>⌕</span><input id="sb-search-input" type="text" placeholder="Search karo… (Ctrl+K)" aria-label="Sections search karo"></div>
+</div>
+<nav class="sb-nav">
+<div class="sb-group">
+<a class="sb-link" href="#/home" data-nav="home" data-search="home home"><span class="sb-num">⌂</span><span class="sb-title">Home</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Shuruaat</span><span class="sb-count">4</span></div>
+<a class="sb-link" href="#/front" data-nav="front" data-search="front matter shuruaat"><span class="sb-num">01</span><span class="sb-title">Front Matter</span></a>
+<a class="sb-link" href="#/front/fm-1" data-nav="front" data-anchor="fm-1" data-search="imprint   chhupa hua page"><span class="sb-num">01.1</span><span class="sb-title">Imprint — chhupa hua page</span></a>
+<a class="sb-link" href="#/front/fm-2" data-nav="front" data-anchor="fm-2" data-search="notes on usage"><span class="sb-num">01.2</span><span class="sb-title">Notes on Usage</span></a>
+<a class="sb-link" href="#/front/fm-3" data-nav="front" data-anchor="fm-3" data-search="preface   roadmap aur setup"><span class="sb-num">01.3</span><span class="sb-title">Preface — roadmap aur setup</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Neenv</span><span class="sb-count">28</span></div>
+<a class="sb-link" href="#/ch1" data-nav="ch1" data-search="ch 1   deep learning ki shuruaat neenv"><span class="sb-num">02</span><span class="sb-title">Ch 1 · Deep Learning ki Shuruaat</span></a>
+<a class="sb-link" href="#/ch1/c1-1" data-nav="ch1" data-anchor="c1-1" data-search="1.1 deep learning kyun important"><span class="sb-num">02.1</span><span class="sb-title">1.1 Deep learning kyun important</span></a>
+<a class="sb-link" href="#/ch1/c1-2" data-nav="ch1" data-anchor="c1-2" data-search="1.2 kahan use hota hai"><span class="sb-num">02.2</span><span class="sb-title">1.2 Kahan use hota hai</span></a>
+<a class="sb-link" href="#/ch1/c1-3" data-nav="ch1" data-anchor="c1-3" data-search="1.3 kaise kaam karta hai"><span class="sb-num">02.3</span><span class="sb-title">1.3 Kaise kaam karta hai</span></a>
+<a class="sb-link" href="#/ch1/c1-4" data-nav="ch1" data-anchor="c1-4" data-search="1.4 historical development"><span class="sb-num">02.4</span><span class="sb-title">1.4 Historical Development</span></a>
+<a class="sb-link" href="#/ch1/c1-5" data-nav="ch1" data-anchor="c1-5" data-search="1.5 perceptrons"><span class="sb-num">02.5</span><span class="sb-title">1.5 Perceptrons</span></a>
+<a class="sb-link" href="#/ch1/c1-6" data-nav="ch1" data-anchor="c1-6" data-search="1.6 network structure"><span class="sb-num">02.6</span><span class="sb-title">1.6 Network Structure</span></a>
+<a class="sb-link" href="#/ch1/c1-7" data-nav="ch1" data-anchor="c1-7" data-search="1.7 activation functions"><span class="sb-num">02.7</span><span class="sb-title">1.7 Activation Functions</span></a>
+<a class="sb-link" href="#/ch1/c1-8" data-nav="ch1" data-anchor="c1-8" data-search="1.8 loss functions"><span class="sb-num">02.8</span><span class="sb-title">1.8 Loss Functions</span></a>
+<a class="sb-link" href="#/ch1/c1-9" data-nav="ch1" data-anchor="c1-9" data-search="1.9 optimizers"><span class="sb-num">02.9</span><span class="sb-title">1.9 Optimizers</span></a>
+<a class="sb-link" href="#/ch1/c1-10" data-nav="ch1" data-anchor="c1-10" data-search="1.10 tensor handling"><span class="sb-num">02.10</span><span class="sb-title">1.10 Tensor Handling</span></a>
+<a class="sb-link" href="#/ch1/c1-11" data-nav="ch1" data-anchor="c1-11" data-search="1.11 summary"><span class="sb-num">02.11</span><span class="sb-title">1.11 Summary</span></a>
+<a class="sb-link" href="#/ch2" data-nav="ch2" data-search="ch 2   pehla pytorch model neenv"><span class="sb-num">03</span><span class="sb-title">Ch 2 · Pehla PyTorch Model</span></a>
+<a class="sb-link" href="#/ch2/c2-1" data-nav="ch2" data-anchor="c2-1" data-search="2.1 data preparation"><span class="sb-num">03.1</span><span class="sb-title">2.1 Data Preparation</span></a>
+<a class="sb-link" href="#/ch2/c2-2" data-nav="ch2" data-anchor="c2-2" data-search="2.2 model creation"><span class="sb-num">03.2</span><span class="sb-title">2.2 Model Creation</span></a>
+<a class="sb-link" href="#/ch2/c2-3" data-nav="ch2" data-anchor="c2-3" data-search="2.3 model class aur optimizer"><span class="sb-num">03.3</span><span class="sb-title">2.3 Model Class aur Optimizer</span></a>
+<a class="sb-link" href="#/ch2/c2-4" data-nav="ch2" data-anchor="c2-4" data-search="2.4 batches"><span class="sb-num">03.4</span><span class="sb-title">2.4 Batches</span></a>
+<a class="sb-link" href="#/ch2/c2-5" data-nav="ch2" data-anchor="c2-5" data-search="2.5 dataset aur dataloader"><span class="sb-num">03.5</span><span class="sb-title">2.5 Dataset aur DataLoader</span></a>
+<a class="sb-link" href="#/ch2/c2-6" data-nav="ch2" data-anchor="c2-6" data-search="2.6 model save / load"><span class="sb-num">03.6</span><span class="sb-title">2.6 Model Save / Load</span></a>
+<a class="sb-link" href="#/ch2/c2-7" data-nav="ch2" data-anchor="c2-7" data-search="2.7 data sampling"><span class="sb-num">03.7</span><span class="sb-title">2.7 Data Sampling</span></a>
+<a class="sb-link" href="#/ch2/c2-8" data-nav="ch2" data-anchor="c2-8" data-search="2.8 summary"><span class="sb-num">03.8</span><span class="sb-title">2.8 Summary</span></a>
+<a class="sb-link" href="#/ch3" data-nav="ch3" data-search="ch 3   classification models neenv"><span class="sb-num">04</span><span class="sb-title">Ch 3 · Classification Models</span></a>
+<a class="sb-link" href="#/ch3/c3-1" data-nav="ch3" data-anchor="c3-1" data-search="3.1 classification types"><span class="sb-num">04.1</span><span class="sb-title">3.1 Classification Types</span></a>
+<a class="sb-link" href="#/ch3/c3-2" data-nav="ch3" data-anchor="c3-2" data-search="3.2 confusion matrix"><span class="sb-num">04.2</span><span class="sb-title">3.2 Confusion Matrix</span></a>
+<a class="sb-link" href="#/ch3/c3-3" data-nav="ch3" data-anchor="c3-3" data-search="3.3 roc curve"><span class="sb-num">04.3</span><span class="sb-title">3.3 ROC Curve</span></a>
+<a class="sb-link" href="#/ch3/c3-4" data-nav="ch3" data-anchor="c3-4" data-search="3.4 binary classification"><span class="sb-num">04.4</span><span class="sb-title">3.4 Binary Classification</span></a>
+<a class="sb-link" href="#/ch3/c3-5" data-nav="ch3" data-anchor="c3-5" data-search="3.5 multiclass classification"><span class="sb-num">04.5</span><span class="sb-title">3.5 Multiclass Classification</span></a>
+<a class="sb-link" href="#/ch3/c3-6" data-nav="ch3" data-anchor="c3-6" data-search="3.6 summary"><span class="sb-num">04.6</span><span class="sb-title">3.6 Summary</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Vision aur sequences</span><span class="sb-count">28</span></div>
+<a class="sb-link" href="#/ch4" data-nav="ch4" data-search="ch 4   computer vision vision aur sequences"><span class="sb-num">05</span><span class="sb-title">Ch 4 · Computer Vision</span></a>
+<a class="sb-link" href="#/ch4/c4-1" data-nav="ch4" data-anchor="c4-1" data-search="4.1 images kaise handle hoti hain"><span class="sb-num">05.1</span><span class="sb-title">4.1 Images kaise handle hoti hain</span></a>
+<a class="sb-link" href="#/ch4/c4-2" data-nav="ch4" data-anchor="c4-2" data-search="4.2 network architecture"><span class="sb-num">05.2</span><span class="sb-title">4.2 Network Architecture</span></a>
+<a class="sb-link" href="#/ch4/c4-3" data-nav="ch4" data-anchor="c4-3" data-search="4.3 image classification"><span class="sb-num">05.3</span><span class="sb-title">4.3 Image Classification</span></a>
+<a class="sb-link" href="#/ch4/c4-4" data-nav="ch4" data-anchor="c4-4" data-search="4.4 object detection"><span class="sb-num">05.4</span><span class="sb-title">4.4 Object Detection</span></a>
+<a class="sb-link" href="#/ch4/c4-5" data-nav="ch4" data-anchor="c4-5" data-search="4.5 semantic segmentation"><span class="sb-num">05.5</span><span class="sb-title">4.5 Semantic Segmentation</span></a>
+<a class="sb-link" href="#/ch4/c4-6" data-nav="ch4" data-anchor="c4-6" data-search="4.6 style transfer"><span class="sb-num">05.6</span><span class="sb-title">4.6 Style Transfer</span></a>
+<a class="sb-link" href="#/ch4/c4-7" data-nav="ch4" data-anchor="c4-7" data-search="4.7 summary"><span class="sb-num">05.7</span><span class="sb-title">4.7 Summary</span></a>
+<a class="sb-link" href="#/ch5" data-nav="ch5" data-search="ch 5   recommendation systems vision aur sequences"><span class="sb-num">06</span><span class="sb-title">Ch 5 · Recommendation Systems</span></a>
+<a class="sb-link" href="#/ch5/c5-1" data-nav="ch5" data-anchor="c5-1" data-search="5.1 theoretical foundations"><span class="sb-num">06.1</span><span class="sb-title">5.1 Theoretical Foundations</span></a>
+<a class="sb-link" href="#/ch5/c5-2" data-nav="ch5" data-anchor="c5-2" data-search="5.2 coding  recommendation systems"><span class="sb-num">06.2</span><span class="sb-title">5.2 Coding: Recommendation Systems</span></a>
+<a class="sb-link" href="#/ch5/c5-3" data-nav="ch5" data-anchor="c5-3" data-search="5.3 summary"><span class="sb-num">06.3</span><span class="sb-title">5.3 Summary</span></a>
+<a class="sb-link" href="#/ch6" data-nav="ch6" data-search="ch 6   autoencoders vision aur sequences"><span class="sb-num">07</span><span class="sb-title">Ch 6 · Autoencoders</span></a>
+<a class="sb-link" href="#/ch6/c6-1" data-nav="ch6" data-anchor="c6-1" data-search="6.1 architecture"><span class="sb-num">07.1</span><span class="sb-title">6.1 Architecture</span></a>
+<a class="sb-link" href="#/ch6/c6-2" data-nav="ch6" data-anchor="c6-2" data-search="6.2 coding  autoencoder"><span class="sb-num">07.2</span><span class="sb-title">6.2 Coding: Autoencoder</span></a>
+<a class="sb-link" href="#/ch6/c6-3" data-nav="ch6" data-anchor="c6-3" data-search="6.3 variational autoencoders"><span class="sb-num">07.3</span><span class="sb-title">6.3 Variational Autoencoders</span></a>
+<a class="sb-link" href="#/ch6/c6-4" data-nav="ch6" data-anchor="c6-4" data-search="6.4 coding  vae"><span class="sb-num">07.4</span><span class="sb-title">6.4 Coding: VAE</span></a>
+<a class="sb-link" href="#/ch6/c6-5" data-nav="ch6" data-anchor="c6-5" data-search="6.5 summary"><span class="sb-num">07.5</span><span class="sb-title">6.5 Summary</span></a>
+<a class="sb-link" href="#/ch7" data-nav="ch7" data-search="ch 7   graph neural networks vision aur sequences"><span class="sb-num">08</span><span class="sb-title">Ch 7 · Graph Neural Networks</span></a>
+<a class="sb-link" href="#/ch7/c7-1" data-nav="ch7" data-anchor="c7-1" data-search="7.1 graph theory"><span class="sb-num">08.1</span><span class="sb-title">7.1 Graph Theory</span></a>
+<a class="sb-link" href="#/ch7/c7-2" data-nav="ch7" data-anchor="c7-2" data-search="7.2 coding  graph banana"><span class="sb-num">08.2</span><span class="sb-title">7.2 Coding: Graph banana</span></a>
+<a class="sb-link" href="#/ch7/c7-3" data-nav="ch7" data-anchor="c7-3" data-search="7.3 coding  gnn training"><span class="sb-num">08.3</span><span class="sb-title">7.3 Coding: GNN Training</span></a>
+<a class="sb-link" href="#/ch7/c7-4" data-nav="ch7" data-anchor="c7-4" data-search="7.4 summary"><span class="sb-num">08.4</span><span class="sb-title">7.4 Summary</span></a>
+<a class="sb-link" href="#/ch8" data-nav="ch8" data-search="ch 8   time series forecasting vision aur sequences"><span class="sb-num">09</span><span class="sb-title">Ch 8 · Time Series Forecasting</span></a>
+<a class="sb-link" href="#/ch8/c8-1" data-nav="ch8" data-anchor="c8-1" data-search="8.1 modeling approaches"><span class="sb-num">09.1</span><span class="sb-title">8.1 Modeling Approaches</span></a>
+<a class="sb-link" href="#/ch8/c8-2" data-nav="ch8" data-anchor="c8-2" data-search="8.2 coding  custom model"><span class="sb-num">09.2</span><span class="sb-title">8.2 Coding: Custom Model</span></a>
+<a class="sb-link" href="#/ch8/c8-3" data-nav="ch8" data-anchor="c8-3" data-search="8.3 coding  pytorch forecasting"><span class="sb-num">09.3</span><span class="sb-title">8.3 Coding: PyTorch Forecasting</span></a>
+<a class="sb-link" href="#/ch8/c8-4" data-nav="ch8" data-anchor="c8-4" data-search="8.4 summary"><span class="sb-num">09.4</span><span class="sb-title">8.4 Summary</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>Language aur production</span><span class="sb-count">32</span></div>
+<a class="sb-link" href="#/ch9" data-nav="ch9" data-search="ch 9   language models language aur production"><span class="sb-num">10</span><span class="sb-title">Ch 9 · Language Models</span></a>
+<a class="sb-link" href="#/ch9/c9-1" data-nav="ch9" data-anchor="c9-1" data-search="9.1 llms with python"><span class="sb-num">10.1</span><span class="sb-title">9.1 LLMs with Python</span></a>
+<a class="sb-link" href="#/ch9/c9-2" data-nav="ch9" data-anchor="c9-2" data-search="9.2 model parameters"><span class="sb-num">10.2</span><span class="sb-title">9.2 Model Parameters</span></a>
+<a class="sb-link" href="#/ch9/c9-3" data-nav="ch9" data-anchor="c9-3" data-search="9.3 model selection"><span class="sb-num">10.3</span><span class="sb-title">9.3 Model Selection</span></a>
+<a class="sb-link" href="#/ch9/c9-4" data-nav="ch9" data-anchor="c9-4" data-search="9.4 message types"><span class="sb-num">10.4</span><span class="sb-title">9.4 Message Types</span></a>
+<a class="sb-link" href="#/ch9/c9-5" data-nav="ch9" data-anchor="c9-5" data-search="9.5 prompt templates"><span class="sb-num">10.5</span><span class="sb-title">9.5 Prompt Templates</span></a>
+<a class="sb-link" href="#/ch9/c9-6" data-nav="ch9" data-anchor="c9-6" data-search="9.6 chains"><span class="sb-num">10.6</span><span class="sb-title">9.6 Chains</span></a>
+<a class="sb-link" href="#/ch9/c9-7" data-nav="ch9" data-anchor="c9-7" data-search="9.7 structured outputs"><span class="sb-num">10.7</span><span class="sb-title">9.7 Structured Outputs</span></a>
+<a class="sb-link" href="#/ch9/c9-8" data-nav="ch9" data-anchor="c9-8" data-search="9.8 deep dive  transformers"><span class="sb-num">10.8</span><span class="sb-title">9.8 Deep Dive: Transformers</span></a>
+<a class="sb-link" href="#/ch9/c9-9" data-nav="ch9" data-anchor="c9-9" data-search="9.9 summary"><span class="sb-num">10.9</span><span class="sb-title">9.9 Summary</span></a>
+<a class="sb-link" href="#/ch10" data-nav="ch10" data-search="ch 10   pretrained networks aur fine-tuning language aur production"><span class="sb-num">11</span><span class="sb-title">Ch 10 · Pretrained Networks aur Fine-Tuning</span></a>
+<a class="sb-link" href="#/ch10/c10-1" data-nav="ch10" data-anchor="c10-1" data-search="10.1 hugging face"><span class="sb-num">11.1</span><span class="sb-title">10.1 Hugging Face</span></a>
+<a class="sb-link" href="#/ch10/c10-2" data-nav="ch10" data-anchor="c10-2" data-search="10.2 transfer learning"><span class="sb-num">11.2</span><span class="sb-title">10.2 Transfer Learning</span></a>
+<a class="sb-link" href="#/ch10/c10-3" data-nav="ch10" data-anchor="c10-3" data-search="10.3 fine-tuning  vision"><span class="sb-num">11.3</span><span class="sb-title">10.3 Fine-Tuning: Vision</span></a>
+<a class="sb-link" href="#/ch10/c10-4" data-nav="ch10" data-anchor="c10-4" data-search="10.4 fine-tuning  language"><span class="sb-num">11.4</span><span class="sb-title">10.4 Fine-Tuning: Language</span></a>
+<a class="sb-link" href="#/ch10/c10-5" data-nav="ch10" data-anchor="c10-5" data-search="10.5 summary"><span class="sb-num">11.5</span><span class="sb-title">10.5 Summary</span></a>
+<a class="sb-link" href="#/ch11" data-nav="ch11" data-search="ch 11   pytorch lightning language aur production"><span class="sb-num">12</span><span class="sb-title">Ch 11 · PyTorch Lightning</span></a>
+<a class="sb-link" href="#/ch11/c11-1" data-nav="ch11" data-anchor="c11-1" data-search="11.1 pytorch vs lightning"><span class="sb-num">12.1</span><span class="sb-title">11.1 PyTorch vs Lightning</span></a>
+<a class="sb-link" href="#/ch11/c11-2" data-nav="ch11" data-anchor="c11-2" data-search="11.2 coding  model training"><span class="sb-num">12.2</span><span class="sb-title">11.2 Coding: Model Training</span></a>
+<a class="sb-link" href="#/ch11/c11-3" data-nav="ch11" data-anchor="c11-3" data-search="11.3 callbacks"><span class="sb-num">12.3</span><span class="sb-title">11.3 Callbacks</span></a>
+<a class="sb-link" href="#/ch11/c11-4" data-nav="ch11" data-anchor="c11-4" data-search="11.4 summary"><span class="sb-num">12.4</span><span class="sb-title">11.4 Summary</span></a>
+<a class="sb-link" href="#/ch12" data-nav="ch12" data-search="ch 12   evaluation, logging, monitoring language aur production"><span class="sb-num">13</span><span class="sb-title">Ch 12 · Evaluation, Logging, Monitoring</span></a>
+<a class="sb-link" href="#/ch12/c12-1" data-nav="ch12" data-anchor="c12-1" data-search="12.1 tensorboard"><span class="sb-num">13.1</span><span class="sb-title">12.1 TensorBoard</span></a>
+<a class="sb-link" href="#/ch12/c12-2" data-nav="ch12" data-anchor="c12-2" data-search="12.2 mlflow"><span class="sb-num">13.2</span><span class="sb-title">12.2 MLflow</span></a>
+<a class="sb-link" href="#/ch12/c12-3" data-nav="ch12" data-anchor="c12-3" data-search="12.3 weights & biases"><span class="sb-num">13.3</span><span class="sb-title">12.3 Weights & Biases</span></a>
+<a class="sb-link" href="#/ch12/c12-4" data-nav="ch12" data-anchor="c12-4" data-search="12.4 summary"><span class="sb-num">13.4</span><span class="sb-title">12.4 Summary</span></a>
+<a class="sb-link" href="#/ch13" data-nav="ch13" data-search="ch 13   deployment language aur production"><span class="sb-num">14</span><span class="sb-title">Ch 13 · Deployment</span></a>
+<a class="sb-link" href="#/ch13/c13-1" data-nav="ch13" data-anchor="c13-1" data-search="13.1 deployment strategies"><span class="sb-num">14.1</span><span class="sb-title">13.1 Deployment Strategies</span></a>
+<a class="sb-link" href="#/ch13/c13-2" data-nav="ch13" data-anchor="c13-2" data-search="13.2 local deployment"><span class="sb-num">14.2</span><span class="sb-title">13.2 Local Deployment</span></a>
+<a class="sb-link" href="#/ch13/c13-3" data-nav="ch13" data-anchor="c13-3" data-search="13.3 heroku"><span class="sb-num">14.3</span><span class="sb-title">13.3 Heroku</span></a>
+<a class="sb-link" href="#/ch13/c13-4" data-nav="ch13" data-anchor="c13-4" data-search="13.4 microsoft azure"><span class="sb-num">14.4</span><span class="sb-title">13.4 Microsoft Azure</span></a>
+<a class="sb-link" href="#/ch13/c13-5" data-nav="ch13" data-anchor="c13-5" data-search="13.5 summary"><span class="sb-num">14.5</span><span class="sb-title">13.5 Summary</span></a>
+</div>
+<div class="sb-group"><div class="sb-group-head"><span>End Matter</span><span class="sb-count">17</span></div>
+<a class="sb-link" href="#/back" data-nav="back" data-search="back matter end matter"><span class="sb-num">15</span><span class="sb-title">Back Matter</span></a>
+<a class="sb-link" href="#/back/bk-1" data-nav="back" data-anchor="bk-1" data-search="the author"><span class="sb-num">15.1</span><span class="sb-title">The Author</span></a>
+<a class="sb-link" href="#/back/bk-2" data-nav="back" data-anchor="bk-2" data-search="index"><span class="sb-num">15.2</span><span class="sb-title">Index</span></a>
+<a class="sb-link" href="#/back/bk-3" data-nav="back" data-anchor="bk-3" data-search="service pages"><span class="sb-num">15.3</span><span class="sb-title">Service Pages</span></a>
+<a class="sb-link" href="#/back/bk-4" data-nav="back" data-anchor="bk-4" data-search="legal notes"><span class="sb-num">15.4</span><span class="sb-title">Legal Notes</span></a>
+<a class="sb-link" href="#/labs" data-nav="labs" data-search="labs   khud aazmao end matter"><span class="sb-num">16</span><span class="sb-title">Labs — Khud Aazmao</span></a>
+<a class="sb-link" href="#/labs/lab-1" data-nav="labs" data-anchor="lab-1" data-search="lab 1   tensor trainer"><span class="sb-num">16.1</span><span class="sb-title">Lab 1 · Tensor Trainer</span></a>
+<a class="sb-link" href="#/labs/lab-2" data-nav="labs" data-anchor="lab-2" data-search="lab 2   confusion matrix"><span class="sb-num">16.2</span><span class="sb-title">Lab 2 · Confusion Matrix</span></a>
+<a class="sb-link" href="#/labs/lab-3" data-nav="labs" data-anchor="lab-3" data-search="lab 3   roc / auc"><span class="sb-num">16.3</span><span class="sb-title">Lab 3 · ROC / AUC</span></a>
+<a class="sb-link" href="#/labs/lab-4" data-nav="labs" data-anchor="lab-4" data-search="lab 4   batch aur lr"><span class="sb-num">16.4</span><span class="sb-title">Lab 4 · Batch aur LR</span></a>
+<a class="sb-link" href="#/labs/lab-5" data-nav="labs" data-anchor="lab-5" data-search="lab 5   recall@k"><span class="sb-num">16.5</span><span class="sb-title">Lab 5 · Recall@k</span></a>
+<a class="sb-link" href="#/labs/lab-6" data-nav="labs" data-anchor="lab-6" data-search="lab 6   autoencoder"><span class="sb-num">16.6</span><span class="sb-title">Lab 6 · Autoencoder</span></a>
+<a class="sb-link" href="#/labs/lab-7" data-nav="labs" data-anchor="lab-7" data-search="lab 7   gnn message passing"><span class="sb-num">16.7</span><span class="sb-title">Lab 7 · GNN Message Passing</span></a>
+<a class="sb-link" href="#/labs/lab-8" data-nav="labs" data-anchor="lab-8" data-search="lab 8   forecaster"><span class="sb-num">16.8</span><span class="sb-title">Lab 8 · Forecaster</span></a>
+<a class="sb-link" href="#/faqs" data-nav="faqs" data-search="faqs end matter"><span class="sb-num">17</span><span class="sb-title">FAQs</span></a>
+<a class="sb-link" href="#/disc" data-nav="disc" data-search="discrepancies end matter"><span class="sb-num">18</span><span class="sb-title">Discrepancies</span></a>
+<a class="sb-link" href="#/trust-check" data-nav="trust-check" data-search="trust check end matter"><span class="sb-num">19</span><span class="sb-title">Trust Check</span></a>
+</div>
+</nav>
+</aside>
+<main id="main"><div id="progress"><div id="progress-bar"></div></div><div class="wrap">
+<section class="section" id="sec-home" data-title="PyTorch: The Practical Guide" hidden>
+
+<div class="home-hero">
+<div class="sec-meta"><span class="num-chip">O'REILLY · #188</span><span class="sec-group">Jul 2026 · 419 pages · Intermediate</span></div>
+<h1>PyTorch: The Practical Guide</h1>
+<p class="lead">Deep learning models PyTorch se banao — vision, recommendations, graphs, time series aur language tasks ke liye. Train karo, evaluate karo, fine-tune karo, monitor karo aur deploy karo. Poori kitab Hinglish me, ek hi page par — 13 chapters, 8 labs, 36 FAQs aur Trust Check ke saath.</p>
+<div class="home-stats">
+<div class="home-stat"><b>19</b><span>Sections</span></div>
+<div class="home-stat"><b>110</b><span>Sidebar entries</span></div>
+<div class="home-stat"><b>20</b><span>Figures</span></div>
+<div class="home-stat"><b>7</b><span>Tables</span></div>
+<div class="home-stat"><b>8</b><span>Labs</span></div>
+<div class="home-stat"><b>36</b><span>FAQs</span></div>
+</div>
+</div>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="200" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<path d="M60 60 Q80 20 110 45 Q130 70 100 90 Q70 95 60 60" fill="#ff6b35" opacity="0.85"/>
+<rect x="420" y="25" width="180" height="70" rx="6" fill="#123524" stroke="#9ee939"/>
+<text x="435" y="50" fill="#9ee939">import torch</text><text x="435" y="72" fill="#e3e2e6">model = nn.Linear(30, 1)</text>
+<text x="40" y="130" fill="#9ee939">Deep Learn · Linear Reg</text><text x="40" y="152" fill="#9ee939">Classifica · Perceptron</text>
+<circle cx="480" cy="140" r="8" fill="#9ee939"/><circle cx="520" cy="125" r="8" fill="#9ee939"/><circle cx="520" cy="160" r="8" fill="#9ee939"/><circle cx="560" cy="140" r="8" fill="#9ee939"/>
+<line x1="480" y1="140" x2="520" y2="125" stroke="#9ee939"/><line x1="480" y1="140" x2="520" y2="160" stroke="#9ee939"/><line x1="520" y1="125" x2="560" y2="140" stroke="#9ee939"/><line x1="520" y1="160" x2="560" y2="140" stroke="#9ee939"/>
+<rect x="10" y="175" width="620" height="35" fill="#ff6b35"/><text x="320" y="198" fill="#121316" text-anchor="middle" font-size="16" font-weight="bold">PyTorch — The Practical Guide</text>
+</svg></div><figcaption><strong>Figure 1 — Cover ki recreation</strong><br>Cover dark hai — upar-left flame, upar-right green code window, beech me green word-list aur neural-network nodes, neeche bada orange band jisme title hai.</figcaption><div class="fig-note">Ye figure notes ke cover description se banayi gayi SVG recreation hai — original cover image nahi hai.</div></figure>
+<h3>Kitab ke facts — ek nazar me</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Fact</th><th>Value</th></tr></thead><tbody>
+<tr><td>Poora title</td><td>PyTorch — subtitle sirf cover par hai: The Practical Guide (book page par koi subtitle nahi)</td></tr>
+<tr><td>Publisher</td><td>Book page: Packt Publishing · Imprint: Rheinwerk Publishing Inc. (US) aur Rheinwerk Verlag GmbH (EU) — dono values Discrepancies me</td></tr>
+<tr><td>Published</td><td>Book page: July 2026 · Imprint: 1st edition 2026, ©2026 (koi month nahi)</td></tr>
+<tr><td>Print length</td><td>419 pages</td></tr>
+<tr><td>Reading time</td><td>14 hours 23 minutes (book page)</td></tr>
+<tr><td>Level</td><td>Intermediate</td></tr>
+<tr><td>Skill</td><td>PyTorch</td></tr>
+<tr><td>Rating</td><td>Koi rating nahi — 0 reviews dikhe</td></tr>
+<tr><td>Printed ISBNs</td><td>Print 978-1-4932-2786-0 · e-book 978-1-4932-2787-7 · print aur e-book 978-1-4932-2788-4 · LCCN 2026001184</td></tr>
+<tr><td>URL number</td><td>9781808656231 — ye kisi printed ISBN se match nahi karta, isliye ise ISBN ki tarah present nahi kiya gaya</td></tr>
+<tr><td>Code repo</td><td>GitHub par kitaab ka official repo hai (link label aur text me do spellings hain — Discrepancies dekho)</td></tr>
+<tr><td>Structure</td><td>Imprint + Notes on Usage + Preface + Ch 1–13 (koi named parts nahi) + The Author + Index + Service Pages + Legal Notes</td></tr>
+<tr><td>Counts</td><td>185 numbered figures · 5 numbered tables · listings har chapter me alag se number hain (koi book-wide listing total nahi)</td></tr>
+<tr><td>Environment</td><td>Python 3.12.7, PyCharm 2024.3, uv, Git — code PyCharm me virtual environment ke saath chalaya gaya</td></tr>
+</tbody></table></div>
+<h3>Is page par kya-kya hai</h3>
+<div class="home-groups">
+<a class="home-group" href="#/ch1"><span class="cnt">02</span><h3>Ch 1 · Deep Learning ki Shuruaat</h3><p>Perceptron, layers, activations, loss, optimizers aur tensors — y = 3x + 2 train karke dikhaya.</p></a>
+<a class="home-group" href="#/ch2"><span class="cnt">03</span><h3>Ch 2 · Pehla PyTorch Model</h3><p>11,000 rows wala dataset, linear regression, Dataset/DataLoader, model save/load, sampling.</p></a>
+<a class="home-group" href="#/ch4"><span class="cnt">05</span><h3>Ch 4 · Computer Vision</h3><p>Kitab ka sabse bada chapter (72 pages) — CNN, object detection, segmentation, style transfer.</p></a>
+<a class="home-group" href="#/ch9"><span class="cnt">10</span><h3>Ch 9 · Language Models</h3><p>LLM APIs, temperature, model selection, chains, structured outputs aur Transformer ka deep dive.</p></a>
+<a class="home-group" href="#/ch12"><span class="cnt">13</span><h3>Ch 12 · Evaluation aur Monitoring</h3><p>TensorBoard, MLflow aur Weights &amp; Biases — teeno tools ek hi model par.</p></a>
+<a class="home-group" href="#/ch13"><span class="cnt">14</span><h3>Ch 13 · Deployment</h3><p>Local FastAPI + ONNX, Heroku aur Microsoft Azure — poora rasta, test ke saath.</p></a>
+<a class="home-group" href="#/labs"><span class="cnt">L1–L8</span><h3>Labs</h3><p>8 interactive labs — tensor trainer, confusion matrix, ROC, batch/LR, Recall@k, autoencoder, GNN aur forecaster.</p></a>
+<a class="home-group" href="#/trust-check"><span class="cnt">19</span><h3>Trust Check</h3><p>Live counts, self-check button, cross-check table aur out-of-scope list — khud verify karo.</p></a>
+</div>
+<p style="margin-top:18px">Is page ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></p>
+
+</section>
+<section class="section" id="sec-front" data-doc="1" data-title="Front Matter" hidden><div class="sec-meta"><span class="num-chip">01</span><span class="sec-group">Shuruaat</span></div><h1>Front Matter</h1>
+
+<p class="lead">Kitab shuru hone se pehle teen cheezein — Imprint (jo reader ke TOC me hai hi nahi), Notes on Usage (kaise padhna hai) aur Preface (poora roadmap). Preface me hi kitaab ke pehle discrepancies bhi milte hain.</p>
+<h3 id="fm-1">Imprint — chhupa hua page</h3>
+<p>Imprint reader ke TOC me listed hi nahi hai — ye sirf in-book search se mila (ISBN search par 3 hits). Isme ©2026 Rheinwerk Publishing Inc. hai, 1st edition 2026, LCCN 2026001184. US address Quincy (MA) me aur EU address Bonn (Germany) me hai. Teeno printed ISBNs yahin se mile: print 978-1-4932-2786-0, e-book 978-1-4932-2787-7, aur print + e-book 978-1-4932-2788-4. Yahi woh jagah hai jahan publisher ki pehli gadbad dikhti hai — book page Packt Publishing kehta hai, Imprint Rheinwerk kehta hai. Dono values Discrepancies me dikhayi gayi hain.</p>
+<h3 id="fm-2">Notes on Usage — kaise padhna hai</h3>
+<p>Ye kitab practical, example-led approach par hai. Data Kaggle aur doosri sources se download hota hai ya kitab ke saath diya jata hai. Har section pichhle steps par banta hai, isliye code repeat nahi hota — har section ke end par complete file ka link hota hai, copy-paste ke liye. Links GitHub aur online material par jaate hain. Code PyCharm me virtual environment ke saath chalaya gaya, aur ek Python main file anchor ki tarah use hoti hai.</p>
+<h3 id="fm-3">Preface — roadmap aur setup (pp. 15–26)</h3>
+<p>Target reader ko Python basics aur thoda maths aata ho. Goal sirf theory nahi — practical PyTorch hai. Preface me Ch 1–13 ka structure summary hai, aur environment setup: Python 3.12.7, PyCharm 2024.3, uv, Git aur GitHub repo. Screenshots me Python version check, ek print aur repo ka PyCharm project dikhta hai. Preface ke 7 figures: Fig. 1 Python version check, Fig. 2 Python 3.12.7 print, Fig. 3 GitHub repo PyCharm me, Fig. 4 project explorer, Fig. 5 main file, Fig. 6 project structure, Fig. 7 terminal commands. Conventions me listings, screenshots, warnings aur tips samjhaye gaye hain. Preface me do jagah likha hai ki saara code generative AI ki madad se develop kiya gaya — ek PyTorch deep-learning kitab me ye phrase ajeeb lagta hai, jahan PyTorch / deep learning expected hota. Preface ke hisaab se Ch. 4 sabse bada chapter hai (72 pages, pp. 127–198) aur Ch. 9 ek special case hai (40 pages, pp. 289–328). Preface ke chapter summaries me kuch sections chhoot bhi gaye hain — jaise Ch. 2 aur 9.8 ke kuch hisse.</p>
+<div class="note">Yaad rakhne wali baat: Imprint reader ke TOC me nahi hai — kitaab ki pehchan (publisher, ISBN, edition) wahan chhupi hai, book page par nahi. Hamesha dono jagah check karo.</div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/home"><span class="pn-label">← Pichhla</span><span class="pn-title">Home</span></a><a class="pn-btn" href="#/ch1"><span class="pn-label">Agla →</span><span class="pn-title">Ch 1 · Deep Learning ki Shuruaat</span></a></div></section>
+<section class="section" id="sec-ch1" data-doc="1" data-title="Ch 1 · Deep Learning ki Shuruaat" hidden><div class="sec-meta"><span class="num-chip">02</span><span class="sec-group">Neenv</span></div><h1>Ch 1 · Deep Learning ki Shuruaat</h1>
+
+<p class="lead">Deep learning kya hai, kaise kaam karta hai, aur PyTorch me pehla tensor kaise banate hain — poora neenv yahin hai. Ch 1 me 15 figures aur 2 listings hain.</p>
+<h3 id="c1-1">1.1 Deep learning itna important kyun hai?</h3>
+<p>Deep learning hand-written rules ki jagah data se features seekhta hai. Examples: email classification, image recognition, translation aur language models. Biological neuron se inspiration — dendrites input lete hain, axon output bhejta hai, synapse connection hota hai.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<circle cx="320" cy="100" r="42" fill="#292a2d" stroke="#9ee939" stroke-width="2"/>
+<line x1="120" y1="40" x2="285" y2="85" stroke="#7bd0ff" stroke-width="2"/><line x1="120" y1="100" x2="278" y2="100" stroke="#7bd0ff" stroke-width="2"/><line x1="120" y1="160" x2="285" y2="115" stroke="#7bd0ff" stroke-width="2"/>
+<line x1="362" y1="100" x2="520" y2="100" stroke="#9ee939" stroke-width="3"/>
+<text x="320" y="104" fill="#e3e2e6" text-anchor="middle">CELL BODY</text>
+<text x="60" y="44" fill="#7bd0ff">dendrites</text><text x="60" y="164" fill="#7bd0ff">dendrites</text><text x="470" y="85" fill="#9ee939">axon</text><text x="470" y="125" fill="#e3e2e6">synapse →</text>
+</svg></div><figcaption><strong>Figure 2 — Fig. 1.1 ke aadhar par: Biological neuron</strong><br>Dendrites input lete hain, cell body process karta hai, axon output bhejta hai.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c1-2">1.2 Deep learning kahan use hota hai?</h3>
+<p>Supervised learning labelled data par kaam karta hai (classification, regression). Unsupervised bina labels ke structure dhoondhta hai. Reinforcement rewards se seekhta hai. Semi-supervised labelled aur unlabelled data mix karta hai. Ek example image me tree / house / street — teen labels ke saath (Fig. 1.2).</p>
+<h3 id="c1-3">1.3 Deep learning kaise kaam karta hai?</h3>
+<p>Network inputs ko weighted layers se transform karke output deta hai. Training me error se weights adjust hote hain. Yehi loop — forward, error, update — poori kitab ki buniyaad hai.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<circle cx="120" cy="60" r="14" fill="#292a2d" stroke="#7bd0ff" stroke-width="2"/><circle cx="120" cy="100" r="14" fill="#292a2d" stroke="#7bd0ff" stroke-width="2"/><circle cx="120" cy="140" r="14" fill="#292a2d" stroke="#7bd0ff" stroke-width="2"/>
+<circle cx="320" cy="50" r="14" fill="#292a2d" stroke="#9ee939" stroke-width="2"/><circle cx="320" cy="100" r="14" fill="#292a2d" stroke="#9ee939" stroke-width="2"/><circle cx="320" cy="150" r="14" fill="#292a2d" stroke="#9ee939" stroke-width="2"/>
+<circle cx="520" cy="100" r="16" fill="#292a2d" stroke="#ff6b35" stroke-width="2"/>
+<line x1="134" y1="60" x2="306" y2="50" stroke="#343538"/><line x1="134" y1="60" x2="306" y2="100" stroke="#343538"/><line x1="134" y1="100" x2="306" y2="100" stroke="#343538"/><line x1="134" y1="140" x2="306" y2="100" stroke="#343538"/><line x1="134" y1="140" x2="306" y2="150" stroke="#343538"/>
+<line x1="334" y1="50" x2="504" y2="100" stroke="#343538"/><line x1="334" y1="100" x2="504" y2="100" stroke="#343538"/><line x1="334" y1="150" x2="504" y2="100" stroke="#343538"/>
+<text x="120" y="185" fill="#7bd0ff" text-anchor="middle">Input layer</text><text x="320" y="185" fill="#9ee939" text-anchor="middle">Hidden layer</text><text x="520" y="185" fill="#ff6b35" text-anchor="middle">Output</text>
+</svg></div><figcaption><strong>Figure 3 — Fig. 1.3 / Fig. 1.8 ke aadhar par: Layered network</strong><br>Input layer features leta hai, hidden layers patterns nikaalte hain, output layer prediction deta hai.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c1-4">1.4 Historical Development</h3>
+<p>Itihaas 1943 ke pehle artificial neuron model se shuru hota hai, 1958 me perceptron aaya, phir 1960s–70s me downturn, 1980s me backpropagation, aur 2010s me deep-learning boom. TensorFlow (Google, static graphs, Keras) vs PyTorch (Meta, dynamic graphs, research-friendly) — comparison 1.4 ke end me ek paragraph me hai, alag section nahi. Yahi woh jagah hai jahan print me toota hua cross-reference chhapa hai: "TensorFlow and PyTorchError! Bookmark not defined." — poora detail Discrepancies me.</p>
+<h3 id="c1-5">1.5 Perceptrons</h3>
+<p>Perceptron weighted inputs ka sum karta hai aur threshold apply karta hai. 1958 me propose hua. Ek perceptron XOR problem solve nahi kar sakta — isiliye layers ki zaroorat padi (Fig. 1.7 perceptron diagram).</p>
+<h3 id="c1-6">1.6 Network Structure and Layers</h3>
+<p>Input layer features leta hai, hidden layers patterns extract karte hain, output layer predictions deta hai. Layer types: convolutional, recurrent, dense aur output.</p>
+<h3 id="c1-7">1.7 Activation Functions</h3>
+<p>Activation non-linearity add karta hai. Sigmoid 0–1 me map karta hai, tanh −1–1 me, ReLU positives ko pass karta hai aur negatives ko zero kar deta hai, softmax logits ko probabilities me badalta hai jinka sum 1 hota hai (Fig. 1.9 ReLU / sigmoid curves; Fig. 1.10 softmax example, inputs x1–x4).</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<line x1="40" y1="100" x2="300" y2="100" stroke="#343538"/><line x1="170" y1="20" x2="170" y2="180" stroke="#343538"/>
+<path d="M40 100 L170 100 L290 30" fill="none" stroke="#9ee939" stroke-width="3"/>
+<text x="170" y="195" fill="#9ee939" text-anchor="middle">ReLU — 0 ke neeche flat, upar seedha</text>
+<line x1="360" y1="100" x2="620" y2="100" stroke="#343538"/><line x1="490" y1="20" x2="490" y2="180" stroke="#343538"/>
+<path d="M370 170 Q450 160 490 100 Q530 40 610 30" fill="none" stroke="#7bd0ff" stroke-width="3"/>
+<text x="490" y="195" fill="#7bd0ff" text-anchor="middle">Sigmoid — 0 se 1 tak S-curve</text>
+</svg></div><figcaption><strong>Figure 4 — Fig. 1.9 ke aadhar par: ReLU aur Sigmoid curves</strong><br>ReLU negatives ko zero karta hai; sigmoid har input ko 0–1 ke beech dabata hai.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c1-8">1.8 Loss Functions</h3>
+<p>Loss prediction error measure karta hai. Regression ke liye MSE aur MAE, classification ke liye binary aur categorical cross-entropy. Dhyaan do: kitab MSE ko "mean squared error" kehti hai par jo formula dikhaya gaya hai wo ek sum hai (koi /N nahi) — aur MAE wale paragraph me "mean bias error (MBE)" likha hai, mean absolute error nahi. Dono Discrepancies me hain. Fig. 1.11 regression line with red data points; Fig. 1.12 cross-entropy curve.</p>
+<h3 id="c1-9">1.9 Optimizers and Updating Parameters</h3>
+<p>Optimizer gradient descent se weights update karta hai. Learning rate step size control karta hai. SGD, Adam aur RMSprop compare kiye gaye hain (Fig. 1.13 loss landscape with minimum; Fig. 1.14 gradient-descent steps).</p>
+<h3 id="c1-10">1.10 Tensor Handling</h3>
+<p>Tensor multi-dimensional array hai: 0D scalar, 1D vector, 2D matrix, 3D block. Listing 1.1 tensors banata hai aur arithmetic karta hai. Listing 1.2 y = 3x + 2 train karta hai — w init −0.9095, b −0.0187, LR 0.01, 1,000 epochs, final w 3.0030, b 1.9810, loss 0.0001 (epoch 10: loss 0.2662, w 3.1779, b 0.8803). Fig. 1.15 ka 3D block "Array" label ke saath dikhaya gaya hai, "Tensor" nahi — jabki text use 3D tensor kehta hai (Discrepancies dekho).</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<circle cx="90" cy="100" r="10" fill="#9ee939"/><text x="90" y="150" fill="#e3e2e6" text-anchor="middle">0D scalar</text>
+<line x1="180" y1="100" x2="260" y2="100" stroke="#7bd0ff" stroke-width="6"/><text x="220" y="150" fill="#e3e2e6" text-anchor="middle">1D vector</text>
+<rect x="310" y="70" width="90" height="60" fill="none" stroke="#ff6b35" stroke-width="2"/><line x1="340" y1="70" x2="340" y2="130" stroke="#ff6b35"/><line x1="370" y1="70" x2="370" y2="130" stroke="#ff6b35"/><line x1="310" y1="90" x2="400" y2="90" stroke="#ff6b35"/><line x1="310" y1="110" x2="400" y2="110" stroke="#ff6b35"/><text x="355" y="150" fill="#e3e2e6" text-anchor="middle">2D matrix</text>
+<rect x="460" y="60" width="70" height="50" fill="none" stroke="#9ee939" stroke-width="2"/><rect x="480" y="80" width="70" height="50" fill="none" stroke="#9ee939" stroke-width="2"/><rect x="500" y="100" width="70" height="50" fill="none" stroke="#9ee939" stroke-width="2"/><text x="515" y="180" fill="#e3e2e6" text-anchor="middle">3D block</text>
+</svg></div><figcaption><strong>Figure 5 — Fig. 1.15 ke aadhar par: Tensor shapes 0D se 3D</strong><br>Scalar ek number, vector ek list, matrix rows-columns, 3D block matrices ka stack.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c1-11">1.11 Summary</h3>
+<p>Recap: DL types, perceptrons, layers, activations, losses, optimizers aur tensors — aur aage Ch. 2 me pehla model.</p>
+<div class="note">Yaad rakhne wali baat: y = 3x + 2 wala example poori kitab ka template hai — w aur b seekhna, loss girana, 1,000 epochs. Lab 1 me ise khud chalakar dekho.</div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/front"><span class="pn-label">← Pichhla</span><span class="pn-title">Front Matter</span></a><a class="pn-btn" href="#/ch2"><span class="pn-label">Agla →</span><span class="pn-title">Ch 2 · Pehla PyTorch Model</span></a></div></section>
+<section class="section" id="sec-ch2" data-doc="1" data-title="Ch 2 · Pehla PyTorch Model" hidden><div class="sec-meta"><span class="num-chip">03</span><span class="sec-group">Neenv</span></div><h1>Ch 2 · Pehla PyTorch Model</h1>
+
+<p class="lead">Pehla asli model — ek survey dataset par anxiety level predict karna. Yahan data prep, model class, batches, Dataset/DataLoader, save/load aur sampling — sab kuch ek hi chapter me hai. Ch 2 me 13 figures aur listings 2.1–2.35 hain.</p>
+<h3 id="c2-1">2.1 Data Preparation</h3>
+<p>Dataset: Kaggle Social Anxiety Dataset, 11,000 rows × 19 columns (Age, Gender, Occupation, Sleep Hours, Physical Activity, Caffeine Intake, Alcohol Consumption, Smoking, Family History, Stress Level, Heart Rate, Breathing Rate, Sweating Level, Dizziness, Medication, Therapy Sessions, Recent Life Events, Diet Quality, Anxiety Level). One-hot encoding ke baad 11,000 × 31, X (11,000, 30), y (11,000, 1). Table 2.1 me chaar example logon ke raw feature values hain, Table 2.2 me wahi log encoding ke baad (naam yahan nahi dikhaye gaye). Fig. 2.1 dataset section, Fig. 2.2 sleep vs anxiety (inverse — neend zyada, anxiety kam), Fig. 2.3 correlation heatmap (−1 blue se +1 red). StandardScaler sirf train par fit hota hai — ye rule poori kitab me repeat hota hai.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Table 2.1 — Raw features (4 example log)</th><th>Person 1</th><th>Person 2</th><th>Person 3</th><th>Person 4</th></tr></thead><tbody>
+<tr><td>Columns</td><td colspan="4">19 features — Age, Gender, Occupation, Sleep Hours, Physical Activity, Caffeine, Alcohol, Smoking, Family History, Stress Level, Heart Rate, Breathing Rate, Sweating, Dizziness, Medication, Therapy Sessions, Recent Life Events, Diet Quality, Anxiety Level</td></tr>
+<tr><td>Note</td><td colspan="4">Kitab me chaar logon ke naam ke saath values di gayi hain; naam yahan share-policy ke hisaab se nahi dikhaye gaye — values ka pattern Table 2.2 me encoding ke baad samjho.</td></tr>
+</tbody></table></div>
+<div class="tbl-wrap"><table><thead><tr><th>Table 2.2 — Encoding ke baad</th><th>Shape</th><th>Detail</th></tr></thead><tbody>
+<tr><td>Full data</td><td>(11,000, 31)</td><td>One-hot encoding ke baad 31 columns</td></tr>
+<tr><td>Features X</td><td>(11,000, 30)</td><td>Target hataane ke baad 30 inputs</td></tr>
+<tr><td>Target y</td><td>(11,000, 1)</td><td>Anxiety Level</td></tr>
+</tbody></table></div>
+<h3 id="c2-2">2.2 Model Creation</h3>
+<p>From-scratch linear regression: w zeros 30×1, b zeros, EPOCHS 100, LR 0.01, 7-step loop (init, forward, loss, backward, update, reset, output). Loss epoch 0 par 19.9446 se epoch 99 par 1.5732 ho gaya. Weights me −0.529… jaisi values, bias 3.40825. Fig. 2.4 loss curve, Fig. 2.5 predicted vs actual, R² 0.65.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<line x1="60" y1="30" x2="60" y2="160" stroke="#343538"/><line x1="60" y1="160" x2="600" y2="160" stroke="#343538"/>
+<path d="M60 40 Q200 60 350 110 Q480 140 600 150" fill="none" stroke="#9ee939" stroke-width="3"/>
+<text x="70" y="45" fill="#9ee939">19.9446</text><text x="520" y="140" fill="#9ee939">1.5732</text>
+<text x="60" y="180" fill="#e3e2e6">epoch 0</text><text x="560" y="180" fill="#e3e2e6">epoch 99</text>
+<text x="320" y="25" fill="#e3e2e6" text-anchor="middle">Loss curve — 100 epochs</text>
+</svg></div><figcaption><strong>Figure 6 — Fig. 2.4 ke aadhar par: Loss curve</strong><br>Loss 19.9446 se 1.5732 tak gira — R² 0.65 ke saath.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c2-3">2.3 The Model Class and the Optimizer</h3>
+<p>nn.Module class — __init__ / forward, nn.Linear, Adam, LR 0.1, EPOCHS 100. Wahi 7-step loop. Loss lagbhag epoch 40 ke aas-paas level off ho gaya (Fig. 2.6 loss curve).</p>
+<h3 id="c2-4">2.4 Batches</h3>
+<p>Batches training tez karte hain, memory bachate hain, parallel processing enable karte hain aur generalisation behtar karte hain. Sizes powers of 2 hote hain — start 32/64 se, CV 32–512, speech 8–256. Code me BATCH_SIZE 512, LR 0.01, EPOCHS 100, slicing X[i:i+512] (Fig. 2.7 batch diagram).</p>
+<h3 id="c2-5">2.5 Coding: Implementation of Dataset and DataLoader</h3>
+<p>Dataset ko __init__ / __len__ / __getitem__ chahiye; DataLoader batching aur shuffling sambhalta hai. EPOCHS 50, LR 0.1, BATCH 512 (Listings 2.20–2.23).</p>
+<h3 id="c2-6">2.6 Loading and Saving a Model</h3>
+<p>state_dict ek OrderedDict hai (linear.weight −1.3479e-01 jaisi values, bias 3.9327). torch.save se .pt / .pth file banti hai (models/Model1.pth). Load karne ke liye pehle ek fresh LinearRegression(37, 1) instance banana padta hai, phir load_state_dict — aur yahin ek gadbad hai: features 30 the, par instance 37 inputs ka banaya gaya (Discrepancies dekho). Output: "All keys matched successfully." Fig. 2.8 house analogy, Fig. 2.9 weights before/after.</p>
+<h3 id="c2-7">2.7 Data Sampling</h3>
+<p>Split: train / validation / test. K-fold cross-validation 4 steps me. Underfitting vs overfitting. train_test_split test_size 0.2, random_state 42. EPOCHS 20, LR 0.1, BATCH 512. Scaler sirf train par fit. Do DataLoaders (train shuffle True, val False). Validation torch.no_grad() ke andar. Fig. 2.10 split, Fig. 2.11 CV folds, Fig. 2.12 under/overfit curves, Fig. 2.13 train/val losses — scaling ke baad dono congruent. Ek aur gadbad: code validation loss ko "TestLoss" print karta hai, jabki text use validation loss kehta hai.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<line x1="60" y1="30" x2="60" y2="160" stroke="#343538"/><line x1="60" y1="160" x2="600" y2="160" stroke="#343538"/>
+<path d="M70 150 Q200 120 300 90 Q420 60 590 45" fill="none" stroke="#9ee939" stroke-width="3"/>
+<path d="M70 150 Q200 140 300 130 Q420 100 500 60 Q560 40 590 30" fill="none" stroke="#ff6b35" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="70" y="45" fill="#9ee939">Train loss (hara)</text><text x="380" y="45" fill="#ff6b35">Val loss (narangi, dashed)</text>
+<text x="320" y="185" fill="#e3e2e6" text-anchor="middle">Underfit: dono high · Overfit: train low, val high</text>
+</svg></div><figcaption><strong>Figure 7 — Fig. 2.12 / 2.13 ke aadhar par: Underfit vs Overfit</strong><br>Sahi fit me train aur val loss saath-saath girte hain; overfit me val loss upar mud jaata hai.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c2-8">2.8 Summary</h3>
+<p>Recap: data prep, model class, batches, Dataset/DataLoader, saving/loading aur sampling. Note: chapter intro kehta hai ki 2.7 chapter conclude karta hai — par asal me 2.7 Data Sampling hai aur 2.8 Summary hai (Discrepancies dekho).</p>
+<div class="note">Yaad rakhne wali baat: scaler hamesha sirf train par fit karo — test/val par fit karna data leakage hai. Aur save/load me instance ka shape trained model se match hona chahiye.</div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch1"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 1 · Deep Learning ki Shuruaat</span></a><a class="pn-btn" href="#/ch3"><span class="pn-label">Agla →</span><span class="pn-title">Ch 3 · Classification Models</span></a></div></section>
+<section class="section" id="sec-ch3" data-doc="1" data-title="Ch 3 · Classification Models" hidden><div class="sec-meta"><span class="num-chip">04</span><span class="sec-group">Neenv</span></div><h1>Ch 3 · Classification Models</h1>
+
+<p class="lead">Regression ke baad classification — binary, multilabel aur multiclass. Confusion matrix, ROC/AUC aur do poore coded examples (intrusion detection aur 3-class attack detection). Ch 3 me 17 figures aur listings 3.1–3.13 hain.</p>
+<h3 id="c3-1">3.1 Classification Types</h3>
+<p>Binary (do classes), multilabel (ek item par kai labels) aur multiclass (kai me se ek). Fig. 3.1 tree / house; Fig. 3.2 tree / house / street.</p>
+<h3 id="c3-2">3.2 Confusion Matrix</h3>
+<p>Confusion matrix me TP / FP / FN / TN hote hain. Accuracy = (TP+TN)/(TP+FP+FN+TN), precision = TP/(TP+FP), recall = TP/(TP+FN). Threshold 0.5 vs 0.8 — example value 0.65, 10 data points. Fig. 3.3 matrix; Fig. 3.4 / 3.5 threshold examples. <strong>Dhyaan do:</strong> kitab me True Positive ki definition galat chhapi hai — "model ne tsunami predict nahi kiya aur sahi tha" — ye asal me True Negative ki definition hai, aur True Negative wali entry phir wahi baat repeat karti hai. Poora detail Discrepancies me.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="200" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<text x="320" y="35" fill="#e3e2e6" text-anchor="middle">Confusion Matrix</text>
+<rect x="180" y="50" width="130" height="60" fill="#123524" stroke="#9ee939"/><text x="245" y="75" fill="#9ee939" text-anchor="middle">TP</text><text x="245" y="95" fill="#e3e2e6" text-anchor="middle">sahi positive</text>
+<rect x="330" y="50" width="130" height="60" fill="#2a1215" stroke="#ff6b35"/><text x="395" y="75" fill="#ff6b35" text-anchor="middle">FP</text><text x="395" y="95" fill="#e3e2e6" text-anchor="middle">galat positive</text>
+<rect x="180" y="120" width="130" height="60" fill="#2a1215" stroke="#ff6b35"/><text x="245" y="145" fill="#ff6b35" text-anchor="middle">FN</text><text x="245" y="165" fill="#e3e2e6" text-anchor="middle">chhoota positive</text>
+<rect x="330" y="120" width="130" height="60" fill="#123524" stroke="#9ee939"/><text x="395" y="145" fill="#9ee939" text-anchor="middle">TN</text><text x="395" y="165" fill="#e3e2e6" text-anchor="middle">sahi negative</text>
+<text x="320" y="205" fill="#7bd0ff" text-anchor="middle">Accuracy = (TP+TN) / total · Precision = TP/(TP+FP) · Recall = TP/(TP+FN)</text>
+</svg></div><figcaption><strong>Figure 8 — Fig. 3.3 ke aadhar par: Confusion matrix</strong><br>Diagonal (TP, TN) sahi predictions hain; off-diagonal (FP, FN) galtiyan hain.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c3-3">3.3 Receiver Operator Characteristic Curve</h3>
+<p>ROC TPR vs FPR plot karta hai, alag-alag thresholds par. AUC 1.0 perfect hai, 0.5 random, 0 poora galat. Iska origin WWII submarine detection me hai. Fig. 3.6 perfect vs random classifier, curves A/B. Note: heading me "Receiver Operator Characteristic Curve" likha hai — standard naam "Receiver Operating Characteristic" hota hai (Discrepancies dekho).</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<line x1="60" y1="30" x2="60" y2="160" stroke="#343538"/><line x1="60" y1="160" x2="600" y2="160" stroke="#343538"/>
+<line x1="60" y1="160" x2="600" y2="30" stroke="#7bd0ff" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="M60 160 Q80 60 200 45 Q400 35 600 30" fill="none" stroke="#9ee939" stroke-width="3"/>
+<text x="320" y="25" fill="#e3e2e6" text-anchor="middle">ROC — TPR vs FPR</text>
+<text x="70" y="185" fill="#7bd0ff">Random (AUC 0.5)</text><text x="420" y="185" fill="#9ee939">Accha classifier (AUC ~1.0)</text>
+</svg></div><figcaption><strong>Figure 9 — Fig. 3.6 ke aadhar par: ROC curves</strong><br>Curve jitni upar-left hogi, classifier utna behtar — AUC 1.0 perfect hai.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c3-4">3.4 Coding: Binary Classification</h3>
+<p>Dataset: Kaggle Intrusion Detection Logs, 8,846 × 10. IPs aur Scan_Type drop karke, get_dummies se 8,846 × 17, X (8,846, 16), y (8,846,). Split 7,961 / 885, test 0.1 stratified. BATCH 32, LR 0.0005, EPOCHS 40, HIDDEN 4, OUTPUT 1, dropout 0.2, Adam weight_decay 1e-4, BCEWithLogitsLoss. Accuracy 0.96836 vs dummy most_frequent 0.90169. ROC Fig. 3.13. Listings 3.1–3.13 — inme chhoti gadbadiyan hain: Listing 3.4 me import torch do baar hai, Listing 3.13 ka title "ROCKurve(binäryClassification)" hai aur code title me "Validiation" misspelling hai (Discrepancies dekho).</p>
+<h3 id="c3-5">3.5 Coding: Multiclass Classification</h3>
+<p>Classes: Normal / BotAttack / PortScan. Split 6,368 / 1,593 / 885. Distribution 90.4% / 5.4% / 4.1%. BATCH 128, LR 0.001, EPOCHS 50, HIDDEN 64, OUTPUT 3, dropout 0.3, BatchNorm, CrossEntropyLoss. Loss epoch 1: 0.9680 (val 0.7753) → epoch 50: 0.1326 (val 0.1137). Accuracy 0.9740 vs dummy 0.90169. Fig. 3.16 loss; Fig. 3.17 confusion matrix (diagonal dominant).</p>
+<h3 id="c3-6">3.6 Summary</h3>
+<p>Recap: classification types, confusion matrix, ROC/AUC aur dono coded examples.</p>
+<div class="note">Yaad rakhne wali baat: accuracy akeli kaafi nahi — imbalanced data par dummy baseline (sabse frequent class) se compare karo, aur precision/recall dono dekho.</div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch2"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 2 · Pehla PyTorch Model</span></a><a class="pn-btn" href="#/ch4"><span class="pn-label">Agla →</span><span class="pn-title">Ch 4 · Computer Vision</span></a></div></section>
+<section class="section" id="sec-ch4" data-doc="1" data-title="Ch 4 · Computer Vision" hidden><div class="sec-meta"><span class="num-chip">05</span><span class="sec-group">Vision aur sequences</span></div><h1>Ch 4 · Computer Vision</h1>
+
+<p class="lead">Kitab ka sabse bada chapter — 72 pages (pp. 127–198), 42 figures, listings 4.1–4.22. Images tensors hain, aur is chapter me classification, detection, segmentation aur style transfer — chaaro kaam ek saath.</p>
+<h3 id="c4-1">4.1 How Do Models Handle Images?</h3>
+<p>Images tensors hain — greyscale image (1, 100, 100). Channels: C=1 greyscale, C=3 RGB, C=4 RGBA. Tasks: classification, detection aur segmentation. Fig. 4.1 me ek kutte ki photo couch par hai.</p>
+<h3 id="c4-2">4.2 Network Architecture</h3>
+<p>CNNs convolution, feature maps aur pooling use karte hain — 2×2 max pooling. ViT images ko patches me todta hai, unhe embed karta hai aur positional information add karta hai. Fig. 4.3 CNN dog prediction p 0.95; Fig. 4.4 convolution; Fig. 4.5 feature maps; Fig. 4.6 pooling; Fig. 4.7 ViT.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<rect x="40" y="60" width="90" height="90" fill="none" stroke="#7bd0ff" stroke-width="2"/><line x1="70" y1="60" x2="70" y2="150" stroke="#7bd0ff"/><line x1="100" y1="60" x2="100" y2="150" stroke="#7bd0ff"/><line x1="40" y1="90" x2="130" y2="90" stroke="#7bd0ff"/><line x1="40" y1="120" x2="130" y2="120" stroke="#7bd0ff"/>
+<rect x="180" y="80" width="50" height="50" fill="#123524" stroke="#9ee939" stroke-width="2"/><text x="205" y="110" fill="#9ee939" text-anchor="middle">3×3</text>
+<rect x="300" y="60" width="90" height="90" fill="none" stroke="#ff6b35" stroke-width="2"/><line x1="330" y1="60" x2="330" y2="150" stroke="#ff6b35"/><line x1="360" y1="60" x2="360" y2="150" stroke="#ff6b35"/><line x1="300" y1="90" x2="390" y2="90" stroke="#ff6b35"/><line x1="300" y1="120" x2="390" y2="120" stroke="#ff6b35"/>
+<text x="85" y="175" fill="#7bd0ff" text-anchor="middle">Input image</text><text x="205" y="175" fill="#9ee939" text-anchor="middle">Kernel</text><text x="345" y="175" fill="#ff6b35" text-anchor="middle">Feature map</text>
+<text x="480" y="100" fill="#e3e2e6">Kernel image par slide karta hai,</text><text x="480" y="120" fill="#e3e2e6">har jagah ek value nikaalta hai.</text>
+</svg></div><figcaption><strong>Figure 10 — Fig. 4.4 ke aadhar par: Convolution</strong><br>Kernel input par slide karta hai aur feature map banata hai — edges aur patterns pakadta hai.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c4-3">4.3 Coding: Image Classification</h3>
+<p>Binary: muffin vs chihuahua (Kaggle dataset). Train 3,786 / val 947 / test 1,184, 32×32 greyscale, BATCH 256, EPOCHS 30, LR 0.001. CNN conv 1→6, 6→16, fc 16×6×6=576→64→1, BCEWithLogitsLoss, Adam, best_model.pth. Overfitting lagbhag epoch 20 se, threshold 0.5, accuracy 79.90% vs dummy 50.17%. Class 0: P 0.83 R 0.79 F1 0.81 (support 640); class 1: P 0.77 R 0.81 F1 0.79 (support 544); macro/weighted 0.80. Multiclass: Fingers, 6 classes (0–5 fingers), train 18,000 / val 1,800 / test 1,800, BATCH 32, EPOCHS 5, IMG 32, LR 0.001. Augmentation: Resize / RandomHorizontalFlip / ColorJitter / RandomAffine / Normalize (mean 0.485, std 0.229) / Grayscale. CNN 1→32, 32→64, BatchNorm, Dropout2d 0.25, Dropout 0.5, fc 64×8×8→256→6, CrossEntropyLoss. Accuracy 0.99944 (99.94%) vs dummy 0.1667. Figs. 4.8–4.21. Is section ke listings me bhi gadbadiyan hain: Listing 4.2 ka source path aadha kata hua hai, Listing 4.11 ke axis labels German me hain (Epoche / Verlust), Listing 4.13 ke heatmap me axes ulte hain (x par true values, y par predicted), aur Listing 4.20 me "capitalization of expenses" phrase hai jahan activation ki baat honi chahiye thi.</p>
+<h3 id="c4-4">4.4 Object Detection</h3>
+<p>YOLO grid + non-maximum suppression. Aerial sheep dataset: 3,609 train / 350 val / 174 test. COCO→YOLO conversion. YOLOv8n.pt, epochs 10, imgsz 320, batch 16, MLflow. Metrics: IoU, mAP50 aur mAP50-95. Inference test image [1] par. Figs. 4.22–4.31. Gadbad: COCO→YOLO conversion me x_min par +0, par y_min, x_max aur y_max par +10 add hota hai (inconsistent offsets); folder tree me "fall" likha hai, "val" ki jagah; Listing 4.28 ka YAML (path, train: train, val: val, test: test) Listing 4.29 ke YAML (train: images/train, val: images/val, no path/test) se match nahi karta. Section 4.4.4 ke TP example me "ship" likha hai, "sheep" ki jagah.</p>
+<h3 id="c4-5">4.5 Semantic Segmentation</h3>
+<p>U-Net encoder–decoder. Flood dataset 290 images. Label Studio (pip install label-studio, label-studio start). metadata.csv me Image / Mask columns. Resize 128, train 232 / val 58, BATCH 8, LR 0.001, EPOCHS 10, model nvidia/mit-b0, Trainer, sample_idx 1. Fig. 4.36.</p>
+<h3 id="c4-6">4.6 Style Transfer</h3>
+<p>VGG19, content image hamburg.jpg + style The Great Wave off Kanagawa, 224×224, EPOCHS 500, CONTENT_WEIGHT 1, STYLE_WEIGHT 2,000,000, Adam lr 0.003. Style layers conv1_1 etc. weights 1.0 / 0.8 / 0.6 / 0.4 / 0.2. Gram matrix se style capture hota hai. Figs. 4.37–4.42. Gadbad: VGG19 ko 19 layers bataya gaya hai, par ginati 16 convolutional + 5 pooling + 3 fully connected = 24 hoti hai. Code me VGG_MEANmean-values garbled hai aur VGG_MEAN aur vgg_mean dono use hote hain.</p>
+<h3 id="c4-7">4.7 Summary</h3>
+<p>Recap: image tensors, CNN/ViT, classification, detection, segmentation aur style transfer.</p>
+<div class="note">Yaad rakhne wali baat: 99.94% accuracy dekhkar khush mat ho — 6-class fingers dataset par dummy bhi 16.67% deta hai; hamesha baseline se compare karo.</div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch3"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 3 · Classification Models</span></a><a class="pn-btn" href="#/ch5"><span class="pn-label">Agla →</span><span class="pn-title">Ch 5 · Recommendation Systems</span></a></div></section>
+<section class="section" id="sec-ch5" data-doc="1" data-title="Ch 5 · Recommendation Systems" hidden><div class="sec-meta"><span class="num-chip">06</span><span class="sec-group">Vision aur sequences</span></div><h1>Ch 5 · Recommendation Systems</h1>
+
+<p class="lead">Recommendations — "tumhe ye pasand aaya to ye bhi pasand aayega" kaise banta hai. Content-based vs collaborative filtering, matrix factorisation aur Recall@k / Precision@k. Ch 5 me 6 figures aur listings 5.1–5.18 hain.</p>
+<h3 id="c5-1">5.1 Theoretical Foundations</h3>
+<p>Content-based (item features) vs collaborative filtering (user / item). Sparse user–item matrices me scaling problem hoti hai. Matrix factorisation user aur item ko latent factors me todta hai.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<circle cx="110" cy="60" r="22" fill="#292a2d" stroke="#7bd0ff" stroke-width="2"/><text x="110" y="64" fill="#7bd0ff" text-anchor="middle">U1</text>
+<circle cx="110" cy="140" r="22" fill="#292a2d" stroke="#7bd0ff" stroke-width="2"/><text x="110" y="144" fill="#7bd0ff" text-anchor="middle">U2</text>
+<circle cx="330" cy="60" r="22" fill="#292a2d" stroke="#9ee939" stroke-width="2"/><text x="330" y="64" fill="#9ee939" text-anchor="middle">I1</text>
+<circle cx="330" cy="140" r="22" fill="#292a2d" stroke="#9ee939" stroke-width="2"/><text x="330" y="144" fill="#9ee939" text-anchor="middle">I2</text>
+<line x1="132" y1="60" x2="308" y2="60" stroke="#343538" stroke-width="2"/><line x1="132" y1="140" x2="308" y2="140" stroke="#343538" stroke-width="2"/><line x1="132" y1="60" x2="308" y2="140" stroke="#343538" stroke-width="2"/>
+<circle cx="530" cy="100" r="30" fill="#123524" stroke="#9ee939" stroke-width="2"/><text x="530" y="96" fill="#9ee939" text-anchor="middle">U2 ko</text><text x="530" y="112" fill="#9ee939" text-anchor="middle">I2 do</text>
+<text x="220" y="35" fill="#e3e2e6" text-anchor="middle">Users</text><text x="440" y="35" fill="#e3e2e6" text-anchor="middle">Items</text>
+</svg></div><figcaption><strong>Figure 11 — Fig. 5.1 ke aadhar par: Collaborative filtering</strong><br>Jo users ek jaise items pasand karte hain, unhe ek doosre ke pasandeeda items suggest karo.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c5-2">5.2 Coding: Recommendation Systems</h3>
+<p>Steam 200k dataset — hours played ko rating 1–5 me map kiya gaya (&lt;10 / &lt;20 / &lt;40 / &lt;60 / else 5). Rating counts: 1: 174,590, 2: 8,357, 3: 8,227, 4: 6,078, 5: 2,748. 12,393 users, 5,155 items. Embeddings 32+32 → Linear 64→1, EPOCHS 8, BATCH 128, Adam lr 0.001, MSE. Loss 0.6219 → 0.5057. Recall@k / Precision@k at k=10, threshold 4: @5 R 0.0224 P 0.0058, @10 R 0.11 P 0.0149, @20 R 0.1794 P 0.0130, @50 R 0.4019 P 0.0114. User 2 ko pasand the: Ultra Street Fighter IV, FINAL FANTASY XIII aur Elder Scrolls V: Skyrim. Top-10 recommendations zyadaatar Football Manager 2012–2016 hain. Fig. 5.6. Gadbad: Listing 5.17 me k_values [5,10,20,50] hai, Listing 5.18 me [5,10,20,50,100] — par uski output table me k=100 ki row hi nahi hai.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<rect x="60" y="70" width="110" height="60" fill="none" stroke="#7bd0ff" stroke-width="2"/><text x="115" y="95" fill="#7bd0ff" text-anchor="middle">Ratings</text><text x="115" y="112" fill="#e3e2e6" text-anchor="middle">matrix</text>
+<text x="200" y="105" fill="#e3e2e6" font-size="18">≈</text>
+<rect x="240" y="70" width="70" height="60" fill="none" stroke="#9ee939" stroke-width="2"/><text x="275" y="95" fill="#9ee939" text-anchor="middle">User</text><text x="275" y="112" fill="#e3e2e6" text-anchor="middle">factors</text>
+<text x="330" y="105" fill="#e3e2e6" font-size="18">×</text>
+<rect x="360" y="70" width="70" height="60" fill="none" stroke="#ff6b35" stroke-width="2"/><text x="395" y="95" fill="#ff6b35" text-anchor="middle">Item</text><text x="395" y="112" fill="#e3e2e6" text-anchor="middle">factors</text>
+<text x="480" y="95" fill="#e3e2e6">Badi sparse matrix</text><text x="480" y="115" fill="#e3e2e6">chhote latent factors</text><text x="480" y="135" fill="#e3e2e6">me toot jaati hai.</text>
+</svg></div><figcaption><strong>Figure 12 — Fig. 5.2 ke aadhar par: Matrix factorisation</strong><br>User aur item dono ko latent factors me represent karo — phir unka dot product rating ban jaata hai.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c5-3">5.3 Summary</h3>
+<p>Recap: collaborative vs content-based, embeddings aur Recall/Precision@k.</p>
+<div class="note">Yaad rakhne wali baat: k badhane par recall badhta hai aur precision girta hai — isiliye Recall@k aur Precision@k hamesha saath dekho.</div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch4"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 4 · Computer Vision</span></a><a class="pn-btn" href="#/ch6"><span class="pn-label">Agla →</span><span class="pn-title">Ch 6 · Autoencoders</span></a></div></section>
+<section class="section" id="sec-ch6" data-doc="1" data-title="Ch 6 · Autoencoders" hidden><div class="sec-meta"><span class="num-chip">07</span><span class="sec-group">Vision aur sequences</span></div><h1>Ch 6 · Autoencoders</h1>
+
+<p class="lead">Autoencoders — data ko compress karo, phir wapas banao. Aur VAE — jo naye data generate kar sakta hai. Ch 6 me 9 figures hain.</p>
+<h3 id="c6-1">6.1 Architecture</h3>
+<p>Encoder input ko bottleneck / latent space tak compress karta hai, decoder use wapas reconstruct karta hai. Applications: compression, denoising aur anomaly detection.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<rect x="60" y="60" width="90" height="80" rx="6" fill="#292a2d" stroke="#7bd0ff" stroke-width="2"/><text x="105" y="95" fill="#7bd0ff" text-anchor="middle">Encoder</text><text x="105" y="115" fill="#e3e2e6" text-anchor="middle">784 → 16</text>
+<rect x="290" y="80" width="60" height="40" rx="6" fill="#123524" stroke="#9ee939" stroke-width="2"/><text x="320" y="104" fill="#9ee939" text-anchor="middle">16</text>
+<rect x="490" y="60" width="90" height="80" rx="6" fill="#292a2d" stroke="#ff6b35" stroke-width="2"/><text x="535" y="95" fill="#ff6b35" text-anchor="middle">Decoder</text><text x="535" y="115" fill="#e3e2e6" text-anchor="middle">16 → 784</text>
+<line x1="150" y1="100" x2="290" y2="100" stroke="#343538" stroke-width="2"/><line x1="350" y1="100" x2="490" y2="100" stroke="#343538" stroke-width="2"/>
+<text x="320" y="150" fill="#9ee939" text-anchor="middle">Bottleneck</text>
+</svg></div><figcaption><strong>Figure 13 — Fig. 6.1 ke aadhar par: Autoencoder</strong><br>Encoder compress karta hai, bottleneck me sirf 16 numbers bachte hain, decoder wapas image banata hai.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c6-2">6.2 Coding: Autoencoder</h3>
+<p>MNIST 60,000 images, 28×28, BATCH 32, EPOCHS 12, LR 0.001, LATENT 16, val 0.1, train 54,000 / val 6,000. Normalize mean 0.5 std 0.5 se [−1,1]. Encoder: Conv2d 1→6 (k3), Linear 6×26×26=4,056→16. Decoder: Linear 16→4,056, ConvTranspose 6→1, Tanh. MSE, Adam. Epoch 1: train 0.1127 val 0.0692 → epoch 12: 0.0384 / 0.0395. Compression 784→16. Figs. 6.2–6.5.</p>
+<h3 id="c6-3">6.3 Variational Autoencoders</h3>
+<p>VAE input ko ek single point nahi, ek latent distribution me map karta hai. p(x) observed data hai, p(z) latent variable hai. Fig. 6.6 point vs distribution (hilltop).</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<circle cx="160" cy="100" r="8" fill="#7bd0ff"/><text x="160" y="150" fill="#7bd0ff" text-anchor="middle">Autoencoder: ek point</text>
+<path d="M380 150 Q430 40 480 40 Q530 40 580 150" fill="none" stroke="#9ee939" stroke-width="3"/>
+<circle cx="480" cy="100" r="6" fill="#9ee939"/>
+<text x="480" y="175" fill="#9ee939" text-anchor="middle">VAE: ek distribution (hilltop)</text>
+</svg></div><figcaption><strong>Figure 14 — Fig. 6.6 ke aadhar par: Point vs Distribution</strong><br>Autoencoder ek fixed point deta hai; VAE ek distribution deta hai — isiliye usse sample karke naya data ban sakta hai.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c6-4">6.4 Coding: Variational Autoencoder</h3>
+<p>VAE encoder me fc_mean / fc_logvar, reparameterisation z = mu + eps × std, mirrored decoder. Loss = MSE (sum) + KL term −0.5 × sum(1 + logvar − mu² − exp(logvar)). 16 naye digits generate kiye gaye. Figs. 6.7–6.9. Gadbad: Fig. 6.7 me do dense boxes dono "mean/var" label ke saath dikhaye gaye hain.</p>
+<h3 id="c6-5">6.5 Summary</h3>
+<p>Recap: autoencoders vs VAEs aur unke uses.</p>
+<div class="note">Yaad rakhne wali baat: compression 784→16 matlab 49× chhota — par detail kho jaati hai. Latent size ek trade-off hai.</div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch5"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 5 · Recommendation Systems</span></a><a class="pn-btn" href="#/ch7"><span class="pn-label">Agla →</span><span class="pn-title">Ch 7 · Graph Neural Networks</span></a></div></section>
+<section class="section" id="sec-ch7" data-doc="1" data-title="Ch 7 · Graph Neural Networks" hidden><div class="sec-meta"><span class="num-chip">08</span><span class="sec-group">Vision aur sequences</span></div><h1>Ch 7 · Graph Neural Networks</h1>
+
+<p class="lead">Graphs — doston ka network, citations ka network, molecules ka network. Nodes + edges, message passing aur GAT. Ch 7 me 9 figures hain.</p>
+<h3 id="c7-1">7.1 Introduction to Graph Theory</h3>
+<p>Graphs nodes + edges hote hain, directed ya undirected. Adjacency matrix me Xij = 1 hota hai jab connection ho — undirected graphs me symmetric hoti hai. Har node ki ek feature matrix hoti hai. Message passing neighbours ke features aggregate karta hai. Node / link / graph classification — teeno levels. Fig. 7.1 nodes A–E; Fig. 7.2 adjacency; Fig. 7.3 feature matrix; Fig. 7.4 message passing to B from C, D, A; Fig. 7.5 teen classification levels.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<circle cx="320" cy="100" r="26" fill="#123524" stroke="#9ee939" stroke-width="2"/><text x="320" y="105" fill="#9ee939" text-anchor="middle">B</text>
+<circle cx="150" cy="50" r="22" fill="#292a2d" stroke="#7bd0ff" stroke-width="2"/><text x="150" y="54" fill="#7bd0ff" text-anchor="middle">C</text>
+<circle cx="150" cy="150" r="22" fill="#292a2d" stroke="#7bd0ff" stroke-width="2"/><text x="150" y="154" fill="#7bd0ff" text-anchor="middle">D</text>
+<circle cx="490" cy="50" r="22" fill="#292a2d" stroke="#7bd0ff" stroke-width="2"/><text x="490" y="54" fill="#7bd0ff" text-anchor="middle">A</text>
+<circle cx="490" cy="150" r="22" fill="#292a2d" stroke="#7bd0ff" stroke-width="2"/><text x="490" y="154" fill="#7bd0ff" text-anchor="middle">E</text>
+<line x1="172" y1="58" x2="296" y2="92" stroke="#9ee939" stroke-width="2"/><line x1="172" y1="142" x2="296" y2="108" stroke="#9ee939" stroke-width="2"/><line x1="468" y1="58" x2="344" y2="92" stroke="#9ee939" stroke-width="2"/>
+<text x="320" y="30" fill="#e3e2e6" text-anchor="middle">Message passing — B ko C, D, A se message milta hai</text>
+</svg></div><figcaption><strong>Figure 15 — Fig. 7.4 ke aadhar par: Message passing</strong><br>Har node apne neighbours ke features ko aggregate karta hai — isse node ki representation behtar hoti hai.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c7-2">7.2 Coding: Developing a Graph</h3>
+<p>PyTorch Geometric. Social graph: paanch example log, teen interests (padhna / daudna / khana banana). Features jaise Person A [0.8, 0.2, 0.2]. 5 nodes, 3 features, 7 edges. x shape [5,3], edge_index [2,7]. Figs. 7.6–7.7. Gadbad: script path 080_GraphNN\create_graph.py diya gaya hai (080- vs Ch. 7), aur graph labels German me hain.</p>
+<h3 id="c7-3">7.3 Coding: Training a Graph Neural Network</h3>
+<p>Cora dataset: 2,708 nodes, 1,433 features, 7 classes, 10,556 edges, train 140 / val 500 / test 1,000. Class counts 351 / 217 / 418 / 818 / 426 / 298 / 180. Dummy accuracy 0.3190. GAT: 8 heads, hidden 8, dropout 0.6, ELU, log_softmax, NLLLoss, Adam lr 0.01 wd 5e-4, 200 epochs. Loss 1.5871 → 0.6110, train accuracy 0.9429 → 1.0, val 0.754 → 0.796, test accuracy 0.8210. t-SNE perplexity 30. Figs. 7.8–7.9. Gadbad: "Planetoid" ek jagah "Planteoid" likha hai, aur plot labels German me hain.</p>
+<h3 id="c7-4">7.4 Summary</h3>
+<p>Recap: graphs, message passing aur GAT result (test accuracy 0.8210 vs dummy 0.3190).</p>
+<div class="note">Yaad rakhne wali baat: Cora par sirf 140 labelled nodes se training hui — phir bhi test accuracy 0.8210. Graph structure hi itni powerful hai.</div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch6"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 6 · Autoencoders</span></a><a class="pn-btn" href="#/ch8"><span class="pn-label">Agla →</span><span class="pn-title">Ch 8 · Time Series Forecasting</span></a></div></section>
+<section class="section" id="sec-ch8" data-doc="1" data-title="Ch 8 · Time Series Forecasting" hidden><div class="sec-meta"><span class="num-chip">09</span><span class="sec-group">Vision aur sequences</span></div><h1>Ch 8 · Time Series Forecasting</h1>
+
+<p class="lead">Time series — jahan order hi sab kuch hai. Random sampling galat hai, kyunki serial correlation hota hai. LSTM, 1D CNN, Transformer aur phir PyTorch Forecasting ka TFT. Ch 8 me 10 figures aur Table 8.1 hai.</p>
+<h3 id="c8-1">8.1 Modeling Approaches</h3>
+<p>Serial correlation ka matlab hai random sampling time series ke liye galat hai. Trends aur seasonality matter karte hain. Data 3D tensors hote hain (samples / sequences / features). LSTM me forget / input / output gates hote hain. 1D CNNs sliding kernels use karte hain. Transformers self-attention use karte hain. Fig. 8.1 temperature / wind; Fig. 8.2 LSTM; Fig. 8.3 1D CNN. Sub-sections: 8.1.1 Serial Correlation, 8.1.2 Data Modeling, 8.1.3 LSTM, 8.1.4 1D CNN, 8.1.5 Transformer.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<rect x="60" y="60" width="110" height="80" rx="6" fill="#292a2d" stroke="#7bd0ff" stroke-width="2"/><text x="115" y="95" fill="#7bd0ff" text-anchor="middle">Forget gate</text><text x="115" y="115" fill="#e3e2e6" text-anchor="middle">kya bhoolna hai</text>
+<rect x="265" y="60" width="110" height="80" rx="6" fill="#292a2d" stroke="#9ee939" stroke-width="2"/><text x="320" y="95" fill="#9ee939" text-anchor="middle">Input gate</text><text x="320" y="115" fill="#e3e2e6" text-anchor="middle">kya yaad rakhna</text>
+<rect x="470" y="60" width="110" height="80" rx="6" fill="#292a2d" stroke="#ff6b35" stroke-width="2"/><text x="525" y="95" fill="#ff6b35" text-anchor="middle">Output gate</text><text x="525" y="115" fill="#e3e2e6" text-anchor="middle">kya bhejna hai</text>
+<line x1="170" y1="100" x2="265" y2="100" stroke="#343538" stroke-width="2"/><line x1="375" y1="100" x2="470" y2="100" stroke="#343538" stroke-width="2"/>
+<text x="320" y="175" fill="#e3e2e6" text-anchor="middle">LSTM cell — teen gates memory ko control karte hain</text>
+</svg></div><figcaption><strong>Figure 16 — Fig. 8.2 ke aadhar par: LSTM gates</strong><br>Forget gate purani yaad mitaata hai, input gate nayi yaad jodta hai, output gate aage bhejta hai.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c8-2">8.2 Coding: Custom Model</h3>
+<p>Air Passengers 1949–1960, 144 entries, Jan 1949: 112, Feb: 118. BATCH 4, sequence 10, X (134, 10, 1), y (134, 1), train 122 / test 12 (aakhri 12 mahine). LSTM hidden 50, EPOCHS 100, RMSE 0.08, MAPE 8.79%. CNN out 16, k3, hidden 50, RMSE 0.09, MAPE 11.49%. Transformer NHEAD 4, D 48, NUM_LAYERS 2, RMSE 0.11, MAPE 12.12%. Figs. 8.4–8.8. Is section ke plot labels German me hain.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Table 8.1 — Teen models ka comparison</th><th>RMSE</th><th>MAPE</th></tr></thead><tbody>
+<tr><td>LSTM (hidden 50, EPOCHS 100)</td><td>0.08</td><td>8.79%</td></tr>
+<tr><td>1D CNN (out 16, k3, hidden 50)</td><td>0.09</td><td>11.49%</td></tr>
+<tr><td>Transformer (NHEAD 4, D 48, 2 layers)</td><td>0.11</td><td>12.12%</td></tr>
+</tbody></table></div>
+<h3 id="c8-3">8.3 Coding: Using PyTorch Forecasting</h3>
+<p>PyTorch Forecasting / Temporal Fusion Transformer. TimeSeriesDataSet, encoder 12, prediction 12, cutoff 132, train 132 / val 12. BATCH 4, LR 0.01, HIDDEN 4, ATTENTION 4, DROPOUT 0.1, max_epochs 10, Lightning. Fig. 8.10 trend ko underestimate karta hai. Gadbad: validation set 12 points ka hai, par predictions ki shape (11,) aayi — ek prediction kam.</p>
+<h3 id="c8-4">8.4 Summary</h3>
+<p>Recap: LSTM / CNN / Transformer aur TFT workflow.</p>
+<div class="note">Yaad rakhne wali baat: is dataset par LSTM jeeta (RMSE 0.08) — Transformer har jagah best nahi hota. Dataset chhota ho to simple model jeet jaata hai.</div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch7"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 7 · Graph Neural Networks</span></a><a class="pn-btn" href="#/ch9"><span class="pn-label">Agla →</span><span class="pn-title">Ch 9 · Language Models</span></a></div></section>
+<section class="section" id="sec-ch9" data-doc="1" data-title="Ch 9 · Language Models" hidden><div class="sec-meta"><span class="num-chip">10</span><span class="sec-group">Language aur production</span></div><h1>Ch 9 · Language Models</h1>
+
+<p class="lead">Language models — APIs se lekar Transformer ke andar tak. Ye chapter LLM ka poora workflow cover karta hai: call karna, parameters, model chunna, chains aur structured outputs. Ch 9 me 16 figures aur Table 9.1 hai.</p>
+<h3 id="c9-1">9.1 Using Large Language Models with Python</h3>
+<p>Foundation models aur Transformers. OpenAI gpt-4o-mini, temperature 0.5, prompt "What is a LangChain?", 13 input / 290 output / 303 total tokens, model gpt-4o-mini-2024-07-18. GPT-5, GPT Image 1 aur DALL-E 3 ka bhi zikr hai. Groq llama-3.3-70b-versatile, temperature 0.5, prompt "What is Hugging Face?", 42 in / 314 out / 356 total, 1.03 s. Multimodal llama-4-maverick-17b-128e-instruct — base64 image aur German prompt ke saath. Ollama gemma3:4b, pull 3.3 GB, ChatOllama temperature 0.2. Figs. 9.1–9.4. Sub-sections: 9.1.1 OpenAI, 9.1.2 Groq, 9.1.3 Multimodal, 9.1.4 Ollama. Gadbad: script folders teen spellings me hain — 100_LLM, 100_LLMs aur 03_LLMs.</p>
+<h3 id="c9-2">9.2 Model Parameters</h3>
+<p>Temperature 0–1 (low = deterministic, high = creative). Top-p nucleus sampling 0.9. Top-k 3. Fig. 9.5 ice-cream example; Fig. 9.6 temperature 0.1 par distributions; Fig. 9.7 masking. Guidance: creative kaam 0.8–1.0, code ke liye low temperature, chatbot ke liye reliable (low-ish) temperature.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<path d="M60 150 L110 50 L160 150" fill="none" stroke="#7bd0ff" stroke-width="3"/>
+<text x="110" y="175" fill="#7bd0ff" text-anchor="middle">Temp 0.1 — sharp</text>
+<path d="M280 150 Q320 90 360 90 Q400 90 440 150" fill="none" stroke="#9ee939" stroke-width="3"/>
+<text x="360" y="175" fill="#9ee939" text-anchor="middle">Temp 0.5 — balanced</text>
+<path d="M480 150 Q520 120 560 120 Q600 120 620 150" fill="none" stroke="#ff6b35" stroke-width="3"/>
+<text x="550" y="175" fill="#ff6b35" text-anchor="middle">Temp 1.0 — flat</text>
+<text x="320" y="30" fill="#e3e2e6" text-anchor="middle">Temperature — probability distribution ka shape badalta hai</text>
+</svg></div><figcaption><strong>Figure 17 — Fig. 9.5 / 9.6 ke aadhar par: Temperature</strong><br>Low temperature ek hi jawab par focus karta hai; high temperature kai options kholta hai — creative kaam ke liye.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c9-3">9.3 Model Selection</h3>
+<p>Model chunne ke criteria: benchmarks (LMArena, snapshot 2025-11-09, A/B human voting), training-data cutoff, on-premises vs cloud, open source vs open weight, cost per token, context window (jaise LlaVa 1.5 7B), latency aur doosre parameters. Sub-sections 9.3.1–9.3.8. Gadbad: cross-reference kehta hai context window Section 9.1.2 me hai — asal me wo 9.3.6 me hai.</p>
+<h3 id="c9-4">9.4 Message Types</h3>
+<p>Message types: user / system / assistant. System messages role aur rules set karte hain — par unhe override bhi kiya ja sakta hai. Assistant messages model ke replies hote hain. Gadbad: assistant message type ko "wizard" shabd se describe kiya gaya hai (translation artefact).</p>
+<h3 id="c9-5">9.5 Prompt Templates</h3>
+<p>ChatPromptTemplate placeholders ke saath. Example: "I love programming." ko German me translate karo. Hub prompt hardkothari/prompt-maker — lazy_prompt / task. Ek mashhoor kavita ki shaili me summer / vacation / beach par sonnet.</p>
+<h3 id="c9-6">9.6 Chains</h3>
+<p>Chains prompt | model | output parser (StrOutputParser) ko pipe karte hain. Simple chain, parallel aur router chains. Example: "I love programming." → "Ich liebe Programmieren." Figs. 9.9–9.10. Gadbad: text kehta hai prompt ko Chapter 1.6 se extend karo — jabki prompt 9.5 me introduce hua tha.</p>
+<h3 id="c9-7">9.7 Structured Outputs</h3>
+<p>Structured outputs Pydantic MyMovieOutput ke saath (title, main_character, director, release_year as str). Plot keywords mars, botanik → film "The Martian", year 2015. Temperature 0.2, model llama-4-scout-17b-16e-instruct. Fig. 9.11.</p>
+<h3 id="c9-8">9.8 Deep Dive: How Do Transformers Work?</h3>
+<p>Tokenisation (GPT-4o; English me ~3/4 word per token, German me kam favourable). Embeddings (Table 9.1): Dog [4,1], Cat [4,0.5], Human [4,2], Elephant [4,3], Snake [0,0.5], Snail [0,0.1]. Positional encoding. Self-attention — BERT bert-base-uncased, sentence "the man ate the pizza because it smelled delicious" — isme "it" pizza ki taraf attend karta hai. Multi-head attention. Figs. 9.12–9.16. Gadbad: prose kehta hai human [2,2] se define hota hai, par Table 9.1 me Human [4,2] hai. Aur code sentence me spaces hi nahi hain — "themanatethedthepizza..." jaisa text (tokeniser input string).</p>
+<div class="tbl-wrap"><table><thead><tr><th>Table 9.1 — Embeddings (2D example)</th><th>Vector</th></tr></thead><tbody>
+<tr><td>Dog</td><td>[4, 1]</td></tr>
+<tr><td>Cat</td><td>[4, 0.5]</td></tr>
+<tr><td>Human</td><td>[4, 2]</td></tr>
+<tr><td>Elephant</td><td>[4, 3]</td></tr>
+<tr><td>Snake</td><td>[0, 0.5]</td></tr>
+<tr><td>Snail</td><td>[0, 0.1]</td></tr>
+</tbody></table></div>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<rect x="60" y="80" width="70" height="40" rx="6" fill="#292a2d" stroke="#7bd0ff" stroke-width="2"/><text x="95" y="105" fill="#7bd0ff" text-anchor="middle">the man</text>
+<rect x="180" y="80" width="60" height="40" rx="6" fill="#292a2d" stroke="#7bd0ff" stroke-width="2"/><text x="210" y="105" fill="#7bd0ff" text-anchor="middle">ate</text>
+<rect x="290" y="80" width="60" height="40" rx="6" fill="#292a2d" stroke="#7bd0ff" stroke-width="2"/><text x="320" y="105" fill="#7bd0ff" text-anchor="middle">the</text>
+<rect x="400" y="80" width="70" height="40" rx="6" fill="#123524" stroke="#9ee939" stroke-width="2"/><text x="435" y="105" fill="#9ee939" text-anchor="middle">pizza</text>
+<rect x="520" y="80" width="60" height="40" rx="6" fill="#292a2d" stroke="#7bd0ff" stroke-width="2"/><text x="550" y="105" fill="#7bd0ff" text-anchor="middle">it</text>
+<path d="M550 80 Q500 30 440 75" fill="none" stroke="#9ee939" stroke-width="3"/>
+<text x="320" y="40" fill="#9ee939" text-anchor="middle">"it" sabse zyada pizza ki taraf attend karta hai</text>
+<text x="320" y="170" fill="#e3e2e6" text-anchor="middle">Self-attention — har word decide karta hai kis par dhyaan de</text>
+</svg></div><figcaption><strong>Figure 18 — Fig. 9.12–9.16 ke aadhar par: Self-attention</strong><br>"The man ate the pizza because it smelled delicious" — "it" ka matlab pizza se judta hai, aadmi se nahi.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c9-9">9.9 Summary</h3>
+<p>Recap: LLM APIs, parameters, selection, messages, templates, chains, structured outputs aur Transformers.</p>
+<div class="note">Yaad rakhne wali baat: temperature aur top-p output ki randomness control karte hain — code ke liye low, creative likhne ke liye high.</div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch8"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 8 · Time Series Forecasting</span></a><a class="pn-btn" href="#/ch10"><span class="pn-label">Agla →</span><span class="pn-title">Ch 10 · Pretrained Networks aur Fine-Tuning</span></a></div></section>
+<section class="section" id="sec-ch10" data-doc="1" data-title="Ch 10 · Pretrained Networks aur Fine-Tuning" hidden><div class="sec-meta"><span class="num-chip">11</span><span class="sec-group">Language aur production</span></div><h1>Ch 10 · Pretrained Networks aur Fine-Tuning</h1>
+
+<p class="lead">Pretrained models — dobara train karne ki zaroorat nahi, bas fine-tune karo. Hugging Face hub, transfer learning aur do poore examples: vision aur language. Ch 10 me 7 figures hain.</p>
+<h3 id="c10-1">10.1 Pretrained Networks with Hugging Face</h3>
+<p>Hugging Face hub, tasks aur model cards. Example: facebook/sam2-hiera-tiny (SAM2). Figs. 10.1–10.3.</p>
+<h3 id="c10-2">10.2 Transfer Learning</h3>
+<p>Transfer learning pretrained features reuse karta hai. Feature extraction (cats → dogs example), fine-tuning aur progressive unfreezing. Fig. 10.4 performance vs duration; Fig. 10.5 feature extraction.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<rect x="60" y="60" width="150" height="80" rx="6" fill="#292a2d" stroke="#343538" stroke-width="2"/><text x="135" y="95" fill="#e3e2e6" text-anchor="middle">Pretrained layers</text><text x="135" y="115" fill="#7bd0ff" text-anchor="middle">FROZEN — no training</text>
+<rect x="330" y="60" width="150" height="80" rx="6" fill="#123524" stroke="#9ee939" stroke-width="2"/><text x="405" y="95" fill="#9ee939" text-anchor="middle">New classifier</text><text x="405" y="115" fill="#e3e2e6" text-anchor="middle">Linear 1024 → 6</text>
+<line x1="210" y1="100" x2="330" y2="100" stroke="#9ee939" stroke-width="3"/>
+<text x="520" y="100" fill="#e3e2e6">Sirf classifier</text><text x="520" y="120" fill="#e3e2e6">train hota hai</text>
+<text x="320" y="175" fill="#e3e2e6" text-anchor="middle">Feature extraction — purani seekh, naya kaam</text>
+</svg></div><figcaption><strong>Figure 19 — Fig. 10.5 ke aadhar par: Feature extraction</strong><br>Pretrained layers frozen rehte hain; sirf aakhri classifier naye task par train hota hai.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c10-3">10.3 Coding: Fine-Tuning a Computer Vision Model</h3>
+<p>DenseNet121, garbage dataset 2,300–2,500 images, 6 classes (cardboard / glass / metal / paper / plastic / trash), split 60/20/20, BATCH 32, LR 0.01, EPOCHS 10. Sab layers freeze, classifier Linear 1024→6, Adam, CrossEntropyLoss. Loss epoch 0: train 385.32 val 125.90 → epoch 9: 328.92 / 112.78 (ye sums hain, means nahi). Accuracy 0.76 vs dummy 0.27. Figs. 10.6–10.7. Gadbad: text kehta hai sirf kuch dense layers retrain hoti hain — par code saare layers freeze karke sirf classifier replace karta hai.</p>
+<h3 id="c10-4">10.4 Coding: Fine-Tuning a Language Model</h3>
+<p>Gemma-3 270M (GPT-5 / Gemini 2.5 Pro se lagbhag 1,000× chhota). Spam dataset ~8,200 train / 2,700 test, Counter train 4,125 spam / 4,050 not_spam. EPOCHS 2, BATCH 8, LR 0.001, max_length 512, google/gemma-3-270m-it, AdamW, CrossEntropyLoss. Epoch 1 loss 0.8759 (batch 1), epoch 2 batch 350 loss 0.00316. Validation accuracy 95.6% vs dominant class sirf 50% se thoda upar. Gadbad: text dataset ko lagbhag 8,200 train / 2,700 test batata hai, par Counter train me 4,125 + 4,050 = 8,175 dikhata hai — aur test set val_loader ke roop me load hota hai (validation vs test terminology).</p>
+<h3 id="c10-5">10.5 Summary</h3>
+<p>Recap: pretrained models, transfer learning aur dono fine-tuning examples.</p>
+<div class="note">Yaad rakhne wali baat: chhota model (270M) bhi spam detection me 95.6% accuracy de sakta hai — har kaam ke liye sabse bada model nahi chahiye.</div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch9"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 9 · Language Models</span></a><a class="pn-btn" href="#/ch11"><span class="pn-label">Agla →</span><span class="pn-title">Ch 11 · PyTorch Lightning</span></a></div></section>
+<section class="section" id="sec-ch11" data-doc="1" data-title="Ch 11 · PyTorch Lightning" hidden><div class="sec-meta"><span class="num-chip">12</span><span class="sec-group">Language aur production</span></div><h1>Ch 11 · PyTorch Lightning</h1>
+
+<p class="lead">PyTorch Lightning — wahi PyTorch, par training loop ka boilerplate khatm. LightningModule, DataModule, Trainer aur callbacks. Ch 11 me 3 figures aur listings 11.1–11.11 hain.</p>
+<h3 id="c11-1">11.1 PyTorch Versus PyTorch Lightning</h3>
+<p>Lightning vs plain PyTorch — nn.Module vs pl.LightningModule, configure_optimizers, training loop vs trainer.fit, tidier code. Fig. 11.1 comparison.</p>
+<h3 id="c11-2">11.2 Coding: Model Training</h3>
+<p>LightningDataModule, train 8,800 / val 2,200 (Anxiety data), LightningModule, Trainer max_epochs 10, log_every_n_steps 10, accelerator auto, GPU NVIDIA RTX A2000 8 GB, 31 parameters. Epoch 9: train_loss_step 1.200, val_loss ~1.3. Fig. 11.2. Gadbad: setup() ke baare me text kehta hai wo train / val / test banata hai — par code sirf train / val banata hai.</p>
+<h3 id="c11-3">11.3 Callbacks</h3>
+<p>Callbacks — ModelCheckpoint val_loss monitor karta hai, save_top_k 3, files anxiety_model-epoch=02-val_loss=1.32.ckpt, epoch 04: 1.32, epoch 07: 1.33. EarlyStopping patience 3 — training 4 epochs ke baad ruk gaya, jabki max 10 tha. Fig. 11.3. Gadbad: Listing 11.11 me variable ka naam "earlystopping" pass kiya gaya hai, jabki defined variable "early_stopping_callback" hai.</p>
+<h3 id="c11-4">11.4 Summary</h3>
+<p>Recap: LightningModule, DataModule, Trainer aur callbacks.</p>
+<div class="note">Yaad rakhne wali baat: EarlyStopping ne 10 epochs ki jagah 4 me training rok di — patience 3 ka matlab hai 3 epochs tak koi sudhaar nahi to ruk jao.</div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch10"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 10 · Pretrained Networks aur Fine-Tuning</span></a><a class="pn-btn" href="#/ch12"><span class="pn-label">Agla →</span><span class="pn-title">Ch 12 · Evaluation, Logging, Monitoring</span></a></div></section>
+<section class="section" id="sec-ch12" data-doc="1" data-title="Ch 12 · Evaluation, Logging, Monitoring" hidden><div class="sec-meta"><span class="num-chip">13</span><span class="sec-group">Language aur production</span></div><h1>Ch 12 · Evaluation, Logging, Monitoring</h1>
+
+<p class="lead">Model train karna aadha kaam hai — use measure karna, log karna aur monitor karna doosra aadha. Ek hi FashionMNIST CNN par teeno tools: TensorBoard, MLflow aur WandB. Ch 12 me 12 figures hain.</p>
+<h3 id="c12-1">12.1 TensorBoard</h3>
+<p>TensorBoard — FashionMNIST CNN 32/64, EPOCHS 10, BATCH 64, LR 0.001, SummaryWriter runs/tensorboard_intro, tensorboard --logdir runs, localhost:6006, version 2.19.0. Figs. 12.1–12.4. Gadbad: yahi CNN WandB example me batch 32 ke saath chalaya gaya hai — 12.1 me BATCH_SIZE 64 hai, 12.3 me 32.</p>
+<h3 id="c12-2">12.2 MLflow</h3>
+<p>MLflow — set_tracking_uri file:./mlruns, experiment FashionMNIST, experiment ID 323771178417362930, run ID 62CE5EB539404B30947B9A5782DFE438. log_params / log_metrics / log_artifact / log_model, model register karo, pyfunc ke roop me load karo. mlflow ui --host 127.0.0.1 --port 8080. Figs. 12.5–12.6. Gadbad: run ID ek jagah bade aksharon me aur file tree me chhote aksharon me dikhta hai; aur ek screenshot me local file path dikh raha hai (yahan reproduce nahi kiya gaya).</p>
+<h3 id="c12-3">12.3 Weights &amp; Biases: WandB</h3>
+<p>Weights &amp; Biases — wandb.init project fashion_mnist_model, config epochs 10, batch 32, lr 0.001. Sweeps grid: epochs [5,10], batch [32,64], lr [0.001,0.0001] = 8 combinations. Figs. 12.7–12.12.</p>
+<h3 id="c12-4">12.4 Summary</h3>
+<p>Recap: TensorBoard, MLflow aur WandB.</p>
+<div class="note">Yaad rakhne wali baat: teeno tools ka kaam ek hi hai — har run ke params aur metrics likho, taaki dobara wahi result laa sako.</div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch11"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 11 · PyTorch Lightning</span></a><a class="pn-btn" href="#/ch13"><span class="pn-label">Agla →</span><span class="pn-title">Ch 13 · Deployment</span></a></div></section>
+<section class="section" id="sec-ch13" data-doc="1" data-title="Ch 13 · Deployment" hidden><div class="sec-meta"><span class="num-chip">14</span><span class="sec-group">Language aur production</span></div><h1>Ch 13 · Deployment</h1>
+
+<p class="lead">Deployment — model ko laptop se bahar nikaalo. Local FastAPI + ONNX, phir Heroku, phir Microsoft Azure. Har step me test bhi hai. Ch 13 me 19 figures hain.</p>
+<h3 id="c13-1">13.1 Deployment Strategies</h3>
+<p>Deployment strategies, CI/CD, frontend / backend split, REST / gRPC / GraphQL. Fig. 13.1.</p>
+<figure class="fig"><div class="fig-box"><svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="12">
+<rect x="10" y="10" width="620" height="180" rx="8" fill="#1b1b1f" stroke="#343538"/>
+<rect x="60" y="60" width="150" height="80" rx="6" fill="#292a2d" stroke="#7bd0ff" stroke-width="2"/><text x="135" y="95" fill="#7bd0ff" text-anchor="middle">Frontend</text><text x="135" y="115" fill="#e3e2e6" text-anchor="middle">image upload</text>
+<rect x="430" y="60" width="150" height="80" rx="6" fill="#123524" stroke="#9ee939" stroke-width="2"/><text x="505" y="95" fill="#9ee939" text-anchor="middle">Backend</text><text x="505" y="115" fill="#e3e2e6" text-anchor="middle">FastAPI + ONNX</text>
+<line x1="210" y1="90" x2="430" y2="90" stroke="#9ee939" stroke-width="3"/><text x="320" y="80" fill="#e3e2e6" text-anchor="middle">REST /predict</text>
+<line x1="430" y1="110" x2="210" y2="110" stroke="#7bd0ff" stroke-width="3"/><text x="320" y="135" fill="#e3e2e6" text-anchor="middle">JSON: label + probs</text>
+</svg></div><figcaption><strong>Figure 20 — Fig. 13.1 ke aadhar par: Deployment split</strong><br>Frontend image bhejta hai, backend model chalata hai aur JSON jawab deta hai.</figcaption><div class="fig-note">Ye figure notes ke description se banayi gayi SVG recreation hai.</div></figure>
+<h3 id="c13-2">13.2 Local Deployment</h3>
+<p>Local deployment FastAPI aur ONNX ke saath — bin_class_model.onnx, opset 12, dummy input (1, 1, 32, 32), endpoints / aur /predict, uvicorn 0.0.0.0:8000. Postman test — ek chihuahua image par JSON jawab: label / prob_chihuahua / prob_muffin. Figs. 13.2–13.4.</p>
+<h3 id="c13-3">13.3 Heroku</h3>
+<p>Heroku — heroku login, Procfile web: uvicorn app:app --host 0.0.0.0 --port $PORT, requirements fastapi 0.115.5, uvicorn 0.34.0, pydantic 2.9.2, pillow 11.0.0, numpy 2.1.3, onnxruntime 1.19.2, requests 2.32.3, runtime python-3.12.5, app pytorch-pred, git init / heroku git:remote / git push heroku main, test /predict. Figs. 13.5–13.12. Gadbad: git remote command me placeholder "deinappname" (German: tumhare app ka naam) use hua hai, jabki app ka naam pytorch-pred hai. Fig. 13.5 wale screenshot me logged-in account ki email dikh rahi thi — use yahan reproduce nahi kiya gaya, sirf generically bataya gaya hai.</p>
+<h3 id="c13-4">13.4 Microsoft Azure</h3>
+<p>Microsoft Azure — subscription / resource group, host.json version 2.0, extensionBundle [4.*, 5.0.0), function.json httpTrigger anonymous, methods GET/POST/PUT/PATCH/DELETE/OPTIONS, route {*route}, __init__.py AsgiMiddleware, func start, Core Tools 4.2.2, Function Runtime 4.1041.200.25360, localhost:7071. curl result: chihuahua 0.697286 / muffin 0.302714. Function App Flex Consumption, Germany West Central, Python 3.12, func azure functionapp publish pytorchmodel, invoke URL pytorchmodel-d4fgevabg5gyame9.germanywestcentral-01.azurewebsites.net. Figs. 13.13–13.19. Gadbad: text kehta hai test procedure 13.3.3 jaisi hai — par 13.3.3 git push ke baare me hai, Postman testing ke baare me nahi. Aur test URL "yourappname.azurewebsites.net/predict" diya gaya hai, jabki asal invoke URL alag hai (upar diya gaya).</p>
+<h3 id="c13-5">13.5 Summary</h3>
+<p>Recap: local, Heroku aur Azure deployment — aur deployed models ko test, monitor aur update karne ki zaroorat.</p>
+<div class="note">Yaad rakhne wali baat: deploy karna aakhri step nahi hai — test karo, monitor karo, update karo. Local par chalne wala model production me alag behave kar sakta hai.</div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch12"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 12 · Evaluation, Logging, Monitoring</span></a><a class="pn-btn" href="#/back"><span class="pn-label">Agla →</span><span class="pn-title">Back Matter</span></a></div></section>
+<section class="section" id="sec-back" data-doc="1" data-title="Back Matter" hidden><div class="sec-meta"><span class="num-chip">15</span><span class="sec-group">End Matter</span></div><h1>Back Matter</h1>
+
+<p class="lead">Kitab ke aakhri pages — author bio, Index (jo section numbers deta hai, page numbers nahi), Service Pages aur Legal Notes.</p>
+<h3 id="bk-1">The Author (p. 409)</h3>
+<p>Author ek senior data scientist hai (renewable energies), data science / ML / generative AI / NLP padhata hai, aur usne aeronautics aur economics ki padhai ki hai. (Naam yahan share-policy ke hisaab se nahi dikhaya gaya.)</p>
+<h3 id="bk-2">Index (pp. 411–419)</h3>
+<p>Index alphabetical A–Y hai, aur page numbers ki jagah section references deta hai — jaise Activation function → Section 1.7, Augmentation → Section 2.5, Bag-of-words → Section 7.3, Confusion matrix → Section 3.2, Transformer → Section 9.8. Index me J, Q, X ya Z ki koi entry nahi hai. Gadbad: Index me Preface ki entries ko "Appendix Preface" label diya gaya hai, jabki kitab use Preface kehti hai. Aur Bag-of-words → Section 7.3 likha hai, jabki 7.3 ke text me bag-of-words par koi discussion nahi hai.</p>
+<h3 id="bk-3">Service Pages</h3>
+<p>Service Pages me editor aur production ki jaankari hai, supplements ka link (rheinwerk-computing.com/6207) aur screen-presentation ki salah (sans-serif, headings ke liye 30–40%). Support contact yahan nahi diya gaya hai.</p>
+<h3 id="bk-4">Legal Notes</h3>
+<p>Legal Notes: ©2026 Rheinwerk Publishing Inc., Boston (MA). Personal use only — forwarding ya copying nahi, AI training ke liye use nahi. Digital watermark hai. Trademarks unke owners ke hain. Liability disclaimer bhi hai.</p>
+<div class="note">Yaad rakhne wali baat: is kitab ka Index page numbers nahi, section numbers deta hai — koi topic dhoondhna ho to section number se dhoondho.</div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/ch13"><span class="pn-label">← Pichhla</span><span class="pn-title">Ch 13 · Deployment</span></a><a class="pn-btn" href="#/labs"><span class="pn-label">Agla →</span><span class="pn-title">Labs — Khud Aazmao</span></a></div></section>
+<section class="section" id="sec-labs" data-doc="1" data-title="Labs — Khud Aazmao" hidden><div class="sec-meta"><span class="num-chip">16</span><span class="sec-group">End Matter</span></div><h1>Labs — Khud Aazmao</h1>
+
+<p class="lead">8 interactive labs — kitab ke concepts ko khud chalakar dekho. Har lab kitab ke numbers par based hai.</p>
+<div class="lab" id="lab-1">
+<div class="lab-head"><span class="lab-badge">LAB 1</span><span>Tensor Trainer — y = 3x + 2</span></div>
+<p>Tensor ka rank chuno aur x daalo — kitab ke trained weights (w 3.0030, b 1.9810) se prediction dekho.</p>
+<div class="lab-controls">
+<label>Tensor rank<select class="lab-select" id="l1-rank"><option value="0">0D scalar</option><option value="1">1D vector</option><option value="2">2D matrix</option><option value="3" selected>3D block</option></select></label>
+<label>x ki value<input class="lab-input" id="l1-x" type="number" value="5" step="0.5"></label>
+</div>
+<button class="run-check" type="button" onclick="lab1Tensor()">Train karo aur predict karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l1-out">Button dabao — tensor aur prediction yahan aayega.</pre></div>
+<p class="lab-note">Ch. 1.10 — Listing 1.2: w init −0.9095, b −0.0187, LR 0.01, 1,000 epochs, final w 3.0030, b 1.9810, loss 0.0001.</p>
+</div>
+<div class="lab" id="lab-2">
+<div class="lab-head"><span class="lab-badge">LAB 2</span><span>Confusion Matrix Calculator</span></div>
+<p>TP, FP, FN, TN bharo — accuracy, precision aur recall khud niklega.</p>
+<div class="lab-controls">
+<label>True Positive (TP)<input class="lab-input" id="l2-tp" type="number" value="85" min="0"></label>
+<label>False Positive (FP)<input class="lab-input" id="l2-fp" type="number" value="10" min="0"></label>
+<label>False Negative (FN)<input class="lab-input" id="l2-fn" type="number" value="5" min="0"></label>
+<label>True Negative (TN)<input class="lab-input" id="l2-tn" type="number" value="90" min="0"></label>
+</div>
+<button class="run-check" type="button" onclick="lab2Conf()">Metrics nikalo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l2-out">Button dabao — metrics yahan aayenge.</pre></div>
+<p class="lab-note">Ch. 3.2 — kitab ka binary example: accuracy 0.96836, dummy most_frequent 0.90169.</p>
+</div>
+<div class="lab" id="lab-3">
+<div class="lab-head"><span class="lab-badge">LAB 3</span><span>ROC / AUC Explorer</span></div>
+<p>Threshold badlo — TPR, FPR aur AUC kaise badalte hain, dekho.</p>
+<div class="lab-controls">
+<label>Threshold (0.1–0.9)<input class="lab-input" id="l3-th" type="number" value="0.5" min="0.1" max="0.9" step="0.1"></label>
+</div>
+<button class="run-check" type="button" onclick="lab3Roc()">ROC dekho</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l3-out">Button dabao — ROC values yahan aayenge.</pre></div>
+<p class="lab-note">Ch. 3.3 — AUC 1.0 perfect, 0.5 random, 0 poora galat. ROC ki kahani WWII submarine detection se hai.</p>
+</div>
+<div class="lab" id="lab-4">
+<div class="lab-head"><span class="lab-badge">LAB 4</span><span>Batch Size aur Learning Rate</span></div>
+<p>Batch aur LR chuno — kitab ke regression pattern ke hisaab se loss kaise settle hota hai, samjho.</p>
+<div class="lab-controls">
+<label>Batch size<select class="lab-select" id="l4-batch"><option>32</option><option>64</option><option selected>512</option></select></label>
+<label>Learning rate<select class="lab-select" id="l4-lr"><option>0.001</option><option selected>0.01</option><option>0.1</option></select></label>
+<label>Epochs<input class="lab-input" id="l4-ep" type="number" value="100" min="10" max="500"></label>
+</div>
+<button class="run-check" type="button" onclick="lab4Train()">Training setup dekho</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l4-out">Button dabao — training summary yahan aayega.</pre></div>
+<p class="lab-note">Ch. 2.2 / 2.4 — loss epoch 0: 19.9446 → epoch 99: 1.5732, R² 0.65. Batch sizes powers of 2 hote hain.</p>
+</div>
+<div class="lab" id="lab-5">
+<div class="lab-head"><span class="lab-badge">LAB 5</span><span>Recall@k / Precision@k Explorer</span></div>
+<p>k chuno — Steam recommendation example ke asli numbers dekho.</p>
+<div class="lab-controls">
+<label>k value<select class="lab-select" id="l5-k"><option>5</option><option selected>10</option><option>20</option><option>50</option></select></label>
+</div>
+<button class="run-check" type="button" onclick="lab5Rec()">Metrics dekho</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l5-out">Button dabao — Recall@k aur Precision@k yahan aayenge.</pre></div>
+<p class="lab-note">Ch. 5.2 — threshold 4, 12,393 users, 5,155 items, loss 0.6219 → 0.5057.</p>
+</div>
+<div class="lab" id="lab-6">
+<div class="lab-head"><span class="lab-badge">LAB 6</span><span>Autoencoder Compression</span></div>
+<p>Latent size badlo — compression ratio aur loss ka trade-off dekho.</p>
+<div class="lab-controls">
+<label>Latent size<input class="lab-input" id="l6-lat" type="number" value="16" min="2" max="128"></label>
+</div>
+<button class="run-check" type="button" onclick="lab6AE()">Compression dekho</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l6-out">Button dabao — compression aur loss yahan aayenge.</pre></div>
+<p class="lab-note">Ch. 6.2 — MNIST 28×28 = 784 numbers → latent 16, epoch 12 loss train 0.0384 / val 0.0395.</p>
+</div>
+<div class="lab" id="lab-7">
+<div class="lab-head"><span class="lab-badge">LAB 7</span><span>GNN Message Passing</span></div>
+<p>Node chuno — uske neighbours se kya message aata hai, dekho.</p>
+<div class="lab-controls">
+<label>Node<select class="lab-select" id="l7-node"><option value="A">Node A</option><option value="B" selected>Node B</option><option value="C">Node C</option><option value="D">Node D</option><option value="E">Node E</option></select></label>
+</div>
+<button class="run-check" type="button" onclick="lab7Gnn()">Message dekho</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l7-out">Button dabao — message passing yahan dikhega.</pre></div>
+<p class="lab-note">Ch. 7.1–7.3 — Cora: 2,708 nodes, 1,433 features, 7 classes; GAT test accuracy 0.8210 vs dummy 0.3190.</p>
+</div>
+<div class="lab" id="lab-8">
+<div class="lab-head"><span class="lab-badge">LAB 8</span><span>Forecaster Comparison</span></div>
+<p>Model chuno — Air Passengers par RMSE aur MAPE compare karo.</p>
+<div class="lab-controls">
+<label>Model<select class="lab-select" id="l8-model"><option value="lstm" selected>LSTM</option><option value="cnn">1D CNN</option><option value="trf">Transformer</option></select></label>
+</div>
+<button class="run-check" type="button" onclick="lab8Forecast()">Compare karo</button>
+<div class="lab-out"><div class="lab-out-title">Output</div><pre class="lab-css" id="l8-out">Button dabao — comparison yahan aayega.</pre></div>
+<p class="lab-note">Ch. 8.2 — Table 8.1: LSTM RMSE 0.08 / MAPE 8.79%, CNN 0.09 / 11.49%, Transformer 0.11 / 12.12%.</p>
+</div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/back"><span class="pn-label">← Pichhla</span><span class="pn-title">Back Matter</span></a><a class="pn-btn" href="#/faqs"><span class="pn-label">Agla →</span><span class="pn-title">FAQs</span></a></div></section>
+<section class="section" id="sec-faqs" data-doc="1" data-title="FAQs" hidden><div class="sec-meta"><span class="num-chip">17</span><span class="sec-group">End Matter</span></div><h1>FAQs</h1>
+<p class="lead">36 sawaal — kitab ke content par based, Hinglish me.</p><div class="faq-list">
+<details class="faq"><summary><span class="faq-num">Q01</span><span class="faq-q">PyTorch kya hai aur TensorFlow se kaise alag hai?</span></summary><div class="faq-a">PyTorch Meta ka deep-learning framework hai — dynamic graphs ke saath, research-friendly. TensorFlow Google ka hai, static graphs aur Keras ke saath. Kitab ke hisaab se PyTorch me graph run-time par banta hai, isliye debugging aasan hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q02</span><span class="faq-q">Deep learning aur machine learning me kya farak hai?</span></summary><div class="faq-a">Deep learning machine learning ka ek hissa hai jo multi-layer neural networks use karta hai aur data se features khud seekhta hai — hand-written rules ki jagah. Ch. 1.1 me email classification, image recognition, translation aur language models examples hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q03</span><span class="faq-q">Perceptron kya hai aur XOR kyun solve nahi kar sakta?</span></summary><div class="faq-a">Perceptron weighted inputs ka sum karke threshold apply karta hai. Ek perceptron sirf linearly separable problems solve kar sakta hai — XOR linearly separable nahi hai, isiliye layers ki zaroorat padi.</div></details>
+<details class="faq"><summary><span class="faq-num">Q04</span><span class="faq-q">Tensor kya hota hai — 0D, 1D, 2D, 3D ka matlab?</span></summary><div class="faq-a">Tensor multi-dimensional array hai: 0D scalar (ek number), 1D vector (list), 2D matrix (rows-columns), 3D block (matrices ka stack). Images bhi tensors hain — greyscale (1, 100, 100).</div></details>
+<details class="faq"><summary><span class="faq-num">Q05</span><span class="faq-q">Activation function kyun chahiye?</span></summary><div class="faq-a">Bina activation ke network sirf linear kaam karta hai — kitni bhi layers jodo, result ek hi linear function rehta hai. Sigmoid, tanh, ReLU aur softmax non-linearity add karte hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q06</span><span class="faq-q">MSE aur MAE me kya farak hai?</span></summary><div class="faq-a">Dono regression loss hain. MSE badi galtiyon ko zyada punish karta hai (square ki wajah se), MAE har galti ko barabar ginata hai. Dhyaan do: kitab me MSE ka formula sum ke roop me dikhaya gaya hai (koi /N nahi) — ye Discrepancies me hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q07</span><span class="faq-q">Optimizer kya karta hai — SGD, Adam, RMSprop?</span></summary><div class="faq-a">Optimizer gradient descent se weights update karta hai. Learning rate step size control karta hai. SGD simple hai, Adam adaptive learning rate deta hai, RMSprop bhi adaptive hai — kitab me teeno compare kiye gaye hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q08</span><span class="faq-q">nn.Module kya hai?</span></summary><div class="faq-a">PyTorch me har model nn.Module ka subclass hota hai — __init__ me layers define karo, forward me data ka flow likho. Ch. 2.3 me nn.Linear, Adam aur 7-step training loop dikhaya gaya hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q09</span><span class="faq-q">Dataset aur DataLoader kyun chahiye?</span></summary><div class="faq-a">Dataset ko __init__ / __len__ / __getitem__ chahiye — DataLoader batching aur shuffling sambhalta hai. Bina iske bade data par training slow aur memory-heavy hoti hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q10</span><span class="faq-q">Batch size kaise chunein?</span></summary><div class="faq-a">Sizes powers of 2 hote hain — start 32/64 se karo. CV ke liye 32–512, speech ke liye 8–256. Bada batch tez hai par zyada memory khata hai; chhota batch noisy hota hai par kabhi behtar generalisation deta hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q11</span><span class="faq-q">Model save aur load kaise karte hain?</span></summary><div class="faq-a">state_dict ek OrderedDict hai — torch.save se .pt / .pth file banti hai. Load karne ke liye pehle wahi shape ka fresh model instance banao, phir load_state_dict karo. Kitab me 'All keys matched successfully' output aata hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q12</span><span class="faq-q">Underfitting aur overfitting kya hai?</span></summary><div class="faq-a">Underfitting: model data ko seekh hi nahi paaya (dono losses high). Overfitting: train loss low, val loss high — model ne data rat liya. Train/val/test split aur k-fold cross-validation se dono pakde jaate hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q13</span><span class="faq-q">Confusion matrix kya batata hai?</span></summary><div class="faq-a">TP / FP / FN / TN — kaunsi galti kitni baar hui. Accuracy = (TP+TN)/total, precision = TP/(TP+FP), recall = TP/(TP+FN). Sirf accuracy dekhna imbalanced data par dhokha de sakta hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q14</span><span class="faq-q">ROC aur AUC kya hai?</span></summary><div class="faq-a">ROC TPR vs FPR plot karta hai, alag thresholds par. AUC 1.0 perfect, 0.5 random, 0 poora galat. Iska origin WWII submarine detection me hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q15</span><span class="faq-q">CNN kaise kaam karta hai?</span></summary><div class="faq-a">Convolution kernel image par slide karke feature maps banata hai, pooling size chhota karta hai. ViT images ko patches me todkar embed karta hai aur positional information add karta hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q16</span><span class="faq-q">Muffin vs chihuahua example se kya seekha?</span></summary><div class="faq-a">Binary image classification: 32×32 greyscale, accuracy 79.90% vs dummy 50.17%. Overfitting lagbhag epoch 20 se shuru hua — isiliye validation loss dekhna zaroori hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q17</span><span class="faq-q">YOLO kya hai aur mAP kya measure karta hai?</span></summary><div class="faq-a">YOLO grid-based object detection hai — non-maximum suppression ke saath. Metrics: IoU (overlap), mAP50 aur mAP50-95 (alag IoU thresholds par mean average precision).</div></details>
+<details class="faq"><summary><span class="faq-num">Q18</span><span class="faq-q">U-Net kya hai?</span></summary><div class="faq-a">U-Net semantic segmentation ka encoder–decoder architecture hai — image ke har pixel ko class deta hai. Kitab me Flood dataset (290 images) par use hua hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q19</span><span class="faq-q">Style transfer kaise kaam karta hai?</span></summary><div class="faq-a">VGG19 se content image (hamburg.jpg) aur style image (The Great Wave off Kanagawa) ke features nikaalo — Gram matrix se style capture karo, 500 epochs me dono ko mix karo.</div></details>
+<details class="faq"><summary><span class="faq-num">Q20</span><span class="faq-q">Recommendation systems kaise kaam karte hain?</span></summary><div class="faq-a">Content-based item features dekhta hai, collaborative filtering users/items ke pattern dekhta hai. Matrix factorisation badi sparse matrix ko chhote latent factors me todta hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q21</span><span class="faq-q">Recall@k aur Precision@k kya hai?</span></summary><div class="faq-a">Top-k recommendations me kitne relevant items mile (recall) aur kitne recommendations relevant the (precision). Kitab me k=10 par R 0.11, P 0.0149 — k badhane par recall badhta hai, precision girta hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q22</span><span class="faq-q">Autoencoder aur VAE me kya farak hai?</span></summary><div class="faq-a">Autoencoder input ko ek fixed point (bottleneck) me compress karta hai. VAE ek distribution seekhta hai — isiliye usse sample karke naye digits generate kiye ja sakte hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q23</span><span class="faq-q">Graph Neural Network kya hai?</span></summary><div class="faq-a">GNN graphs par kaam karta hai — nodes + edges. Message passing me har node neighbours ke features aggregate karta hai. Cora dataset par GAT ki test accuracy 0.8210 aayi (dummy 0.3190).</div></details>
+<details class="faq"><summary><span class="faq-num">Q24</span><span class="faq-q">Time series me random sampling kyun galat hai?</span></summary><div class="faq-a">Serial correlation ki wajah se — time series me order matter karta hai. Random shuffle karne se future ka data past me leak ho jaata hai. Isiliye train/test split time ke hisaab se hota hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q25</span><span class="faq-q">LSTM, 1D CNN aur Transformer me se kaun jeeta?</span></summary><div class="faq-a">Air Passengers dataset par LSTM jeeta — RMSE 0.08, MAPE 8.79%. CNN 0.09 / 11.49%, Transformer 0.11 / 12.12%. Chhote dataset par simple model jeet jaata hai.</div></details>
+<details class="faq"><summary><span class="faq-num">Q26</span><span class="faq-q">TFT kya hai?</span></summary><div class="faq-a">Temporal Fusion Transformer — PyTorch Forecasting ka model. Encoder 12, prediction 12, cutoff 132. Kitab me predictions shape (11,) aayi jabki validation set 12 points ka tha — ek prediction kam (Discrepancies dekho).</div></details>
+<details class="faq"><summary><span class="faq-num">Q27</span><span class="faq-q">Temperature, top-p aur top-k kya control karte hain?</span></summary><div class="faq-a">Temperature 0–1: low = deterministic, high = creative. Top-p (nucleus sampling 0.9) aur top-k (3) batate hain kitne options me se sample karna hai. Code ke liye low temperature, creative kaam ke liye 0.8–1.0.</div></details>
+<details class="faq"><summary><span class="faq-num">Q28</span><span class="faq-q">Model kaise chunein — benchmarks, cost, latency?</span></summary><div class="faq-a">LMArena benchmarks, training-data cutoff, on-premises vs cloud, open source vs open weight, cost per token, context window aur latency — sab dekho. Sirf benchmark score se mat chuno.</div></details>
+<details class="faq"><summary><span class="faq-num">Q29</span><span class="faq-q">Chains kya hain?</span></summary><div class="faq-a">Chains prompt | model | output parser ko pipe karte hain — simple, parallel aur router chains. Example: translate prompt ko model se jodkar output parser se seedha text lo.</div></details>
+<details class="faq"><summary><span class="faq-num">Q30</span><span class="faq-q">Structured outputs kya hain?</span></summary><div class="faq-a">Pydantic schema ke saath model se fixed format me jawab lo — jaise film ka title, main character, director aur release year. Kitab me plot keywords mars, botanik se 'The Martian' (2015) nikla.</div></details>
+<details class="faq"><summary><span class="faq-num">Q31</span><span class="faq-q">Self-attention kya hai?</span></summary><div class="faq-a">Har word decide karta hai kis doosre word par dhyaan de. Example: 'the man ate the pizza because it smelled delicious' — 'it' pizza ki taraf attend karta hai, aadmi ki taraf nahi.</div></details>
+<details class="faq"><summary><span class="faq-num">Q32</span><span class="faq-q">Transfer learning aur fine-tuning me kya farak hai?</span></summary><div class="faq-a">Transfer learning pretrained features reuse karta hai. Feature extraction me purane layers frozen rehte hain, sirf classifier train hota hai. Fine-tuning me kuch ya saare layers bhi train hote hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q33</span><span class="faq-q">PyTorch Lightning kyun use karein?</span></summary><div class="faq-a">Lightning training loop ka boilerplate khatm karta hai — nn.Module ki jagah pl.LightningModule, configure_optimizers, trainer.fit. Callbacks jaise ModelCheckpoint aur EarlyStopping built-in milte hain.</div></details>
+<details class="faq"><summary><span class="faq-num">Q34</span><span class="faq-q">TensorBoard, MLflow aur WandB me kya farak hai?</span></summary><div class="faq-a">Teeno experiment tracking karte hain — TensorBoard local (localhost:6006), MLflow runs aur model registry ke saath, WandB sweeps ke saath (8 combinations grid). Kaam ek hi: har run ke params aur metrics likho.</div></details>
+<details class="faq"><summary><span class="faq-num">Q35</span><span class="faq-q">Model deploy kaise karte hain?</span></summary><div class="faq-a">Local: FastAPI + ONNX (/predict endpoint, uvicorn 0.0.0.0:8000). Heroku: Procfile + git push. Azure: Function App, Python 3.12, Germany West Central. Har jagah Postman/curl se test karo.</div></details>
+<details class="faq"><summary><span class="faq-num">Q36</span><span class="faq-q">ONNX kya hai aur kyun use hota hai?</span></summary><div class="faq-a">ONNX model ko ek portable format me export karta hai (opset 12) — phir use FastAPI server me onnxruntime se chalao, bina PyTorch ke bhi. Kitab me bin_class_model.onnx banaya gaya hai.</div></details>
+</div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/labs"><span class="pn-label">← Pichhla</span><span class="pn-title">Labs — Khud Aazmao</span></a><a class="pn-btn" href="#/disc"><span class="pn-label">Agla →</span><span class="pn-title">Discrepancies</span></a></div></section>
+<section class="section" id="sec-disc" data-doc="1" data-title="Discrepancies" hidden><div class="sec-meta"><span class="num-chip">18</span><span class="sec-group">End Matter</span></div><h1>Discrepancies</h1>
+<p class="lead">Kitab ke andar hi alag-alag jagah alag values milin — yahan dono taraf dikhayi gayi hain, kabhi reconcile nahi ki gayin. Kul 48 discrepancies.</p><div class="tbl-wrap"><table><thead><tr><th>Item</th><th>Value A</th><th>Value B</th><th>Note</th></tr></thead><tbody>
+<tr><td><strong>Publisher</strong></td><td>Book page / About the Publisher: Packt Publishing (7,500+ books wali description ke saath)</td><td>Imprint / Legal Notes: Rheinwerk Publishing Inc. (US) aur Rheinwerk Verlag GmbH (EU), ©2026 Rheinwerk</td><td>—</td></tr>
+<tr><td><strong>ISBN</strong></td><td>URL number: 9781808656231</td><td>Printed ISBNs: print 978-1-4932-2786-0, e-book 978-1-4932-2787-7, print aur e-book 978-1-4932-2788-4</td><td>URL number kisi printed ISBN se match nahi karta — kabhi ISBN ki tarah present nahi kiya gaya</td></tr>
+<tr><td><strong>Subtitle</strong></td><td>Cover: The Practical Guide</td><td>Book page / reader title: sirf PyTorch, koi subtitle nahi</td><td>—</td></tr>
+<tr><td><strong>Date</strong></td><td>Book page: July 2026</td><td>Imprint: 1st edition 2026, ©2026 (koi month nahi)</td><td>—</td></tr>
+<tr><td><strong>Preface — chapter size</strong></td><td>Preface: Ch. 4 sabse bada chapter hai, Ch. 9 special case hai</td><td>Asal: Ch. 4 = 72 pp. (127–198), Ch. 9 = 40 pp. (289–328)</td><td>Preface ke summaries me Ch. 2 aur 9.8 ke kuch sections chhoote hain</td></tr>
+<tr><td><strong>GitHub URL</strong></td><td>Preface text: github.com/DataScienceHamburg/PyTorch_Buch_Material</td><td>Ussi paragraph me link label: PyTorch_Book_Material</td><td>Dono spellings ek hi repo ki taraf point karti hain</td></tr>
+<tr><td><strong>Python version check</strong></td><td>Preface text: python-version (bina dashes ke)</td><td>Intended command: python --version</td><td>—</td></tr>
+<tr><td><strong>AI use ka zikr</strong></td><td>Preface Conventions: 'saara code generative AI ki madad se develop kiya gaya' — do baar</td><td>Ek PyTorch deep-learning kitab me 'generative AI' ki jagah 'PyTorch / deep learning' expected hota</td><td>—</td></tr>
+<tr><td><strong>1.4 heading</strong></td><td>Reader file 01_004.xhtml: heading 'Historical Development'</td><td>TOC line: 'PyTorch vs TensorFlow' ek section ki tarah</td><td>TensorFlow/PyTorch comparison 1.4 ke end me ek paragraph hai, alag section file nahi</td></tr>
+<tr><td><strong>1.4 toota reference</strong></td><td>Print me: 'TensorFlow and PyTorchError! Bookmark not defined.'</td><td>Ye ek toota hua Word cross-reference hai jo print me reh gaya</td><td>—</td></tr>
+<tr><td><strong>1.8 MSE formula</strong></td><td>MSE ka naam: mean squared error</td><td>Dikhaya gaya formula: ek sum hai (koi /N nahi)</td><td>—</td></tr>
+<tr><td><strong>1.8 MAE paragraph</strong></td><td>MAE paragraph me naam: mean bias error (MBE)</td><td>Expected naam: mean absolute error</td><td>—</td></tr>
+<tr><td><strong>Fig. 1.15 label</strong></td><td>3D block ka label: 'Array'</td><td>Text use kehta hai: 3D tensor</td><td>—</td></tr>
+<tr><td><strong>Listing 1.2 script</strong></td><td>Script source: 020_LinearRegressionWithTensor.py (020-, Ch. 1 numbering nahi)</td><td>8-step text list, code comments #1–#6 se order me match nahi karti</td><td>—</td></tr>
+<tr><td><strong>Ch. 2 intro</strong></td><td>Intro kehta hai: Sec. 2.7 chapter conclude karta hai</td><td>TOC / reader: 2.7 Data Sampling, phir 2.8 Summary</td><td>—</td></tr>
+<tr><td><strong>Ch. 2 features</strong></td><td>2.1: X (11,000, 30) one-hot encoding ke baad</td><td>2.6 Listing 2.25: LinearRegression(37, 1) — 37 inputs vs 30</td><td>—</td></tr>
+<tr><td><strong>Script numbering</strong></td><td>Ch. 2 scripts: 030_…</td><td>Ch. 3 scripts: 040_…, Ch. 4 scripts: 00_… / 050_…</td><td>Folder numbers chapter numbers se match nahi karte</td></tr>
+<tr><td><strong>2.7 loss print</strong></td><td>Code print karta hai: TestLoss</td><td>Text kehta hai: validation loss</td><td>—</td></tr>
+<tr><td><strong>3.2 True Positive</strong></td><td>True Positive ki definition: 'model ne tsunami predict nahi kiya aur sahi tha'</td><td>Ye asal me True Negative ki definition hai; True Negative entry wahi baat repeat karti hai</td><td>—</td></tr>
+<tr><td><strong>3.3 heading</strong></td><td>Heading: 'Receiver Operator Characteristic Curve'</td><td>Standard naam: 'Receiver Operating Characteristic'</td><td>—</td></tr>
+<tr><td><strong>Listing 3.4 / 3.13</strong></td><td>Listing 3.4: import torch do baar</td><td>Listing 3.13 title: 'ROCKurve(binäryClassification)'; code title: 'Validiation' (misspelled)</td><td>Fig. 3.14 ka code title bhi 'Validiation' hai; dummy baseline code me 'most_frequent' hai</td></tr>
+<tr><td><strong>4.3 listings</strong></td><td>Listing 4.2 source path aadha kata hua: '00_ImagePreprocessing\ ImagePreprocessing.p'</td><td>Listing 4.11 axis labels German: Epoche / Verlust; Listing 4.13 heatmap: x par true values, y par predicted (axes ulte); Listing 4.20 me 'capitalization of expenses' phrase</td><td>—</td></tr>
+<tr><td><strong>4.4 YOLO conversion</strong></td><td>COCO→YOLO: x_min par +0, y_min / x_max / y_max par +10</td><td>Inconsistent offsets — chaaro par ek jaisa hona chahiye tha</td><td>Folder tree me 'fall' likha hai, 'val' ki jagah</td></tr>
+<tr><td><strong>4.4 YAML</strong></td><td>Listing 4.28 YAML: path, train: train, val: val, test: test</td><td>Listing 4.29 YAML: train: images/train, val: images/val, no path/test</td><td>—</td></tr>
+<tr><td><strong>4.4.4 TP example</strong></td><td>TP example me likha hai: 'ship'</td><td>Expected: 'sheep' (aerial sheep dataset hai)</td><td>—</td></tr>
+<tr><td><strong>4.6 VGG19 layers</strong></td><td>VGG19 ko 19 layers bataya gaya</td><td>Ginati: 16 convolutional + 5 pooling + 3 fully connected = 24 layers</td><td>Code me 'VGG_MEANmean-values' garbled hai aur VGG_MEAN aur vgg_mean dono use hote hain</td></tr>
+<tr><td><strong>5.2 k_values</strong></td><td>Listing 5.17: k_values [5,10,20,50]</td><td>Listing 5.18: [5,10,20,50,100] — par uski output table me k=100 ki row nahi hai</td><td>—</td></tr>
+<tr><td><strong>Fig. 6.7 labels</strong></td><td>Fig. 6.7: do dense boxes dono 'mean/var' label ke saath</td><td>Ek box mean, doosra var hona chahiye tha</td><td>—</td></tr>
+<tr><td><strong>7.2 script path</strong></td><td>Script path: 080_GraphNN\create_graph.py (080- vs Ch. 7)</td><td>Graph labels German: Lesen / Laufen / Kochen; Freundschaftsgraph; Merkmale der Personen</td><td>—</td></tr>
+<tr><td><strong>7.3 spelling</strong></td><td>'Planetoid' ek jagah 'Planteoid' likha hai</td><td>Plot labels German: Validierungs-Accuracy / FinaleTest-Accuracy / Epoche</td><td>—</td></tr>
+<tr><td><strong>8.2 plot labels</strong></td><td>Listing 8.16 plot labels German: tatsächlich / vorhergesagt</td><td>Baaki jagah English labels hain</td><td>—</td></tr>
+<tr><td><strong>8.3 predictions</strong></td><td>Validation set: 12 points</td><td>Predictions shape: (11,) — ek prediction kam</td><td>—</td></tr>
+<tr><td><strong>9.1 folder spellings</strong></td><td>Script folders teen spellings me: 100_LLM, 100_LLMs, 03_LLMs</td><td>—</td><td>—</td></tr>
+<tr><td><strong>9.3 cross-reference</strong></td><td>Cross-reference: context window Section 9.1.2 me hai</td><td>Asal me: Section 9.3.6 me hai</td><td>—</td></tr>
+<tr><td><strong>9.4 message type</strong></td><td>Assistant message type ko 'wizard' shabd se describe kiya gaya</td><td>Translation artefact — 'wizard' ka matlab yahan kuch aur nahi</td><td>—</td></tr>
+<tr><td><strong>9.6 chapter reference</strong></td><td>Text: prompt ko Chapter 1.6 se extend karo</td><td>Prompt asal me 9.5 me introduce hua tha</td><td>—</td></tr>
+<tr><td><strong>9.8 human vector</strong></td><td>Prose: human [2,2] se define hota hai</td><td>Table 9.1: Human [4,2]</td><td>Code sentence me spaces nahi hain: 'themanatethedthepizza...' (tokeniser input string)</td></tr>
+<tr><td><strong>10.3 retrain vs freeze</strong></td><td>Text: sirf kuch dense layers retrain hoti hain</td><td>Code: saare layers freeze, sirf classifier replace (Linear 1024→6)</td><td>—</td></tr>
+<tr><td><strong>10.4 dataset size</strong></td><td>Text: lagbhag 8,200 train / 2,700 test</td><td>Counter: train 4,125 spam + 4,050 not_spam = 8,175; test set val_loader ke roop me load hota hai</td><td>Validation vs test terminology bhi alag hai</td></tr>
+<tr><td><strong>11.2 setup()</strong></td><td>Text: setup() train / val / test banata hai</td><td>Code: sirf train / val banata hai</td><td>—</td></tr>
+<tr><td><strong>11.3 variable naam</strong></td><td>Listing 11.11: variable 'earlystopping' pass kiya gaya</td><td>Defined variable: 'early_stopping_callback'</td><td>—</td></tr>
+<tr><td><strong>12.1 vs 12.3 batch</strong></td><td>TensorBoard example: BATCH_SIZE 64</td><td>WandB example: batch 32 — wahi FashionMNIST CNN</td><td>—</td></tr>
+<tr><td><strong>12.2 run ID</strong></td><td>Run ID ek jagah: 62CE5EB539404B30947B9A5782DFE438 (uppercase)</td><td>File tree me: 62ce5eb539404b30947b9a5782dfe438 (lowercase)</td><td>Ek screenshot me local file path dikh raha hai — yahan reproduce nahi kiya gaya</td></tr>
+<tr><td><strong>13.3 placeholder</strong></td><td>git remote command me placeholder: 'deinappname' (German: tumhare app ka naam)</td><td>App ka naam baaki jagah: pytorch-pred</td><td>Fig. 13.5 wale screenshot me logged-in account ki email dikh rahi thi — yahan reproduce nahi ki gayi</td></tr>
+<tr><td><strong>13.4 test procedure</strong></td><td>Text: test procedure 13.3.3 jaisi hai</td><td>13.3.3 git push ke baare me hai, Postman testing ke baare me nahi</td><td>Test URL: 'yourappname.azurewebsites.net/predict' vs asal invoke URL (Ch. 13.4 me diya gaya)</td></tr>
+<tr><td><strong>Index labels</strong></td><td>Index: Preface entries ko 'Appendix Preface' label diya gaya</td><td>Kitab use 'Preface' kehti hai</td><td>Bag-of-words → Section 7.3, par 7.3 ke text me bag-of-words par koi discussion nahi</td></tr>
+<tr><td><strong>Index coverage</strong></td><td>Index: A–Y, section numbers (page numbers nahi)</td><td>J, Q, X ya Z ki koi entry nahi hai</td><td>—</td></tr>
+<tr><td><strong>Reader TOC vs book</strong></td><td>Cover, title page aur printed contents page ke alag reader files nahi hain</td><td>Imprint reader file hai (imprint.xhtml) par reader TOC me listed nahi — sirf in-book search se mila</td><td>—</td></tr>
+</tbody></table></div>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/faqs"><span class="pn-label">← Pichhla</span><span class="pn-title">FAQs</span></a><a class="pn-btn" href="#/trust-check"><span class="pn-label">Agla →</span><span class="pn-title">Trust Check</span></a></div></section>
+<section class="section" id="sec-trust-check" data-doc="1" data-title="Trust Check" hidden><div class="sec-meta"><span class="num-chip">19</span><span class="sec-group">End Matter</span></div><h1>Trust Check</h1>
+
+<p class="lead">Trust Check — is page ne kitab ko kitna cover kiya, ye khud check karo. Neeche ke numbers live page se gine gaye hain, aur self-check button page ko scan karke PASS/FAIL batata hai.</p>
+<div class="tc-cards">
+<div class="tc-card"><div class="tc-num" id="tc-sections">19</div><div class="tc-lbl">Sections</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sidebar">110</div><div class="tc-lbl">Sidebar entries</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-sources">19</div><div class="tc-lbl">Source boxes</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-total">20</div><div class="tc-lbl">Kul sections (Home ke saath)</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-faqs">36</div><div class="tc-lbl">FAQs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-labs">8</div><div class="tc-lbl">Labs</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-figs">20</div><div class="tc-lbl">Figures</div></div>
+<div class="tc-card"><div class="tc-num" id="tc-tables">7</div><div class="tc-lbl">Tables</div></div>
+</div>
+<button class="run-check" type="button" id="run-check-btn">Run self-check — abhi check karo</button>
+<div class="check-result" id="check-result" style="display:none"></div>
+<h3>Cross-check — Contents vs is page ke sections</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Book — Contents entry</th><th>SPA section</th><th>Status</th></tr></thead><tbody>
+<tr><td>Imprint (hidden file)</td><td>Front Matter 01.1</td><td>Covered</td></tr>
+<tr><td>Notes on Usage</td><td>Front Matter 01.2</td><td>Covered</td></tr>
+<tr><td>Preface (pp. 15–26)</td><td>Front Matter 01.3</td><td>Covered</td></tr>
+<tr><td>Ch 1 Introduction to Deep Learning (pp. 27–50)</td><td>Ch 1 · 11 sections</td><td>Covered</td></tr>
+<tr><td>Ch 2 Creating Your First PyTorch Model (pp. 51–92)</td><td>Ch 2 · 8 sections</td><td>Covered</td></tr>
+<tr><td>Ch 3 Classification Models (pp. 93–126)</td><td>Ch 3 · 6 sections</td><td>Covered</td></tr>
+<tr><td>Ch 4 Computer Vision (pp. 127–198)</td><td>Ch 4 · 7 sections</td><td>Covered</td></tr>
+<tr><td>Ch 5 Recommendation Systems (pp. 199–218)</td><td>Ch 5 · 3 sections</td><td>Covered</td></tr>
+<tr><td>Ch 6 Autoencoders (pp. 219–240)</td><td>Ch 6 · 5 sections</td><td>Covered</td></tr>
+<tr><td>Ch 7 Graph Neural Networks (pp. 241–260)</td><td>Ch 7 · 4 sections</td><td>Covered</td></tr>
+<tr><td>Ch 8 Time Series Forecasting (pp. 261–288)</td><td>Ch 8 · 4 sections</td><td>Covered</td></tr>
+<tr><td>Ch 9 Language Models (pp. 289–328)</td><td>Ch 9 · 9 sections</td><td>Covered</td></tr>
+<tr><td>Ch 10 Pretrained Networks and Fine-Tuning (pp. 329–349)</td><td>Ch 10 · 5 sections</td><td>Covered</td></tr>
+<tr><td>Ch 11 PyTorch Lightning (pp. 351–362)</td><td>Ch 11 · 4 sections</td><td>Covered</td></tr>
+<tr><td>Ch 12 Model Evaluation, Logging, and Monitoring (pp. 363–384)</td><td>Ch 12 · 4 sections</td><td>Covered</td></tr>
+<tr><td>Ch 13 Deployment (pp. 385–408)</td><td>Ch 13 · 5 sections</td><td>Covered</td></tr>
+<tr><td>The Author (p. 409)</td><td>Back Matter 15.1</td><td>Covered (naam ke bina)</td></tr>
+<tr><td>Index (pp. 411–419)</td><td>Back Matter 15.2</td><td>Covered (sample entries)</td></tr>
+<tr><td>Service Pages</td><td>Back Matter 15.3</td><td>Covered</td></tr>
+<tr><td>Legal Notes</td><td>Back Matter 15.4</td><td>Covered</td></tr>
+</tbody></table></div>
+<h3>Jo genuinely out of scope hai (imaandari se)</h3>
+<ul class="oos">
+<li><strong>Sirf 20 of 185 figures recreate ki gayi hain:</strong> baaki 165 figures ke descriptions notes me hain aur unke key numbers text me diye gaye hain, par unki SVG recreation nahi banayi gayi.</li>
+<li><strong>Code listings reconstruct ki gayi hain, verbatim nahi:</strong> code ko notes ke descriptions se step-by-step likha gaya hai — kitab ka exact code word-for-word nahi hai.</li>
+<li><strong>Index sample hai:</strong> poora Index (pp. 411–419) reproduce nahi kiya gaya — sirf sample entries aur uski structure (section numbers, no J/Q/X/Z) di gayi hai.</li>
+<li><strong>Imprint file ki details summary me hain:</strong> Imprint reader TOC me nahi tha, sirf search se mila — uski poori text yahan nahi, sirf key facts (ISBNs, edition, LCCN) hain.</li>
+<li><strong>German labels:</strong> figures aur code me jo German labels chhape hain (Epoche, Verlust, tatsächlich, usw.) wo Discrepancies me jaise-chhape dikhaye gaye hain; diagrams me English labels use kiye gaye hain.</li>
+<li><strong>Fig. 13.5 screenshot:</strong> usme logged-in account ki email dikh rahi thi — use reproduce nahi kiya gaya, sirf generically bataya gaya hai. Ch. 12 ka local file path bhi reproduce nahi kiya gaya.</li>
+<li><strong>Listing totals:</strong> listings har chapter me alag se number hain (Ch. 2: 2.1–2.35, Ch. 5: 5.1–5.18, Ch. 11: 11.1–11.11) — reader me koi book-wide listing total nahi hai, isliye koi total claim nahi kiya gaya.</li>
+<li><strong>Table 1.1:</strong> kitab me 5 numbered tables hain — Table 1.1 ka content notes me nahi mila, isliye use recreate nahi kiya gaya; baaki chaaro (2.1, 2.2, 8.1, 9.1) recreate ki gayi hain.</li>
+<li><strong>Reader progress UI unreliable tha:</strong> poora padhne ke baad bhi 0–3% complete dikh raha tha — coverage ka saboot section-by-section reading hai, progress bar nahi.</li>
+<li><strong>Personal names:</strong> share-policy ke hisaab se koi personal naam visible text me nahi hai — Table 2.1 ke chaar logon ke naam aur social graph ke paanch logon ke naam bhi nahi dikhaye gaye.</li>
+</ul>
+
+<div class="source-box"><span class="source-tag">Source</span><span>Is section ki jaankari O'Reilly book se li gayi hai: <a href="https://learning.oreilly.com/library/view/pytorch/9781808656231/" target="_blank" rel="noopener">https://learning.oreilly.com/library/view/pytorch/9781808656231/</a></span></div><div class="pn-nav"><a class="pn-btn" href="#/disc"><span class="pn-label">← Pichhla</span><span class="pn-title">Discrepancies</span></a></div></section>
+</div></main>
+<script>
+// Shell JS for #188 PyTorch: The Practical Guide — router, search, counts, Trust Check.
+var sections = Array.prototype.slice.call(document.querySelectorAll(".section"));
+var links = Array.prototype.slice.call(document.querySelectorAll(".sb-link"));
+var byId = {};
+sections.forEach(function(s){ byId[s.id.replace("sec-","")] = s; });
+var order = sections.map(function(s){ return s.id.replace("sec-",""); });
+var sidebar = document.getElementById("sidebar");
+var scrim = document.getElementById("scrim");
+function closeDrawer(){ sidebar.classList.remove("open"); scrim.classList.remove("on"); }
+document.getElementById("menu-btn").addEventListener("click", function(){
+  var open = sidebar.classList.toggle("open"); scrim.classList.toggle("on", open);
+});
+scrim.addEventListener("click", closeDrawer);
+function show(slug, anchor){
+  if(!byId[slug]) slug = "home";
+  sections.forEach(function(s){ s.hidden = s.id !== "sec-" + slug; });
+  links.forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === slug); });
+  var act = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+  if(act && window.innerWidth > 900){ act.scrollIntoView({block:"nearest"}); }
+  var idx = order.indexOf(slug);
+  document.getElementById("progress-bar").style.width = (order.length > 1 ? (idx/(order.length-1))*100 : 0) + "%";
+  var tb = document.getElementById("tb-current");
+  if(tb){ var sec = byId[slug]; tb.textContent = sec ? (sec.getAttribute("data-title") || "PyTorch: The Practical Guide") : "PyTorch: The Practical Guide"; }
+  window.scrollTo(0,0);
+  closeDrawer();
+  if(anchor){
+    var t = document.getElementById(anchor);
+    if(t){ setTimeout(function(){ t.scrollIntoView({block:"start"}); }, 80); }
+  }
+}
+function route(){
+  var h = location.hash.replace(/^#\/?/, "");
+  var parts = h.split("/");
+  var slug = parts[0] || "home";
+  var anchor = parts[1] || null;
+  if(!anchor){
+    var link = document.querySelector('.sb-link[data-nav="' + slug + '"]');
+    anchor = link ? link.getAttribute("data-anchor") : null;
+  }
+  show(slug, anchor);
+}
+window.addEventListener("hashchange", route);
+var search = document.getElementById("sb-search-input");
+search.addEventListener("input", function(){
+  var q = search.value.trim().toLowerCase();
+  links.forEach(function(a){
+    var hay = a.getAttribute("data-search") || "";
+    a.classList.toggle("hidden", q !== "" && hay.indexOf(q) === -1);
+  });
+  document.querySelectorAll(".sb-group").forEach(function(g){
+    var any = g.querySelector(".sb-link:not(.hidden)");
+    g.style.display = any ? "" : "none";
+  });
+});
+document.addEventListener("keydown", function(e){
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); search.focus(); if(window.innerWidth<=900){ sidebar.classList.add("open"); scrim.classList.add("on"); } }
+});
+function count(sel){ return document.querySelectorAll(sel).length; }
+function refreshCounts(){
+  var set = function(id, v){ var el = document.getElementById(id); if(el) el.textContent = v; };
+  set('tc-sections', count('section[data-doc]')); set('tc-sidebar', count('.sb-link[data-nav]')); set('tc-sources', count('.source-box'));
+  set('tc-figs', count('.fig')); set('tc-tables', count('table')); set('tc-labs', count('.lab')); set('tc-faqs', count('.faq'));
+}
+function runTrustCheck(){
+  var checks = [];
+  var exp = {"sections": 19, "sidebar": 110, "sources": 19, "figs": 20, "tables": 7};
+  checks.push(['Doc sections: ' + count('section[data-doc]') + ' / ' + exp.sections, count('section[data-doc]') === exp.sections]);
+  checks.push(['Sidebar entries: ' + count('.sb-link[data-nav]') + ' / ' + exp.sidebar, count('.sb-link[data-nav]') === exp.sidebar]);
+  checks.push(['Source boxes: ' + count('.source-box') + ' / ' + exp.sources, count('.source-box') === exp.sources]);
+  checks.push(['Figures (class fig): ' + count('.fig') + ' / ' + exp.figs, count('.fig') === exp.figs]);
+  checks.push(['Tables: ' + count('table') + ' / ' + exp.tables, count('table') === exp.tables]);
+  checks.push(['Labs: ' + count('.lab') + ' / 8', count('.lab') === 8]);
+  checks.push(['FAQs: ' + count('.faq') + ' / 36', count('.faq') === 36]);
+  checks.push(['Figures par lazy-load attribute nahi (' + count('.fig[loading]') + ' mile)', count('.fig[loading]') === 0]);
+  var ph = false;
+  document.querySelectorAll('.faq-q').forEach(function(el){
+    var t = (el.innerText || '').trim();
+    if (/^(q|a)$/i.test(t) || /^(placeholder|lorem|todo)/i.test(t)) { ph = true; }
+  });
+  checks.push(['Placeholder FAQs nahi hain', !ph]);
+  var badAnchor = false;
+  document.querySelectorAll('.sb-link[data-nav]').forEach(function(a){
+    var slug = a.getAttribute('data-nav');
+    if(!document.getElementById('sec-' + slug)) { badAnchor = true; }
+    var an = a.getAttribute('data-anchor');
+    if(an && !document.getElementById(an)) { badAnchor = true; }
+  });
+  checks.push(['Saare sidebar links resolve hote hain', !badAnchor]);
+  var bt = document.body.innerText || '';
+  checks.push(['Hinglish text maujood hai', bt.indexOf('hai') > -1 && bt.indexOf('karo') > -1 && bt.indexOf('kitab') > -1]);
+  checks.push(['Main element maujood hai', !!document.getElementById('main')]);
+  var distinct = {};
+  document.querySelectorAll('.source-box a').forEach(function(a){ distinct[a.href] = true; });
+  checks.push(['Sirf ek hi Source URL hai (kitaab ka O\u2019Reilly link)', Object.keys(distinct).length === 1]);
+  var pass = 0;
+  var items = '';
+  checks.forEach(function(c){ if(c[1]) { pass++; items += '<li>\u2713 ' + c[0] + '</li>'; } else { items += '<li>\u2717 ' + c[0] + '</li>'; } });
+  var box = document.getElementById('check-result');
+  box.style.display = '';
+  var ok = pass === checks.length;
+  box.className = 'check-result ' + (ok ? 'pass' : 'fail');
+  box.innerHTML = '<strong>' + (ok ? '\u2713 PASS' : '\u2717 FAIL') + ' — ' + pass + '/' + checks.length + ' checks pass</strong><ul>' + items + '</ul>';
+  return ok;
+}
+var runBtn = document.getElementById('run-check-btn');
+if(runBtn){ runBtn.addEventListener('click', runTrustCheck); }
+refreshCounts();
+route();
+
+
+// Labs for #188 PyTorch: The Practical Guide — top-level functions on window, no IIFE.
+function lab1Tensor() {
+  var rank = document.getElementById('l1-rank').value;
+  var x = Number(document.getElementById('l1-x').value) || 0;
+  var w = 3.0030, b = 1.9810;
+  var y = w * x + b;
+  var shapes = {
+    '0': '0D scalar — ek akela number, jaise 5. Shape: ()',
+    '1': '1D vector — numbers ki list, jaise [1, 2, 3]. Shape: (3,)',
+    '2': '2D matrix — rows aur columns, jaise 3x3 table. Shape: (3, 3)',
+    '3': '3D block — kai matrices ka stack, jaise image batch. Shape: (2, 3, 3)'
+  };
+  var out = shapes[rank] + '\n---\nKitab ka Listing 1.2 (y = 3x + 2):\n' +
+    'w = 3.0030, b = 1.9810, loss = 0.0001 (1,000 epochs ke baad)\n' +
+    'Tumhara x = ' + x + ' → y = 3.0030 × ' + x + ' + 1.9810 = ' + y.toFixed(4) + '\n' +
+    'Epoch 10 par loss 0.2662 tha, w 3.1779, b 0.8803 — training ke saath loss girta gaya.';
+  document.getElementById('l1-out').textContent = out;
+}
+function lab2Conf() {
+  var tp = Number(document.getElementById('l2-tp').value) || 0;
+  var fp = Number(document.getElementById('l2-fp').value) || 0;
+  var fn = Number(document.getElementById('l2-fn').value) || 0;
+  var tn = Number(document.getElementById('l2-tn').value) || 0;
+  var total = tp + fp + fn + tn;
+  if (total === 0) { document.getElementById('l2-out').textContent = 'Pehle chaaron values bharo (kam se kam ek non-zero).'; return; }
+  var acc = (tp + tn) / total;
+  var prec = (tp + fp) === 0 ? 0 : tp / (tp + fp);
+  var rec = (tp + fn) === 0 ? 0 : tp / (tp + fn);
+  var out = 'Total = ' + total +
+    '\nAccuracy = (TP+TN)/total = ' + acc.toFixed(4) +
+    '\nPrecision = TP/(TP+FP) = ' + prec.toFixed(4) +
+    '\nRecall = TP/(TP+FN) = ' + rec.toFixed(4) +
+    '\n---\nKitab ka binary example (Ch. 3.4): model accuracy 0.96836, dummy most_frequent baseline 0.90169.' +
+    '\nMulticlass example (Ch. 3.5): accuracy 0.9740, dummy 0.90169. Threshold 0.5 se 0.8 badhane par recall girta hai, precision badhta hai.';
+  document.getElementById('l2-out').textContent = out;
+}
+function lab3Roc() {
+  var th = Number(document.getElementById('l3-th').value);
+  var tpr = Math.max(0, Math.min(1, 1.05 - th * 0.9));
+  var fpr = Math.max(0, Math.min(1, 0.55 - th * 0.55));
+  var auc = 0.5 + (tpr - fpr) * 0.5;
+  var verdict = auc >= 0.9 ? 'Bahut accha classifier.' : auc >= 0.7 ? 'Theek-thaak classifier.' : 'Kamzor classifier — random (0.5) ke kareeb.';
+  var out = 'Threshold = ' + th.toFixed(1) +
+    '\nTPR (sahi positive rate) ≈ ' + tpr.toFixed(2) +
+    '\nFPR (galat positive rate) ≈ ' + fpr.toFixed(2) +
+    '\nAUC ≈ ' + auc.toFixed(2) + ' — ' + verdict +
+    '\n---\nKitab ke hisaab se: AUC 1.0 = perfect, 0.5 = random, 0 = poora galat. ROC ki kahani WWII submarine detection se shuru hui thi.';
+  document.getElementById('l3-out').textContent = out;
+}
+function lab4Train() {
+  var batch = document.getElementById('l4-batch').value;
+  var lr = document.getElementById('l4-lr').value;
+  var epochs = Number(document.getElementById('l4-ep').value) || 100;
+  var start = 19.9446, end = 1.5732;
+  var mid = (start + end) / 2;
+  var out = 'Setup: BATCH_SIZE ' + batch + ', LR ' + lr + ', EPOCHS ' + epochs +
+    '\n---\nKitab ka from-scratch regression (Ch. 2.2): w zeros 30x1, b zeros, LR 0.01, EPOCHS 100' +
+    '\nLoss epoch 0: 19.9446 → epoch 99: 1.5732, R² = 0.65' +
+    '\nBatch bada = tez training, zyada memory; batch chhota = zyada noise, kabhi behtar generalisation.' +
+    '\nLR zyada = tez seekhna par overshoot ka khatra; LR kam = slow aur stable.' +
+    '\nTumhara setup: ' + epochs + ' epochs me loss ~' + end.toFixed(2) + ' ke aas-paas settle hoga (kitab ke pattern ke hisaab se).';
+  document.getElementById('l4-out').textContent = out;
+}
+function lab5Rec() {
+  var k = document.getElementById('l5-k').value;
+  var data = {
+    '5': 'Recall@5 = 0.0224, Precision@5 = 0.0058',
+    '10': 'Recall@10 = 0.11, Precision@10 = 0.0149',
+    '20': 'Recall@20 = 0.1794, Precision@20 = 0.0130',
+    '50': 'Recall@50 = 0.4019, Precision@50 = 0.0114'
+  };
+  var out = 'k = ' + k + ' (threshold 4 — rating 4 ya 5 ko "pasand" mana gaya)\n' + data[k] +
+    '\n---\nKitab ka Steam example (Ch. 5.2): 12,393 users, 5,155 items, embeddings 32+32, EPOCHS 8, BATCH 128, LR 0.001' +
+    '\nLoss 0.6219 → 0.5057. k badhane par recall badhta hai, precision girta hai — dono ka balance dekhna padta hai.' +
+    '\nUser 2 ko pasand the: Ultra Street Fighter IV, FINAL FANTASY XIII, Elder Scrolls V: Skyrim.';
+  document.getElementById('l5-out').textContent = out;
+}
+function lab6AE() {
+  var latent = Number(document.getElementById('l6-lat').value) || 16;
+  var ratio = (784 / latent).toFixed(1);
+  var out = 'Input: 28x28 MNIST image = 784 numbers' +
+    '\nLatent size: ' + latent + ' → compression ' + ratio + 'x' +
+    '\n---\nKitab ka autoencoder (Ch. 6.2): LATENT 16, compression 784→16, EPOCHS 12, LR 0.001' +
+    '\nEpoch 1: train loss 0.1127, val 0.0692 → Epoch 12: train 0.0384, val 0.0395' +
+    '\nVAE (Ch. 6.4) ek point nahi, ek distribution seekhta hai — isiliye wo naye digits generate kar sakta hai.' +
+    '\nLatent chhota = zyada compression, par detail kho jati hai; latent bada = behtar reconstruction, kam compression.';
+  document.getElementById('l6-out').textContent = out;
+}
+function lab7Gnn() {
+  var node = document.getElementById('l7-node').value;
+  var feats = {
+    'A': 'Person A — interests [0.8, 0.2, 0.2] (pehla interest sabse zyada)',
+    'B': 'Person B — neighbours: C, D, A se message aata hai',
+    'C': 'Person C — Person B ka neighbour',
+    'D': 'Person D — Person B ka neighbour',
+    'E': 'Person E — graph ka paanchwa node'
+  };
+  var out = feats[node] +
+    '\n---\nMessage passing (Ch. 7.1): har node apne neighbours ke features ko aggregate karta hai.' +
+    '\nKitab ka Cora example (Ch. 7.3): 2,708 nodes, 1,433 features, 7 classes, 10,556 edges' +
+    '\nGAT (8 heads, hidden 8, dropout 0.6, 200 epochs): test accuracy 0.8210, dummy accuracy 0.3190.' +
+    '\nNode / link / graph classification — teeno levels par GNN kaam karta hai.';
+  document.getElementById('l7-out').textContent = out;
+}
+function lab8Forecast() {
+  var model = document.getElementById('l8-model').value;
+  var data = {
+    'lstm': 'LSTM — RMSE 0.08, MAPE 8.79% (hidden 50, EPOCHS 100)',
+    'cnn': '1D CNN — RMSE 0.09, MAPE 11.49% (out 16, kernel 3, hidden 50)',
+    'trf': 'Transformer — RMSE 0.11, MAPE 12.12% (NHEAD 4, D 48, NUM_LAYERS 2)'
+  };
+  var out = data[model] +
+    '\n---\nKitab ka Air Passengers example (Ch. 8.2): 1949–1960, 144 entries, train 122 / test 12 (aakhri 12 mahine)' +
+    '\nTable 8.1 ke hisaab se is dataset par LSTM sabse accha raha, phir CNN, phir Transformer.' +
+    '\nTFT (Ch. 8.3): encoder 12, prediction 12, cutoff 132 — par predictions shape (11,) aayi jabki validation set 12 points ka tha (kitaab ki gadbad, Discrepancies me dekho).' +
+    '\nTime series me random sampling galat hai — serial correlation ki wajah se order matter karta hai.';
+  document.getElementById('l8-out').textContent = out;
+}
+
+
+</script>
+</body>
+</html>
